@@ -1,10 +1,26 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import LoginPage from '@/features/auth/pages/LoginPage'
+import SignupPage from '@/features/auth/pages/SignupPage'
+import HomePage from '@/features/home/pages/HomePage'
+import MnistPage from '@/features/mnist/pages/MnistPage'
+import PetPage from '@/features/pet/pages/PetPage'
+import RagPage from '@/features/rag/pages/RagPage'
+
 function App() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <h1 className="text-4xl font-bold text-blue-600">
-        에이~아이다
-      </h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        {/* 인증 불필요 */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+
+        {/* 인증 필요 (가드는 태스크 3에서 추가) */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/mnist" element={<MnistPage />} />
+        <Route path="/pet" element={<PetPage />} />
+        <Route path="/rag" element={<RagPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
