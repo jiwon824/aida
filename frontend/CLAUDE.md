@@ -1,0 +1,100 @@
+# 프론트엔드 코딩 가이드
+
+## 기술 스택
+
+- React 19 + TypeScript + Vite
+- Tailwind CSS (레이아웃 유틸리티)
+- fetch (서버 API 호출, 별도 라이브러리 없음)
+- useState / useReducer (상태관리, 별도 라이브러리 없음)
+- TensorFlow.js (브라우저 ML 추론 - 필요 시 설치)
+
+## 디자인 스타일
+
+- 스타듀밸리 스타일 픽셀 아트 UI
+- 커스텀 에셋 사용 (shadcn/ui 등 UI 라이브러리 사용하지 않음)
+- 픽셀 폰트 사용 예정 (DungGeunMo 등)
+
+## 폴더 구조 및 파일 배치 규칙
+
+```
+src/
+├── api/                    # fetch 함수 (Spring 백엔드 API 호출)
+├── assets/
+│   ├── fonts/              # 픽셀 폰트 파일
+│   ├── images/             # 일반 이미지
+│   └── sprites/            # 픽셀 아트 에셋 (캐릭터, 배경, UI 등)
+├── components/             # 공통 컴포넌트 (2개 이상 feature에서 사용하는 것만)
+├── hooks/                  # 공통 훅 (2개 이상 feature에서 사용하는 것만)
+├── features/               # 기능별 도메인
+│   ├── auth/               # 로그인, 회원가입
+│   ├── home/               # 메인 화면, 모듈 선택
+│   ├── mnist/              # MNIST 손글씨 학습
+│   ├── pet/                # 이미지 분류 (고양이/강아지)
+│   └── rag/                # RAG 도서관 사서 체험
+├── App.tsx                 # 라우터 설정
+├── index.css               # Tailwind import + 전역 스타일
+└── main.tsx                # 엔트리포인트
+```
+
+### 파일을 어디에 넣을지 판단 기준
+
+1. **특정 feature 전용** → `features/{feature}/components/` 또는 `features/{feature}/hooks/`
+2. **2개 이상 feature에서 공유** → `src/components/` 또는 `src/hooks/`
+3. **서버 API 호출 함수** → `src/api/`
+4. **페이지 컴포넌트 (라우터에 연결)** → `features/{feature}/pages/`
+
+### 예시
+
+```
+# MNIST 캔버스 컴포넌트 → MNIST 전용
+features/mnist/components/DigitCanvas.tsx
+
+# 로그인 API 함수 → api 폴더
+api/auth.ts
+
+# PixelButton → 여러 feature에서 사용
+components/PixelButton.tsx
+
+# TF.js 모델 로딩 훅 → MNIST 전용
+features/mnist/hooks/useModel.ts
+
+# 인증 상태 확인 훅 → 여러 feature에서 사용
+hooks/useAuth.ts
+```
+
+## 코드 규칙
+
+- 파일당 300줄 이내. 넘으면 컴포넌트 분리.
+- 파일이 3개 이상 모일 때 폴더를 만든다. 그 전까지는 플랫하게.
+- 서버 상태는 fetch + useState로 처리. TanStack Query, Zustand 사용하지 않음.
+- Tailwind는 레이아웃(flex, grid, spacing, responsive)에 사용. 시각 디자인은 커스텀 에셋.
+- 경로 alias: `@/` = `src/` (예: `import X from '@/components/PixelButton'`)
+
+## 커밋 컨벤션
+
+```
+타입: 변경 사항 요약
+```
+
+| 타입 | 설명 |
+|------|------|
+| feat | 새로운 기능 추가 |
+| fix | 버그 수정 |
+| chore | 빌드, 패키지 매니저 수정 |
+| refactor | 리팩토링 (기능 변경 없음) |
+| style | 코드 스타일 변경 |
+| docs | 문서 수정 |
+
+## 브랜치 컨벤션
+
+```
+fe-feat/기능명    # 기능 개발
+fe-fix/버그명     # 버그 수정
+fe-chore/작업명   # 설정, 빌드 관련
+```
+
+## 백엔드 API
+
+- Base URL: `/api`
+- 인증: 세션 또는 Bearer 토큰
+- MNIST, Auth만 서버 API 사용. Pet 학습은 전부 브라우저 로컬 처리.
