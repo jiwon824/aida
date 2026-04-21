@@ -1,10 +1,35 @@
+import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+import { ApiError } from '@/api/auth'
 
 export default function LoginPage() {
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const navigate = useNavigate()
+  const { login } = useAuth()
+
+  const [loginId, setLoginId] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // TODO: 로그인 API 연동
+    if (submitting) return
+    setError(null)
+    setSubmitting(true)
+    try {
+      await login(loginId, password)
+      navigate('/home')
+    } catch (err) {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : '로그인 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.'
+      setError(message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -30,6 +55,9 @@ export default function LoginPage() {
           name="username"
           placeholder="아이디 입력"
           autoComplete="username"
+          value={loginId}
+          onChange={(e) => setLoginId(e.target.value)}
+          disabled={submitting}
         />
         <input
           className="pixel-input"
@@ -37,9 +65,14 @@ export default function LoginPage() {
           name="password"
           placeholder="비밀번호 입력"
           autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={submitting}
         />
-        <button className="btn-confirm login-submit" type="submit">
-          <span className="ui-icon ui-confirm" aria-hidden="true" /> 로그인 하기
+        {error && <p className="login-error">{error}</p>}
+        <button className="btn-confirm login-submit" type="submit" disabled={submitting}>
+          <span className="ui-icon ui-confirm" aria-hidden="true" />
+          {submitting ? '로그인 중...' : '로그인 하기'}
         </button>
         <Link to="/signup" className="btn-cancel">
           <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입으로 이동

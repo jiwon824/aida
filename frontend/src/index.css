@@ -401,3 +401,15 @@ body {
 .login-submit {
   width: 100%;
 }
+
+.login-error {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #8a1f1f;
+  background: #fbe5e5;
+  border: 2px solid #c44b4b;
+  text-align: center;
+}
