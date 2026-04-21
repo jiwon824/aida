@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
+/* TODO: CDN → 로컬화 (hyejin/TODO.md 참고) */
+@font-face {
+  font-family: 'DungGeunMo';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  font-display: swap;
+}
+
 body {
   margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
 }
 
 #root {
