@@ -103,6 +103,99 @@ body {
   background-size: auto 100%;
 }
 
+/* ── 픽셀 입력 필드 (9-slice textBox 테두리) ── */
+.pixel-input {
+  background: #fdf5e6;
+  border: none;
+  border-radius: 0;
+  border-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAAAwCAYAAABHTnUeAAABMElEQVR4Ae3BMWoTYACG4TcfGaRIIatDrGC3rKW0bhk8hRdwzQW8QW/h7gXsKEjWrNKSoWtAiji6/lVoyZb6vc8z4R8nLxi8u3j7kcHJz7srpGfq9vjVikGQigWpWJCKTfjL5flyyeDD6e+vDN6/XiM9V5++nDIKUrEgFQtSsSl7evnmjNFsvkA6FLvthtH9zZrHBKlYkIoFqdiUPc3mC6RDNZsvGN3frHlMkIoFqViQigWpWJCKBalYkIoFqViQigWpWJCKBalYkIoFqViQigWpWJCKBalYkIoFqViQigWpWJCKTdnTbrthNJsvkA7FbrthH0EqFqRiQSo25QmffxyteODXFQ9skA7XGaPb46MVgyAVC1KxIBWb8ITL8+US6T/x7fv1NYMgFQtSsSAV+wO4ACQsY2IXyQAAAABJRU5ErkJggg==') 12 fill stretch;
+  font-size: 20px;
+  padding: 14px 16px;
+  font-family: inherit;
+  color: #4a2a0a;
+  outline: none;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* ── 픽셀 버튼 (게이밍 3D 스타일) ── */
+.btn-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  font-size: 24px;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(180deg, #6fcf3a 0%, #4caf20 100%);
+  border: 4px solid #2e7d12;
+  border-radius: 8px;
+  cursor: pointer;
+  text-shadow: 2px 2px 0px #2e7d12;
+  box-shadow: 0 4px 0px #1b5e08, inset 0 2px 0px rgba(255, 255, 255, 0.3);
+  transition: all 0.1s;
+}
+.btn-confirm:active {
+  transform: translateY(4px);
+  box-shadow: 0 0px 0px #1b5e08;
+}
+.btn-confirm.blue {
+  background: linear-gradient(180deg, #3a8ccf 0%, #206daf 100%);
+  border-color: #124d7d;
+  text-shadow: 2px 2px 0px #124d7d;
+  box-shadow: 0 4px 0px #083c5e, inset 0 2px 0px rgba(255, 255, 255, 0.3);
+}
+.btn-confirm.blue:active {
+  box-shadow: 0 0px 0px #083c5e;
+}
+.btn-confirm.amber {
+  background: linear-gradient(180deg, #e8a848 0%, #c8822a 100%);
+  border-color: #7a4a12;
+  text-shadow: 2px 2px 0px #7a4a12;
+  box-shadow: 0 4px 0px #5a3a0a, inset 0 2px 0px rgba(255, 255, 255, 0.3);
+}
+
+.btn-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 18px;
+  font-family: inherit;
+  color: #a67c52;
+  background: transparent;
+  border: 3px solid #a67c52;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-cancel:hover {
+  color: #d35400;
+  border-color: #d35400;
+}
+
+/* ── Sunnyside UI 아이콘 (< 300B 단일 용도, base64 인라인 유지) ── */
+.ui-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+.ui-confirm {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAALCAYAAABLcGxfAAAAl0lEQVQokWP8//8/Q8oJPwZc4HDK9/9IUoxMOFVCFd+8spvBdg4nGDMwMPyHa5hjsQlDMUgRzPbDU79CrAA5SV3HFW6t7RxORphiuGaoYobzTAwsIMUokrgUQwETuiBOxefBShGeRjcJm2IQgRJKMEW4FIMZatou4OBiMPyHYgM2xcg2MEIl8SoGC0CDFcZHiVUMGxkYGAD5WEmLd9dhBgAAAABJRU5ErkJggg==') no-repeat center;
+  background-size: contain;
+}
+.ui-arrow-right {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAMCAYAAAC0qUeeAAAAo0lEQVQokWP8//8/AzqQFFWDCTLCpJ6/vsXAhE0hSGLF9u0gLopJTDAFMAyTsDdRxtQgIaL6/8DpO/9xAZAcSI2EiCpEMSEA04DhZnwArPjgmbs4lYDkZs1bA2azgAgQZ9Y8hIKl08oxFMIVYzMNZggI7Fs9FxTOjIxgX6KFp1NoMpwNUgiLHJjJ8JhC1oisEMwARbekqBpcJSj2sEU3AwMDAwAByYTWAmIOFwAAAABJRU5ErkJggg==') no-repeat center;
+  background-size: contain;
+}
+.ui-arrow-left {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAMCAYAAAC0qUeeAAAAn0lEQVQokWP8//8/g6SoGgMS+A8inr++xciABpjQ+P9XbN8OUggy4D+6YhZ0hfYmynABZA1gmyREVEH4/4HTd/7jAiA5kBqCCmEApA7dzXgBWPGseWsYDp65i1MdTA7uQZAGBoYQuAejszoxNLGAfAnytVNoMlwDLsAICg1Y0IE0wMC+1XPR9TAie5ARmwIkjGIy3AZYJCAng+evbzEAAPSsfL0j0pGKAAAAAElFTkSuQmCC') no-repeat center;
+  background-size: contain;
+}
+
 /* ── 홈: 모듈 선택 레이아웃 ── */
 .select-layout {
   width: min(950px, 95%);
@@ -163,4 +256,43 @@ body {
   margin: 8px 0 0;
   line-height: 1.4;
   white-space: pre-line;
+}
+
+/* ── 인증 페이지: 2단 로그인 레이아웃 ── */
+.login-layout {
+  width: min(880px, 95%);
+  min-height: 460px;
+  flex-direction: row;
+}
+
+.login-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 4px dashed #a67c52;
+  padding: 30px;
+  gap: 15px;
+}
+
+.login-left h2 {
+  font-size: 26px;
+  color: #4a2a0a;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.login-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  gap: 12px;
+}
+
+.login-submit {
+  width: 100%;
 }
