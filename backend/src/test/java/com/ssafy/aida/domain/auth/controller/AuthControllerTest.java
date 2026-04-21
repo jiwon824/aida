@@ -1,17 +1,22 @@
 package com.ssafy.aida.domain.auth.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
+import com.ssafy.aida.domain.auth.session.AuthSessionManager;
 import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +33,9 @@ class AuthControllerTest {
     @Mock
     private AuthService authService;
 
+    @Mock
+    private AuthSessionManager authSessionManager;
+
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
 
@@ -35,7 +43,7 @@ class AuthControllerTest {
     void setUp() {
         objectMapper = new ObjectMapper();
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new AuthController(authService))
+                .standaloneSetup(new AuthController(authService, authSessionManager))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -77,6 +85,56 @@ class AuthControllerTest {
         SignupRequest request = new SignupRequest("", "예지", "test1234!", "test1234!");
 
         mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void loginReturnsUserInfoAndCreatesLoginSession() throws Exception {
+        LoginRequest request = new LoginRequest("ssafy01", "test1234!");
+        given(authService.login(any(LoginRequest.class)))
+                .willReturn(new AuthUserResponse(1L, "ssafy01", "예지"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("로그인이 완료되었습니다."))
+                .andExpect(jsonPath("$.data.userId").value(1))
+                .andExpect(jsonPath("$.data.loginId").value("ssafy01"))
+                .andExpect(jsonPath("$.data.nickname").value("예지"));
+
+        verify(authSessionManager).establishLoginSession(any(HttpServletRequest.class), eq(1L));
+    }
+
+    @Test
+    void loginReturnsUnauthorizedForInvalidCredentials() throws Exception {
+        LoginRequest request = new LoginRequest("ssafy01", "wrong1234!");
+        given(authService.login(any(LoginRequest.class)))
+                .willThrow(new BusinessException(
+                        HttpStatus.UNAUTHORIZED,
+                        "아이디 또는 비밀번호가 올바르지 않습니다."
+                ));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 올바르지 않습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void loginReturnsBadRequestForInvalidBody() throws Exception {
+        LoginRequest request = new LoginRequest("", "test1234!");
+
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())

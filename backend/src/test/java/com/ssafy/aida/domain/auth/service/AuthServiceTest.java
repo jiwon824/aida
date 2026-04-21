@@ -7,10 +7,12 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
 import com.ssafy.aida.global.exception.BusinessException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +26,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
+    private static final String LOGIN_FAILURE_MESSAGE = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
     @Mock
     private UserRepository userRepository;
@@ -92,5 +96,47 @@ class AuthServiceTest {
                 .isInstanceOf(BusinessException.class)
                 .extracting("status")
                 .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+
+    @Test
+    void loginReturnsUserInfoAndUpdatesLastLoginAt() {
+        LoginRequest request = new LoginRequest("ssafy01", "test1234!");
+        User user = new User("ssafy01", "예지", passwordEncoder.encode("test1234!"));
+        ReflectionTestUtils.setField(user, "id", 1L);
+        given(userRepository.findByLoginId("ssafy01")).willReturn(Optional.of(user));
+
+        AuthUserResponse response = authService.login(request);
+
+        assertThat(response.userId()).isEqualTo(1L);
+        assertThat(response.loginId()).isEqualTo("ssafy01");
+        assertThat(response.nickname()).isEqualTo("예지");
+        assertThat(user.getLastLoginAt()).isNotNull();
+    }
+
+    @Test
+    void loginRejectsUnknownLoginIdWithUnifiedMessage() {
+        LoginRequest request = new LoginRequest("unknown", "test1234!");
+        given(userRepository.findByLoginId("unknown")).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(LOGIN_FAILURE_MESSAGE)
+                .extracting("status")
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void loginRejectsWrongPasswordWithUnifiedMessageAndDoesNotUpdateLastLoginAt() {
+        LoginRequest request = new LoginRequest("ssafy01", "wrong1234!");
+        User user = new User("ssafy01", "예지", passwordEncoder.encode("test1234!"));
+        ReflectionTestUtils.setField(user, "id", 1L);
+        given(userRepository.findByLoginId("ssafy01")).willReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(LOGIN_FAILURE_MESSAGE)
+                .extracting("status")
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(user.getLastLoginAt()).isNull();
     }
 }

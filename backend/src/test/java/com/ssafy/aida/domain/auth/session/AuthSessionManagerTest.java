@@ -41,6 +41,19 @@ class AuthSessionManagerTest {
     }
 
     @Test
+    void establishLoginSessionChangesSessionIdAndStoresUserId() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        String oldSessionId = request.getSession(true).getId();
+
+        authSessionManager.establishLoginSession(request, 1L);
+
+        HttpSession session = request.getSession(false);
+        assertThat(session).isNotNull();
+        assertThat(session.getId()).isNotEqualTo(oldSessionId);
+        assertThat(session.getAttribute(AuthSessionManager.LOGIN_USER_ID)).isEqualTo(1L);
+    }
+
+    @Test
     void getLoginUserIdReturnsEmptyWhenSessionDoesNotExist() {
         MockHttpServletRequest request = new MockHttpServletRequest();
 

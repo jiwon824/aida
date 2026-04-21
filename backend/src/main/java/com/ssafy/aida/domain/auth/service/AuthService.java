@@ -1,10 +1,12 @@
 package com.ssafy.aida.domain.auth.service;
 
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
 import com.ssafy.aida.global.exception.BusinessException;
+import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ public class AuthService {
 
     private static final String DUPLICATE_MESSAGE = "이미 존재하는 데이터입니다.";
     private static final String VALIDATION_MESSAGE = "유효성 검증에 실패했습니다.";
+    private static final String LOGIN_FAILURE_MESSAGE = "아이디 또는 비밀번호가 올바르지 않습니다.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -36,6 +39,19 @@ public class AuthService {
         );
 
         return AuthUserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public AuthUserResponse login(LoginRequest request) {
+        User user = userRepository.findByLoginId(request.loginId())
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, LOGIN_FAILURE_MESSAGE));
+
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, LOGIN_FAILURE_MESSAGE);
+        }
+
+        user.updateLastLoginAt(LocalDateTime.now());
+        return AuthUserResponse.from(user);
     }
 
     private void validatePasswordConfirm(SignupRequest request) {
