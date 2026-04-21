@@ -54,3 +54,113 @@ body {
   justify-content: center;
   padding: 20px;
 }
+
+/* ── 9-slice 픽셀 모달 (공통) ── */
+.modal-9slice {
+  position: relative;
+  z-index: 1;
+  background-color: #e8d5b0;
+  border: 24px solid transparent;
+  border-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAc0lEQVR4nGP8//8/g6SoGgMDA8N/BkzA+Pz1LQZGCRFVsIIzk3wxVJjkbQYrZJQQUQUruHLyHoYiHXMlsEIWZME7zz7B2SpSfHA2ExZ3YACiFKFYh2wFMmB8dWUVg55DNU7fXTrQyghWBAIgheiKQApADAC4qCXMif4x7wAAAABJRU5ErkJggg==') 3 fill round;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+}
+
+/* ── 라벨 헤더 (공통) ── */
+.label-header {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  height: 56px;
+  z-index: 5;
+}
+
+.lh-left {
+  width: 18px;
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAANCAYAAACO/s+2AAAAQElEQVQImWP8//8/AwhIiqqBGSwwzqUDrWAJRgkRVTDnxsb9YAEmMIkEBkgA5DAQDXcpA0jg1ZVVIPq/hIjqfwDJDBZBmMDtdwAAAABJRU5ErkJggg==') no-repeat right center;
+  background-size: auto 100%;
+}
+
+.lh-mid {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAANCAYAAACgu+4kAAAAMElEQVQokWOUEFH9z0ABYHx1ZRVFBrDc2LifEv0MTBTpHjVguBhAcUqkLC8wMDAAADQLC88DvzIaAAAAAElFTkSuQmCC') repeat-x center;
+  background-size: auto 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  font-size: 28px;
+  color: #fff;
+  text-shadow: 2px 2px 0px #6b3e15;
+  white-space: nowrap;
+}
+
+.lh-right {
+  width: 18px;
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAANCAYAAACO/s+2AAAAUElEQVQImWOUEFH9z8DAwPD89S1GEM3w6sqq/yAMkvj//z8Dy42N+8ESlw60MkiKqv1nAvOQwAAJMIJcCWLoOVSD+QwgJ4PwqyurGCREVBkAjJ4ei5IwZ/cAAAAASUVORK5CYII=') no-repeat left center;
+  background-size: auto 100%;
+}
+
+/* ── 홈: 모듈 선택 레이아웃 ── */
+.select-layout {
+  width: min(950px, 95%);
+  min-height: 500px;
+  padding: 50px 30px 30px;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.select-cards-container {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  justify-content: center;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.module-card {
+  width: 260px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 6px solid #a67c52;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: inherit;
+  text-decoration: none;
+}
+
+.module-card:hover {
+  transform: translateY(-6px);
+  border-color: #d35400;
+  background: #fff5d7;
+  box-shadow: 0 10px 0 rgba(107, 62, 21, 0.3);
+}
+
+.module-card .icon {
+  font-size: 72px;
+  line-height: 1;
+}
+
+.module-card h3 {
+  font-size: 26px;
+  color: #4a2a0a;
+  margin: 12px 0 0;
+}
+
+.module-card p {
+  font-size: 16px;
+  color: #6b3e15;
+  text-align: center;
+  margin: 8px 0 0;
+  line-height: 1.4;
+  white-space: pre-line;
+}
