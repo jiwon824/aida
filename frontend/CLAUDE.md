@@ -70,6 +70,14 @@ hooks/useAuth.ts
 - Tailwind는 레이아웃(flex, grid, spacing, responsive)에 사용. 시각 디자인은 커스텀 에셋.
 - 경로 alias: `@/` = `src/` (예: `import X from '@/components/PixelButton'`)
 
+## 반응형 / 뷰포트
+
+- **설계 baseline**: 1280×800 (태블릿 landscape — 주 타겟).
+- **viewport 채움**: `min-height: 100dvh`, 배경 이미지는 `background-size: cover`로 전체 채움.
+- **fluid 레이아웃**: 고정 `width: 1280px` 같은 박스 금지. flex/percentage/dvh 기반으로 작성.
+- **픽셀 아이콘 선명도**: `image-rendering: pixelated` 전역 적용. 스케일해도 blur 없음.
+- **모바일(< 768px) 대응**: 1차 MVP 범위 밖. 필요하면 "가로 태블릿 권장" 안내 정도만.
+
 ## 커밋 컨벤션
 
 ```

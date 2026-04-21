@@ -15,35 +15,26 @@ body {
 }
 
 #root {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tablet-frame {
-  width: 1280px;
-  height: 720px;
-  border: 16px solid #1e1e2e;
-  border-radius: 24px;
-  box-shadow: 0 0 0 4px #555, 0 20px 60px rgba(0, 0, 0, 0.7);
   position: relative;
-  overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background-image: url('./assets/images/background-farm.png');
   background-size: cover;
   background-position: center;
+  background-attachment: fixed;
 }
 
-.tablet-frame::before {
+#root::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
   pointer-events: none;
   z-index: 0;
 }
 
-.tablet-navbar {
+.app-navbar {
   position: relative;
   z-index: 1;
   display: flex;
@@ -54,11 +45,12 @@ body {
   font-size: 20px;
 }
 
-.tablet-content {
+.app-main {
   position: relative;
   z-index: 1;
-  height: calc(100% - 52px);
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }

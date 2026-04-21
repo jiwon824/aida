@@ -3,11 +3,11 @@ import NavBar from '@/components/NavBar'
 
 export default function Layout() {
   return (
-    <div className="tablet-frame">
+    <>
       <NavBar />
-      <main className="tablet-content">
+      <main className="app-main">
         <Outlet />
       </main>
-    </div>
+    </>
   )
 }
