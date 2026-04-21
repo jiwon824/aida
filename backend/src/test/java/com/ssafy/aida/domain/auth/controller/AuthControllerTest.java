@@ -3,7 +3,6 @@ package com.ssafy.aida.domain.auth.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -191,9 +190,6 @@ class AuthControllerTest {
 
     @Test
     void logoutReturnsOkAndExpiresSessionCookieWhenSessionExists() throws Exception {
-        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
-                .willReturn(Optional.of(1L));
-
         mockMvc.perform(post("/api/auth/logout"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
@@ -205,23 +201,6 @@ class AuthControllerTest {
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")));
 
-        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
         verify(authSessionManager).logout(any(HttpServletRequest.class));
-    }
-
-    @Test
-    void logoutReturnsUnauthorizedWhenSessionDoesNotExist() throws Exception {
-        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
-                .willReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/auth/logout"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
-                .andExpect(jsonPath("$.data").doesNotExist())
-                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
-
-        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
-        verify(authSessionManager, never()).logout(any(HttpServletRequest.class));
     }
 }

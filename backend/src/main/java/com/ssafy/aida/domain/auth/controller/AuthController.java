@@ -7,11 +7,9 @@ import com.ssafy.aida.domain.auth.dto.LogoutResponse;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
 import com.ssafy.aida.domain.auth.session.AuthSessionManager;
-import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.response.GlobalApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -76,11 +74,6 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<GlobalApiResponse<LogoutResponse>> logout(HttpServletRequest request) {
-        Optional<Long> loginUserId = authSessionManager.getLoginUserId(request);
-        if (loginUserId.isEmpty()) {
-            throw new BusinessException(HttpStatus.UNAUTHORIZED, "인증이 필요합니다.");
-        }
-
         authSessionManager.logout(request);
 
         ResponseCookie expiredCookie = ResponseCookie.from("AIDASESSION", "")
