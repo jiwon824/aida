@@ -1,12 +1,14 @@
 package com.ssafy.aida.domain.auth.service;
 
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
 import com.ssafy.aida.global.exception.BusinessException;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,6 +54,17 @@ public class AuthService {
 
         user.updateLastLoginAt(LocalDateTime.now());
         return AuthUserResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public AuthMeResponse me(Optional<Long> loginUserId) {
+        if (loginUserId.isEmpty()) {
+            return AuthMeResponse.anonymous();
+        }
+
+        return userRepository.findById(loginUserId.get())
+                .map(AuthMeResponse::fromAuthenticatedUser)
+                .orElseGet(AuthMeResponse::anonymous);
     }
 
     private void validatePasswordConfirm(SignupRequest request) {

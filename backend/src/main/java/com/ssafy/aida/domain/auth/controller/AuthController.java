@@ -1,6 +1,7 @@
 package com.ssafy.aida.domain.auth.controller;
 
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -52,6 +54,17 @@ public class AuthController {
         return ResponseEntity.ok(GlobalApiResponse.of(
                 HttpStatus.OK.value(),
                 "로그인이 완료되었습니다.",
+                response
+        ));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<GlobalApiResponse<AuthMeResponse>> me(HttpServletRequest request) {
+        AuthMeResponse response = authService.me(authSessionManager.getLoginUserId(request));
+
+        return ResponseEntity.ok(GlobalApiResponse.of(
+                HttpStatus.OK.value(),
+                "세션 확인이 완료되었습니다.",
                 response
         ));
     }

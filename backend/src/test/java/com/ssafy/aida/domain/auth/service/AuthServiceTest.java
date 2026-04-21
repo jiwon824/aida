@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
+import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.user.entity.User;
@@ -138,5 +139,38 @@ class AuthServiceTest {
                 .extracting("status")
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(user.getLastLoginAt()).isNull();
+    }
+
+    @Test
+    void meReturnsAnonymousWhenLoginUserIdIsEmpty() {
+        AuthMeResponse response = authService.me(Optional.empty());
+
+        assertThat(response.authenticated()).isFalse();
+        assertThat(response.user()).isNull();
+    }
+
+    @Test
+    void meReturnsAuthenticatedUserWhenSessionUserExists() {
+        User user = new User("ssafy01", "예지", passwordEncoder.encode("test1234!"));
+        ReflectionTestUtils.setField(user, "id", 1L);
+        given(userRepository.findById(1L)).willReturn(Optional.of(user));
+
+        AuthMeResponse response = authService.me(Optional.of(1L));
+
+        assertThat(response.authenticated()).isTrue();
+        assertThat(response.user()).isNotNull();
+        assertThat(response.user().userId()).isEqualTo(1L);
+        assertThat(response.user().loginId()).isEqualTo("ssafy01");
+        assertThat(response.user().nickname()).isEqualTo("예지");
+    }
+
+    @Test
+    void meReturnsAnonymousWhenSessionUserDoesNotExist() {
+        given(userRepository.findById(999L)).willReturn(Optional.empty());
+
+        AuthMeResponse response = authService.me(Optional.of(999L));
+
+        assertThat(response.authenticated()).isFalse();
+        assertThat(response.user()).isNull();
     }
 }

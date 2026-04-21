@@ -5,10 +5,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
@@ -17,6 +19,7 @@ import com.ssafy.aida.domain.auth.session.AuthSessionManager;
 import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -141,5 +144,44 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void meReturnsAnonymousWhenSessionDoesNotExist() throws Exception {
+        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
+                .willReturn(Optional.empty());
+        given(authService.me(Optional.empty()))
+                .willReturn(AuthMeResponse.anonymous());
+
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
+                .andExpect(jsonPath("$.data.authenticated").value(false))
+                .andExpect(jsonPath("$.data.user").doesNotExist());
+
+        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
+        verify(authService).me(eq(Optional.empty()));
+    }
+
+    @Test
+    void meReturnsAuthenticatedUserWhenSessionUserExists() throws Exception {
+        Optional<Long> loginUserId = Optional.of(1L);
+        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
+                .willReturn(loginUserId);
+        given(authService.me(loginUserId))
+                .willReturn(new AuthMeResponse(true, new AuthUserResponse(1L, "ssafy01", "예지")));
+
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
+                .andExpect(jsonPath("$.data.authenticated").value(true))
+                .andExpect(jsonPath("$.data.user.userId").value(1))
+                .andExpect(jsonPath("$.data.user.loginId").value("ssafy01"))
+                .andExpect(jsonPath("$.data.user.nickname").value("예지"));
+
+        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
+        verify(authService).me(eq(loginUserId));
     }
 }
