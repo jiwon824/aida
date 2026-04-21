@@ -35,7 +35,8 @@ src/
 ├── hooks/              # 공통 훅
 ├── features/
 │   ├── auth/           # 로그인/회원가입
-│   ├── home/           # 메인 화면
+│   ├── landing/        # 서비스 소개 랜딩 (비인증, /)
+│   ├── home/           # 모듈 선택 화면 (/home)
 │   ├── mnist/          # MNIST 손글씨 학습
 │   ├── pet/            # 이미지 분류 학습
 │   └── rag/            # RAG 체험

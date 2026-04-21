@@ -196,6 +196,111 @@ body {
   background-size: contain;
 }
 
+/* ── 랜딩: 서비스 소개 ── */
+.landing-layout {
+  width: min(900px, 95%);
+  min-height: 520px;
+  padding: 50px 40px 34px;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.landing-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.landing-title {
+  font-size: 44px;
+  color: #4a2a0a;
+  text-shadow: 3px 3px 0 #e8a848;
+  margin: 0;
+  text-align: center;
+}
+
+.landing-lead {
+  font-size: 18px;
+  color: #4a2a0a;
+  line-height: 1.7;
+  text-align: center;
+  margin: 0;
+}
+
+.landing-lead strong {
+  color: #c8822a;
+}
+
+.landing-cta {
+  min-width: 260px;
+  font-size: 26px;
+  padding: 16px 28px;
+}
+
+/* 랜딩 픽셀 동물 장식 (프로토타입 strip 스펙 기준) */
+.landing-deco {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* bird: 원본 64x16, 디스플레이 48x48로 3x 스케일 (프레임 16x16) */
+.deco-bird {
+  width: 48px;
+  height: 48px;
+  background: url('./assets/sprites/bird-strip4.png') no-repeat 0 0;
+  background-size: 192px 48px;
+  animation: deco-bird-walk 0.7s steps(4) infinite, deco-bird-float 3s ease-in-out infinite;
+}
+.deco-bird-1 { top: 38px; left: 38px; }
+.deco-bird-2 {
+  top: 56px;
+  right: 46px;
+  animation-delay: 0s, 0.9s;
+}
+
+/* sheep: 원본 128x32, 디스플레이 80x80 (프레임 32x32) */
+.deco-sheep {
+  width: 80px;
+  height: 80px;
+  bottom: 28px;
+  left: 42px;
+  background: url('./assets/sprites/sheep-strip4.png') no-repeat 0 0;
+  background-size: 320px 80px;
+  animation: deco-sheep-walk 1.2s steps(4) infinite;
+}
+
+/* cat: 원본 128x256 (4열x8행), 디스플레이 64x64, 첫 행만 사용 */
+.deco-cat {
+  width: 64px;
+  height: 64px;
+  bottom: 28px;
+  right: 48px;
+  background: url('./assets/sprites/cat-sheet.png') no-repeat 0 0;
+  background-size: 256px 512px;
+  animation: deco-cat-walk 1.6s steps(4) infinite;
+}
+
+@keyframes deco-bird-walk { to { background-position: -192px 0; } }
+@keyframes deco-sheep-walk { to { background-position: -320px 0; } }
+@keyframes deco-cat-walk { to { background-position: -256px 0; } }
+@keyframes deco-bird-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 680px) {
+  .landing-title {
+    font-size: 36px;
+  }
+  .deco-bird-1, .deco-bird-2 { display: none; }
+  .deco-sheep, .deco-cat { transform: scale(0.8); }
+}
+
 /* ── 홈: 모듈 선택 레이아웃 ── */
 .select-layout {
   width: min(950px, 95%);
