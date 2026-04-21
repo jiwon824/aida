@@ -17,12 +17,17 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         "/api/auth/signup",
-                        "/api/auth/login"
+                        "/api/auth/login",
+                        "/api/auth/logout"
                 ))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/signup",
+                                "/api/auth/login",
+                                "/api/auth/logout"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/auth/me",
                                 "/api/health",

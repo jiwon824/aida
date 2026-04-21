@@ -3,9 +3,12 @@ package com.ssafy.aida.domain.auth.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -183,5 +187,41 @@ class AuthControllerTest {
 
         verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
         verify(authService).me(eq(loginUserId));
+    }
+
+    @Test
+    void logoutReturnsOkAndExpiresSessionCookieWhenSessionExists() throws Exception {
+        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
+                .willReturn(Optional.of(1L));
+
+        mockMvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("로그아웃이 완료되었습니다."))
+                .andExpect(jsonPath("$.data.loggedOut").value(true))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("AIDASESSION=")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")));
+
+        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
+        verify(authSessionManager).logout(any(HttpServletRequest.class));
+    }
+
+    @Test
+    void logoutReturnsUnauthorizedWhenSessionDoesNotExist() throws Exception {
+        given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
+                .willReturn(Optional.empty());
+
+        mockMvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+
+        verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
+        verify(authSessionManager, never()).logout(any(HttpServletRequest.class));
     }
 }
