@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import Layout from '@/components/Layout'
 import LoginPage from '@/features/auth/pages/LoginPage'
 import SignupPage from '@/features/auth/pages/SignupPage'
 import HomePage from '@/features/home/pages/HomePage'
@@ -10,15 +11,17 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* 인증 불필요 */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route element={<Layout />}>
+          {/* 인증 불필요 */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
 
-        {/* 인증 필요 (가드는 태스크 3에서 추가) */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/mnist" element={<MnistPage />} />
-        <Route path="/pet" element={<PetPage />} />
-        <Route path="/rag" element={<RagPage />} />
+          {/* 인증 필요 (가드는 태스크 3에서 추가) */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/mnist" element={<MnistPage />} />
+          <Route path="/pet" element={<PetPage />} />
+          <Route path="/rag" element={<RagPage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   )
