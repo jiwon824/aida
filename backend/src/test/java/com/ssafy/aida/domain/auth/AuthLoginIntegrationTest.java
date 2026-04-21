@@ -99,4 +99,19 @@ class AuthLoginIntegrationTest {
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
+
+    @Test
+    void loginRejectsInvalidBody() throws Exception {
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+        LoginRequest request = new LoginRequest("login-invalid-body", "");
+
+        mockMvc.perform(post("/api/auth/login")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(csrfToken.cookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
 }

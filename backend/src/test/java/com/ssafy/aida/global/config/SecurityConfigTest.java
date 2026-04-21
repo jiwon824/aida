@@ -89,6 +89,43 @@ class SecurityConfigTest {
                 .andExpect(jsonPath("$.data").value("user"));
     }
 
+    @Test
+    void protectedApiReturnsUnauthorizedAfterLogout() throws Exception {
+        CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        SignupRequest signupRequest = new SignupRequest("guard-logout01", "guard-logout-user1", "test1234!", "test1234!");
+        mockMvc.perform(post("/api/auth/signup")
+                        .header(signupCsrfToken.headerName(), signupCsrfToken.token())
+                        .cookie(signupCsrfToken.cookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(signupRequest)))
+                .andExpect(status().isCreated());
+
+        CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        LoginRequest loginRequest = new LoginRequest("guard-logout01", "test1234!");
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .header(loginCsrfToken.headerName(), loginCsrfToken.token())
+                        .cookie(loginCsrfToken.cookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(loginRequest)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
+        assertThat(sessionCookie).isNotNull();
+
+        CsrfTokenContext logoutCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        mockMvc.perform(post("/api/auth/logout")
+                        .header(logoutCsrfToken.headerName(), logoutCsrfToken.token())
+                        .cookie(sessionCookie, logoutCsrfToken.cookie()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users/me")
+                        .cookie(sessionCookie))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
     @RestController
     static class TestProtectedController {
 

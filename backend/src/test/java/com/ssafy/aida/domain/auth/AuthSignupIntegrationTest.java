@@ -39,4 +39,72 @@ class AuthSignupIntegrationTest {
                 .andExpect(jsonPath("$.status").value(201))
                 .andExpect(jsonPath("$.data.loginId").value("ssafy02"));
     }
+
+    @Test
+    void signupRejectsDuplicateLoginId() throws Exception {
+        SignupRequest firstRequest = new SignupRequest(
+                "duplicate-login-id",
+                "duplicate-login-user1",
+                "test1234!",
+                "test1234!"
+        );
+        SignupRequest duplicateRequest = new SignupRequest(
+                "duplicate-login-id",
+                "duplicate-login-user2",
+                "test1234!",
+                "test1234!"
+        );
+
+        performSignup(firstRequest)
+                .andExpect(status().isCreated());
+
+        performSignup(duplicateRequest)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void signupRejectsDuplicateNickname() throws Exception {
+        SignupRequest firstRequest = new SignupRequest(
+                "duplicate-nickname-login1",
+                "duplicate-nickname",
+                "test1234!",
+                "test1234!"
+        );
+        SignupRequest duplicateRequest = new SignupRequest(
+                "duplicate-nickname-login2",
+                "duplicate-nickname",
+                "test1234!",
+                "test1234!"
+        );
+
+        performSignup(firstRequest)
+                .andExpect(status().isCreated());
+
+        performSignup(duplicateRequest)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void signupRejectsInvalidBody() throws Exception {
+        SignupRequest request = new SignupRequest("", "invalid-signup-user", "test1234!", "test1234!");
+
+        performSignup(request)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions performSignup(SignupRequest request) throws Exception {
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        return mockMvc.perform(post("/api/auth/signup")
+                .header(csrfToken.headerName(), csrfToken.token())
+                .cookie(csrfToken.cookie())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)));
+    }
 }
