@@ -1,0 +1,126 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MobileNet + Dense (Cat vs Dog)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button { padding: 8px 14px; border: 1px solid #bbb; border-radius: 8px; cursor: pointer; background: #f7f7f7; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    select, input[type="file"] { padding: 6px; }
+    #status { font-weight: bold; }
+    .mono { font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <h1>브라우저 Cat / Dog 분류기</h1>
+  <p id="status">초기화 중...</p>
+
+  <div class="card">
+    <h3>1) 학습 데이터 추가</h3>
+    <div class="row">
+      <input id="trainFile" type="file" accept="image/*" />
+      <select id="trainLabel">
+        <option value="0">cat</option>
+        <option value="1">dog</option>
+      </select>
+      <button id="addSampleBtn" disabled>샘플 추가</button>
+    </div>
+    <p class="mono" id="sampleCount">cat: 0, dog: 0, total: 0</p>
+    <div class="row">
+      <button id="trainBtn" disabled>학습 시작</button>
+      <span id="trainLog" class="mono"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2) 예측</h3>
+    <div class="row">
+      <input id="predictFile" type="file" accept="image/*" />
+      <button id="predictBtn" disabled>예측</button>
+    </div>
+    <p id="result" class="mono">결과: -</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script type="module">
+    import {
+      initModel,
+      addLabeledSample,
+      trainClassifier,
+      predict,
+      getStats,
+    } from './ai-pet-engine.js';
+
+    const statusEl = document.getElementById('status');
+    const sampleCountEl = document.getElementById('sampleCount');
+    const trainLogEl = document.getElementById('trainLog');
+    const resultEl = document.getElementById('result');
+
+    const trainFileEl = document.getElementById('trainFile');
+    const trainLabelEl = document.getElementById('trainLabel');
+    const addSampleBtn = document.getElementById('addSampleBtn');
+    const trainBtn = document.getElementById('trainBtn');
+
+    const predictFileEl = document.getElementById('predictFile');
+    const predictBtn = document.getElementById('predictBtn');
+
+    function renderStats(stats) {
+      sampleCountEl.textContent = `cat: ${stats.byLabel.cat}, dog: ${stats.byLabel.dog}, total: ${stats.total}`;
+      trainBtn.disabled = !stats.isTrainable;
+    }
+
+    addSampleBtn.addEventListener('click', async () => {
+      const file = trainFileEl.files?.[0];
+      if (!file) return;
+
+      statusEl.textContent = '샘플에서 feature 추출 중...';
+      const label = Number(trainLabelEl.value);
+      const res = await addLabeledSample(file, label);
+      renderStats(res);
+      statusEl.textContent = '샘플 추가 완료';
+      trainFileEl.value = '';
+    });
+
+    trainBtn.addEventListener('click', async () => {
+      statusEl.textContent = '학습 중...';
+      predictBtn.disabled = true;
+
+      await trainClassifier({
+        epochs: 30,
+        onEpoch: ({ epoch, totalEpochs, acc, valAcc }) => {
+          trainLogEl.textContent =
+            `epoch ${epoch}/${totalEpochs}, acc=${(acc * 100).toFixed(1)}%` +
+            (valAcc != null ? `, val=${(valAcc * 100).toFixed(1)}%` : '');
+        },
+      });
+
+      statusEl.textContent = '학습 완료';
+      predictBtn.disabled = false;
+    });
+
+    predictBtn.addEventListener('click', async () => {
+      const file = predictFileEl.files?.[0];
+      if (!file) return;
+
+      statusEl.textContent = '예측 중...';
+      const pred = await predict(file);
+      resultEl.textContent = `결과: ${pred.label} (cat=${(pred.catProb * 100).toFixed(1)}%, dog=${(pred.dogProb * 100).toFixed(1)}%)`;
+      statusEl.textContent = '예측 완료';
+    });
+
+    (async function init() {
+      statusEl.textContent = 'MobileNet 로딩 중...';
+      await initModel();
+      statusEl.textContent = 'MobileNet 로딩 완료';
+      addSampleBtn.disabled = false;
+      renderStats(getStats());
+    })();
+  </script>
+</body>
+</html>
