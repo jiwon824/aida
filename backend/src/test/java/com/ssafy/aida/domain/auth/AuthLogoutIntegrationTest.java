@@ -49,7 +49,7 @@ class AuthLogoutIntegrationTest {
         Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
 
-        mockMvc.perform(post("/api/auth/logout")
+        MvcResult logoutResult = mockMvc.perform(post("/api/auth/logout")
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
@@ -59,7 +59,15 @@ class AuthLogoutIntegrationTest {
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")));
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")))
+                .andReturn();
+
+        String expiredCookie = logoutResult.getResponse().getHeader(HttpHeaders.SET_COOKIE);
+        assertThat(expiredCookie).isNotNull();
+        assertThat(expiredCookie).contains("AIDASESSION=");
+        assertThat(expiredCookie).doesNotContain("AIDASEESSION=");
+        assertThat(expiredCookie.toLowerCase()).contains("samesite=lax");
+        assertThat(expiredCookie).doesNotContain("; Secure");
 
         mockMvc.perform(get("/api/auth/me")
                         .cookie(sessionCookie))

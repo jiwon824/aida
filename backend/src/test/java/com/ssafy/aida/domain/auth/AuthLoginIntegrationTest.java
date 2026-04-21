@@ -48,8 +48,10 @@ class AuthLoginIntegrationTest {
         String setCookie = result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
         assertThat(setCookie).isNotNull();
         assertThat(setCookie).contains("AIDASESSION=");
+        assertThat(setCookie).doesNotContain("AIDASEESSION=");
         assertThat(setCookie).contains("HttpOnly");
-
+        assertThat(setCookie.toLowerCase()).contains("samesite=lax");
+        assertThat(setCookie).doesNotContain("; Secure");
     }
 
     @Test
