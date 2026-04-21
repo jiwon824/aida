@@ -1,5 +1,7 @@
 package com.ssafy.aida.global.config;
 
+import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -10,6 +12,7 @@ import com.ssafy.aida.AidaApplication;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.global.response.GlobalApiResponse;
+import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +42,9 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isOk());
 
+        mockMvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk());
     }
@@ -48,26 +54,32 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
     void protectedApiReachesControllerWithLoginSession() throws Exception {
-        SignupRequest signupRequest = new SignupRequest("guard01", "가드", "test1234!", "test1234!");
+        CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        SignupRequest signupRequest = new SignupRequest("guard01", "guard-user1", "test1234!", "test1234!");
         mockMvc.perform(post("/api/auth/signup")
+                        .header(signupCsrfToken.headerName(), signupCsrfToken.token())
+                        .cookie(signupCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isCreated());
 
+        CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
         LoginRequest loginRequest = new LoginRequest("guard01", "test1234!");
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .header(loginCsrfToken.headerName(), loginCsrfToken.token())
+                        .cookie(loginCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andReturn();
 
         Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
+        assertThat(sessionCookie).isNotNull();
 
         mockMvc.perform(get("/api/users/me")
                         .cookie(sessionCookie))

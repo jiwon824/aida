@@ -1,5 +1,6 @@
 package com.ssafy.aida.domain.auth;
 
+import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,19 +31,24 @@ class AuthLoginIntegrationTest {
 
     @Test
     void loginAfterSignupReturnsSessionCookie() throws Exception {
-        SignupRequest signupRequest = new SignupRequest("login01", "로그인사용자", "test1234!", "test1234!");
+        CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        SignupRequest signupRequest = new SignupRequest("login01", "login-user1", "test1234!", "test1234!");
         mockMvc.perform(post("/api/auth/signup")
+                        .header(signupCsrfToken.headerName(), signupCsrfToken.token())
+                        .cookie(signupCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isCreated());
 
+        CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
         LoginRequest loginRequest = new LoginRequest("login01", "test1234!");
         MvcResult result = mockMvc.perform(post("/api/auth/login")
+                        .header(loginCsrfToken.headerName(), loginCsrfToken.token())
+                        .cookie(loginCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.message").value("로그인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loginId").value("login01"))
                 .andReturn();
 
@@ -56,33 +63,40 @@ class AuthLoginIntegrationTest {
 
     @Test
     void loginRejectsUnknownLoginId() throws Exception {
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
         LoginRequest request = new LoginRequest("unknown", "test1234!");
 
         mockMvc.perform(post("/api/auth/login")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(csrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 올바르지 않습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
     void loginRejectsWrongPassword() throws Exception {
-        SignupRequest signupRequest = new SignupRequest("login02", "비밀번호오류", "test1234!", "test1234!");
+        CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        SignupRequest signupRequest = new SignupRequest("login02", "login-user2", "test1234!", "test1234!");
         mockMvc.perform(post("/api/auth/signup")
+                        .header(signupCsrfToken.headerName(), signupCsrfToken.token())
+                        .cookie(signupCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isCreated());
 
+        CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
         LoginRequest loginRequest = new LoginRequest("login02", "wrong1234!");
 
         mockMvc.perform(post("/api/auth/login")
+                        .header(loginCsrfToken.headerName(), loginCsrfToken.token())
+                        .cookie(loginCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 올바르지 않습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 }

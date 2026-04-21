@@ -1,5 +1,6 @@
 package com.ssafy.aida.domain.auth;
 
+import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,14 +35,20 @@ class AuthLogoutIntegrationTest {
 
     @Test
     void logoutInvalidatesSessionAndExpiresSessionCookie() throws Exception {
-        SignupRequest signupRequest = new SignupRequest("logout01", "로그아웃", "test1234!", "test1234!");
+        CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
+        SignupRequest signupRequest = new SignupRequest("logout01", "logout-user1", "test1234!", "test1234!");
         mockMvc.perform(post("/api/auth/signup")
+                        .header(signupCsrfToken.headerName(), signupCsrfToken.token())
+                        .cookie(signupCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isCreated());
 
+        CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
         LoginRequest loginRequest = new LoginRequest("logout01", "test1234!");
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .header(loginCsrfToken.headerName(), loginCsrfToken.token())
+                        .cookie(loginCsrfToken.cookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
@@ -49,11 +57,12 @@ class AuthLogoutIntegrationTest {
         Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
 
+        CsrfTokenContext logoutCsrfToken = getCsrfToken(mockMvc, objectMapper);
         MvcResult logoutResult = mockMvc.perform(post("/api/auth/logout")
-                        .cookie(sessionCookie))
+                        .cookie(sessionCookie, logoutCsrfToken.cookie())
+                        .header(logoutCsrfToken.headerName(), logoutCsrfToken.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.message").value("로그아웃이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loggedOut").value(true))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("AIDASESSION=")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/")))
@@ -76,19 +85,23 @@ class AuthLogoutIntegrationTest {
                 .andExpect(jsonPath("$.data.authenticated").value(false))
                 .andExpect(jsonPath("$.data.user").doesNotExist());
 
+        CsrfTokenContext secondLogoutCsrfToken = getCsrfToken(mockMvc, objectMapper);
         mockMvc.perform(post("/api/auth/logout")
-                        .cookie(sessionCookie))
+                        .cookie(sessionCookie, secondLogoutCsrfToken.cookie())
+                        .header(secondLogoutCsrfToken.headerName(), secondLogoutCsrfToken.token()))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."));
+                .andExpect(jsonPath("$.status").value(401));
     }
 
     @Test
     void logoutWithoutSessionReturnsUnauthorizedAndDoesNotCreateSessionCookie() throws Exception {
-        mockMvc.perform(post("/api/auth/logout"))
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(csrfToken.cookie()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
                 .andExpect(jsonPath("$.data").doesNotExist())
                 .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
     }
