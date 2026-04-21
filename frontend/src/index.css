@@ -196,6 +196,56 @@ body {
   background-size: contain;
 }
 
+/* ── 랜딩: 서비스 소개 ── */
+.landing-layout {
+  width: min(900px, 95%);
+  min-height: 520px;
+  padding: 50px 40px 34px;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.landing-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.landing-title {
+  font-size: 44px;
+  color: #4a2a0a;
+  text-shadow: 3px 3px 0 #e8a848;
+  margin: 0;
+  text-align: center;
+}
+
+.landing-lead {
+  font-size: 18px;
+  color: #4a2a0a;
+  line-height: 1.7;
+  text-align: center;
+  margin: 0;
+}
+
+.landing-lead strong {
+  color: #c8822a;
+}
+
+.landing-cta {
+  min-width: 260px;
+  font-size: 26px;
+  padding: 16px 28px;
+}
+
+@media (max-width: 680px) {
+  .landing-title {
+    font-size: 36px;
+  }
+}
+
 /* ── 홈: 모듈 선택 레이아웃 ── */
 .select-layout {
   width: min(950px, 95%);
