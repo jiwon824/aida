@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom'
 export default function LandingPage() {
   return (
     <section className="modal-9slice landing-layout">
+      <span className="landing-deco deco-bird deco-bird-1" aria-hidden="true" />
+      <span className="landing-deco deco-bird deco-bird-2" aria-hidden="true" />
+      <span className="landing-deco deco-sheep" aria-hidden="true" />
+      <span className="landing-deco deco-cat" aria-hidden="true" />
+
       <div className="label-header">
         <div className="lh-left" />
         <div className="lh-mid">에이~아이다</div>
