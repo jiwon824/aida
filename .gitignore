@@ -30,6 +30,7 @@ htmlcov/
 .venv/
 venv/
 env/
+.tmp/
 
 # OS and editor files
 .DS_Store
@@ -45,7 +46,7 @@ desktop.ini
 hyejin/*
 jiwon/*
 yeaji/*
-eunji/*
+eunji/
 uiyeon/*
 inho/
 # Antigravity AI Env
