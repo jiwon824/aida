@@ -8,7 +8,7 @@ export type MnistPredictionState = {
   featuredLabel: string
   featuredScore: string
   items: PredictionItem[]
-  status: 'idle' | 'error' | 'success'
+  status: 'idle' | 'loading' | 'error' | 'success'
   statusLabel: string
 }
 

@@ -120,6 +120,12 @@
   border-color: #6b8e3a;
 }
 
+.mnist-status.loading {
+  color: #7a4a12;
+  background: rgba(249, 211, 123, 0.9);
+  border-color: #c8822a;
+}
+
 .mnist-status.error {
   color: #7a1717;
   background: rgba(245, 187, 179, 0.9);
@@ -177,6 +183,12 @@
   width: 100%;
   min-height: 62px;
   font-size: 22px;
+}
+
+.mnist-action-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  filter: grayscale(0.15);
 }
 
 .mnist-tip-box,

@@ -4,6 +4,8 @@ const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 
 type MnistDrawPanelProps = {
+  isModelReady: boolean
+  isPredicting: boolean
   guideSteps: string[]
   onClear: () => void
   onDrawChange: (hasDrawing: boolean) => void
@@ -12,6 +14,8 @@ type MnistDrawPanelProps = {
 
 export default function MnistDrawPanel({
   guideSteps,
+  isModelReady,
+  isPredicting,
   onClear,
   onDrawChange,
   onPredict,
@@ -155,8 +159,13 @@ export default function MnistDrawPanel({
         <button type="button" className="btn-confirm blue mnist-action-button" onClick={handleClear}>
           다시 쓰기
         </button>
-        <button type="button" className="btn-confirm mnist-action-button" onClick={handlePredict}>
-          AI 예측하기
+        <button
+          type="button"
+          className="btn-confirm mnist-action-button"
+          onClick={handlePredict}
+          disabled={!isModelReady || isPredicting}
+        >
+          {isPredicting ? '예측 중...' : 'AI 예측하기'}
         </button>
       </div>
 
