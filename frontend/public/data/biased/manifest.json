@@ -1,0 +1,34 @@
+{
+  "description": "1차 편향 데이터셋 — 의도적으로 한쪽에 치우친 데이터. 고양이는 밝은 배경의 주황/흰 고양이만, 강아지는 어두운 배경의 갈색/검정 강아지만 포함하여 색상/배경 편향을 체험시킨다.",
+  "classes": ["cat", "dog"],
+  "labelMap": { "cat": 0, "dog": 1 },
+  "train": [
+    { "path": "/data/biased/train/cat_01.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_02.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_03.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_04.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_05.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_06.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_07.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_08.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_10.jpg", "label": 0 },
+    { "path": "/data/biased/train/dog_01.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_02.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_03.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_04.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_05.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_06.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_07.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_08.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_09.jpg", "label": 1 },
+    { "path": "/data/biased/train/dog_10.jpg", "label": 1 }
+  ],
+  "test": [
+    { "path": "/data/biased/test/cat_test_01.jpg", "label": 0, "note": "주황 고양이 / 밝은 배경 (편향 부합)" },
+    { "path": "/data/biased/test/cat_test_02.jpg", "label": 0, "note": "검은 고양이 / 어두운 배경 (편향 불일치 → 오답 유도)" },
+    { "path": "/data/biased/test/cat_test_03.jpg", "label": 0, "note": "회색 고양이 / 잔디 배경 (편향 불일치)" },
+    { "path": "/data/biased/test/dog_test_01.jpg", "label": 1, "note": "갈색 강아지 / 어두운 배경 (편향 부합)" },
+    { "path": "/data/biased/test/dog_test_02.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경 (편향 불일치 → 오답 유도)" },
+    { "path": "/data/biased/test/dog_test_03.jpg", "label": 1, "note": "골든 강아지 / 야외 배경 (편향 불일치)" }
+  ]
+}
