@@ -139,6 +139,24 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
+    @Test
+    void resourceNotFoundExceptionReturnsGlobalFailureResponse() throws Exception {
+        mockMvc.perform(get("/test/resource-not-found"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("대상을 찾을 수 없습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void duplicateResourceExceptionReturnsGlobalFailureResponse() throws Exception {
+        mockMvc.perform(get("/test/duplicate-resource"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("이미 존재하는 데이터입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
     @RestController
     private static class TestExceptionController {
 
@@ -150,6 +168,16 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/business-validation-exception")
         void businessValidationException() {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "유효성 검증에 실패했습니다.");
+        }
+
+        @GetMapping("/test/resource-not-found")
+        void resourceNotFound() {
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND);
+        }
+
+        @GetMapping("/test/duplicate-resource")
+        void duplicateResource() {
+            throw new BusinessException(ErrorCode.DUPLICATE_RESOURCE);
         }
 
         @PostMapping("/test/validation")
