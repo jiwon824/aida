@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+
 type MnistDrawPanelProps = {
   board: boolean[][]
   guideSteps: string[]
@@ -13,6 +15,25 @@ export default function MnistDrawPanel({
   onPaint,
   onPredict,
 }: MnistDrawPanelProps) {
+  const isPaintingRef = useRef(false)
+
+  const handlePointerStart = (rowIndex: number, columnIndex: number) => {
+    isPaintingRef.current = true
+    onPaint(rowIndex, columnIndex)
+  }
+
+  const handlePointerEnter = (rowIndex: number, columnIndex: number) => {
+    if (!isPaintingRef.current) {
+      return
+    }
+
+    onPaint(rowIndex, columnIndex)
+  }
+
+  const handlePointerEnd = () => {
+    isPaintingRef.current = false
+  }
+
   return (
     <section className="mnist-panel mnist-draw-panel">
       <div className="mnist-panel-head">
@@ -24,7 +45,13 @@ export default function MnistDrawPanel({
       </div>
 
       <div className="mnist-canvas-shell">
-        <div className="mnist-canvas-grid mnist-pixel-board" role="grid" aria-label="숫자 그리기 판">
+        <div
+          className="mnist-canvas-grid mnist-pixel-board"
+          role="grid"
+          aria-label="숫자 그리기 판"
+          onPointerUp={handlePointerEnd}
+          onPointerLeave={handlePointerEnd}
+        >
           {board.map((row, rowIndex) =>
             row.map((cell, columnIndex) => (
               <button
@@ -36,6 +63,8 @@ export default function MnistDrawPanel({
                 aria-pressed={cell}
                 className={`mnist-pixel-cell${cell ? ' active' : ''}`}
                 onClick={() => onPaint(rowIndex, columnIndex)}
+                onPointerDown={() => handlePointerStart(rowIndex, columnIndex)}
+                onPointerEnter={() => handlePointerEnter(rowIndex, columnIndex)}
               />
             )),
           )}
