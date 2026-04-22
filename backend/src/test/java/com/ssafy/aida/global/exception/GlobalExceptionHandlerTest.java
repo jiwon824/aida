@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ssafy.aida.domain.user.dto.UpdateMyProfileRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +51,94 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
+    @Test
+    void profileRequestTypeMismatchReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "예지",
+                                  "selectedCharacterId": "not-number"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void profileRequestBlankNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "",
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void profileRequestWhitespaceNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "   ",
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void profileRequestTooLongNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "123456789012345678901234567890123456789012345678901",
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void profileRequestMissingNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void businessValidationFailurePolicyReturnsUnprocessableEntity() throws Exception {
+        mockMvc.perform(get("/test/business-validation-exception"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.message").value("유효성 검증에 실패했습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
     @RestController
     private static class TestExceptionController {
 
@@ -58,8 +147,17 @@ class GlobalExceptionHandlerTest {
             throw new BusinessException(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다.");
         }
 
+        @GetMapping("/test/business-validation-exception")
+        void businessValidationException() {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "유효성 검증에 실패했습니다.");
+        }
+
         @PostMapping("/test/validation")
         void validation(@Valid @RequestBody TestValidationRequest request) {
+        }
+
+        @PostMapping("/test/profile-validation")
+        void profileValidation(@Valid @RequestBody UpdateMyProfileRequest request) {
         }
     }
 
