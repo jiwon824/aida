@@ -8,7 +8,7 @@ import HomePage from '@/features/home/pages/HomePage'
 import MnistPage from '@/features/mnist/pages/MnistPage'
 import PetPage from '@/features/pet/pages/PetPage'
 import RagPage from '@/features/rag/pages/RagPage'
-import { AuthProvider } from '@/hooks/useAuth'
+import { AuthProvider } from '@/hooks/AuthProvider'
 
 function App() {
   return (
