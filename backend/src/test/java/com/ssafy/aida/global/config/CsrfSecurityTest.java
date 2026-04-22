@@ -54,6 +54,7 @@ class CsrfSecurityTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -82,6 +83,7 @@ class CsrfSecurityTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -113,6 +115,7 @@ class CsrfSecurityTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         CsrfTokenContext logoutCsrfToken = getCsrfToken();
