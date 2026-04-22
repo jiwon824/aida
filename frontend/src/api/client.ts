@@ -10,6 +10,7 @@ type CsrfResponse = {
 };
 
 const MUTATION_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 
 let csrfHeaderName = "X-CSRF-TOKEN";
 let csrfToken: string | null = null;
@@ -33,7 +34,7 @@ async function parseJson<T>(res: Response): Promise<ApiResponse<T>> {
 }
 
 async function fetchCsrfToken() {
-  const res = await fetch("/api/auth/csrf", {
+  const res = await fetch(`${API_BASE_URL}/auth/csrf`, {
     method: "GET",
     credentials: "include",
   });
@@ -86,7 +87,11 @@ export async function request<T>(
     headers.set(csrfHeaderName, token);
   }
 
-  const res = await fetch(path, {
+  const normalizedPath = path.startsWith("http")
+    ? path
+    : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
+  const res = await fetch(normalizedPath, {
     ...init,
     method,
     credentials: "include",
