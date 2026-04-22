@@ -9,35 +9,8 @@ export type MeResponse = {
   user: AuthUser | null
 }
 
-type ApiResponse<T> = {
-  status: number
-  message: string
-  data: T | null
-}
-
-export class ApiError extends Error {
-  status: number
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
-
-async function request<T>(path: string, init: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init.headers ?? {}),
-    },
-  })
-  const body = (await res.json()) as ApiResponse<T>
-  if (!res.ok) {
-    throw new ApiError(res.status, body.message ?? '요청에 실패했습니다.')
-  }
-  return body.data as T
-}
+export { ApiError } from '@/api/client'
+import { request } from '@/api/client'
 
 export function login(loginId: string, password: string): Promise<AuthUser> {
   return request<AuthUser>('/api/auth/login', {
