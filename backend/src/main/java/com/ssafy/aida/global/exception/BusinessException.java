@@ -11,6 +11,10 @@ public class BusinessException extends RuntimeException {
         this.status = status;
     }
 
+    public BusinessException(ErrorCode errorCode) {
+        this(errorCode.getStatus(), errorCode.getMessage());
+    }
+
     public HttpStatus getStatus() {
         return status;
     }

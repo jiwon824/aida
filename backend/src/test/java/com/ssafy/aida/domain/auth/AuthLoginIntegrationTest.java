@@ -49,6 +49,7 @@ class AuthLoginIntegrationTest {
                         .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("로그인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loginId").value("login01"))
                 .andReturn();
 
