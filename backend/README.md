@@ -1,57 +1,70 @@
 # AIDA Backend
 
-AIDA 프로젝트의 백엔드 서버입니다.
-
-현재 백엔드는 인증/세션, 사용자 프로필, 캐릭터 조회, MNIST 개인 가중치 저장 기능을 위한 기본 환경과 스키마를 구성한 상태입니다.
+AIDA backend는 Java 21, Spring Boot 3.5, PostgreSQL, Redis, Flyway를 사용합니다.
 
 ## 기술 스택
 
-- **언어 / 프레임워크**: Java 21 + Spring Boot 3.5.13
-- **빌드 도구**: Gradle
-- **DB**: PostgreSQL 16
-- **세션 / 캐시**: Redis 7 + Spring Session
-- **DB 마이그레이션**: Flyway
-- **API 문서화**: SpringDoc OpenAPI (Swagger)
+- Java 21
+- Spring Boot 3.5.13
+- Gradle
+- PostgreSQL 16
+- Redis 7
+- Spring Session
+- Flyway
+- SpringDoc OpenAPI
 
-## 실행 방법
+## 로컬 실행
 
 ```bash
-# 1. Docker 기반 인프라 실행
+# 1. backend 디렉터리로 이동
+cd backend
+
+# 2. PostgreSQL / Redis 실행
 docker compose up -d
 
-# 2. 로컬 설정 파일 준비
-# src/main/resources/application-local.properties.example
-# -> src/main/resources/application-local.properties 로 복사 후 사용
+# 3. 로컬 환경변수 파일 준비
+cp .env.example .env
 
-# 3. 서버 실행
+# 4. 서버 실행
 ./gradlew bootRun
 ```
 
-## 로컬 설정 파일
+Windows PowerShell에서는 `cp` 대신 `Copy-Item .env.example .env`를 사용할 수 있습니다.
 
-`application-local.properties`는 Git 관리 대상이 아닙니다.
+## 환경 설정
 
-예시 파일을 복사해서 사용합니다.
+기본 설정은 `src/main/resources/application.properties`에서 관리합니다. 비밀값이나 로컬마다 달라지는 값은 backend 루트의 `.env`에서 관리합니다.
 
-```bash
-src/main/resources/application-local.properties.example
--> src/main/resources/application-local.properties
+Spring Boot는 아래 순서의 파일을 optional 설정 소스로 읽습니다.
+
+```properties
+spring.config.import=optional:file:.env[.properties],optional:file:./backend/.env[.properties]
 ```
 
-현재 로컬 실행 기준 PostgreSQL은 `5433`, Redis는 `6379` 포트를 사용합니다.
+따라서 실행 위치가 `backend` 디렉터리이면 `.env`가 읽히고, repository root에서 실행하면 `./backend/.env`가 읽힙니다. `.env`는 shell script가 아니라 properties 형식으로 작성합니다.
+
+```properties
+AIDA_DB_URL=jdbc:postgresql://localhost:5433/aida
+AIDA_DB_USERNAME=postgres
+AIDA_DB_PASSWORD=1234
+AIDA_REDIS_HOST=localhost
+AIDA_REDIS_PORT=6379
+```
+
+`spring.profiles.active=local`은 사용하지 않습니다. `application-local.properties`는 더 이상 로드되지 않습니다.
 
 ## 주요 설정
 
-- active profile: `local`
 - session store: `redis`
 - session timeout: `30m`
-- Swagger:
-  - `/swagger-ui.html`
-  - `/api-docs`
+- Swagger UI: `/swagger-ui.html`
+- OpenAPI docs: `/api-docs`
+- JPA ddl-auto: `validate`
+- Flyway migration location: `classpath:db/migration`
 
-## 디렉터리 구조
+## 프로젝트 구조
 
-```bash
+```text
 src/main/java/com/ssafy/aida
 ├─ global
 │  ├─ config
@@ -66,32 +79,16 @@ src/main/java/com/ssafy/aida
 └─ AidaApplication.java
 ```
 
-```bash
+```text
 src/main/resources
 ├─ application.properties
-├─ application-local.properties.example
 ├─ db/
 │  └─ migration/
-└─ static/
+├─ static/
+└─ templates/
 ```
 
-## 현재 구성된 항목
-
-- Spring Boot 프로젝트 초기 세팅
-- Docker Compose 기반 PostgreSQL / Redis 로컬 환경
-- `application.properties` / `application-local.properties` 분리
-- `/api/health` 엔드포인트
-- Flyway 초기 migration
-  - `users`
-  - `characters`
-  - `mnist_personal_weights`
-- 기본 캐릭터 seed 데이터 2건
-  - `rabbit`
-  - `bear`
-
-## 헬스 체크
-
-서버 상태 확인용 엔드포인트:
+## Health Check
 
 ```http
 GET /api/health
@@ -103,23 +100,24 @@ GET /api/health
 ok
 ```
 
-## Flyway migration 규칙
+## Flyway Migration
 
-팀에서 사용하는 migration 파일명 규칙:
+새 migration 파일은 아래 형식을 사용합니다.
 
-```bash
+```text
 VyyyyMMddHHmm__description.sql
 ```
 
-예:
+예시:
 
-```bash
+```text
 V202604202110__create_core_tables.sql
 V202604202111__insert_default_characters.sql
 ```
 
 ## 주의 사항
 
-- `application-local.properties`는 커밋하지 않습니다.
-- 로컬 PostgreSQL이 이미 `5432` 포트를 사용 중일 수 있어, Docker PostgreSQL은 `5433` 포트를 사용합니다.
+- `.env`는 커밋하지 않습니다.
+- `.env.example`은 새 환경변수가 추가될 때 같이 갱신합니다.
+- Docker Compose의 PostgreSQL 포트와 `.env`의 `AIDA_DB_URL` 포트가 일치해야 합니다.
 - DB 스키마 변경은 Flyway migration으로 관리하고, JPA `ddl-auto`는 `validate`를 유지합니다.
