@@ -8,8 +8,6 @@ import MnistResultPanel, {
   type MnistPredictionState,
 } from '@/features/mnist/components/MnistResultPanel'
 
-const BOARD_SIZE = 28
-
 const defaultPrediction: MnistPredictionState = {
   description: '숫자를 그리면 AI가 예측 후보를 보여줍니다.',
   featuredLabel: '?',
@@ -24,18 +22,12 @@ const defaultPrediction: MnistPredictionState = {
 }
 
 const guideSteps = [
-  '왼쪽 그리기 판에서 픽셀을 눌러 숫자 모양을 만들어보세요.',
+  '마우스나 손가락으로 검은 선을 그려 손글씨 숫자를 입력해보세요.',
   '다시 쓰기 버튼으로 지운 뒤, 준비되면 AI 예측하기를 눌러보세요.',
-  '오른쪽 패널에서 가장 유력한 숫자와 후보를 확인할 수 있습니다.',
+  '현재는 mock 예측이지만, 다음 단계에서 TF.js 또는 API 예측으로 교체할 수 있습니다.',
 ]
 
-function createEmptyBoard() {
-  return Array.from({ length: BOARD_SIZE }, () => Array.from({ length: BOARD_SIZE }, () => false))
-}
-
-function buildMockPrediction(board: boolean[][]): MnistPredictionState {
-  const activeCount = board.flat().filter(Boolean).length
-
+function buildMockPrediction(activeCount: number): MnistPredictionState {
   if (activeCount === 0) {
     return {
       ...defaultPrediction,
@@ -51,7 +43,7 @@ function buildMockPrediction(board: boolean[][]): MnistPredictionState {
   const thirdDigit = String((activeCount + 8) % 10)
 
   return {
-    description: `현재 입력 픽셀 ${activeCount}개를 기준으로 ${topDigit}일 가능성이 가장 높다고 판단했어요.`,
+    description: `28x28 변환 기준으로 활성 픽셀 ${activeCount}개가 감지되어 ${topDigit}일 가능성이 가장 높다고 판단했어요.`,
     featuredLabel: topDigit,
     featuredScore: `정확도 ${topScore}%`,
     items: [
@@ -64,27 +56,45 @@ function buildMockPrediction(board: boolean[][]): MnistPredictionState {
   }
 }
 
-export default function MnistPage() {
-  const [board, setBoard] = useState<boolean[][]>(() => createEmptyBoard())
-  const [prediction, setPrediction] = useState<MnistPredictionState>(defaultPrediction)
+function countActivePixels(canvas: HTMLCanvasElement) {
+  const sampleCanvas = document.createElement('canvas')
+  sampleCanvas.width = 28
+  sampleCanvas.height = 28
 
-  const handlePaint = (rowIndex: number, columnIndex: number) => {
-    setBoard((currentBoard) =>
-      currentBoard.map((row, currentRowIndex) =>
-        row.map((cell, currentColumnIndex) =>
-          currentRowIndex === rowIndex && currentColumnIndex === columnIndex ? true : cell,
-        ),
-      ),
-    )
+  const context = sampleCanvas.getContext('2d')
+  if (!context) {
+    return 0
   }
 
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, 28, 28)
+  context.drawImage(canvas, 0, 0, 28, 28)
+
+  const { data } = context.getImageData(0, 0, 28, 28)
+  let activeCount = 0
+
+  for (let index = 0; index < data.length; index += 4) {
+    const brightness = (data[index] + data[index + 1] + data[index + 2]) / 3
+    if (brightness < 245) {
+      activeCount += 1
+    }
+  }
+
+  return activeCount
+}
+
+export default function MnistPage() {
+  const [hasDrawing, setHasDrawing] = useState(false)
+  const [prediction, setPrediction] = useState<MnistPredictionState>(defaultPrediction)
+
   const handleClear = () => {
-    setBoard(createEmptyBoard())
+    setHasDrawing(false)
     setPrediction(defaultPrediction)
   }
 
-  const handlePredict = () => {
-    setPrediction(buildMockPrediction(board))
+  const handlePredict = (canvas: HTMLCanvasElement) => {
+    const activeCount = countActivePixels(canvas)
+    setPrediction(buildMockPrediction(activeCount))
   }
 
   return (
@@ -101,22 +111,30 @@ export default function MnistPage() {
           <h1 className="mnist-title">손글씨 숫자를 그리고 AI의 예측을 확인해보세요.</h1>
         </div>
         <p className="mnist-description">
-          이제 실제 입력 뼈대를 붙여서 숫자를 그릴 수 있습니다. 예측 결과는 아직 mock 로직이지만,
-          다음 단계에서 실제 모델이나 API 연동으로 이어붙일 수 있게 상태 구조를 먼저 정리했습니다.
+          AI팀 개발 테스트 흐름에 맞춰 버튼 그리드 대신 실제 드로잉 캔버스로 바꿨습니다.
+          다음 단계에서는 이 캔버스를 그대로 28x28 입력으로 변환해 TF.js 예측에 연결하면 됩니다.
         </p>
       </div>
 
       <div className="mnist-board">
         <MnistDrawPanel
-          board={board}
           guideSteps={guideSteps}
           onClear={handleClear}
-          onPaint={handlePaint}
+          onDrawChange={setHasDrawing}
           onPredict={handlePredict}
         />
 
         <section className="mnist-side-column">
-          <MnistResultPanel prediction={prediction} />
+          <MnistResultPanel
+            prediction={
+              hasDrawing
+                ? prediction
+                : {
+                    ...prediction,
+                    description: '숫자를 그리면 AI가 예측 후보를 보여줍니다.',
+                  }
+            }
+          />
           <MnistNotePanel />
         </section>
       </div>

@@ -1,37 +1,113 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+
+const CANVAS_SIZE = 280
+const STROKE_WIDTH = 18
 
 type MnistDrawPanelProps = {
-  board: boolean[][]
   guideSteps: string[]
   onClear: () => void
-  onPaint: (rowIndex: number, columnIndex: number) => void
-  onPredict: () => void
+  onDrawChange: (hasDrawing: boolean) => void
+  onPredict: (canvas: HTMLCanvasElement) => void
 }
 
 export default function MnistDrawPanel({
-  board,
   guideSteps,
   onClear,
-  onPaint,
+  onDrawChange,
   onPredict,
 }: MnistDrawPanelProps) {
-  const isPaintingRef = useRef(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const isDrawingRef = useRef(false)
 
-  const handlePointerStart = (rowIndex: number, columnIndex: number) => {
-    isPaintingRef.current = true
-    onPaint(rowIndex, columnIndex)
-  }
-
-  const handlePointerEnter = (rowIndex: number, columnIndex: number) => {
-    if (!isPaintingRef.current) {
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) {
       return
     }
 
-    onPaint(rowIndex, columnIndex)
+    const context = canvas.getContext('2d')
+    if (!context) {
+      return
+    }
+
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+    context.lineWidth = STROKE_WIDTH
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    context.strokeStyle = '#111111'
+  }, [])
+
+  const getContext = () => canvasRef.current?.getContext('2d') ?? null
+
+  const getPoint = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current
+    if (!canvas) {
+      return null
+    }
+
+    const rect = canvas.getBoundingClientRect()
+
+    return {
+      x: ((clientX - rect.left) / rect.width) * CANVAS_SIZE,
+      y: ((clientY - rect.top) / rect.height) * CANVAS_SIZE,
+    }
   }
 
-  const handlePointerEnd = () => {
-    isPaintingRef.current = false
+  const startStroke = (clientX: number, clientY: number) => {
+    const context = getContext()
+    const point = getPoint(clientX, clientY)
+    if (!context || !point) {
+      return
+    }
+
+    isDrawingRef.current = true
+    context.beginPath()
+    context.moveTo(point.x, point.y)
+    context.lineTo(point.x, point.y)
+    context.stroke()
+    onDrawChange(true)
+  }
+
+  const continueStroke = (clientX: number, clientY: number) => {
+    if (!isDrawingRef.current) {
+      return
+    }
+
+    const context = getContext()
+    const point = getPoint(clientX, clientY)
+    if (!context || !point) {
+      return
+    }
+
+    context.lineTo(point.x, point.y)
+    context.stroke()
+    onDrawChange(true)
+  }
+
+  const endStroke = () => {
+    isDrawingRef.current = false
+  }
+
+  const handleClear = () => {
+    const context = getContext()
+    if (!context) {
+      return
+    }
+
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+    context.beginPath()
+    endStroke()
+    onClear()
+  }
+
+  const handlePredict = () => {
+    if (!canvasRef.current) {
+      return
+    }
+
+    onPredict(canvasRef.current)
   }
 
   return (
@@ -41,41 +117,45 @@ export default function MnistDrawPanel({
           <p className="mnist-panel-kicker">DRAW BOARD</p>
           <h2>숫자 그리기</h2>
         </div>
-        <span className="mnist-badge">28 x 28 입력 보드</span>
+        <span className="mnist-badge">280px 캔버스 / 28x28 변환</span>
       </div>
 
       <div className="mnist-canvas-shell">
-        <div
-          className="mnist-canvas-grid mnist-pixel-board"
-          role="grid"
-          aria-label="숫자 그리기 판"
-          onPointerUp={handlePointerEnd}
-          onPointerLeave={handlePointerEnd}
-        >
-          {board.map((row, rowIndex) =>
-            row.map((cell, columnIndex) => (
-              <button
-                key={`${rowIndex}-${columnIndex}`}
-                type="button"
-                role="gridcell"
-                data-testid={`mnist-cell-${rowIndex}-${columnIndex}`}
-                aria-label={`${rowIndex + 1}행 ${columnIndex + 1}열 픽셀`}
-                aria-pressed={cell}
-                className={`mnist-pixel-cell${cell ? ' active' : ''}`}
-                onClick={() => onPaint(rowIndex, columnIndex)}
-                onPointerDown={() => handlePointerStart(rowIndex, columnIndex)}
-                onPointerEnter={() => handlePointerEnter(rowIndex, columnIndex)}
-              />
-            )),
-          )}
-        </div>
+        <canvas
+          ref={canvasRef}
+          className="mnist-draw-canvas"
+          width={CANVAS_SIZE}
+          height={CANVAS_SIZE}
+          onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
+          onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
+          onMouseUp={endStroke}
+          onMouseLeave={endStroke}
+          onTouchStart={(event) => {
+            const touch = event.touches[0]
+            if (!touch) {
+              return
+            }
+
+            startStroke(touch.clientX, touch.clientY)
+          }}
+          onTouchMove={(event) => {
+            event.preventDefault()
+            const touch = event.touches[0]
+            if (!touch) {
+              return
+            }
+
+            continueStroke(touch.clientX, touch.clientY)
+          }}
+          onTouchEnd={endStroke}
+        />
       </div>
 
       <div className="mnist-action-row">
-        <button type="button" className="btn-confirm blue mnist-action-button" onClick={onClear}>
+        <button type="button" className="btn-confirm blue mnist-action-button" onClick={handleClear}>
           다시 쓰기
         </button>
-        <button type="button" className="btn-confirm mnist-action-button" onClick={onPredict}>
+        <button type="button" className="btn-confirm mnist-action-button" onClick={handlePredict}>
           AI 예측하기
         </button>
       </div>
