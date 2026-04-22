@@ -6,7 +6,7 @@
  *   1. 모델 로드
  *   2. 캔버스에 숫자 그리기
  *   3. 예측
- *   4. 정답 레이블 입력 후 샘플 수집
+ *   4. 정답 라벨 선택 후 샘플 저장
  *   5. Dense Head 재학습
  *   6. 재학습 후 다시 예측해서 비교
  */
@@ -21,20 +21,20 @@ import {
   trainDenseHead,
 } from './mnistEngine'
 
-const CANVAS_SIZE = 280  // 표시용 280px (모델 입력은 28x28으로 리사이즈)
+const CANVAS_SIZE = 280
 
 export default function MnistDevTest() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [status, setStatus] = useState('모델을 먼저 로드하세요')
   const [prediction, setPrediction] = useState<number | null>(null)
-  const [selectedLabel, setSelectedLabel] = useState(0)
+  const [selectedLabel, setSelectedLabel] = useState<number>(0)
   const [sampleCount, setSampleCount] = useState(0)
+  const [samplePerLabel, setSamplePerLabel] = useState<number[]>(Array(10).fill(0))
   const [isDrawing, setIsDrawing] = useState(false)
   const [isTraining, setIsTraining] = useState(false)
   const [trainLog, setTrainLog] = useState<string[]>([])
 
-  // 캔버스 초기화 (흰 배경)
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -55,7 +55,7 @@ export default function MnistDevTest() {
     }
   }
 
-  // ── 그림판: 마우스 이벤트 ───────────────────────────────────────────
+  // ── 그림판 ──────────────────────────────────────────────────────────
   function getPos(e: React.MouseEvent<HTMLCanvasElement>) {
     const rect = canvasRef.current!.getBoundingClientRect()
     return { x: e.clientX - rect.left, y: e.clientY - rect.top }
@@ -81,11 +81,8 @@ export default function MnistDevTest() {
     ctx.stroke()
   }
 
-  function handleMouseUp() {
-    setIsDrawing(false)
-  }
+  function handleMouseUp() { setIsDrawing(false) }
 
-  // ── 캔버스 초기화 ───────────────────────────────────────────────────
   function handleClear() {
     const ctx = canvasRef.current!.getContext('2d')!
     ctx.fillStyle = 'white'
@@ -111,32 +108,33 @@ export default function MnistDevTest() {
     collectSample(canvasRef.current, selectedLabel)
     const count = getSampleCount()
     setSampleCount(count)
-    setStatus(`샘플 ${count}개 수집됨 (정답: ${selectedLabel})`)
+    setSamplePerLabel(prev => {
+      const next = [...prev]
+      next[selectedLabel] += 1
+      return next
+    })
+    setStatus(`"${selectedLabel}" 샘플 저장 완료 (총 ${count}개)`)
     handleClear()
   }
 
-  // ── 샘플 초기화 ─────────────────────────────────────────────────────
   function handleClearSamples() {
     clearSamples()
     setSampleCount(0)
+    setSamplePerLabel(Array(10).fill(0))
     setStatus('샘플 초기화 완료')
   }
 
-  // ── Dense Head 재학습 ───────────────────────────────────────────────
+  // ── 재학습 ──────────────────────────────────────────────────────────
   async function handleTrain() {
-    if (sampleCount === 0) {
-      setStatus('먼저 샘플을 수집하세요')
-      return
-    }
+    if (sampleCount === 0) { setStatus('먼저 샘플을 수집하세요'); return }
     setIsTraining(true)
     setTrainLog([])
     setStatus('재학습 중...')
-
     try {
       await trainDenseHead((epoch, loss, acc) => {
         setTrainLog(prev => [
           ...prev,
-          `Epoch ${epoch}/10 — loss: ${loss.toFixed(4)}, acc: ${(acc * 100).toFixed(1)}%`,
+          `Epoch ${epoch}/10  |  loss: ${loss.toFixed(4)}  |  acc: ${(acc * 100).toFixed(1)}%`,
         ])
       })
       setStatus('재학습 완료! 다시 그려서 예측해보세요')
@@ -147,92 +145,172 @@ export default function MnistDevTest() {
     }
   }
 
+  // ── 스타일 상수 ─────────────────────────────────────────────────────
+  const card: React.CSSProperties = {
+    background: '#f9f9f9',
+    border: '1px solid #ddd',
+    borderRadius: '12px',
+    padding: '20px',
+    marginBottom: '16px',
+  }
+
+  const btnBase: React.CSSProperties = {
+    padding: '10px 20px',
+    borderRadius: '8px',
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: 'bold',
+  }
+
   // ── 렌더링 ──────────────────────────────────────────────────────────
   return (
-    <div style={{ padding: '24px', fontFamily: 'sans-serif', maxWidth: '600px' }}>
-      <h1>MNIST 테스트</h1>
+    <div style={{ padding: '32px', fontFamily: 'sans-serif', maxWidth: '680px', margin: '0 auto' }}>
+      <h1 style={{ marginBottom: '4px' }}>MNIST 테스트</h1>
+      <p style={{ color: '#666', marginBottom: '20px', fontSize: '14px' }}>
+        상태: <strong>{status}</strong>
+      </p>
 
-      {/* 상태 */}
-      <p style={{ color: '#555' }}>상태: {status}</p>
-
-      {/* 모델 로드 */}
-      <button onClick={handleLoadModel} disabled={isLoaded}>
-        {isLoaded ? '✅ 모델 로드됨' : '모델 로드'}
-      </button>
-
-      <hr style={{ margin: '16px 0' }} />
-
-      {/* 그림판 */}
-      <div>
-        <canvas
-          ref={canvasRef}
-          width={CANVAS_SIZE}
-          height={CANVAS_SIZE}
+      {/* ── 1. 모델 로드 ── */}
+      <div style={card}>
+        <h3 style={{ margin: '0 0 12px' }}>1. 모델 로드</h3>
+        <button
+          onClick={handleLoadModel}
+          disabled={isLoaded}
           style={{
-            border: '2px solid #333',
-            cursor: isLoaded ? 'default' : 'not-allowed',
-            display: 'block',
+            ...btnBase,
+            background: isLoaded ? '#d4edda' : '#4CAF50',
+            color: isLoaded ? '#155724' : 'white',
           }}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-        />
-
-        <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-          <button onClick={handleClear} disabled={!isLoaded}>지우기</button>
-          <button onClick={handlePredict} disabled={!isLoaded}>예측</button>
-        </div>
-
-        {prediction !== null && (
-          <p style={{ fontSize: '24px', fontWeight: 'bold', marginTop: '8px' }}>
-            예측: {prediction}
-          </p>
-        )}
+        >
+          {isLoaded ? '✅ 모델 로드 완료' : '모델 로드'}
+        </button>
       </div>
 
-      <hr style={{ margin: '16px 0' }} />
-
-      {/* 샘플 수집 */}
-      <div>
-        <h3>샘플 수집 (재학습용)</h3>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <label>정답 숫자:</label>
-          <select
-            value={selectedLabel}
-            onChange={e => setSelectedLabel(Number(e.target.value))}
-          >
-            {Array.from({ length: 10 }, (_, i) => (
-              <option key={i} value={i}>{i}</option>
-            ))}
-          </select>
-          <button onClick={handleCollect} disabled={!isLoaded}>
-            이 그림 저장
-          </button>
-          <button onClick={handleClearSamples} disabled={sampleCount === 0}>
-            샘플 초기화
-          </button>
+      {/* ── 2. 그림판 + 예측 + 샘플 수집 ── */}
+      <div style={card}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <h3 style={{ margin: 0 }}>2. 숫자 그리기 & 샘플 수집</h3>
+          <span style={{
+            background: '#FF9800', color: 'white',
+            borderRadius: '20px', padding: '4px 12px',
+            fontSize: '14px', fontWeight: 'bold',
+          }}>
+            총 {sampleCount}개
+          </span>
         </div>
-        <p>수집된 샘플: {sampleCount}개</p>
+
+        <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
+          {/* 캔버스 */}
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_SIZE}
+            height={CANVAS_SIZE}
+            style={{
+              border: '2px solid #333', borderRadius: '8px',
+              cursor: isLoaded ? 'default' : 'not-allowed',
+              background: 'white', flexShrink: 0,
+            }}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+          />
+
+          {/* 오른쪽 패널 */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+            {/* 예측 결과 */}
+            <div style={{
+              border: '2px solid #333', borderRadius: '12px',
+              display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center',
+              background: prediction !== null ? '#e8f4fd' : '#f5f5f5',
+              padding: '12px 0',
+            }}>
+              <span style={{ fontSize: '12px', color: '#888', marginBottom: '4px' }}>예측 결과</span>
+              <span style={{ fontSize: '48px', fontWeight: 'bold', color: '#2196F3' }}>
+                {prediction !== null ? prediction : '?'}
+              </span>
+            </div>
+
+            <button onClick={handlePredict} disabled={!isLoaded}
+              style={{ ...btnBase, background: '#2196F3', color: 'white' }}>
+              예측하기
+            </button>
+            <button onClick={handleClear} disabled={!isLoaded}
+              style={{ ...btnBase, background: '#fff', color: '#333', border: '1px solid #ccc' }}>
+              지우기
+            </button>
+
+            <hr style={{ margin: '4px 0', borderColor: '#ddd' }} />
+
+            {/* 라벨 선택 */}
+            <p style={{ margin: 0, fontSize: '13px', color: '#555' }}>정답 숫자 선택:</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
+              {Array.from({ length: 10 }, (_, i) => (
+                <button key={i} onClick={() => setSelectedLabel(i)} style={{
+                  padding: '8px 0', borderRadius: '8px',
+                  border: selectedLabel === i ? '2px solid #2196F3' : '2px solid #ddd',
+                  background: selectedLabel === i ? '#e3f2fd' : 'white',
+                  color: selectedLabel === i ? '#1565C0' : '#333',
+                  fontWeight: 'bold', fontSize: '15px', cursor: 'pointer', position: 'relative',
+                }}>
+                  {i}
+                  {samplePerLabel[i] > 0 && (
+                    <span style={{
+                      position: 'absolute', top: '-6px', right: '-6px',
+                      background: '#FF5722', color: 'white', borderRadius: '50%',
+                      width: '18px', height: '18px', fontSize: '10px',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold',
+                    }}>
+                      {samplePerLabel[i]}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <button onClick={handleCollect} disabled={!isLoaded}
+              style={{ ...btnBase, background: '#FF9800', color: 'white' }}>
+              "{selectedLabel}" 으로 저장
+            </button>
+            <button onClick={handleClearSamples} disabled={sampleCount === 0}
+              style={{ ...btnBase, background: '#fff', color: '#c00', border: '1px solid #c00' }}>
+              샘플 초기화
+            </button>
+          </div>
+        </div>
       </div>
 
-      <hr style={{ margin: '16px 0' }} />
-
-      {/* 재학습 */}
-      <div>
-        <h3>Dense Head 재학습</h3>
-        <button onClick={handleTrain} disabled={!isLoaded || isTraining || sampleCount === 0}>
-          {isTraining ? '학습 중...' : '재학습 시작'}
+      {/* ── 4. 재학습 ── */}
+      <div style={card}>
+        <h3 style={{ margin: '0 0 12px' }}>4. Dense Head 재학습</h3>
+        <button
+          onClick={handleTrain}
+          disabled={!isLoaded || isTraining || sampleCount === 0}
+          style={{
+            ...btnBase,
+            background: sampleCount === 0 ? '#ccc' : '#9C27B0',
+            color: 'white',
+            width: '100%',
+            padding: '14px',
+            fontSize: '16px',
+          }}
+        >
+          {isTraining ? '학습 중...' : `재학습 시작 (샘플 ${sampleCount}개)`}
         </button>
 
         {trainLog.length > 0 && (
           <pre style={{
-            background: '#f4f4f4',
-            padding: '8px',
-            marginTop: '8px',
+            background: '#1e1e1e',
+            color: '#d4d4d4',
+            padding: '12px',
+            borderRadius: '8px',
+            marginTop: '12px',
             fontSize: '12px',
-            maxHeight: '160px',
+            maxHeight: '180px',
             overflowY: 'auto',
+            lineHeight: '1.6',
           }}>
             {trainLog.join('\n')}
           </pre>
