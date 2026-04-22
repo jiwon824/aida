@@ -7,8 +7,9 @@
  *   2. 캔버스에 숫자 그리기
  *   3. 예측
  *   4. 정답 라벨 선택 후 샘플 저장
- *   5. Dense Head 재학습
- *   6. 재학습 후 다시 예측해서 비교
+ *   5. 샘플 수정 모달에서 잘못된 샘플 제거
+ *   6. Dense Head 재학습 (완료 후 샘플 자동 초기화)
+ *   7. 재학습 후 다시 예측해서 비교
  */
 
 import { useRef, useState, useEffect } from 'react'
@@ -17,8 +18,11 @@ import {
   predict,
   collectSample,
   getSampleCount,
+  getSamplePreviews,
+  removeSamples,
   clearSamples,
   trainDenseHead,
+  clearWeightsFromLocal,
 } from './mnistEngine'
 
 const CANVAS_SIZE = 280
@@ -26,14 +30,21 @@ const CANVAS_SIZE = 280
 export default function MnistDevTest() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
+  const [restoredFromLocal, setRestoredFromLocal] = useState(false)
   const [status, setStatus] = useState('모델을 먼저 로드하세요')
-  const [prediction, setPrediction] = useState<number | null>(null)
+  const [prediction, setPrediction] = useState<{ digit: number; confidence: number } | null>(null)
   const [selectedLabel, setSelectedLabel] = useState<number>(0)
   const [sampleCount, setSampleCount] = useState(0)
   const [samplePerLabel, setSamplePerLabel] = useState<number[]>(Array(10).fill(0))
   const [isDrawing, setIsDrawing] = useState(false)
   const [isTraining, setIsTraining] = useState(false)
   const [trainLog, setTrainLog] = useState<string[]>([])
+
+  // 샘플 수정 모달
+  const [showModal, setShowModal] = useState(false)
+  const [activeModalTab, setActiveModalTab] = useState(0)
+  const [pendingRemovals, setPendingRemovals] = useState<Set<number>>(new Set())
+  const [modalPreviews, setModalPreviews] = useState<{ index: number; label: number; imageUrl: string }[]>([])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -47,12 +58,19 @@ export default function MnistDevTest() {
   async function handleLoadModel() {
     setStatus('모델 로딩 중...')
     try {
-      await loadModel('/models/mnist-model/model.json')
+      const restored = await loadModel('/models/mnist-model/model.json')
       setIsLoaded(true)
-      setStatus('모델 로드 완료 — 숫자를 그려보세요')
+      setRestoredFromLocal(restored)
+      setStatus(restored ? '모델 로드 완료 — 저장된 가중치 복원됨' : '모델 로드 완료 — 숫자를 그려보세요')
     } catch (e) {
       setStatus(`로드 실패: ${e}`)
     }
+  }
+
+  async function handleClearLocalWeights() {
+    await clearWeightsFromLocal()
+    setRestoredFromLocal(false)
+    setStatus('저장된 가중치를 삭제했습니다. 기본 모델로 돌아가려면 새로고침하세요.')
   }
 
   // ── 그림판 ──────────────────────────────────────────────────────────
@@ -75,6 +93,7 @@ export default function MnistDevTest() {
     const ctx = canvasRef.current!.getContext('2d')!
     ctx.lineWidth = 18
     ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
     ctx.strokeStyle = 'black'
     const { x, y } = getPos(e)
     ctx.lineTo(x, y)
@@ -96,7 +115,7 @@ export default function MnistDevTest() {
     try {
       const result = await predict(canvasRef.current)
       setPrediction(result)
-      setStatus(`예측 결과: ${result}`)
+      setStatus(`예측 결과: ${result.digit} (${(result.confidence * 100).toFixed(1)}%)`)
     } catch (e) {
       setStatus(`예측 실패: ${e}`)
     }
@@ -124,6 +143,43 @@ export default function MnistDevTest() {
     setStatus('샘플 초기화 완료')
   }
 
+  // ── 샘플 수정 모달 ───────────────────────────────────────────────────
+  function handleOpenModal() {
+    const previews = getSamplePreviews()
+    setModalPreviews(previews)
+    setPendingRemovals(new Set())
+    // 샘플이 있는 첫 번째 라벨 탭으로 이동
+    const firstLabel = previews[0]?.label ?? 0
+    setActiveModalTab(firstLabel)
+    setShowModal(true)
+  }
+
+  function handleToggleRemoval(index: number) {
+    setPendingRemovals(prev => {
+      const next = new Set(prev)
+      next.has(index) ? next.delete(index) : next.add(index)
+      return next
+    })
+  }
+
+  function handleModalConfirm() {
+    if (pendingRemovals.size > 0) {
+      removeSamples(Array.from(pendingRemovals))
+      // samplePerLabel 재계산
+      const remaining = getSamplePreviews()
+      const newPerLabel = Array(10).fill(0)
+      remaining.forEach(s => newPerLabel[s.label]++)
+      setSamplePerLabel(newPerLabel)
+      setSampleCount(remaining.length)
+      setStatus(`샘플 ${pendingRemovals.size}개 삭제 완료`)
+    }
+    setShowModal(false)
+  }
+
+  function handleModalCancel() {
+    setShowModal(false)
+  }
+
   // ── 재학습 ──────────────────────────────────────────────────────────
   async function handleTrain() {
     if (sampleCount === 0) { setStatus('먼저 샘플을 수집하세요'); return }
@@ -137,6 +193,9 @@ export default function MnistDevTest() {
           `Epoch ${epoch}/10  |  loss: ${loss.toFixed(4)}  |  acc: ${(acc * 100).toFixed(1)}%`,
         ])
       })
+      // trainDenseHead 내부에서 clearSamples() 호출됨 (중복 학습 방지)
+      setSampleCount(0)
+      setSamplePerLabel(Array(10).fill(0))
       setStatus('재학습 완료! 다시 그려서 예측해보세요')
     } catch (e) {
       setStatus(`재학습 실패: ${e}`)
@@ -163,6 +222,11 @@ export default function MnistDevTest() {
     fontWeight: 'bold',
   }
 
+  // 모달에서 현재 탭의 샘플 목록
+  const modalTabPreviews = modalPreviews.filter(s => s.label === activeModalTab)
+  // 샘플이 있는 라벨 목록 (탭 헤더용)
+  const labelsWithSamples = Array.from(new Set(modalPreviews.map(s => s.label))).sort((a, b) => a - b)
+
   // ── 렌더링 ──────────────────────────────────────────────────────────
   return (
     <div style={{ padding: '32px', fontFamily: 'sans-serif', maxWidth: '680px', margin: '0 auto' }}>
@@ -174,30 +238,60 @@ export default function MnistDevTest() {
       {/* ── 1. 모델 로드 ── */}
       <div style={card}>
         <h3 style={{ margin: '0 0 12px' }}>1. 모델 로드</h3>
-        <button
-          onClick={handleLoadModel}
-          disabled={isLoaded}
-          style={{
-            ...btnBase,
-            background: isLoaded ? '#d4edda' : '#4CAF50',
-            color: isLoaded ? '#155724' : 'white',
-          }}
-        >
-          {isLoaded ? '✅ 모델 로드 완료' : '모델 로드'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button
+            onClick={handleLoadModel}
+            disabled={isLoaded}
+            style={{
+              ...btnBase,
+              background: isLoaded ? '#d4edda' : '#4CAF50',
+              color: isLoaded ? '#155724' : 'white',
+            }}
+          >
+            {isLoaded ? '✅ 모델 로드 완료' : '모델 로드'}
+          </button>
+          {isLoaded && (
+            <span style={{ fontSize: '13px', color: '#666' }}>
+              기본 모델: 클래스당 200장 × 10 = <strong>총 2,000장</strong> 학습
+            </span>
+          )}
+        </div>
+        {restoredFromLocal && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '12px' }}>
+            <span style={{ fontSize: '13px', color: '#4CAF50' }}>
+              💾 저장된 가중치 복원됨
+            </span>
+            <button
+              onClick={handleClearLocalWeights}
+              style={{ ...btnBase, padding: '6px 14px', fontSize: '12px', background: '#fff', color: '#c00', border: '1px solid #c00' }}
+            >
+              가중치 초기화
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ── 2. 그림판 + 예측 + 샘플 수집 ── */}
       <div style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
           <h3 style={{ margin: 0 }}>2. 숫자 그리기 & 샘플 수집</h3>
-          <span style={{
-            background: '#FF9800', color: 'white',
-            borderRadius: '20px', padding: '4px 12px',
-            fontSize: '14px', fontWeight: 'bold',
-          }}>
-            총 {sampleCount}개
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {sampleCount > 0 && (
+              <button
+                onClick={handleOpenModal}
+                style={{ ...btnBase, padding: '4px 12px', fontSize: '13px', background: '#fff', color: '#555', border: '1px solid #bbb' }}
+              >
+                샘플 수정
+              </button>
+            )}
+            <span style={{
+              background: '#FF9800', color: 'white',
+              borderRadius: '20px', padding: '4px 12px',
+              fontSize: '14px', fontWeight: 'bold',
+            }}>
+              총 {sampleCount}개
+            </span>
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
@@ -229,8 +323,13 @@ export default function MnistDevTest() {
             }}>
               <span style={{ fontSize: '12px', color: '#888', marginBottom: '4px' }}>예측 결과</span>
               <span style={{ fontSize: '48px', fontWeight: 'bold', color: '#2196F3' }}>
-                {prediction !== null ? prediction : '?'}
+                {prediction !== null ? prediction.digit : '?'}
               </span>
+              {prediction !== null && (
+                <span style={{ fontSize: '13px', color: '#888', marginTop: '4px' }}>
+                  {(prediction.confidence * 100).toFixed(1)}%
+                </span>
+              )}
             </div>
 
             <button onClick={handlePredict} disabled={!isLoaded}
@@ -282,9 +381,9 @@ export default function MnistDevTest() {
         </div>
       </div>
 
-      {/* ── 4. 재학습 ── */}
+      {/* ── 3. 재학습 ── */}
       <div style={card}>
-        <h3 style={{ margin: '0 0 12px' }}>4. Dense Head 재학습</h3>
+        <h3 style={{ margin: '0 0 12px' }}>3. Dense Head 재학습</h3>
         <button
           onClick={handleTrain}
           disabled={!isLoaded || isTraining || sampleCount === 0}
@@ -316,6 +415,108 @@ export default function MnistDevTest() {
           </pre>
         )}
       </div>
+
+      {/* ── 샘플 수정 모달 ── */}
+      {showModal && (
+        <div style={{
+          position: 'fixed', inset: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 1000,
+        }}>
+          <div style={{
+            background: 'white', borderRadius: '16px',
+            padding: '24px', width: '520px', maxHeight: '80vh',
+            display: 'flex', flexDirection: 'column', gap: '16px',
+          }}>
+            <h3 style={{ margin: 0 }}>샘플 수정</h3>
+
+            {/* 라벨 탭 */}
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {labelsWithSamples.map(label => {
+                const count = modalPreviews.filter(s => s.label === label).length
+                const removedCount = modalPreviews.filter(s => s.label === label && pendingRemovals.has(s.index)).length
+                return (
+                  <button
+                    key={label}
+                    onClick={() => setActiveModalTab(label)}
+                    style={{
+                      padding: '6px 14px', borderRadius: '20px', cursor: 'pointer',
+                      border: activeModalTab === label ? '2px solid #2196F3' : '2px solid #ddd',
+                      background: activeModalTab === label ? '#e3f2fd' : 'white',
+                      color: activeModalTab === label ? '#1565C0' : '#333',
+                      fontWeight: 'bold', fontSize: '13px',
+                    }}
+                  >
+                    {label} ({count - removedCount}/{count})
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* 썸네일 그리드 */}
+            <div style={{
+              display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: '10px', overflowY: 'auto', maxHeight: '340px', padding: '4px',
+            }}>
+              {modalTabPreviews.map(({ index, imageUrl }) => {
+                const isMarked = pendingRemovals.has(index)
+                return (
+                  <div
+                    key={index}
+                    style={{ position: 'relative', cursor: 'pointer' }}
+                    onClick={() => handleToggleRemoval(index)}
+                  >
+                    <img
+                      src={imageUrl}
+                      style={{
+                        width: '80px', height: '80px',
+                        border: isMarked ? '2px solid #f44336' : '2px solid #ddd',
+                        borderRadius: '8px',
+                        opacity: isMarked ? 0.4 : 1,
+                        display: 'block',
+                      }}
+                    />
+                    {isMarked && (
+                      <div style={{
+                        position: 'absolute', top: '2px', right: '2px',
+                        background: '#f44336', color: 'white',
+                        borderRadius: '50%', width: '20px', height: '20px',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontSize: '12px', fontWeight: 'bold',
+                      }}>
+                        ✕
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            {pendingRemovals.size > 0 && (
+              <p style={{ margin: 0, fontSize: '13px', color: '#f44336' }}>
+                {pendingRemovals.size}개 삭제 예정 (확인 버튼을 눌러야 적용됩니다)
+              </p>
+            )}
+
+            {/* 확인 / 취소 */}
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={handleModalCancel}
+                style={{ ...btnBase, background: '#fff', color: '#333', border: '1px solid #ccc' }}
+              >
+                취소
+              </button>
+              <button
+                onClick={handleModalConfirm}
+                style={{ ...btnBase, background: '#2196F3', color: 'white' }}
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
