@@ -48,3 +48,6 @@ yeaji/*
 eunji/*
 uiyeon/*
 inho/
+# Antigravity AI Env
+.gemini/
+start-frontend.bat
