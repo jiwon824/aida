@@ -58,53 +58,48 @@ export default function SignupPage() {
   }
 
   return (
-    <section className="app-main">
-      <form className="modal-9slice auth-layout" onSubmit={handleSubmit}>
-        <div className="label-header">
-          <div className="lh-left" />
-          <div className="lh-mid">회원가입</div>
-          <div className="lh-right" />
-        </div>
+    <section className="modal-9slice signup-layout">
+      <div className="label-header">
+        <div className="lh-left" />
+        <div className="lh-mid">회원가입</div>
+        <div className="lh-right" />
+      </div>
 
-        <div className="auth-form-inner">
-          <label className="auth-label">
-            아이디
-            <input className="auth-input" type="text" name="username"
-              placeholder="영문/숫자" value={form.username}
-              onChange={handleChange} autoComplete="username" />
-          </label>
+      <div className="signup-left">
+        <h2>
+          새로운 농부님,
+          <br />
+          어서 오세요!
+        </h2>
+      </div>
 
-          <label className="auth-label">
-            닉네임
-            <input className="auth-input" type="text" name="nickname"
-              placeholder="게임 내 이름" value={form.nickname}
-              onChange={handleChange} />
-          </label>
+      <form className="signup-right" onSubmit={handleSubmit}>
+        <input className="pixel-input" type="text" name="username"
+          placeholder="아이디 (영문/숫자)" value={form.username}
+          onChange={handleChange} autoComplete="username" disabled={isLoading} />
 
-          <label className="auth-label">
-            비밀번호
-            <input className="auth-input" type="password" name="password"
-              placeholder="4자 이상" value={form.password}
-              onChange={handleChange} autoComplete="new-password" />
-          </label>
+        <input className="pixel-input" type="text" name="nickname"
+          placeholder="닉네임 (게임 내 이름)" value={form.nickname}
+          onChange={handleChange} disabled={isLoading} />
 
-          <label className="auth-label">
-            비밀번호 확인
-            <input className="auth-input" type="password" name="passwordConfirm"
-              placeholder="다시 입력" value={form.passwordConfirm}
-              onChange={handleChange} autoComplete="new-password" />
-          </label>
+        <input className="pixel-input" type="password" name="password"
+          placeholder="비밀번호 (4자 이상)" value={form.password}
+          onChange={handleChange} autoComplete="new-password" disabled={isLoading} />
 
-          <div className="auth-actions">
-            {error && <p className="auth-error">{error}</p>}
-            <button className="auth-btn" type="submit" disabled={isLoading}>
-              {isLoading ? '가입 중...' : '가입하기'}
-            </button>
-            <p className="auth-link">
-              이미 계정이 있으신가요? <Link to="/login">로그인</Link>
-            </p>
-          </div>
-        </div>
+        <input className="pixel-input" type="password" name="passwordConfirm"
+          placeholder="비밀번호 확인" value={form.passwordConfirm}
+          onChange={handleChange} autoComplete="new-password" disabled={isLoading} />
+
+        {error && <p className="login-error">{error}</p>}
+
+        <button className="btn-confirm login-submit" type="submit" disabled={isLoading}>
+          <span className="ui-icon ui-confirm" aria-hidden="true" />
+          {isLoading ? '가입 중...' : '가입하기'}
+        </button>
+
+        <Link to="/login" className="btn-cancel">
+          <span className="ui-icon ui-arrow-left" aria-hidden="true" /> 로그인으로 돌아가기
+        </Link>
       </form>
     </section>
   )
