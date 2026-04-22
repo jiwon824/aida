@@ -118,10 +118,8 @@ export default function MnistDrawPanel({
     <section className="mnist-panel mnist-draw-panel">
       <div className="mnist-panel-head">
         <div>
-          <p className="mnist-panel-kicker">DRAW BOARD</p>
           <h2>숫자 그리기</h2>
         </div>
-        <span className="mnist-badge">280px 캔버스 / 28x28 변환</span>
       </div>
 
       <div className="mnist-canvas-shell">
@@ -165,12 +163,12 @@ export default function MnistDrawPanel({
           onClick={handlePredict}
           disabled={!isModelReady || isPredicting}
         >
-          {isPredicting ? '예측 중...' : 'AI 예측하기'}
+          {isPredicting ? '예측 중...' : '예측하기'}
         </button>
       </div>
 
       <div className="mnist-tip-box">
-        <p className="mnist-tip-title">플레이 팁</p>
+        <p className="mnist-tip-title">팁</p>
         <ul className="mnist-tip-list">
           {guideSteps.map((step) => (
             <li key={step}>{step}</li>

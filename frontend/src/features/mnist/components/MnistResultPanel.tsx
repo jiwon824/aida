@@ -21,7 +21,6 @@ export default function MnistResultPanel({ prediction }: MnistResultPanelProps) 
     <article className="mnist-panel mnist-result-panel">
       <div className="mnist-panel-head">
         <div>
-          <p className="mnist-panel-kicker">PREDICTION</p>
           <h2>예측 결과</h2>
         </div>
         <span className={`mnist-status ${prediction.status}`}>{prediction.statusLabel}</span>
@@ -39,7 +38,7 @@ export default function MnistResultPanel({ prediction }: MnistResultPanelProps) 
       <div className="mnist-ranking">
         {prediction.items.map((item, index) => (
           <div key={`${item.label}-${index}`} className="mnist-rank-item">
-            <span className="mnist-rank-order">TOP {index + 1}</span>
+            <span className="mnist-rank-order">{index + 1}순위</span>
             <strong className="mnist-rank-digit">{item.label}</strong>
             <span className="mnist-rank-score">{item.score}</span>
           </div>

@@ -10,7 +10,7 @@ import MnistResultPanel, {
 import { loadMnistModel, predictMnist } from '@/features/mnist/utils/mnistModel'
 
 const defaultPrediction: MnistPredictionState = {
-  description: '숫자를 그리면 AI가 예측 후보를 보여줍니다.',
+  description: '숫자를 그리면 예측 결과가 여기에 표시됩니다.',
   featuredLabel: '?',
   featuredScore: '대기 중',
   items: [
@@ -23,9 +23,9 @@ const defaultPrediction: MnistPredictionState = {
 }
 
 const guideSteps = [
-  '마우스나 손가락으로 검은 선을 그려 손글씨 숫자를 입력해보세요.',
-  '다시 쓰기 버튼으로 지운 뒤, 준비되면 AI 예측하기를 눌러보세요.',
-  '이제 TF.js 모델로 실제 예측을 수행하며, 상위 후보 3개를 결과 패널에서 확인할 수 있습니다.',
+  '마우스나 손가락으로 숫자를 그려보세요.',
+  '다시 쓰기로 지운 뒤 다시 입력할 수 있습니다.',
+  '그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.',
 ]
 
 export default function MnistPage() {
@@ -52,9 +52,9 @@ export default function MnistPage() {
 
         setPrediction({
           ...defaultPrediction,
-          description: 'MNIST 모델을 불러오지 못했습니다. 모델 파일 경로를 확인해주세요.',
+          description: '모델을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
           status: 'error',
-          statusLabel: '모델 오류',
+          statusLabel: '불러오기 실패',
         })
       })
 
@@ -70,6 +70,12 @@ export default function MnistPage() {
 
   const handlePredict = async (canvas: HTMLCanvasElement) => {
     setIsPredicting(true)
+    setPrediction((currentPrediction) => ({
+      ...currentPrediction,
+      status: 'loading',
+      statusLabel: '예측 중',
+      description: '그린 숫자를 분석하고 있습니다.',
+    }))
 
     try {
       const result = await predictMnist(canvas)
@@ -77,18 +83,18 @@ export default function MnistPage() {
       if (result.activePixelCount === 0) {
         setPrediction({
           ...defaultPrediction,
-          description: '숫자를 먼저 그려보세요.',
+          description: '숫자를 먼저 그려주세요.',
           status: 'error',
-          statusLabel: '입력이 필요함',
+          statusLabel: '입력 필요',
         })
         return
       }
 
       const [first, second, third] = result.topCandidates
       setPrediction({
-        description: `28x28 변환 기준으로 활성 픽셀 ${result.activePixelCount}개가 감지되었고, ${first.digit}일 가능성이 가장 높습니다.`,
+        description: `${first.digit}일 가능성이 가장 높습니다. 아래에서 다른 후보도 확인해보세요.`,
         featuredLabel: first.digit,
-        featuredScore: `정확도 ${(first.score * 100).toFixed(1)}%`,
+        featuredScore: `${(first.score * 100).toFixed(1)}%`,
         items: [first, second, third].map((candidate) => ({
           label: candidate.digit,
           score: `${(candidate.score * 100).toFixed(1)}%`,
@@ -99,7 +105,7 @@ export default function MnistPage() {
     } catch {
       setPrediction({
         ...defaultPrediction,
-        description: '예측 중 문제가 발생했습니다. 모델 로딩 상태를 다시 확인해주세요.',
+        description: '예측 중 문제가 발생했습니다. 다시 시도해주세요.',
         status: 'error',
         statusLabel: '예측 실패',
       })
@@ -118,12 +124,10 @@ export default function MnistPage() {
 
       <div className="mnist-hero">
         <div>
-          <p className="mnist-eyebrow">HANDWRITING PLAYGROUND</p>
-          <h1 className="mnist-title">손글씨 숫자를 그리고 AI의 예측을 확인해보세요.</h1>
+          <h1 className="mnist-title">손글씨 숫자를 그리고 결과를 확인해보세요.</h1>
         </div>
         <p className="mnist-description">
-          AI팀 개발 테스트 흐름에 맞춰 버튼 그리드 대신 실제 드로잉 캔버스로 바꿨고,
-          이제 TF.js 모델을 직접 불러와 예측 결과를 연결합니다.
+          직접 숫자를 그린 뒤 예측하기를 누르면, 가장 유력한 숫자와 후보 결과를 확인할 수 있습니다.
         </p>
       </div>
 
@@ -144,7 +148,7 @@ export default function MnistPage() {
                 ? prediction
                 : {
                     ...prediction,
-                    description: '숫자를 그리면 AI가 예측 후보를 보여줍니다.',
+                    description: '숫자를 그리면 예측 결과가 여기에 표시됩니다.',
                   }
             }
           />

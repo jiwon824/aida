@@ -3,7 +3,6 @@ export default function MnistNotePanel() {
     <article className="mnist-panel mnist-log-panel">
       <div className="mnist-panel-head">
         <div>
-          <p className="mnist-panel-kicker">SESSION NOTE</p>
           <h2>학습 메모</h2>
         </div>
       </div>
