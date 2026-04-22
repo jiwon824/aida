@@ -54,6 +54,7 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -123,6 +124,7 @@ class SecurityConfigTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
