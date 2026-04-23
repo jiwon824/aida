@@ -6,6 +6,15 @@ services:
       - "80:80"
     depends_on:
       - backend
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
 
   backend:
     build:
@@ -49,3 +58,5 @@ services:
 
 volumes:
   pgdata:
+  certbot-etc:
+  certbot-www:
