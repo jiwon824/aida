@@ -1,0 +1,21 @@
+package com.ssafy.aida.domain.pet.repository;
+
+import com.ssafy.aida.domain.pet.entity.PetDataset;
+import com.ssafy.aida.domain.pet.entity.PetDatasetImage;
+import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
+import com.ssafy.aida.domain.pet.model.PetLabel;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PetDatasetImageRepository extends JpaRepository<PetDatasetImage, Long> {
+
+    List<PetDatasetImage> findByDatasetAndGroupTagAndIsActiveTrue(
+            PetDataset dataset,
+            PetImageGroupTag groupTag
+    );
+
+    List<PetDatasetImage> findByDatasetAndLabelAndIsActiveTrue(
+            PetDataset dataset,
+            PetLabel label
+    );
+}
