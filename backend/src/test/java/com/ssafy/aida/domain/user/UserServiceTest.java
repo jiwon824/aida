@@ -11,6 +11,7 @@ import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
 import com.ssafy.aida.domain.user.service.UserService;
 import com.ssafy.aida.global.exception.BusinessException;
+import com.ssafy.aida.global.exception.ErrorCode;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -98,6 +99,31 @@ class UserServiceTest {
                 .isInstanceOf(BusinessException.class)
                 .extracting("status")
                 .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void validateProfileNicknameForUpdateThrowsConflictWhenNicknameBelongsToAnotherUser() {
+        given(userRepository.existsByNicknameAndIdNot("duplicate", 1L)).willReturn(true);
+
+        assertThatThrownBy(() -> userService.validateProfileNicknameForUpdate(1L, "duplicate"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(ErrorCode.DUPLICATE_RESOURCE.getMessage())
+                .extracting("status")
+                .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void validateProfileNicknameForUpdateAllowsCurrentUserNickname() {
+        given(userRepository.existsByNicknameAndIdNot("yeaji", 1L)).willReturn(false);
+
+        userService.validateProfileNicknameForUpdate(1L, "yeaji");
+    }
+
+    @Test
+    void validateProfileNicknameForUpdateAllowsNewNickname() {
+        given(userRepository.existsByNicknameAndIdNot("new-nickname", 1L)).willReturn(false);
+
+        userService.validateProfileNicknameForUpdate(1L, "new-nickname");
     }
 
     private User user(Long id, Long selectedCharacterId) {

@@ -41,4 +41,15 @@ public class UserService {
                 selectedCharacter.getImageUrl()
         ));
     }
+
+    @Transactional(readOnly = true)
+    public void validateProfileNicknameForUpdate(Long userId, String nickname) {
+        validateDuplicateNickname(nickname, userId);
+    }
+
+    private void validateDuplicateNickname(String nickname, Long userId) {
+        if (userRepository.existsByNicknameAndIdNot(nickname, userId)) {
+            throw new BusinessException(ErrorCode.DUPLICATE_RESOURCE);
+        }
+    }
 }
