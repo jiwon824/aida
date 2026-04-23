@@ -7,34 +7,127 @@
   color: #4a2a0a;
 }
 
-.mnist-hero {
+/* ── 단계 인디케이터 ── */
+.mnist-stage-indicator {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 0 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.mnist-eyebrow {
-  margin: 0 0 10px;
+.mnist-stage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mnist-stage-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
-  color: #a05a18;
-  letter-spacing: 1.5px;
+  font-weight: bold;
+  background: #c4a882;
+  color: #8b6332;
+  border: 3px solid #a67c52;
+  transition: all 0.3s;
 }
 
-.mnist-title {
-  margin: 0;
-  font-size: clamp(28px, 3vw, 42px);
-  line-height: 1.25;
-  text-shadow: 3px 3px 0 #f1b95b;
+.mnist-stage-dot.now {
+  background: #6b8e3a;
+  color: #fff;
+  border-color: #4a6b1f;
+  transform: scale(1.15);
+  box-shadow: 0 0 8px rgba(107, 142, 58, 0.5);
 }
 
-.mnist-description {
-  max-width: 420px;
+.mnist-stage-dot.done {
+  background: #4a6b1f;
+  color: #fff;
+  border-color: #3a5416;
+}
+
+.mnist-stage-dot.locked {
+  opacity: 0.5;
+}
+
+.mnist-stage-label {
+  font-size: 13px;
+  color: #6b8e3a;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* ── 센터 스크린 (인사이트, 수집, 학습, 비교 공통) ── */
+.mnist-center-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.mnist-insight-panel {
+  max-width: 680px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mnist-insight-panel h2 {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 32px;
+}
+
+.mnist-insight-body {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.7;
   color: #6b3e15;
+}
+
+.mnist-placeholder-panel {
+  max-width: 680px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.mnist-placeholder-panel h2 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.mnist-placeholder-panel p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #6b3e15;
+}
+
+.mnist-placeholder-note {
+  font-size: 15px !important;
+  color: #b98850 !important;
+  font-style: italic;
+}
+
+.mnist-next-button {
+  margin-top: 8px;
+  min-width: 220px;
+  font-size: 22px;
 }
 
 .mnist-board {

@@ -1,12 +1,15 @@
 import './mnist.css'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
 import MnistNotePanel from '@/features/mnist/components/MnistNotePanel'
 import MnistResultPanel, {
   type MnistPredictionState,
 } from '@/features/mnist/components/MnistResultPanel'
+import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
+import { createMemoryMnistStorage } from '@/features/mnist/storage/memoryMnistStorage'
+import { STAGE_ORDER, type MnistStageId } from '@/features/mnist/types'
 import { loadMnistModel, predictMnist } from '@/features/mnist/utils/mnistModel'
 
 const defaultPrediction: MnistPredictionState = {
@@ -29,6 +32,11 @@ const guideSteps = [
 ]
 
 export default function MnistPage() {
+  const storage = useMemo(() => createMemoryMnistStorage(), [])
+
+  const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
+  const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
+
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isModelReady, setIsModelReady] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
@@ -114,23 +122,20 @@ export default function MnistPage() {
     }
   }
 
-  return (
-    <section className="modal-9slice mnist-layout">
-      <div className="label-header">
-        <div className="lh-left" />
-        <div className="lh-mid">MNIST 숫자 학습소</div>
-        <div className="lh-right" />
-      </div>
+  const goToNextStage = () => {
+    const currentIndex = STAGE_ORDER.indexOf(currentStage)
+    if (currentIndex < STAGE_ORDER.length - 1) {
+      setCompletedStages((prev) => new Set([...prev, currentStage]))
+      const nextStage = STAGE_ORDER[currentIndex + 1]
+      setCurrentStage(nextStage)
+      storage.setCurrentStage(nextStage)
+      handleClear()
+    }
+  }
 
-      <div className="mnist-hero">
-        <div>
-          <h1 className="mnist-title">손글씨 숫자를 그리고 결과를 확인해보세요.</h1>
-        </div>
-        <p className="mnist-description">
-          직접 숫자를 그린 뒤 예측하기를 누르면, 가장 유력한 숫자와 후보 결과를 확인할 수 있습니다.
-        </p>
-      </div>
-
+  /** 테스트 화면 (① 멍청이 테스트, ⑤ 1차 재테스트) — board 레이아웃 */
+  function renderTestScreen() {
+    return (
       <div className="mnist-board">
         <MnistDrawPanel
           guideSteps={guideSteps}
@@ -155,6 +160,120 @@ export default function MnistPage() {
           <MnistNotePanel />
         </section>
       </div>
+    )
+  }
+
+  /** 인사이트 화면 (② 왜 멍청할까?, ⑥ 더 똑똑해지려면?) — 센터 패널 */
+  function renderInsightScreen() {
+    const isRound2 = currentStage === 'insight-round2'
+
+    return (
+      <div className="mnist-center-screen">
+        <div className="mnist-panel mnist-insight-panel">
+          <h2>{isRound2 ? '더 똑똑해지려면? 🤔' : '왜 멍청할까? 🤔'}</h2>
+          <p className="mnist-insight-body">
+            {isRound2
+              ? 'AI가 1차 학습 후에도 틀리는 숫자가 있나요? 같은 숫자를 다양한 스타일로 그려주면 AI가 더 잘 배울 수 있어요!'
+              : 'AI는 아직 여러분의 글씨를 본 적이 없어요. 학습 데이터가 적으면 AI가 틀리기 쉽습니다. 직접 데이터를 모아서 가르쳐 볼까요?'}
+          </p>
+          <button
+            type="button"
+            className="btn-confirm mnist-next-button"
+            onClick={goToNextStage}
+          >
+            다음 단계로 →
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  /** 수집 화면 (③ 데이터 수집, ⑦ 추가 수집) — placeholder */
+  function renderCollectScreen() {
+    return (
+      <div className="mnist-center-screen">
+        <div className="mnist-panel mnist-placeholder-panel">
+          <h2>📝 데이터를 모아주세요!</h2>
+          <p>0~9 숫자를 각각 10번씩 그려서 AI에게 가르쳐줄 데이터를 만들어요.</p>
+          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
+          <button
+            type="button"
+            className="btn-confirm mnist-next-button"
+            onClick={goToNextStage}
+          >
+            다음 단계로 →
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  /** 학습 화면 (④ 1차 재학습, ⑧ 2차 재학습) — placeholder */
+  function renderTrainScreen() {
+    return (
+      <div className="mnist-center-screen">
+        <div className="mnist-panel mnist-placeholder-panel">
+          <h2>🧠 AI가 공부 중...</h2>
+          <p>모아둔 데이터로 AI가 열심히 학습하고 있어요!</p>
+          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
+          <button
+            type="button"
+            className="btn-confirm mnist-next-button"
+            onClick={goToNextStage}
+          >
+            다음 단계로 →
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  /** 최종 비교 화면 (⑨) — placeholder */
+  function renderCompareScreen() {
+    return (
+      <div className="mnist-center-screen">
+        <div className="mnist-panel mnist-placeholder-panel">
+          <h2>📊 최종 결과 비교</h2>
+          <p>기본 모델 → 1차 학습 → 2차 학습, 얼마나 똑똑해졌을까요?</p>
+          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
+        </div>
+      </div>
+    )
+  }
+
+  function renderCurrentStage() {
+    switch (currentStage) {
+      case 'baseline-test':
+      case 'retest-round1':
+        return renderTestScreen()
+      case 'baseline-insight':
+      case 'insight-round2':
+        return renderInsightScreen()
+      case 'collect-round1':
+      case 'collect-round2':
+        return renderCollectScreen()
+      case 'train-round1':
+      case 'train-round2':
+        return renderTrainScreen()
+      case 'final-compare':
+        return renderCompareScreen()
+    }
+  }
+
+  return (
+    <section className="modal-9slice mnist-layout">
+      <div className="label-header">
+        <div className="lh-left" />
+        <div className="lh-mid">MNIST 숫자 학습소</div>
+        <div className="lh-right" />
+      </div>
+
+      <MnistStageIndicator
+        currentStage={currentStage}
+        completedStages={completedStages}
+      />
+
+      {renderCurrentStage()}
     </section>
   )
 }
