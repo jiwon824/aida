@@ -130,6 +130,48 @@
   font-size: 22px;
 }
 
+/* ── 테스트 로그 패널 ── */
+.mnist-log-panel {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mnist-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mnist-panel-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.mnist-badge {
+  background: #6b8e3a;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.mnist-note-card {
+  background: #f5e6c8;
+  border: 2px solid #d4b896;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.mnist-note-card p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #6b3e15;
+}
+
 .mnist-board {
   flex: 1;
   display: grid;

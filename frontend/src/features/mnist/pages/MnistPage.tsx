@@ -3,7 +3,6 @@ import './mnist.css'
 import { useEffect, useMemo, useState } from 'react'
 
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
-import MnistNotePanel from '@/features/mnist/components/MnistNotePanel'
 import MnistResultPanel, {
   type MnistPredictionState,
 } from '@/features/mnist/components/MnistResultPanel'
@@ -41,6 +40,7 @@ export default function MnistPage() {
   const [isModelReady, setIsModelReady] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
   const [prediction, setPrediction] = useState<MnistPredictionState>(defaultPrediction)
+  const [testCount, setTestCount] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -110,6 +110,20 @@ export default function MnistPage() {
         status: 'success',
         statusLabel: '예측 완료',
       })
+
+      // baseline 또는 retest 기록 저장
+      if (currentStage === 'baseline-test') {
+        storage.addBaselineRecord({
+          predicted: Number(first.digit),
+          confidence: first.score,
+        })
+      } else if (currentStage === 'retest-round1') {
+        storage.addEvalRecord(1, {
+          predicted: Number(first.digit),
+          confidence: first.score,
+        })
+      }
+      setTestCount((prev) => prev + 1)
     } catch {
       setPrediction({
         ...defaultPrediction,
@@ -135,31 +149,65 @@ export default function MnistPage() {
 
   /** 테스트 화면 (① 멍청이 테스트, ⑤ 1차 재테스트) — board 레이아웃 */
   function renderTestScreen() {
-    return (
-      <div className="mnist-board">
-        <MnistDrawPanel
-          guideSteps={guideSteps}
-          isModelReady={isModelReady}
-          isPredicting={isPredicting}
-          onClear={handleClear}
-          onDrawChange={setHasDrawing}
-          onPredict={handlePredict}
-        />
+    const isBaseline = currentStage === 'baseline-test'
+    const minTests = 3
+    const canProceed = testCount >= minTests
 
-        <section className="mnist-side-column">
-          <MnistResultPanel
-            prediction={
-              hasDrawing
-                ? prediction
-                : {
-                    ...prediction,
-                    description: '숫자를 그리면 예측 결과가 여기에 표시됩니다.',
-                  }
-            }
+    return (
+      <>
+        <div className="mnist-board">
+          <MnistDrawPanel
+            guideSteps={guideSteps}
+            isModelReady={isModelReady}
+            isPredicting={isPredicting}
+            onClear={handleClear}
+            onDrawChange={setHasDrawing}
+            onPredict={handlePredict}
           />
-          <MnistNotePanel />
-        </section>
-      </div>
+
+          <section className="mnist-side-column">
+            <MnistResultPanel
+              prediction={
+                hasDrawing
+                  ? prediction
+                  : {
+                      ...prediction,
+                      description: '숫자를 그리면 예측 결과가 여기에 표시됩니다.',
+                    }
+              }
+            />
+            <article className="mnist-panel mnist-log-panel">
+              <div className="mnist-panel-head">
+                <div>
+                  <h2>{isBaseline ? '멍청이 테스트' : '재테스트'}</h2>
+                </div>
+                <span className="mnist-badge">테스트 {testCount}회</span>
+              </div>
+
+              <div className="mnist-note-card">
+                <p>
+                  {isBaseline
+                    ? '숫자를 그려서 AI가 얼마나 멍청한지 확인해보세요! 최소 3번은 테스트해야 다음으로 넘어갈 수 있어요.'
+                    : '학습 후 AI가 얼마나 똑똑해졌는지 다시 테스트해보세요!'}
+                </p>
+              </div>
+
+              {canProceed && (
+                <button
+                  type="button"
+                  className="btn-confirm mnist-next-button"
+                  onClick={() => {
+                    setTestCount(0)
+                    goToNextStage()
+                  }}
+                >
+                  다음 단계로 →
+                </button>
+              )}
+            </article>
+          </section>
+        </div>
+      </>
     )
   }
 
