@@ -231,9 +231,19 @@ export default function MnistPage() {
         <div className="mnist-panel mnist-insight-panel">
           <h2>{isRound2 ? '더 똑똑해지려면? 🤔' : '왜 멍청할까? 🤔'}</h2>
           <p className="mnist-insight-body">
-            {isRound2
-              ? 'AI가 1차 학습 후에도 틀리는 숫자가 있나요? 같은 숫자를 다양한 스타일로 그려주면 AI가 더 잘 배울 수 있어요!'
-              : 'AI는 아직 여러분의 글씨를 본 적이 없어요. 학습 데이터가 적으면 AI가 틀리기 쉽습니다. 직접 데이터를 모아서 가르쳐 볼까요?'}
+            {isRound2 ? (
+              <>
+                혹시 AI가 아직도 헷갈려 하는 숫자가 있나요? 🤔<br />
+                같은 숫자라도 <strong>크게, 작게, 또는 삐뚤게</strong> 쓰면 AI는 다른 글자라고 착각할 수 있어요.<br />
+                이번에는 일부러 더 다양하고 특이한 모양표 숫자를 가르쳐볼까요?
+              </>
+            ) : (
+              <>
+                방금 AI가 내가 쓴 숫자를 엉뚱하게 맞혔나요? 🤣<br />
+                지금의 AI는 아기처럼 많은 글씨를 본 적이 없어서 그래요!<br />
+                여러분이 직접 선생님이 되어 진짜 숫자의 모습을 여러 장 가르쳐 주면 어떨까요?
+              </>
+            )}
           </p>
           <button
             type="button"

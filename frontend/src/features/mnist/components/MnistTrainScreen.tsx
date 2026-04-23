@@ -93,19 +93,8 @@ export default function MnistTrainScreen({
               />
             </div>
             <p className="mnist-train-status">
-              에폭 {currentEpoch} / {totalEpochs} 진행 중...
+              AI가 열심히 생각하고 있어요! ({progressPercent.toFixed(0)}%)
             </p>
-            {epochLogs.length > 0 && (
-              <div className="mnist-epoch-log">
-                {epochLogs.map((log) => (
-                  <div key={log.epoch} className="mnist-epoch-line">
-                    <span>에폭 {log.epoch}</span>
-                    <span>loss: {log.loss.toFixed(4)}</span>
-                    <span>정확도: {(log.accuracy * 100).toFixed(1)}%</span>
-                  </div>
-                ))}
-              </div>
-            )}
           </>
         )}
 
