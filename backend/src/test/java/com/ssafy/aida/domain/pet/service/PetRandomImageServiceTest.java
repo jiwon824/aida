@@ -95,6 +95,70 @@ class PetRandomImageServiceTest {
     }
 
     @Test
+    void getRandomImages_testSplit_appliesPolicyOrderAndRequestedCounts() {
+        PetDataset dataset = testDataset();
+        List<PetDatasetImage> blackCats = images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 3);
+        List<PetDatasetImage> whiteDogs = images(dataset, PetImageGroupTag.WHITE_DOG, 11L, 3);
+        List<PetDatasetImage> blackDogs = images(dataset, PetImageGroupTag.BLACK_DOG, 21L, 3);
+        List<PetDatasetImage> whiteCats = images(dataset, PetImageGroupTag.WHITE_CAT, 31L, 3);
+        List<PetDatasetImage> otherCats = images(dataset, PetImageGroupTag.OTHER_CAT, 41L, 4);
+        List<PetDatasetImage> otherDogs = images(dataset, PetImageGroupTag.OTHER_DOG, 51L, 4);
+        given(petDatasetRepository.findByCodeAndIsActiveTrue("test"))
+                .willReturn(Optional.of(dataset));
+        givenGroupCandidates(dataset, PetImageGroupTag.BLACK_CAT, blackCats);
+        givenGroupCandidates(dataset, PetImageGroupTag.WHITE_DOG, whiteDogs);
+        givenGroupCandidates(dataset, PetImageGroupTag.BLACK_DOG, blackDogs);
+        givenGroupCandidates(dataset, PetImageGroupTag.WHITE_CAT, whiteCats);
+        givenGroupCandidates(dataset, PetImageGroupTag.OTHER_CAT, otherCats);
+        givenGroupCandidates(dataset, PetImageGroupTag.OTHER_DOG, otherDogs);
+        given(imageUrlResolver.resolve(any(PetDatasetImage.class)))
+                .willAnswer(invocation -> {
+                    PetDatasetImage image = invocation.getArgument(0);
+                    return "https://signed.example.com/" + image.getId();
+                });
+
+        PetRandomImagesResponse response = petRandomImageService.getRandomImages("test");
+
+        assertThat(response.split()).isEqualTo("test");
+        assertThat(response.groups()).hasSize(6);
+        assertGroup(response.groups().get(0), "BLACK_CAT", "CAT", 3, blackCats);
+        assertGroup(response.groups().get(1), "WHITE_DOG", "DOG", 3, whiteDogs);
+        assertGroup(response.groups().get(2), "BLACK_DOG", "DOG", 3, blackDogs);
+        assertGroup(response.groups().get(3), "WHITE_CAT", "CAT", 3, whiteCats);
+        assertGroup(response.groups().get(4), "OTHER_CAT", "CAT", 4, otherCats);
+        assertGroup(response.groups().get(5), "OTHER_DOG", "DOG", 4, otherDogs);
+    }
+
+    @Test
+    void getRandomImages_trainStage2_appliesPolicyOrderAndRequestedCounts() {
+        PetDataset dataset = trainStage2Dataset();
+        List<PetDatasetImage> whiteCats = images(dataset, PetImageGroupTag.WHITE_CAT, 1L, 5);
+        List<PetDatasetImage> otherCats = images(dataset, PetImageGroupTag.OTHER_CAT, 11L, 5);
+        List<PetDatasetImage> blackDogs = images(dataset, PetImageGroupTag.BLACK_DOG, 21L, 5);
+        List<PetDatasetImage> otherDogs = images(dataset, PetImageGroupTag.OTHER_DOG, 31L, 5);
+        given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage2"))
+                .willReturn(Optional.of(dataset));
+        givenGroupCandidates(dataset, PetImageGroupTag.WHITE_CAT, whiteCats);
+        givenGroupCandidates(dataset, PetImageGroupTag.OTHER_CAT, otherCats);
+        givenGroupCandidates(dataset, PetImageGroupTag.BLACK_DOG, blackDogs);
+        givenGroupCandidates(dataset, PetImageGroupTag.OTHER_DOG, otherDogs);
+        given(imageUrlResolver.resolve(any(PetDatasetImage.class)))
+                .willAnswer(invocation -> {
+                    PetDatasetImage image = invocation.getArgument(0);
+                    return "https://signed.example.com/" + image.getId();
+                });
+
+        PetRandomImagesResponse response = petRandomImageService.getRandomImages("train_stage2");
+
+        assertThat(response.split()).isEqualTo("train_stage2");
+        assertThat(response.groups()).hasSize(4);
+        assertGroup(response.groups().get(0), "WHITE_CAT", "CAT", 5, whiteCats);
+        assertGroup(response.groups().get(1), "OTHER_CAT", "CAT", 5, otherCats);
+        assertGroup(response.groups().get(2), "BLACK_DOG", "DOG", 5, blackDogs);
+        assertGroup(response.groups().get(3), "OTHER_DOG", "DOG", 5, otherDogs);
+    }
+
+    @Test
     void getRandomImagesThrowsExceptionForUnsupportedSplit() {
         assertThatThrownBy(() -> petRandomImageService.getRandomImages("round1"))
                 .isInstanceOf(InvalidPetSplitException.class);
@@ -197,6 +261,15 @@ class PetRandomImageServiceTest {
                 .willReturn(images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 10));
     }
 
+    private void givenGroupCandidates(
+            PetDataset dataset,
+            PetImageGroupTag groupTag,
+            List<PetDatasetImage> candidates
+    ) {
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, groupTag))
+                .willReturn(candidates);
+    }
+
     private void assertGroup(
             PetImageGroupResponse group,
             String expectedGroupTag,
@@ -216,12 +289,48 @@ class PetRandomImageServiceTest {
     }
 
     private PetDataset trainStage1Dataset() {
-        return new PetDataset(
+        return dataset(
                 "train_stage1",
                 "Stage 1 train",
                 "Biased train split",
                 PetTrainingRound.ROUND1,
-                PetSplitType.TRAIN,
+                PetSplitType.TRAIN
+        );
+    }
+
+    private PetDataset testDataset() {
+        return dataset(
+                "test",
+                "Common test",
+                "Common evaluation split",
+                PetTrainingRound.COMMON,
+                PetSplitType.TEST
+        );
+    }
+
+    private PetDataset trainStage2Dataset() {
+        return dataset(
+                "train_stage2",
+                "Stage 2 train",
+                "Additional train split",
+                PetTrainingRound.ROUND2,
+                PetSplitType.TRAIN
+        );
+    }
+
+    private PetDataset dataset(
+            String code,
+            String name,
+            String description,
+            PetTrainingRound trainingRound,
+            PetSplitType splitType
+    ) {
+        return new PetDataset(
+                code,
+                name,
+                description,
+                trainingRound,
+                splitType,
                 true
         );
     }
@@ -243,7 +352,7 @@ class PetRandomImageServiceTest {
                 labelOf(groupTag),
                 groupTag,
                 "aida-pet-bucket",
-                "pet/train_stage1/" + groupTag.name().toLowerCase() + "/" + id + ".jpg",
+                "pet/" + dataset.getCode() + "/" + groupTag.name().toLowerCase() + "/" + id + ".jpg",
                 null,
                 id + ".jpg",
                 "image/jpeg",
