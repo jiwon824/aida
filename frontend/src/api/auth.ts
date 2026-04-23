@@ -9,8 +9,22 @@ export type MeResponse = {
   user: AuthUser | null
 }
 
+type SignupRequest = {
+  loginId: string
+  nickname: string
+  password: string
+  passwordConfirm: string
+}
+
 export { ApiError } from '@/api/client'
 import { request } from '@/api/client'
+
+export function signup(requestBody: SignupRequest): Promise<AuthUser> {
+  return request<AuthUser>('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify(requestBody),
+  })
+}
 
 export function login(loginId: string, password: string): Promise<AuthUser> {
   return request<AuthUser>('/auth/login', {
