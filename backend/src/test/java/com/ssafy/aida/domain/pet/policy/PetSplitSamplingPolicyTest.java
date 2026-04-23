@@ -3,6 +3,7 @@ package com.ssafy.aida.domain.pet.policy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ssafy.aida.domain.pet.exception.InvalidPetSplitException;
 import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
 import com.ssafy.aida.domain.pet.model.PetLabel;
 import com.ssafy.aida.domain.pet.model.PetSplit;
@@ -24,8 +25,8 @@ class PetSplitSamplingPolicyTest {
     @Test
     void petSplitFromThrowsExceptionForUnsupportedValue() {
         assertThatThrownBy(() -> PetSplit.from("round1"))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("지원하지 않는 Pet split 값입니다: round1");
+                .isInstanceOf(InvalidPetSplitException.class)
+                .hasMessageContaining("round1");
     }
 
     @Test

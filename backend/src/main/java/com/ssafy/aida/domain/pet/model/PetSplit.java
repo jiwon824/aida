@@ -1,5 +1,6 @@
 package com.ssafy.aida.domain.pet.model;
 
+import com.ssafy.aida.domain.pet.exception.InvalidPetSplitException;
 import java.util.Arrays;
 
 public enum PetSplit {
@@ -17,7 +18,7 @@ public enum PetSplit {
         return Arrays.stream(values())
                 .filter(split -> split.code.equals(value))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("지원하지 않는 Pet split 값입니다: " + value));
+                .orElseThrow(() -> new InvalidPetSplitException(value));
     }
 
     public String getCode() {

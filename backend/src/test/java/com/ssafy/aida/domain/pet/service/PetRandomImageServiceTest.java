@@ -12,6 +12,7 @@ import com.ssafy.aida.domain.pet.dto.PetImageResponse;
 import com.ssafy.aida.domain.pet.dto.PetRandomImagesResponse;
 import com.ssafy.aida.domain.pet.entity.PetDataset;
 import com.ssafy.aida.domain.pet.entity.PetDatasetImage;
+import com.ssafy.aida.domain.pet.exception.InvalidPetSplitException;
 import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
 import com.ssafy.aida.domain.pet.model.PetLabel;
 import com.ssafy.aida.domain.pet.model.PetSplitType;
@@ -96,7 +97,7 @@ class PetRandomImageServiceTest {
     @Test
     void getRandomImagesThrowsExceptionForUnsupportedSplit() {
         assertThatThrownBy(() -> petRandomImageService.getRandomImages("round1"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(InvalidPetSplitException.class);
 
         verifyNoInteractions(petDatasetRepository, petDatasetImageRepository, imageUrlResolver);
     }
