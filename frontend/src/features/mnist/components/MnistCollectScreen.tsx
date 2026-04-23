@@ -30,7 +30,7 @@ export default function MnistCollectScreen({
 }: MnistCollectScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
-  const [selectedDigit, setSelectedDigit] = useState<number | null>(null)
+  const [selectedDigit, setSelectedDigit] = useState<number>(0)
   const [hasDrawing, setHasDrawing] = useState(false)
 
   /** digit별 수집 현황 */
@@ -105,7 +105,7 @@ export default function MnistCollectScreen({
   }
 
   const handleSave = () => {
-    if (selectedDigit === null || !hasDrawing || !canvasRef.current) return
+    if (!hasDrawing || !canvasRef.current) return
 
     const context = canvasRef.current.getContext('2d')
     if (!context) return
@@ -132,6 +132,16 @@ export default function MnistCollectScreen({
       label: selectedDigit,
       collectedAt: Date.now(),
     })
+
+    // 현재 digit이 10장 찼으면 다음 미완성 digit으로 자동 이동
+    const currentCount = digitCounts[selectedDigit] ?? 0
+    if (currentCount + 1 >= TARGET_PER_DIGIT) {
+      const nextDigit = Array.from({ length: 10 }, (_, i) => (selectedDigit + 1 + i) % 10)
+        .find((d) => (digitCounts[d] ?? 0) < TARGET_PER_DIGIT)
+      if (nextDigit !== undefined) {
+        setSelectedDigit(nextDigit)
+      }
+    }
 
     handleClear()
   }
@@ -186,7 +196,7 @@ export default function MnistCollectScreen({
             type="button"
             className="btn-confirm mnist-action-button"
             onClick={handleSave}
-            disabled={selectedDigit === null || !hasDrawing}
+            disabled={!hasDrawing}
           >
             저장하기
           </button>
