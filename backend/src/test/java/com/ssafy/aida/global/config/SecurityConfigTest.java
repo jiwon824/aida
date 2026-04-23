@@ -98,7 +98,7 @@ class SecurityConfigTest {
         Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
 
-        mockMvc.perform(get("/api/users/me")
+        mockMvc.perform(get("/api/test/protected")
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
@@ -146,7 +146,7 @@ class SecurityConfigTest {
     @RestController
     static class TestProtectedController {
 
-        @GetMapping("/api/users/me")
+        @GetMapping("/api/test/protected")
         GlobalApiResponse<String> userMe() {
             return GlobalApiResponse.of(200, "ok", "user");
         }
