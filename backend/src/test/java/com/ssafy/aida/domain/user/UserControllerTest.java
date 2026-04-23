@@ -3,12 +3,16 @@ package com.ssafy.aida.domain.user;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.user.controller.UserController;
 import com.ssafy.aida.domain.user.dto.MyProfileResponse;
 import com.ssafy.aida.domain.user.dto.SelectedCharacterResponse;
+import com.ssafy.aida.domain.user.dto.UpdateMyProfileRequest;
+import com.ssafy.aida.domain.user.dto.UpdateMyProfileResponse;
 import com.ssafy.aida.domain.user.service.UserService;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
 import com.ssafy.aida.global.security.AuthenticatedUserPrincipal;
@@ -20,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,6 +37,8 @@ class UserControllerTest {
 
     @Mock
     private UserService userService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     private MockMvc mockMvc;
 
@@ -75,6 +82,28 @@ class UserControllerTest {
         verify(userService).getMyProfile(1L);
     }
 
+    @Test
+    void updateMyProfileReturnsWrappedUpdatedProfileResponse() throws Exception {
+        setAuthenticatedUser(1L);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest("updated-nickname", null);
+        UpdateMyProfileResponse response = UpdateMyProfileResponse.from(
+                user(1L, "updated-nickname")
+        );
+        given(userService.updateMyProfile(1L, request)).willReturn(response);
+
+        mockMvc.perform(patch("/api/users/me")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("프로필 수정이 완료되었습니다."))
+                .andExpect(jsonPath("$.data.userId").value(1))
+                .andExpect(jsonPath("$.data.nickname").value("updated-nickname"))
+                .andExpect(jsonPath("$.data.selectedCharacter").doesNotExist());
+
+        verify(userService).updateMyProfile(1L, request);
+    }
+
     private void setAuthenticatedUser(Long userId) {
         AuthenticatedUserPrincipal principal = new AuthenticatedUserPrincipal(userId);
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
@@ -83,5 +112,12 @@ class UserControllerTest {
                 List.of(new SimpleGrantedAuthority("ROLE_USER"))
         );
         SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    private com.ssafy.aida.domain.user.entity.User user(Long id, String nickname) {
+        com.ssafy.aida.domain.user.entity.User user =
+                new com.ssafy.aida.domain.user.entity.User("ssafy01", nickname, "encoded-password");
+        org.springframework.test.util.ReflectionTestUtils.setField(user, "id", id);
+        return user;
     }
 }
