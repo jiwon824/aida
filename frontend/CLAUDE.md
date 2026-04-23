@@ -107,5 +107,8 @@ fe-chore/작업명   # 설정, 빌드 관련
 ## 백엔드 API
 
 - Base URL: `/api`
-- 인증: 세션 또는 Bearer 토큰
+- 인증: 세션 기반 인증 + CSRF 보호
+- 앱 시작 또는 인증 화면 진입 시 `GET /api/auth/csrf`로 토큰을 확보한다.
+- 상태 변경 요청(`POST`, `PATCH`, `PUT`, `DELETE`)은 공통 API 레이어에서 CSRF 헤더를 붙인다.
+- 모든 API 요청은 `credentials: 'include'`를 사용한다.
 - MNIST, Auth만 서버 API 사용. Pet 학습은 전부 브라우저 로컬 처리.
