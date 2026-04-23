@@ -172,6 +172,65 @@
   color: #6b3e15;
 }
 
+/* ── 수집 화면 ── */
+.mnist-collect-side {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mnist-numpad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.mnist-numpad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 3px solid #a67c52;
+  border-radius: 12px;
+  background: #f5e6c8;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mnist-numpad-btn:hover:not(:disabled) {
+  background: #e8d4a8;
+  transform: translateY(-1px);
+}
+
+.mnist-numpad-btn.selected {
+  background: #6b8e3a;
+  border-color: #4a6b1f;
+  color: #fff;
+}
+
+.mnist-numpad-btn.selected .mnist-numpad-count {
+  color: #d4e8b4;
+}
+
+.mnist-numpad-btn.full {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #d4c8a8;
+}
+
+.mnist-numpad-digit {
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.mnist-numpad-count {
+  font-size: 12px;
+  color: #a67c52;
+}
+
 .mnist-board {
   flex: 1;
   display: grid;

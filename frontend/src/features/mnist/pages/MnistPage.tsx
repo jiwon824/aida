@@ -2,13 +2,14 @@ import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
 
+import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
 import MnistResultPanel, {
   type MnistPredictionState,
 } from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
 import { createMemoryMnistStorage } from '@/features/mnist/storage/memoryMnistStorage'
-import { STAGE_ORDER, type MnistStageId } from '@/features/mnist/types'
+import { STAGE_ORDER, type MnistSample, type MnistStageId } from '@/features/mnist/types'
 import { loadMnistModel, predictMnist } from '@/features/mnist/utils/mnistModel'
 
 const defaultPrediction: MnistPredictionState = {
@@ -236,23 +237,27 @@ export default function MnistPage() {
     )
   }
 
-  /** 수집 화면 (③ 데이터 수집, ⑦ 추가 수집) — placeholder */
+  /** 수집 화면 (③ 데이터 수집, ⑦ 추가 수집) — split 레이아웃 */
   function renderCollectScreen() {
+    const round: 1 | 2 = currentStage === 'collect-round2' ? 2 : 1
+    const roundData = storage.getRoundData(round)
+
+    const handleCollect = (sample: MnistSample) => {
+      storage.addSample(round, sample)
+      // 리렌더를 위해 커마 콴운터 갱신 (간단한 트릭)
+      setTestCount((prev) => prev + 1)
+    }
+
     return (
-      <div className="mnist-center-screen">
-        <div className="mnist-panel mnist-placeholder-panel">
-          <h2>📝 데이터를 모아주세요!</h2>
-          <p>0~9 숫자를 각각 10번씩 그려서 AI에게 가르쳐줄 데이터를 만들어요.</p>
-          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
-          <button
-            type="button"
-            className="btn-confirm mnist-next-button"
-            onClick={goToNextStage}
-          >
-            다음 단계로 →
-          </button>
-        </div>
-      </div>
+      <MnistCollectScreen
+        collected={roundData.samples}
+        isRound2={round === 2}
+        onCollect={handleCollect}
+        onComplete={() => {
+          setTestCount(0)
+          goToNextStage()
+        }}
+      />
     )
   }
 
