@@ -60,7 +60,10 @@ export default function MnistTrainScreen({
   return (
     <div className="mnist-center-screen">
       <div className="mnist-panel mnist-train-panel">
-        <h2>{isRound2 ? '🧠 2차 재학습' : '🧠 1차 재학습'}</h2>
+        <h2>
+          {isRound2 ? '🧠 2차 재학습' : '🧠 1차 재학습'}
+        </h2>
+        <h3 className="mnist-train-subtitle">AI가 데이터를 열심히 짚어보는 중입니다... 🧐</h3>
 
         {trainState === 'ready' && (
           <>

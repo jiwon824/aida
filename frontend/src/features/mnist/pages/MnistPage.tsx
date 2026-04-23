@@ -127,6 +127,11 @@ export default function MnistPage() {
           predicted: Number(first.digit),
           confidence: first.score,
         })
+      } else if (currentStage === 'retest-round2') {
+        storage.addEvalRecord(2, {
+          predicted: Number(first.digit),
+          confidence: first.score,
+        })
       }
       setTestCount((prev) => prev + 1)
     } catch {
@@ -152,9 +157,10 @@ export default function MnistPage() {
     }
   }
 
-  /** 테스트 화면 (① 멍청이 테스트, ⑤ 1차 재테스트) — board 레이아웃 */
+  /** 테스트 화면 (① 멍청이 테스트, ⑤ 1차 재테스트, ⑨ 2차 재테스트) — board 레이아웃 */
   function renderTestScreen() {
     const isBaseline = currentStage === 'baseline-test'
+    const isRound2 = currentStage === 'retest-round2'
     const minTests = 3
     const canProceed = testCount >= minTests
 
@@ -184,7 +190,7 @@ export default function MnistPage() {
             <article className="mnist-panel mnist-log-panel">
               <div className="mnist-panel-head">
                 <div>
-                  <h2>{isBaseline ? '멍청이 테스트' : '재테스트'}</h2>
+                  <h2>{isBaseline ? '멍청이 테스트' : (isRound2 ? '2차 재테스트' : '1차 재테스트')}</h2>
                 </div>
                 <span className="mnist-badge">테스트 {testCount}회</span>
               </div>
@@ -309,6 +315,7 @@ export default function MnistPage() {
     switch (currentStage) {
       case 'baseline-test':
       case 'retest-round1':
+      case 'retest-round2':
         return renderTestScreen()
       case 'baseline-insight':
       case 'insight-round2':

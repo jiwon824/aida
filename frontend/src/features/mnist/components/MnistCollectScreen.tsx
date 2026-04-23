@@ -196,7 +196,7 @@ export default function MnistCollectScreen({
             type="button"
             className="btn-confirm mnist-action-button"
             onClick={handleSave}
-            disabled={!hasDrawing}
+            disabled={!hasDrawing || (digitCounts[selectedDigit] ?? 0) >= TARGET_PER_DIGIT}
           >
             저장하기
           </button>

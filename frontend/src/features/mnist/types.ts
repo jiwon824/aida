@@ -15,6 +15,7 @@ export type MnistStageId =
   | 'insight-round2'
   | 'collect-round2'
   | 'train-round2'
+  | 'retest-round2'
   | 'final-compare'
 
 /** 단계 순서 배열 (인덱스로 이동할 때 사용) */
@@ -27,6 +28,7 @@ export const STAGE_ORDER: readonly MnistStageId[] = [
   'insight-round2',
   'collect-round2',
   'train-round2',
+  'retest-round2',
   'final-compare',
 ] as const
 
@@ -79,10 +81,15 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
     label: '2차 재학습',
     shortLabel: '학습',
   },
+  'retest-round2': {
+    id: 'retest-round2',
+    label: '2차 재테스트',
+    shortLabel: '재테스트',
+  },
   'final-compare': {
     id: 'final-compare',
     label: '최종 결과 비교',
-    shortLabel: '비교',
+    shortLabel: '결과비교',
   },
 }
 

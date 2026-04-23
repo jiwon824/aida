@@ -70,6 +70,9 @@ export async function trainDenseHead(
           finalLoss = loss
           finalAccuracy = accuracy
           onProgress?.(epoch + 1, loss, accuracy)
+          
+          // 학습이 너무 빨리 끝나 시각적 체감이 되지 않는 문제 해결을 위한 임의 지연
+          await new Promise((resolve) => setTimeout(resolve, 300))
         },
       },
     })
