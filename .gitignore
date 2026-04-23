@@ -52,6 +52,7 @@ inho/
 # Antigravity AI Env
 .gemini/
 start-frontend.bat
+.omx/
 
 # pet dataset (keep folder structure/docs only)
 ai/pet/data/**

@@ -52,14 +52,35 @@ function preprocessImage(imgEl) {
   });
 }
 
-const EMBEDDING_DIM = 1280;
 const REDUCED_DIM = 512; // Use lower-dimensional MobileNet embedding
-const SELECTED_INDICES = Array.from({ length: REDUCED_DIM }, (_, i) =>
-  Math.floor((i * EMBEDDING_DIM) / REDUCED_DIM),
-);
 
-function extractFeatureVector(imgEl, flipH = false, rotateDeg = 0) {
+function buildSelectedIndices(embeddingDim) {
+  if (!Number.isInteger(embeddingDim) || embeddingDim <= 0) {
+    throw new Error(`Invalid embedding dimension: ${embeddingDim}`);
+  }
+  return Array.from({ length: REDUCED_DIM }, (_, i) =>
+    Math.min(embeddingDim - 1, Math.floor((i * embeddingDim) / REDUCED_DIM)),
+  );
+}
+
+const DEFAULT_FEATURE_PROFILE = Object.freeze({
+  embeddingWeight: 1,
+  colorWeight: 1,
+});
+
+function normalizeFeatureProfile(featureProfile = {}) {
+  return {
+    ...DEFAULT_FEATURE_PROFILE,
+    ...featureProfile,
+  };
+}
+
+function extractFeatureVector(
+  imgEl,
+  { flipH = false, rotateDeg = 0, featureProfile } = {},
+) {
   ensureReady();
+  const profile = normalizeFeatureProfile(featureProfile);
   return tf.tidy(() => {
     let input = preprocessImage(imgEl);
     if (flipH) {
@@ -70,10 +91,13 @@ function extractFeatureVector(imgEl, flipH = false, rotateDeg = 0) {
       input = tf.image.rotateWithOffset(input, radians, 0, 0);
     }
     const embedding = mobileNet.infer(input, true).flatten();
-    const reduced = tf.gather(embedding, SELECTED_INDICES);
-    const meanRGB = input.mean([0, 1]);
+    const selectedIndices = buildSelectedIndices(embedding.shape[0]);
+    const reduced = tf.gather(embedding, selectedIndices);
+    const meanRGB = input.mean([0, 1, 2]);
     const colorBias = tf.tile(meanRGB, [5]); // amplify color signal
-    const feature = tf.concat([reduced, colorBias], 0);
+    const weightedReduced = reduced.mul(profile.embeddingWeight);
+    const weightedColorBias = colorBias.mul(profile.colorWeight);
+    const feature = tf.concat([weightedReduced, weightedColorBias], 0);
     return Array.from(feature.dataSync());
   });
 }
@@ -117,7 +141,7 @@ export async function initModel() {
 export async function addLabeledSample(
   input,
   label,
-  { weight = 1, augment = false } = {},
+  { weight = 1, augment = false, featureProfile } = {},
 ) {
   ensureReady();
   if (label !== 0 && label !== 1) {
@@ -125,28 +149,29 @@ export async function addLabeledSample(
   }
 
   const img = await loadImageFromInput(input);
-  const vector = extractFeatureVector(img);
+  const vector = extractFeatureVector(img, { featureProfile });
   console.log("Training RGB Feature:", vector, "Label:", label); // Debug: training features
 
-  for (let i = 0; i < weight; i++) {
-    featureVectors.push(vector);
-    labels.push(label);
-  }
+  const pushLabeledVector = (candidate) => {
+    for (let i = 0; i < weight; i++) {
+      featureVectors.push(candidate);
+      labels.push(label);
+    }
+  };
+
+  pushLabeledVector(vector);
 
   if (augment) {
-    const flipped = extractFeatureVector(img, true);
+    const flipped = extractFeatureVector(img, { flipH: true, featureProfile });
     console.log("Training Flipped RGB Feature:", flipped, "Label:", label); // Debug: flipped features
-    for (let i = 0; i < weight; i++) {
-      featureVectors.push(flipped);
-      labels.push(label);
-    }
+    pushLabeledVector(flipped);
 
-    const rotated = extractFeatureVector(img, false, 90);
+    const rotated = extractFeatureVector(img, {
+      rotateDeg: 90,
+      featureProfile,
+    });
     console.log("Training Rotated RGB Feature:", rotated, "Label:", label); // Debug: rotated features
-    for (let i = 0; i < weight; i++) {
-      featureVectors.push(rotated);
-      labels.push(label);
-    }
+    pushLabeledVector(rotated);
   }
 
   return { ok: true, ...getStats() };
@@ -164,6 +189,7 @@ export async function trainClassifier(options) {
   const dropout = options?.dropout ?? 0.3;
   const learningRate = options?.learningRate ?? 0.0005;
   const earlyStopAcc = options?.earlyStopAcc ?? null;
+  const validationSplit = options?.validationSplit ?? 0;
 
   const inputDim = featureVectors[0].length;
   if (classifier) classifier.dispose();
@@ -179,7 +205,7 @@ export async function trainClassifier(options) {
     epochs,
     batchSize: Math.min(16, featureVectors.length),
     shuffle: true,
-    validationSplit: featureVectors.length >= 10 ? 0.2 : 0,
+    validationSplit,
     callbacks: {
       onEpochEnd: async (epoch, logs) => {
         const acc = logs.acc ?? logs.accuracy ?? 0;
@@ -203,14 +229,14 @@ export async function trainClassifier(options) {
   return { ok: true, epochs, finalAcc };
 }
 
-export async function predict(input) {
+export async function predict(input, { featureProfile } = {}) {
   ensureReady();
   if (!classifier) {
     throw new Error("Classifier is not trained yet.");
   }
 
   const img = await loadImageFromInput(input);
-  const feature = extractFeatureVector(img);
+  const feature = extractFeatureVector(img, { featureProfile });
 
   console.log("RGB Feature:", feature); // Debug: RGB values
 
