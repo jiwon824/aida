@@ -4,7 +4,9 @@ import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
 import com.ssafy.aida.domain.pet.model.PetLabel;
 import com.ssafy.aida.domain.pet.model.PetSplit;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
+@Component
 public class PetSplitSamplingPolicy {
 
     public List<GroupPolicy> getPolicies(PetSplit split) {
