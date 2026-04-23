@@ -8,8 +8,9 @@ import MnistResultPanel, {
   type MnistPredictionState,
 } from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
+import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { createMemoryMnistStorage } from '@/features/mnist/storage/memoryMnistStorage'
-import { STAGE_ORDER, type MnistSample, type MnistStageId } from '@/features/mnist/types'
+import { STAGE_ORDER, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
 import { loadMnistModel, predictMnist } from '@/features/mnist/utils/mnistModel'
 
 const defaultPrediction: MnistPredictionState = {
@@ -261,23 +262,22 @@ export default function MnistPage() {
     )
   }
 
-  /** 학습 화면 (④ 1차 재학습, ⑧ 2차 재학습) — placeholder */
+  /** 학습 화면 (④ 1차 재학습, ⑧ 2차 재학습) */
   function renderTrainScreen() {
+    const round: 1 | 2 = currentStage === 'train-round2' ? 2 : 1
+    const roundData = storage.getRoundData(round)
+
+    const handleTrainComplete = (summary: MnistTrainSummary) => {
+      storage.setTrainSummary(round, summary)
+      goToNextStage()
+    }
+
     return (
-      <div className="mnist-center-screen">
-        <div className="mnist-panel mnist-placeholder-panel">
-          <h2>🧠 AI가 공부 중...</h2>
-          <p>모아둔 데이터로 AI가 열심히 학습하고 있어요!</p>
-          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
-          <button
-            type="button"
-            className="btn-confirm mnist-next-button"
-            onClick={goToNextStage}
-          >
-            다음 단계로 →
-          </button>
-        </div>
-      </div>
+      <MnistTrainScreen
+        samples={roundData.samples}
+        isRound2={round === 2}
+        onComplete={handleTrainComplete}
+      />
     )
   }
 
