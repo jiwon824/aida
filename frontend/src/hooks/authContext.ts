@@ -6,6 +6,7 @@ export type AuthContextValue = {
   loading: boolean
   login: (loginId: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  refreshSession: () => Promise<boolean>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

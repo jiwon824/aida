@@ -1,5 +1,6 @@
 package com.ssafy.aida.global.exception;
 
+import com.ssafy.aida.domain.pet.exception.InvalidPetSplitException;
 import com.ssafy.aida.global.response.GlobalApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<GlobalApiResponse<Void>> handleMethodArgumentNotValid() {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        return ResponseEntity
+                .status(status)
+                .body(GlobalApiResponse.of(status.value(), BAD_REQUEST_MESSAGE, null));
+    }
+
+    @ExceptionHandler(InvalidPetSplitException.class)
+    public ResponseEntity<GlobalApiResponse<Void>> handleInvalidPetSplitException() {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         return ResponseEntity
                 .status(status)

@@ -1,12 +1,24 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/api/auth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
+
+  const nextPath =
+    typeof location.state === 'object' &&
+    location.state !== null &&
+    'from' in location.state &&
+    typeof location.state.from === 'object' &&
+    location.state.from !== null &&
+    'pathname' in location.state.from &&
+    typeof location.state.from.pathname === 'string'
+      ? location.state.from.pathname
+      : '/home'
 
   const [loginId, setLoginId] = useState('')
   const [password, setPassword] = useState('')
@@ -20,7 +32,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(loginId, password)
-      navigate('/home')
+      navigate(nextPath, { replace: true })
     } catch (err) {
       const message =
         err instanceof ApiError

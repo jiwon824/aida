@@ -7,34 +7,386 @@
   color: #4a2a0a;
 }
 
-.mnist-hero {
+/* ── 단계 인디케이터 ── */
+.mnist-stage-indicator {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 0 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.mnist-eyebrow {
-  margin: 0 0 10px;
+.mnist-stage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mnist-stage-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
-  color: #a05a18;
-  letter-spacing: 1.5px;
+  font-weight: bold;
+  background: #c4a882;
+  color: #8b6332;
+  border: 3px solid #a67c52;
+  transition: all 0.3s;
 }
 
-.mnist-title {
+.mnist-stage-dot.now {
+  background: #6b8e3a;
+  color: #fff;
+  border-color: #4a6b1f;
+  transform: scale(1.15);
+  box-shadow: 0 0 8px rgba(107, 142, 58, 0.5);
+}
+
+.mnist-stage-dot.done {
+  background: #4a6b1f;
+  color: #fff;
+  border-color: #3a5416;
+}
+
+.mnist-stage-dot.locked {
+  opacity: 0.5;
+}
+
+.mnist-stage-label {
+  font-size: 13px;
+  color: #6b8e3a;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* ── 센터 스크린 (인사이트, 수집, 학습, 비교 공통) ── */
+.mnist-center-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.mnist-insight-panel {
+  max-width: 680px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mnist-insight-panel h2 {
   margin: 0;
-  font-size: clamp(28px, 3vw, 42px);
-  line-height: 1.25;
-  text-shadow: 3px 3px 0 #f1b95b;
+  font-size: 32px;
 }
 
-.mnist-description {
-  max-width: 420px;
+.mnist-insight-body {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #6b3e15;
+}
+
+.mnist-placeholder-panel {
+  max-width: 680px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.mnist-placeholder-panel h2 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.mnist-placeholder-panel p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #6b3e15;
+}
+
+.mnist-placeholder-note {
+  font-size: 15px !important;
+  color: #b98850 !important;
+  font-style: italic;
+}
+
+/* ── 학습 화면 ── */
+.mnist-train-panel {
+  max-width: 680px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mnist-train-panel h2 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.mnist-train-subtitle {
+  margin: 0;
+  font-size: 22px;
+  color: #c8822a;
+  animation: pulse-warn 1.5s infinite;
+}
+
+@keyframes pulse-warn {
+  0% { opacity: 0.8; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.02); text-shadow: 0 0 8px rgba(200, 130, 42, 0.4); }
+  100% { opacity: 0.8; transform: scale(0.98); }
+}
+
+.mnist-progress-bar-wrapper {
+  width: 100%;
+  height: 28px;
+  background: #d4c8a8;
+  border-radius: 14px;
+  border: 3px solid #a67c52;
+  overflow: hidden;
+}
+
+.mnist-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6b8e3a, #8db84e);
+  border-radius: 11px;
+  transition: width 0.4s ease;
+}
+
+.mnist-train-status {
+  margin: 0;
+  font-size: 20px;
+  color: #6b3e15;
+}
+
+.mnist-epoch-log {
+  width: 100%;
+  max-height: 180px;
+  overflow-y: auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mnist-epoch-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 14px;
+  color: #6b3e15;
+  background: #f5e6c8;
+  border-radius: 6px;
+}
+
+.mnist-train-complete p {
+  margin: 4px 0;
+  font-size: 20px;
+}
+
+/* ── 최종 비교 화면 ── */
+.mnist-compare-panel {
+  max-width: 760px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mnist-compare-panel h2 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.mnist-compare-boxes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  margin: 12px 0;
+}
+
+.mnist-compare-box {
+  flex: 1;
+  background: #fdfaf2;
+  border: 3px solid #d4b896;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mnist-compare-box.round2 {
+  border-color: #6b8e3a;
+  background: #f7faee;
+}
+
+.mnist-compare-box h3 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  color: #8b6332;
+}
+
+.mnist-compare-box.round2 h3 {
+  color: #4a6b1f;
+}
+
+.mnist-compare-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+}
+
+.mnist-stat-label {
+  color: #6b3e15;
+}
+
+.mnist-stat-value {
+  font-weight: bold;
+}
+
+.mnist-stat-value.highlight {
+  font-size: 22px;
+  color: #a05a18;
+}
+
+.mnist-compare-box.round2 .mnist-stat-value.highlight {
+  color: #4a6b1f;
+}
+
+.mnist-compare-arrow {
+  font-size: 32px;
+  opacity: 0.5;
+}
+
+.mnist-next-button {
+  margin-top: 8px;
+  min-width: 220px;
+  font-size: 22px;
+}
+
+/* ── 테스트 로그 패널 ── */
+.mnist-log-panel {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mnist-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mnist-panel-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.mnist-badge {
+  background: #6b8e3a;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.mnist-note-card {
+  background: #f5e6c8;
+  border: 2px solid #d4b896;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.mnist-note-card p {
   margin: 0;
   font-size: 17px;
   line-height: 1.6;
   color: #6b3e15;
+}
+
+/* ── 수집 화면 ── */
+.mnist-collect-side {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mnist-numpad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.mnist-numpad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 3px solid #a67c52;
+  border-radius: 12px;
+  background: #f5e6c8;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mnist-numpad-btn:hover:not(:disabled) {
+  background: #e8d4a8;
+  transform: translateY(-1px);
+}
+
+.mnist-numpad-btn.selected {
+  background: #6b8e3a;
+  border-color: #4a6b1f;
+  color: #fff;
+}
+
+.mnist-numpad-btn.selected .mnist-numpad-count {
+  color: #d4e8b4;
+}
+
+.mnist-numpad-btn.full {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #d4c8a8;
+}
+
+.mnist-numpad-digit {
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.mnist-numpad-count {
+  font-size: 12px;
+  color: #a67c52;
 }
 
 .mnist-board {
