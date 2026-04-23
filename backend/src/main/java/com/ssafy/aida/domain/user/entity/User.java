@@ -78,6 +78,11 @@ public class User {
         return lastLoginAt;
     }
 
+    public void updateProfile(String nickname, Long selectedCharacterId) {
+        this.nickname = nickname;
+        this.selectedCharacterId = selectedCharacterId;
+    }
+
     public void updateLastLoginAt(LocalDateTime lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
     }
