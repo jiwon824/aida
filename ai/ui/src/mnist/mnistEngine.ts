@@ -220,6 +220,29 @@ export async function trainDenseHead(
   clearSamples();
 }
 
+// 공통 테스트셋(1,000장)으로 현재 모델 정확도 평가
+export async function evaluateAccuracy(): Promise<number> {
+  if (!model) throw new Error("모델이 로드되지 않았습니다");
+
+  const res = await fetch("/models/mnist-model/test_data.json");
+  const { xs, ys } = await res.json() as { xs: number[][]; ys: number[] };
+
+  // uint8(0~255) → float32(0~1), (1000, 784) → (1000, 28, 28, 1)
+  const xsTensor = tf.tensor2d(xs).div(255).reshape([1000, 28, 28, 1]) as tf.Tensor4D;
+  const output = model.predict(xsTensor) as tf.Tensor;
+  const predictions = output.argMax(-1);
+  const labels = tf.tensor1d(ys, "int32");
+
+  const correct = (await predictions.equal(labels).sum().data())[0];
+
+  xsTensor.dispose();
+  output.dispose();
+  predictions.dispose();
+  labels.dispose();
+
+  return correct / ys.length;
+}
+
 // Dense 레이어 가중치만 추출 → Spring 서버 DB 저장용
 export function getDenseWeights(): Record<string, number[]> {
   if (!model) throw new Error("모델이 로드되지 않았습니다");

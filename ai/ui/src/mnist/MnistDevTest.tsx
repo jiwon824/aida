@@ -22,6 +22,7 @@ import {
   removeSamples,
   clearSamples,
   trainDenseHead,
+  evaluateAccuracy,
   clearWeightsFromLocal,
 } from './mnistEngine'
 
@@ -38,7 +39,9 @@ export default function MnistDevTest() {
   const [samplePerLabel, setSamplePerLabel] = useState<number[]>(Array(10).fill(0))
   const [isDrawing, setIsDrawing] = useState(false)
   const [isTraining, setIsTraining] = useState(false)
+  const [isEvaluating, setIsEvaluating] = useState(false)
   const [trainLog, setTrainLog] = useState<string[]>([])
+  const [accuracy, setAccuracy] = useState<number | null>(null)
 
   // 샘플 수정 모달
   const [showModal, setShowModal] = useState(false)
@@ -196,11 +199,27 @@ export default function MnistDevTest() {
       // trainDenseHead 내부에서 clearSamples() 호출됨 (중복 학습 방지)
       setSampleCount(0)
       setSamplePerLabel(Array(10).fill(0))
-      setStatus('재학습 완료! 다시 그려서 예측해보세요')
+      setStatus('재학습 완료! 정확도 측정 버튼을 눌러보세요')
     } catch (e) {
       setStatus(`재학습 실패: ${e}`)
     } finally {
       setIsTraining(false)
+    }
+  }
+
+  // ── 정확도 측정 ─────────────────────────────────────────────────────
+  async function handleEvaluate() {
+    if (!isLoaded) return
+    setIsEvaluating(true)
+    setStatus('공통 테스트셋 평가 중...')
+    try {
+      const acc = await evaluateAccuracy()
+      setAccuracy(acc)
+      setStatus(`정확도 측정 완료: ${(acc * 100).toFixed(1)}%`)
+    } catch (e) {
+      setStatus(`평가 실패: ${e}`)
+    } finally {
+      setIsEvaluating(false)
     }
   }
 
@@ -399,6 +418,22 @@ export default function MnistDevTest() {
           {isTraining ? '학습 중...' : `재학습 시작 (샘플 ${sampleCount}개)`}
         </button>
 
+        <button
+          onClick={handleEvaluate}
+          disabled={!isLoaded || isEvaluating || isTraining}
+          style={{
+            ...btnBase,
+            background: !isLoaded ? '#ccc' : '#607D8B',
+            color: 'white',
+            width: '100%',
+            padding: '14px',
+            fontSize: '16px',
+            marginTop: '10px',
+          }}
+        >
+          {isEvaluating ? '평가 중...' : '정확도 측정 (공통 테스트셋 1,000장)'}
+        </button>
+
         {trainLog.length > 0 && (
           <pre style={{
             background: '#1e1e1e',
@@ -413,6 +448,19 @@ export default function MnistDevTest() {
           }}>
             {trainLog.join('\n')}
           </pre>
+        )}
+
+        {accuracy !== null && !isTraining && (
+          <div style={{
+            marginTop: '12px', padding: '16px',
+            background: '#f3e5f5', borderRadius: '12px',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          }}>
+            <span style={{ fontSize: '14px', color: '#6a1b9a' }}>공통 테스트셋 정확도 (1,000장)</span>
+            <span style={{ fontSize: '28px', fontWeight: 'bold', color: '#9C27B0' }}>
+              {(accuracy * 100).toFixed(1)}%
+            </span>
+          </div>
         )}
       </div>
 
