@@ -6,8 +6,6 @@ import com.ssafy.aida.domain.pet.entity.PetDataset;
 import com.ssafy.aida.domain.pet.entity.PetDatasetImage;
 import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
 import com.ssafy.aida.domain.pet.model.PetLabel;
-import com.ssafy.aida.domain.pet.model.PetSplitType;
-import com.ssafy.aida.domain.pet.model.PetTrainingRound;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,8 +22,8 @@ class PetDatasetImageRepositoryTest {
 
     @Test
     void findByDatasetAndGroupTagAndIsActiveTrueReturnsOnlyMatchingActiveImages() {
-        PetDataset trainStage1 = saveDataset("train_stage1", PetTrainingRound.ROUND1, PetSplitType.TRAIN);
-        PetDataset trainStage2 = saveDataset("train_stage2", PetTrainingRound.ROUND2, PetSplitType.TRAIN);
+        PetDataset trainStage1 = findActiveDataset("train_stage1");
+        PetDataset trainStage2 = findActiveDataset("train_stage2");
 
         PetDatasetImage activeBlackCat = saveImage(
                 trainStage1,
@@ -67,7 +65,7 @@ class PetDatasetImageRepositoryTest {
 
     @Test
     void findByDatasetAndLabelAndIsActiveTrueReturnsOnlyMatchingActiveImages() {
-        PetDataset test = saveDataset("test", PetTrainingRound.COMMON, PetSplitType.TEST);
+        PetDataset test = findActiveDataset("test");
 
         PetDatasetImage whiteCat = saveImage(
                 test,
@@ -102,7 +100,7 @@ class PetDatasetImageRepositoryTest {
 
     @Test
     void s3FieldsAndNullableMetadataArePersisted() {
-        PetDataset test = saveDataset("test", PetTrainingRound.COMMON, PetSplitType.TEST);
+        PetDataset test = findActiveDataset("test");
         PetDatasetImage image = new PetDatasetImage(
                 test,
                 PetLabel.DOG,
@@ -128,15 +126,8 @@ class PetDatasetImageRepositoryTest {
         assertThat(found.getBackgroundTag()).isNull();
     }
 
-    private PetDataset saveDataset(String code, PetTrainingRound trainingRound, PetSplitType splitType) {
-        return petDatasetRepository.saveAndFlush(new PetDataset(
-                code,
-                code + " dataset",
-                code + " description",
-                trainingRound,
-                splitType,
-                true
-        ));
+    private PetDataset findActiveDataset(String code) {
+        return petDatasetRepository.findByCodeAndIsActiveTrue(code).orElseThrow();
     }
 
     private PetDatasetImage saveImage(

@@ -17,16 +17,6 @@ class PetDatasetRepositoryTest {
 
     @Test
     void findByCodeAndIsActiveTrueReturnsActiveDataset() {
-        PetDataset dataset = new PetDataset(
-                "train_stage1",
-                "Stage 1 train",
-                "Biased train split",
-                PetTrainingRound.ROUND1,
-                PetSplitType.TRAIN,
-                true
-        );
-        petDatasetRepository.saveAndFlush(dataset);
-
         assertThat(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .isPresent()
                 .get()
@@ -37,16 +27,16 @@ class PetDatasetRepositoryTest {
     @Test
     void findByCodeAndIsActiveTrueDoesNotReturnInactiveDataset() {
         PetDataset inactiveDataset = new PetDataset(
-                "test",
-                "Common test",
-                "Inactive common test split",
+                "inactive_test_dataset",
+                "Inactive test dataset",
+                "Inactive dataset for repository test",
                 PetTrainingRound.COMMON,
                 PetSplitType.TEST,
                 false
         );
         petDatasetRepository.saveAndFlush(inactiveDataset);
 
-        assertThat(petDatasetRepository.findByCodeAndIsActiveTrue("test"))
+        assertThat(petDatasetRepository.findByCodeAndIsActiveTrue("inactive_test_dataset"))
                 .isEmpty();
     }
 }
