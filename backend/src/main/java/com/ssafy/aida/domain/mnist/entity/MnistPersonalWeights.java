@@ -20,17 +20,11 @@ public class MnistPersonalWeights {
     @Column(name = "user_id", nullable = false, unique = true)
     private Long userId;
 
-    @Column(name = "base_model_version", nullable = false, length = 100)
-    private String baseModelVersion;
+    @Column(name = "weights_json", nullable = false, columnDefinition = "TEXT")
+    private String weightsJson;
 
-    @Column(name = "weights_data", nullable = false, columnDefinition = "TEXT")
-    private String weightsData;
-
-    @Column(name = "sample_count", nullable = false)
-    private Integer sampleCount;
-
-    @Column(name = "accuracy_after", precision = 5, scale = 2)
-    private BigDecimal accuracyAfter;
+    @Column(name = "best_accuracy", precision = 5, scale = 2)
+    private BigDecimal bestAccuracy;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -43,16 +37,12 @@ public class MnistPersonalWeights {
 
     public MnistPersonalWeights(
             Long userId,
-            String baseModelVersion,
-            String weightsData,
-            Integer sampleCount,
-            BigDecimal accuracyAfter
+            String weightsJson,
+            BigDecimal bestAccuracy
     ) {
         this.userId = userId;
-        this.baseModelVersion = baseModelVersion;
-        this.weightsData = weightsData;
-        this.sampleCount = sampleCount;
-        this.accuracyAfter = accuracyAfter;
+        this.weightsJson = weightsJson;
+        this.bestAccuracy = bestAccuracy;
     }
 
     public Long getId() {
@@ -63,20 +53,12 @@ public class MnistPersonalWeights {
         return userId;
     }
 
-    public String getBaseModelVersion() {
-        return baseModelVersion;
+    public String getWeightsJson() {
+        return weightsJson;
     }
 
-    public String getWeightsData() {
-        return weightsData;
-    }
-
-    public Integer getSampleCount() {
-        return sampleCount;
-    }
-
-    public BigDecimal getAccuracyAfter() {
-        return accuracyAfter;
+    public BigDecimal getBestAccuracy() {
+        return bestAccuracy;
     }
 
     public LocalDateTime getCreatedAt() {

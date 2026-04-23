@@ -24,9 +24,7 @@ class MnistPersonalWeightsRepositoryTest {
         User user = userRepository.saveAndFlush(new User("mnist-user-01", "mnist-nick-01", "encoded-password"));
         MnistPersonalWeights personalWeights = mnistPersonalWeightsRepository.saveAndFlush(new MnistPersonalWeights(
                 user.getId(),
-                "mnist-base-v1",
-                "BASE64_ENCODED_WEIGHTS_DATA",
-                120,
+                "{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}",
                 BigDecimal.valueOf(0.91)
         ));
 
@@ -36,17 +34,13 @@ class MnistPersonalWeightsRepositoryTest {
                 .extracting(
                         MnistPersonalWeights::getId,
                         MnistPersonalWeights::getUserId,
-                        MnistPersonalWeights::getBaseModelVersion,
-                        MnistPersonalWeights::getWeightsData,
-                        MnistPersonalWeights::getSampleCount,
-                        MnistPersonalWeights::getAccuracyAfter
+                        MnistPersonalWeights::getWeightsJson,
+                        MnistPersonalWeights::getBestAccuracy
                 )
                 .containsExactly(
                         personalWeights.getId(),
                         user.getId(),
-                        "mnist-base-v1",
-                        "BASE64_ENCODED_WEIGHTS_DATA",
-                        120,
+                        "{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}",
                         BigDecimal.valueOf(0.91)
                 );
     }
@@ -60,22 +54,18 @@ class MnistPersonalWeightsRepositoryTest {
     }
 
     @Test
-    void persistsNullableAccuracyAfter() {
+    void persistsNullableBestAccuracy() {
         User user = userRepository.saveAndFlush(new User("mnist-user-03", "mnist-nick-03", "encoded-password"));
         MnistPersonalWeights personalWeights = mnistPersonalWeightsRepository.saveAndFlush(new MnistPersonalWeights(
                 user.getId(),
-                "mnist-base-v2",
-                "BASE64_PAYLOAD_FOR_LAST_LAYER",
-                64,
+                "{\"dense_2\":{\"weights\":[0.5,0.6],\"biases\":[0.7]}}",
                 null
         ));
 
         MnistPersonalWeights found = mnistPersonalWeightsRepository.findById(personalWeights.getId()).orElseThrow();
 
         assertThat(found.getUserId()).isEqualTo(user.getId());
-        assertThat(found.getBaseModelVersion()).isEqualTo("mnist-base-v2");
-        assertThat(found.getWeightsData()).isEqualTo("BASE64_PAYLOAD_FOR_LAST_LAYER");
-        assertThat(found.getSampleCount()).isEqualTo(64);
-        assertThat(found.getAccuracyAfter()).isNull();
+        assertThat(found.getWeightsJson()).isEqualTo("{\"dense_2\":{\"weights\":[0.5,0.6],\"biases\":[0.7]}}");
+        assertThat(found.getBestAccuracy()).isNull();
     }
 }

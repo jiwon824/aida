@@ -21,103 +21,49 @@ class SaveMnistPersonalWeightsRequestTest {
     void deserializesAllRequestFieldsFromJson() throws Exception {
         String json = """
                 {
-                  "baseModelVersion": "mnist-base-v1",
-                  "weightsData": "BASE64_ENCODED_WEIGHTS_DATA",
-                  "sampleCount": 120,
-                  "accuracyAfter": 0.91
+                  "weightsJson": "{\\"dense_2\\":{\\"weights\\":[0.1,0.2],\\"biases\\":[0.3]}}",
+                  "bestAccuracy": 0.91
                 }
                 """;
 
         SaveMnistPersonalWeightsRequest request =
                 objectMapper.readValue(json, SaveMnistPersonalWeightsRequest.class);
 
-        assertThat(request.baseModelVersion()).isEqualTo("mnist-base-v1");
-        assertThat(request.weightsData()).isEqualTo("BASE64_ENCODED_WEIGHTS_DATA");
-        assertThat(request.sampleCount()).isEqualTo(120);
-        assertThat(request.accuracyAfter()).isEqualByComparingTo("0.91");
+        assertThat(request.weightsJson()).isEqualTo("{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}");
+        assertThat(request.bestAccuracy()).isEqualByComparingTo("0.91");
     }
 
     @Test
-    void deserializesRequestWithoutAccuracyAfter() throws Exception {
+    void deserializesRequestWithoutBestAccuracy() throws Exception {
         String json = """
                 {
-                  "baseModelVersion": "mnist-base-v1",
-                  "weightsData": "BASE64_ENCODED_WEIGHTS_DATA",
-                  "sampleCount": 120
+                  "weightsJson": "{\\"dense_2\\":{\\"weights\\":[0.1,0.2],\\"biases\\":[0.3]}}"
                 }
                 """;
 
         SaveMnistPersonalWeightsRequest request =
                 objectMapper.readValue(json, SaveMnistPersonalWeightsRequest.class);
 
-        assertThat(request.baseModelVersion()).isEqualTo("mnist-base-v1");
-        assertThat(request.weightsData()).isEqualTo("BASE64_ENCODED_WEIGHTS_DATA");
-        assertThat(request.sampleCount()).isEqualTo(120);
-        assertThat(request.accuracyAfter()).isNull();
+        assertThat(request.weightsJson()).isEqualTo("{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}");
+        assertThat(request.bestAccuracy()).isNull();
     }
 
     @Test
-    void rejectsBlankBaseModelVersion() {
+    void rejectsBlankWeightsJson() {
         SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
                 " ",
-                "BASE64_ENCODED_WEIGHTS_DATA",
-                120,
                 BigDecimal.valueOf(0.91)
         );
 
         Set<String> invalidProperties = validate(request);
 
-        assertThat(invalidProperties).contains("baseModelVersion");
+        assertThat(invalidProperties).contains("weightsJson");
     }
 
     @Test
-    void rejectsBlankWeightsData() {
+    void allowsNullBestAccuracy() {
         SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
-                "mnist-base-v1",
-                " ",
-                120,
-                BigDecimal.valueOf(0.91)
-        );
-
-        Set<String> invalidProperties = validate(request);
-
-        assertThat(invalidProperties).contains("weightsData");
-    }
-
-    @Test
-    void rejectsNullSampleCount() {
-        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
-                "mnist-base-v1",
-                "BASE64_ENCODED_WEIGHTS_DATA",
-                null,
-                BigDecimal.valueOf(0.91)
-        );
-
-        Set<String> invalidProperties = validate(request);
-
-        assertThat(invalidProperties).contains("sampleCount");
-    }
-
-    @Test
-    void rejectsZeroSampleCount() {
-        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
-                "mnist-base-v1",
-                "BASE64_ENCODED_WEIGHTS_DATA",
-                0,
-                BigDecimal.valueOf(0.91)
-        );
-
-        Set<String> invalidProperties = validate(request);
-
-        assertThat(invalidProperties).contains("sampleCount");
-    }
-
-    @Test
-    void allowsNullAccuracyAfter() {
-        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
-                "mnist-base-v1",
-                "BASE64_ENCODED_WEIGHTS_DATA",
-                120,
+                "{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}",
                 null
         );
 
@@ -132,7 +78,7 @@ class SaveMnistPersonalWeightsRequestTest {
                 .map(component -> component.getName())
                 .collect(Collectors.toSet());
 
-        assertThat(componentNames).containsExactlyInAnyOrder("personalWeightsId", "baseModelVersion");
+        assertThat(componentNames).containsExactly("personalWeightsId");
     }
 
     private Set<String> validate(SaveMnistPersonalWeightsRequest request) {
