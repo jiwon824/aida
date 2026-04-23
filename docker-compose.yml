@@ -26,6 +26,10 @@ services:
       AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
       AIDA_REDIS_HOST: redis
       AIDA_REDIS_PORT: 6379
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
+      AWS_REGION: ${AWS_REGION:?AWS_REGION is required}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?AWS_S3_BUCKET is required}
     expose:
       - "8080"
     depends_on:
@@ -43,7 +47,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aida -d aida"]
+      test: [ "CMD-SHELL", "pg_isready -U aida -d aida" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -51,7 +55,7 @@ services:
   redis:
     image: redis:7-alpine
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 10
