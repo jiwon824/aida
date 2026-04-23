@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, signup } from '@/api/auth'
+import { useAuth } from '@/hooks/useAuth'
 
 type SignupForm = {
   loginId: string
@@ -18,6 +19,7 @@ const initialForm: SignupForm = {
 
 export default function SignupPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -50,7 +52,8 @@ export default function SignupPage() {
 
     try {
       await signup(form)
-      navigate('/login')
+      await login(form.loginId, form.password)
+      navigate('/home')
     } catch (err) {
       setError(
         err instanceof ApiError
