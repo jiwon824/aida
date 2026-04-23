@@ -4,6 +4,11 @@ export type AuthUser = {
   nickname: string
 }
 
+export type CsrfTokenInfo = {
+  headerName: string
+  token: string
+}
+
 export type MeResponse = {
   authenticated: boolean
   user: AuthUser | null
