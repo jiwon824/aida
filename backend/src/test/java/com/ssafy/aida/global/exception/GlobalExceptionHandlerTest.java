@@ -99,6 +99,21 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void profileRequestTooShortNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "a",
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
     void profileRequestTooLongNicknameReturnsBadRequest() throws Exception {
         mockMvc.perform(post("/test/profile-validation")
                         .contentType(MediaType.APPLICATION_JSON)
