@@ -9,13 +9,13 @@ const labels = [];
 
 function ensureDeps() {
   if (!tf || !mobilenet) {
-    throw new Error('TensorFlow.js or MobileNet is not loaded.');
+    throw new Error("TensorFlow.js or MobileNet is not loaded.");
   }
 }
 
 function ensureReady() {
   if (!mobileNet) {
-    throw new Error('Model is not initialized. Call initModel() first.');
+    throw new Error("Model is not initialized. Call initModel() first.");
   }
 }
 
@@ -40,7 +40,7 @@ function loadImageFromInput(input) {
     });
   }
 
-  throw new Error('Unsupported input type. Use File or HTMLImageElement.');
+  throw new Error("Unsupported input type. Use File or HTMLImageElement.");
 }
 
 function preprocessImage(imgEl) {
@@ -52,24 +52,48 @@ function preprocessImage(imgEl) {
   });
 }
 
-function extractFeatureVector(imgEl) {
+const EMBEDDING_DIM = 1280;
+const REDUCED_DIM = 512; // Use lower-dimensional MobileNet embedding
+const SELECTED_INDICES = Array.from({ length: REDUCED_DIM }, (_, i) =>
+  Math.floor((i * EMBEDDING_DIM) / REDUCED_DIM),
+);
+
+function extractFeatureVector(imgEl, flipH = false, rotateDeg = 0) {
   ensureReady();
   return tf.tidy(() => {
-    const input = preprocessImage(imgEl);
-    const embedding = mobileNet.infer(input, true);
-    return Array.from(embedding.flatten().dataSync());
+    let input = preprocessImage(imgEl);
+    if (flipH) {
+      input = tf.image.flipLeftRight(input);
+    }
+    if (rotateDeg !== 0) {
+      const radians = (rotateDeg * Math.PI) / 180;
+      input = tf.image.rotateWithOffset(input, radians, 0, 0);
+    }
+    const embedding = mobileNet.infer(input, true).flatten();
+    const reduced = tf.gather(embedding, SELECTED_INDICES);
+    const meanRGB = input.mean([0, 1]);
+    const colorBias = tf.tile(meanRGB, [5]); // amplify color signal
+    const feature = tf.concat([reduced, colorBias], 0);
+    return Array.from(feature.dataSync());
   });
 }
 
-function buildClassifier(inputDim) {
+function buildClassifier(
+  inputDim,
+  { dropout = 0.3, learningRate = 0.0005 } = {},
+) {
   const model = tf.sequential();
-  model.add(tf.layers.dense({ inputShape: [inputDim], units: 128, activation: 'relu' }));
-  model.add(tf.layers.dropout({ rate: 0.3 }));
-  model.add(tf.layers.dense({ units: 2, activation: 'softmax' }));
+  model.add(
+    tf.layers.dense({ inputShape: [inputDim], units: 64, activation: "relu" }),
+  );
+  if (dropout > 0) {
+    model.add(tf.layers.dropout({ rate: dropout }));
+  }
+  model.add(tf.layers.dense({ units: 2, activation: "softmax" }));
   model.compile({
-    optimizer: tf.train.adam(0.001),
-    loss: 'categoricalCrossentropy',
-    metrics: ['accuracy'],
+    optimizer: tf.train.adam(learningRate),
+    loss: "categoricalCrossentropy",
+    metrics: ["accuracy"],
   });
   return model;
 }
@@ -90,16 +114,40 @@ export async function initModel() {
   return { ok: true };
 }
 
-export async function addLabeledSample(input, label) {
+export async function addLabeledSample(
+  input,
+  label,
+  { weight = 1, augment = false } = {},
+) {
   ensureReady();
   if (label !== 0 && label !== 1) {
-    throw new Error('label must be 0(cat) or 1(dog)');
+    throw new Error("label must be 0(cat) or 1(dog)");
   }
 
   const img = await loadImageFromInput(input);
   const vector = extractFeatureVector(img);
-  featureVectors.push(vector);
-  labels.push(label);
+  console.log("Training RGB Feature:", vector, "Label:", label); // Debug: training features
+
+  for (let i = 0; i < weight; i++) {
+    featureVectors.push(vector);
+    labels.push(label);
+  }
+
+  if (augment) {
+    const flipped = extractFeatureVector(img, true);
+    console.log("Training Flipped RGB Feature:", flipped, "Label:", label); // Debug: flipped features
+    for (let i = 0; i < weight; i++) {
+      featureVectors.push(flipped);
+      labels.push(label);
+    }
+
+    const rotated = extractFeatureVector(img, false, 90);
+    console.log("Training Rotated RGB Feature:", rotated, "Label:", label); // Debug: rotated features
+    for (let i = 0; i < weight; i++) {
+      featureVectors.push(rotated);
+      labels.push(label);
+    }
+  }
 
   return { ok: true, ...getStats() };
 }
@@ -108,18 +156,21 @@ export async function trainClassifier(options) {
   ensureReady();
   const stats = getStats();
   if (!stats.isTrainable) {
-    throw new Error('Need at least one cat and one dog sample.');
+    throw new Error("Need at least one cat and one dog sample.");
   }
 
-  const epochs = options?.epochs ?? 30;
+  const epochs = options?.epochs ?? 50;
   const onEpoch = options?.onEpoch;
+  const dropout = options?.dropout ?? 0.3;
+  const learningRate = options?.learningRate ?? 0.0005;
+  const earlyStopAcc = options?.earlyStopAcc ?? null;
 
   const inputDim = featureVectors[0].length;
   if (classifier) classifier.dispose();
-  classifier = buildClassifier(inputDim);
+  classifier = buildClassifier(inputDim, { dropout, learningRate });
 
   const xs = tf.tensor2d(featureVectors, [featureVectors.length, inputDim]);
-  const ysIdx = tf.tensor1d(labels, 'int32');
+  const ysIdx = tf.tensor1d(labels, "int32");
   const ys = tf.oneHot(ysIdx, 2);
 
   let finalAcc = 0;
@@ -134,8 +185,11 @@ export async function trainClassifier(options) {
         const acc = logs.acc ?? logs.accuracy ?? 0;
         const valAcc = logs.val_acc ?? logs.val_accuracy ?? null;
         finalAcc = acc;
-        if (typeof onEpoch === 'function') {
+        if (typeof onEpoch === "function") {
           onEpoch({ epoch: epoch + 1, totalEpochs: epochs, acc, valAcc });
+        }
+        if (earlyStopAcc !== null && acc >= earlyStopAcc) {
+          classifier.stopTraining = true;
         }
         await tf.nextFrame();
       },
@@ -152,11 +206,13 @@ export async function trainClassifier(options) {
 export async function predict(input) {
   ensureReady();
   if (!classifier) {
-    throw new Error('Classifier is not trained yet.');
+    throw new Error("Classifier is not trained yet.");
   }
 
   const img = await loadImageFromInput(input);
   const feature = extractFeatureVector(img);
+
+  console.log("RGB Feature:", feature); // Debug: RGB values
 
   const inputTensor = tf.tensor2d([feature]);
   const output = classifier.predict(inputTensor);
@@ -167,7 +223,16 @@ export async function predict(input) {
 
   const catProb = probs[0];
   const dogProb = probs[1];
-  const label = dogProb > catProb ? 'dog' : 'cat';
+  const label = dogProb > catProb ? "dog" : "cat";
+
+  console.log(
+    "Prediction:",
+    label,
+    "Cat Prob:",
+    catProb.toFixed(3),
+    "Dog Prob:",
+    dogProb.toFixed(3),
+  ); // Debug: prediction
 
   return { ok: true, label, catProb, dogProb };
 }
