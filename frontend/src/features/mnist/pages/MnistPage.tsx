@@ -1,8 +1,10 @@
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
+import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
 import MnistResultPanel, {
   type MnistPredictionState,
@@ -33,6 +35,7 @@ const guideSteps = [
 ]
 
 export default function MnistPage() {
+  const navigate = useNavigate()
   const storage = useMemo(() => createMemoryMnistStorage(), [])
 
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
@@ -266,6 +269,11 @@ export default function MnistPage() {
   function renderTrainScreen() {
     const round: 1 | 2 = currentStage === 'train-round2' ? 2 : 1
     const roundData = storage.getRoundData(round)
+    
+    // 2차 학습일 경우 1차와 2차 수집 데이터를 모두 합쳐서 학습
+    const trainSamples = round === 2
+      ? [...storage.getRoundData(1).samples, ...roundData.samples]
+      : roundData.samples
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
       storage.setTrainSummary(round, summary)
@@ -274,23 +282,26 @@ export default function MnistPage() {
 
     return (
       <MnistTrainScreen
-        samples={roundData.samples}
+        samples={trainSamples}
         isRound2={round === 2}
         onComplete={handleTrainComplete}
       />
     )
   }
 
-  /** 최종 비교 화면 (⑨) — placeholder */
+  /** 최종 비교 화면 (⑨) */
   function renderCompareScreen() {
+    const r1Summary = storage.getRoundData(1).trainSummary
+    const r2Summary = storage.getRoundData(2).trainSummary
+
     return (
-      <div className="mnist-center-screen">
-        <div className="mnist-panel mnist-placeholder-panel">
-          <h2>📊 최종 결과 비교</h2>
-          <p>기본 모델 → 1차 학습 → 2차 학습, 얼마나 똑똑해졌을까요?</p>
-          <p className="mnist-placeholder-note">이 화면은 다음 단계에서 구현됩니다.</p>
-        </div>
-      </div>
+      <MnistCompareScreen
+        round1Summary={r1Summary}
+        round2Summary={r2Summary}
+        onFinish={() => {
+          navigate('/')
+        }}
+      />
     )
   }
 
