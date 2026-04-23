@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ApiError, signup } from '@/api/auth'
 
 export default function SignupPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState({
-    username: '',
+    loginId: '',
     nickname: '',
     password: '',
     passwordConfirm: '',
@@ -20,7 +21,7 @@ export default function SignupPage() {
     e.preventDefault()
     setError('')
 
-    if (!form.username || !form.nickname || !form.password) {
+    if (!form.loginId || !form.nickname || !form.password || !form.passwordConfirm) {
       setError('모든 항목을 입력해 주세요.')
       return
     }
@@ -28,30 +29,28 @@ export default function SignupPage() {
       setError('비밀번호가 일치하지 않습니다.')
       return
     }
-    if (form.password.length < 4) {
-      setError('비밀번호는 4자 이상이어야 합니다.')
+    if (form.password.length < 8) {
+      setError('비밀번호는 8자 이상이어야 합니다.')
       return
     }
 
     setIsLoading(true)
     try {
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          username: form.username,
-          nickname: form.nickname,
-          password: form.password,
-        }),
+      await signup({
+        loginId: form.loginId,
+        nickname: form.nickname,
+        password: form.password,
+        passwordConfirm: form.passwordConfirm,
       })
-      if (!res.ok) {
-        const data = await res.json().catch(() => null)
-        throw new Error(data?.message ?? '회원가입에 실패했습니다.')
-      }
       navigate('/login')
     } catch (err) {
-      setError(err instanceof Error ? err.message : '서버 오류가 발생했습니다.')
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : '서버 오류가 발생했습니다.'
+      setError(message)
     } finally {
       setIsLoading(false)
     }
@@ -74,8 +73,8 @@ export default function SignupPage() {
       </div>
 
       <form className="signup-right" onSubmit={handleSubmit}>
-        <input className="pixel-input" type="text" name="username"
-          placeholder="아이디 (영문/숫자)" value={form.username}
+        <input className="pixel-input" type="text" name="loginId"
+          placeholder="아이디 (영문/숫자)" value={form.loginId}
           onChange={handleChange} autoComplete="username" disabled={isLoading} />
 
         <input className="pixel-input" type="text" name="nickname"
@@ -83,7 +82,7 @@ export default function SignupPage() {
           onChange={handleChange} disabled={isLoading} />
 
         <input className="pixel-input" type="password" name="password"
-          placeholder="비밀번호 (4자 이상)" value={form.password}
+          placeholder="비밀번호 (8자 이상)" value={form.password}
           onChange={handleChange} autoComplete="new-password" disabled={isLoading} />
 
         <input className="pixel-input" type="password" name="passwordConfirm"
