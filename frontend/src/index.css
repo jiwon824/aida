@@ -45,6 +45,45 @@ body {
   font-size: 20px;
 }
 
+.app-navbar-brand {
+  color: inherit;
+  text-decoration: none;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.app-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-navbar-user {
+  padding: 8px 12px;
+  color: #4a2a0a;
+  background: rgba(232, 213, 176, 0.95);
+  border: 3px solid #a67c52;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(90, 58, 10, 0.35);
+}
+
+.app-navbar-logout {
+  padding: 8px 12px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(180deg, #d86c4c 0%, #b14826 100%);
+  border: 3px solid #7f2f19;
+  border-radius: 8px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #7f2f19;
+  box-shadow: 0 3px 0 rgba(90, 58, 10, 0.45);
+}
+
+.app-navbar-logout:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 rgba(90, 58, 10, 0.45);
+}
+
 .app-main {
   position: relative;
   z-index: 1;
@@ -736,4 +775,5 @@ body {
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; border-radius: inherit; z-index: 10;
 }
+
 

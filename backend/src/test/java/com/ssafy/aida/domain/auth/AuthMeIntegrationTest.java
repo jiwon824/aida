@@ -36,6 +36,7 @@ class AuthMeIntegrationTest {
         var result = mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.authenticated").value(false))
                 .andExpect(jsonPath("$.data.user").doesNotExist())
                 .andReturn();
@@ -71,6 +72,7 @@ class AuthMeIntegrationTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.authenticated").value(true))
                 .andExpect(jsonPath("$.data.user.loginId").value("me01"))
                 .andExpect(jsonPath("$.data.user.nickname").value("me-user1"));

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import * as authApi from '@/api/auth'
 import type { AuthUser } from '@/api/auth'
-import { AuthContext } from '@/hooks/auth-context'
+import { AuthContext } from '@/hooks/authContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)

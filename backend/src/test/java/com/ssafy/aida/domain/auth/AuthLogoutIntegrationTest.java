@@ -63,6 +63,7 @@ class AuthLogoutIntegrationTest {
                         .header(logoutCsrfToken.headerName(), logoutCsrfToken.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("로그아웃이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loggedOut").value(true))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("AIDASESSION=")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/")))
@@ -82,6 +83,7 @@ class AuthLogoutIntegrationTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.authenticated").value(false))
                 .andExpect(jsonPath("$.data.user").doesNotExist());
 

@@ -32,7 +32,7 @@ public class JsonAccessDeniedHandler implements AccessDeniedHandler {
         response.setCharacterEncoding("UTF-8");
         objectMapper.writeValue(response.getWriter(), GlobalApiResponse.of(
                 HttpStatus.FORBIDDEN.value(),
-                "CSRF 토큰이 유효하지 않습니다.",
+                "접근 권한이 없습니다.",
                 null
         ));
     }

@@ -1,14 +1,20 @@
 package com.ssafy.aida.global.exception;
 
 import com.ssafy.aida.global.response.GlobalApiResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String BAD_REQUEST_MESSAGE = "잘못된 요청입니다.";
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<GlobalApiResponse<Void>> handleBusinessException(BusinessException exception) {
@@ -23,6 +29,18 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         return ResponseEntity
                 .status(status)
-                .body(GlobalApiResponse.of(status.value(), "잘못된 요청입니다.", null));
+                .body(GlobalApiResponse.of(status.value(), BAD_REQUEST_MESSAGE, null));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<GlobalApiResponse<Void>> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException exception
+    ) {
+        log.debug("Request body could not be read.", exception);
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        return ResponseEntity
+                .status(status)
+                .body(GlobalApiResponse.of(status.value(), BAD_REQUEST_MESSAGE, null));
     }
 }

@@ -1,6 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function LandingPage() {
+  const { user, loading } = useAuth()
+
+  if (!loading && user) {
+    return <Navigate to="/home" replace />
+  }
+
   return (
     <section className="modal-9slice landing-layout">
       <span className="landing-deco deco-bird deco-bird-1" aria-hidden="true" />

@@ -1,5 +1,7 @@
 # 프론트엔드 코딩 가이드
 
+본 프로젝트 인증은 세션 기반 + CSRF 보호를 사용한다. 상태 변경 요청(`POST`, `PATCH`, `PUT`, `DELETE`)에는 반드시 CSRF 토큰 헤더를 포함하고, 모든 API 요청은 `credentials: 'include'`를 기준으로 구현한다. 프론트는 이 규칙을 공통 API 레이어에서 처리하고 페이지 단에서 임의로 우회하지 않는다.
+
 ## 기술 스택
 
 - React 19 + TypeScript + Vite
@@ -85,14 +87,14 @@ hooks/useAuth.ts
 타입: 변경 사항 요약
 ```
 
-| 타입 | 설명 |
-|------|------|
-| feat | 새로운 기능 추가 |
-| fix | 버그 수정 |
-| chore | 빌드, 패키지 매니저 수정 |
+| 타입     | 설명                      |
+| -------- | ------------------------- |
+| feat     | 새로운 기능 추가          |
+| fix      | 버그 수정                 |
+| chore    | 빌드, 패키지 매니저 수정  |
 | refactor | 리팩토링 (기능 변경 없음) |
-| style | 코드 스타일 변경 |
-| docs | 문서 수정 |
+| style    | 코드 스타일 변경          |
+| docs     | 문서 수정                 |
 
 ## 브랜치 컨벤션
 
@@ -105,5 +107,8 @@ fe-chore/작업명   # 설정, 빌드 관련
 ## 백엔드 API
 
 - Base URL: `/api`
-- 인증: 세션 또는 Bearer 토큰
+- 인증: 세션 기반 인증 + CSRF 보호
+- 앱 시작 또는 인증 화면 진입 시 `GET /api/auth/csrf`로 토큰을 확보한다.
+- 상태 변경 요청(`POST`, `PATCH`, `PUT`, `DELETE`)은 공통 API 레이어에서 CSRF 헤더를 붙인다.
+- 모든 API 요청은 `credentials: 'include'`를 사용한다.
 - MNIST, Auth만 서버 API 사용. Pet 학습은 전부 브라우저 로컬 처리.

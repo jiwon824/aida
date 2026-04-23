@@ -39,6 +39,7 @@ class CsrfSecurityTest {
         mockMvc.perform(get("/api/auth/csrf"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("CSRF 토큰이 발급되었습니다."))
                 .andExpect(jsonPath("$.data.headerName").value("X-CSRF-TOKEN"))
                 .andExpect(jsonPath("$.data.token").isNotEmpty())
                 .andExpect(cookie().exists("AIDA-CSRF-TOKEN"));
@@ -53,6 +54,7 @@ class CsrfSecurityTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -68,6 +70,7 @@ class CsrfSecurityTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value(201))
+                .andExpect(jsonPath("$.message").value("회원가입이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loginId").value("csrf02"));
     }
 
@@ -80,6 +83,7 @@ class CsrfSecurityTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -111,6 +115,7 @@ class CsrfSecurityTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         CsrfTokenContext logoutCsrfToken = getCsrfToken();
@@ -119,6 +124,7 @@ class CsrfSecurityTest {
                         .cookie(sessionCookie, logoutCsrfToken.cookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("로그아웃이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.loggedOut").value(true));
     }
 
