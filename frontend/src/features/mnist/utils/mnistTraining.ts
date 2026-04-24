@@ -10,6 +10,7 @@ import * as tf from '@tensorflow/tfjs'
 import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 
+import { augmentSamples } from './mnistAugmentation'
 import { loadMnistModel } from './mnistModel'
 
 type TrainProgressCallback = (epoch: number, loss: number, accuracy: number) => void
@@ -78,8 +79,9 @@ export async function trainDenseHead(
   })
 
   const { trainSamples, valSamples } = stratifiedSplit(samples)
+  const augmented = augmentSamples(trainSamples)
 
-  const { xs, ys } = samplesToTensors(trainSamples)
+  const { xs, ys } = samplesToTensors(augmented)
 
   let finalLoss = 0
   let finalAccuracy = 0
@@ -95,9 +97,6 @@ export async function trainDenseHead(
           finalLoss = loss
           finalAccuracy = accuracy
           onProgress?.(epoch + 1, loss, accuracy)
-
-          // 학습이 너무 빨리 끝나 시각적 체감이 되지 않는 문제 해결을 위한 임의 지연
-          await new Promise((resolve) => setTimeout(resolve, 300))
         },
       },
     })
