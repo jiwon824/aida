@@ -57,7 +57,7 @@ export default function MnistPage() {
           isPredicting={isPredicting}
           onClear={() => { setHasDrawing(false); resetPrediction() }}
           onDrawChange={setHasDrawing}
-          onPredict={async (canvas) => { await handlePredict(canvas); setTestCount((prev) => prev + 1) }}
+          onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
         />
 
         <section className="mnist-side-column">

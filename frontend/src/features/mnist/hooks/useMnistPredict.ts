@@ -48,7 +48,7 @@ export function useMnistPredict(storage: MnistStorage, currentStage: MnistStageI
 
   const resetPrediction = () => setPrediction(defaultPrediction)
 
-  const handlePredict = async (canvas: HTMLCanvasElement) => {
+  const handlePredict = async (canvas: HTMLCanvasElement): Promise<boolean> => {
     setIsPredicting(true)
     setPrediction((p) => ({
       ...p,
@@ -67,7 +67,7 @@ export function useMnistPredict(storage: MnistStorage, currentStage: MnistStageI
           status: 'error',
           statusLabel: '입력 필요',
         })
-        return
+        return false
       }
 
       const [first, second, third] = result.topCandidates
@@ -90,6 +90,7 @@ export function useMnistPredict(storage: MnistStorage, currentStage: MnistStageI
       } else if (currentStage === 'retest-round2') {
         storage.addEvalRecord(2, { predicted: Number(first.digit), confidence: first.score })
       }
+      return true
     } catch {
       setPrediction({
         ...defaultPrediction,
@@ -97,6 +98,7 @@ export function useMnistPredict(storage: MnistStorage, currentStage: MnistStageI
         status: 'error',
         statusLabel: '예측 실패',
       })
+      return false
     } finally {
       setIsPredicting(false)
     }
