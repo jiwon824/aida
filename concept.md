@@ -170,6 +170,50 @@ pgvector:  지식 카드 벡터 저장 + 유사도 검색 (PostgreSQL + pgvector
 
 ---
 
+## Repository 패턴 — 저장소 추상화
+
+AI 로직과 데이터 저장 로직을 분리한 구조. `mnistEngine.ts`는 저장 방식(IndexedDB, HTTP API 등)을 몰라도 작동한다.
+
+```
+┌─────────────────────┐
+│   mnistEngine.ts    │  AI 로직: 학습, 예측, 증강
+│  (저장 방식 몰라)   │
+└──────────┬──────────┘
+           │ sampleRepo / weightRepo 인터페이스
+           ▼
+┌─────────────────────┐
+│   repositories/     │
+│  ├─ db.ts           │  IndexedDB 공통 오픈
+│  ├─ sampleRepo.ts   │  샘플 CRUD (add/getAll/delete/clear)
+│  └─ weightRepo.ts   │  가중치 CRUD (save/load/clear)
+└─────────────────────┘
+           │
+           ▼
+      실제 저장소
+  (IndexedDB / 서버 API)
+```
+
+**장점:**
+
+- **저장 방식 교체의 영향 범위 최소화**: IndexedDB → HTTP로 바꿔도 `mnistEngine.ts`는 한 줄도 안 바뀜
+- **개발/운영 환경 분리**: `ai/ui/`(개발)는 IndexedDB, `frontend/`(운영)는 HTTP API로 같은 인터페이스 다른 구현
+- **테스트 용이**: 저장 로직만 독립적으로 Mock 가능
+
+**인터페이스 예시 (`SampleRepository`):**
+
+```ts
+export interface SampleRepository {
+  add(sample: Omit<StoredSample, "id">): Promise<number>  // id 반환
+  getAll(): Promise<StoredSample[]>
+  delete(id: number): Promise<void>
+  clear(): Promise<void>
+}
+```
+
+서버 연동 시 이 인터페이스만 지켜서 HTTP 구현체로 교체하면 나머지 코드는 그대로 동작한다.
+
+---
+
 ## 브라우저 실행 가능한 이유
 
 | 구성 요소         | 기술                         | 비고                               |
