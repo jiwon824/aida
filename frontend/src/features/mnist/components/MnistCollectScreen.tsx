@@ -214,6 +214,13 @@ export default function MnistCollectScreen({
           </span>
         </div>
 
+        <div className="mnist-collect-progress-bar">
+          <div
+            className="mnist-collect-progress-fill"
+            style={{ width: `${(totalCollected / totalTarget) * 100}%` }}
+          />
+        </div>
+
         <div className="mnist-note-card">
           <p>
             {isRound2
@@ -227,6 +234,7 @@ export default function MnistCollectScreen({
             const count = digitCounts[digit] ?? 0
             const isFull = count >= MNIST_SAMPLES_PER_DIGIT
             const isSelected = selectedDigit === digit
+            const fillPct = Math.min(100, (count / MNIST_SAMPLES_PER_DIGIT) * 100)
 
             return (
               <button
@@ -244,6 +252,10 @@ export default function MnistCollectScreen({
                 <span className="mnist-numpad-count">
                   {count}/{MNIST_SAMPLES_PER_DIGIT}
                 </span>
+                <div
+                  className="mnist-numpad-fill"
+                  style={{ width: `${fillPct}%` }}
+                />
               </button>
             )
           })}
