@@ -61,6 +61,18 @@ class SaveMnistPersonalWeightsRequestTest {
     }
 
     @Test
+    void rejectsNullWeightsJson() {
+        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
+                null,
+                BigDecimal.valueOf(0.91)
+        );
+
+        Set<String> invalidProperties = validate(request);
+
+        assertThat(invalidProperties).contains("weightsJson");
+    }
+
+    @Test
     void allowsNullBestAccuracy() {
         SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
                 "{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}",
