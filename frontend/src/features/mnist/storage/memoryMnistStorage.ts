@@ -47,7 +47,11 @@ export function createMemoryMnistStorage(): MnistStorage {
       }
     },
     addSample: (round, sample) => {
-      getRound(round).samples.push(sample)
+      if (round === 1) {
+        round1 = { ...round1, samples: [...round1.samples, sample] }
+      } else {
+        round2 = { ...round2, samples: [...round2.samples, sample] }
+      }
     },
     setTrainSummary: (round, summary) => {
       getRound(round).trainSummary = summary
