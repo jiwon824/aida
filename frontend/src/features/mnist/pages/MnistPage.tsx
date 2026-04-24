@@ -11,7 +11,7 @@ import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
-import { createMemoryMnistStorage } from '@/features/mnist/storage/memoryMnistStorage'
+import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import { STAGE_ORDER, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
 
 const guideSteps = [
@@ -22,7 +22,7 @@ const guideSteps = [
 
 export default function MnistPage() {
   const navigate = useNavigate()
-  const storage = useMemo(() => createMemoryMnistStorage(), [])
+  const storage = useMemo(() => createLocalStorageMnistStorage(), [])
 
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
