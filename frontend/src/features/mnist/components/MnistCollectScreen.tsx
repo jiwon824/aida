@@ -9,11 +9,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { MNIST_DIGIT_COUNT, MNIST_SAMPLES_PER_DIGIT } from '@/features/mnist/constants'
 import type { MnistSample } from '@/features/mnist/types'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
-const TARGET_PER_DIGIT = 10
 
 type MnistCollectScreenProps = {
   collected: MnistSample[]
@@ -34,13 +34,13 @@ export default function MnistCollectScreen({
   const [hasDrawing, setHasDrawing] = useState(false)
 
   /** digit별 수집 현황 */
-  const digitCounts = Array.from({ length: 10 }, (_, digit) =>
+  const digitCounts = Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) =>
     collected.filter((s) => s.label === digit).length,
   )
 
   const totalCollected = collected.length
-  const totalTarget = 10 * TARGET_PER_DIGIT
-  const allComplete = digitCounts.every((count) => count >= TARGET_PER_DIGIT)
+  const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
+  const allComplete = digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -135,9 +135,9 @@ export default function MnistCollectScreen({
 
     // 현재 digit이 10장 찼으면 다음 미완성 digit으로 자동 이동
     const currentCount = digitCounts[selectedDigit] ?? 0
-    if (currentCount + 1 >= TARGET_PER_DIGIT) {
+    if (currentCount + 1 >= MNIST_SAMPLES_PER_DIGIT) {
       const nextDigit = Array.from({ length: 10 }, (_, i) => (selectedDigit + 1 + i) % 10)
-        .find((d) => (digitCounts[d] ?? 0) < TARGET_PER_DIGIT)
+        .find((d) => (digitCounts[d] ?? 0) < MNIST_SAMPLES_PER_DIGIT)
       if (nextDigit !== undefined) {
         setSelectedDigit(nextDigit)
       }
@@ -196,7 +196,7 @@ export default function MnistCollectScreen({
             type="button"
             className="btn-confirm mnist-action-button"
             onClick={handleSave}
-            disabled={!hasDrawing || (digitCounts[selectedDigit] ?? 0) >= TARGET_PER_DIGIT}
+            disabled={!hasDrawing || (digitCounts[selectedDigit] ?? 0) >= MNIST_SAMPLES_PER_DIGIT}
           >
             저장하기
           </button>
@@ -225,7 +225,7 @@ export default function MnistCollectScreen({
         <div className="mnist-numpad">
           {Array.from({ length: 10 }, (_, digit) => {
             const count = digitCounts[digit] ?? 0
-            const isFull = count >= TARGET_PER_DIGIT
+            const isFull = count >= MNIST_SAMPLES_PER_DIGIT
             const isSelected = selectedDigit === digit
 
             return (
@@ -242,7 +242,7 @@ export default function MnistCollectScreen({
               >
                 <span className="mnist-numpad-digit">{digit}</span>
                 <span className="mnist-numpad-count">
-                  {count}/{TARGET_PER_DIGIT}
+                  {count}/{MNIST_SAMPLES_PER_DIGIT}
                 </span>
               </button>
             )
