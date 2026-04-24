@@ -45,6 +45,26 @@ export default function MnistPage() {
     }
   }
 
+  function getAiEmotion(): 'idle' | 'thinking' | 'happy' | 'sad' {
+    if (prediction.status === 'loading') return 'thinking'
+    if (prediction.status === 'success' && intendedDigit !== null) {
+      return String(intendedDigit) === prediction.featuredLabel ? 'happy' : 'sad'
+    }
+    return 'idle'
+  }
+
+  function getAiBubbleText(): string {
+    if (prediction.status === 'loading') return '흠... 잠깐만요!'
+    if (prediction.status === 'success' && intendedDigit !== null) {
+      return String(intendedDigit) === prediction.featuredLabel
+        ? '맞혔어요! 역시 저죠! 🎉'
+        : `${intendedDigit}이었군요... 저는 ${prediction.featuredLabel}인 줄 알았어요. 😅`
+    }
+    if (prediction.status === 'success') return '어떤 숫자를 그렸나요?'
+    if (prediction.status === 'error') return '앗, 다시 그려볼까요?'
+    return '숫자를 그려주세요!'
+  }
+
   function renderTestScreen() {
     const isBaseline = currentStage === 'baseline-test'
     const isRound2 = currentStage === 'retest-round2'
@@ -76,6 +96,11 @@ export default function MnistPage() {
               </div>
               <span className="mnist-badge">테스트 {testCount}회</span>
             </div>
+            <div className="mnist-ai-character">
+              <div className={`mnist-ai-sprite ${getAiEmotion()}`} />
+              <p className="mnist-ai-bubble">{getAiBubbleText()}</p>
+            </div>
+
             {prediction.status === 'success' ? (
               <div className="mnist-feedback-section">
                 <p className="mnist-feedback-prompt">내가 쓴 숫자는?</p>

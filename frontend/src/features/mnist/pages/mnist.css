@@ -673,6 +673,83 @@
   margin-top: 8px;
 }
 
+/* ── AI 캐릭터 스프라이트 (고블린, 48×48/frame → 96×96 표시) ── */
+.mnist-ai-character {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mnist-ai-sprite {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+}
+
+.mnist-ai-sprite.idle {
+  background-image: url('@/assets/sprites/mnist-goblin-idle.png');
+  background-size: 864px 96px;
+  animation: goblin-idle 0.9s steps(9) infinite;
+}
+
+.mnist-ai-sprite.thinking {
+  background-image: url('@/assets/sprites/mnist-goblin-thinking.png');
+  background-size: 768px 96px;
+  animation: goblin-doing 0.8s steps(8) infinite;
+}
+
+.mnist-ai-sprite.happy {
+  background-image: url('@/assets/sprites/mnist-goblin-happy.png');
+  background-size: 864px 96px;
+  animation: goblin-jump 0.9s steps(9) infinite;
+}
+
+.mnist-ai-sprite.sad {
+  background-image: url('@/assets/sprites/mnist-goblin-sad.png');
+  background-size: 768px 96px;
+  animation: goblin-hurt 0.8s steps(8) infinite;
+}
+
+@keyframes goblin-idle    { to { background-position: -864px 0; } }
+@keyframes goblin-doing   { to { background-position: -768px 0; } }
+@keyframes goblin-jump    { to { background-position: -864px 0; } }
+@keyframes goblin-hurt    { to { background-position: -768px 0; } }
+
+.mnist-ai-bubble {
+  background: #fdfaf2;
+  border: 3px solid #a67c52;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4a2a0a;
+  flex: 1;
+  position: relative;
+}
+
+.mnist-ai-bubble::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 7px solid transparent;
+  border-right-color: #a67c52;
+}
+
+.mnist-ai-bubble::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: #fdfaf2;
+}
+
 /* ── 오답 자각 피드백 ── */
 .mnist-feedback-section {
   display: flex;
