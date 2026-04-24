@@ -28,6 +28,7 @@ export default function MnistPage() {
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
+  const [intendedDigit, setIntendedDigit] = useState<number | null>(null)
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
@@ -55,9 +56,9 @@ export default function MnistPage() {
           guideSteps={guideSteps}
           isModelReady={isModelReady}
           isPredicting={isPredicting}
-          onClear={() => { setHasDrawing(false); resetPrediction() }}
-          onDrawChange={setHasDrawing}
-          onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+          onClear={() => { setHasDrawing(false); resetPrediction(); setIntendedDigit(null) }}
+          onDrawChange={(drawing) => { setHasDrawing(drawing); if (drawing) setIntendedDigit(null) }}
+          onPredict={async (canvas) => { setIntendedDigit(null); const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
         />
 
         <section className="mnist-side-column">
@@ -75,13 +76,40 @@ export default function MnistPage() {
               </div>
               <span className="mnist-badge">테스트 {testCount}회</span>
             </div>
-            <div className="mnist-note-card">
-              <p>
-                {isBaseline
-                  ? '숫자를 그려서 AI가 얼마나 멍청한지 확인해보세요! 최소 3번은 테스트해야 다음으로 넘어갈 수 있어요.'
-                  : '학습 후 AI가 얼마나 똑똑해졌는지 다시 테스트해보세요!'}
-              </p>
-            </div>
+            {prediction.status === 'success' ? (
+              <div className="mnist-feedback-section">
+                <p className="mnist-feedback-prompt">내가 쓴 숫자는?</p>
+                <div className="mnist-feedback-numpad">
+                  {Array.from({ length: 10 }, (_, d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className={`mnist-feedback-digit${intendedDigit === d ? ' selected' : ''}`}
+                      onClick={() => setIntendedDigit(d)}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+                {intendedDigit !== null && (
+                  <div
+                    className={`mnist-feedback-result ${String(intendedDigit) === prediction.featuredLabel ? 'correct' : 'wrong'}`}
+                  >
+                    {String(intendedDigit) === prediction.featuredLabel
+                      ? '✓ AI가 맞혔어요!'
+                      : `✗ AI가 틀렸어요! (정답: ${intendedDigit})`}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mnist-note-card">
+                <p>
+                  {isBaseline
+                    ? '숫자를 그려서 AI가 얼마나 멍청한지 확인해보세요! 최소 3번은 테스트해야 다음으로 넘어갈 수 있어요.'
+                    : '학습 후 AI가 얼마나 똑똑해졌는지 다시 테스트해보세요!'}
+                </p>
+              </div>
+            )}
             {canProceed && (
               <button
                 type="button"
