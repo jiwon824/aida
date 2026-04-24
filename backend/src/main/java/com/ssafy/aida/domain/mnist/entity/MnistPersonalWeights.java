@@ -68,4 +68,9 @@ public class MnistPersonalWeights {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public void update(String weightsJson, BigDecimal bestAccuracy) {
+        this.weightsJson = weightsJson;
+        this.bestAccuracy = bestAccuracy;
+    }
 }

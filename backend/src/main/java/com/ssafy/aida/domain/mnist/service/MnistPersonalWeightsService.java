@@ -1,0 +1,29 @@
+package com.ssafy.aida.domain.mnist.service;
+
+import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
+import com.ssafy.aida.domain.mnist.repository.MnistPersonalWeightsRepository;
+import java.math.BigDecimal;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class MnistPersonalWeightsService {
+
+    private final MnistPersonalWeightsRepository mnistPersonalWeightsRepository;
+
+    public MnistPersonalWeightsService(MnistPersonalWeightsRepository mnistPersonalWeightsRepository) {
+        this.mnistPersonalWeightsRepository = mnistPersonalWeightsRepository;
+    }
+
+    @Transactional
+    public MnistPersonalWeights saveOrUpdate(Long userId, String weightsJson, BigDecimal bestAccuracy) {
+        return mnistPersonalWeightsRepository.findByUserId(userId)
+                .map(existing -> {
+                    existing.update(weightsJson, bestAccuracy);
+                    return mnistPersonalWeightsRepository.save(existing);
+                })
+                .orElseGet(() -> mnistPersonalWeightsRepository.save(
+                        new MnistPersonalWeights(userId, weightsJson, bestAccuracy)
+                ));
+    }
+}

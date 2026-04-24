@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MnistPersonalWeightsRepository extends JpaRepository<MnistPersonalWeights, Long> {
 
     Optional<MnistPersonalWeights> findByUserId(Long userId);
+
+    long countByUserId(Long userId);
 }
