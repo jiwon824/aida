@@ -3,13 +3,13 @@
  * MNIST 모델 테스트 UI
  *
  * 흐름:
- *   1. 모델 로드
+ *   1. 모델 로드 (이전 세션 샘플 + 가중치 자동 복원)
  *   2. 캔버스에 숫자 그리기
  *   3. 예측
- *   4. 정답 라벨 선택 후 샘플 저장
+ *   4. 정답 라벨 선택 후 샘플 저장 (IndexedDB 누적)
  *   5. 샘플 수정 모달에서 잘못된 샘플 제거
- *   6. Dense Head 재학습 (완료 후 샘플 자동 초기화)
- *   7. 재학습 후 다시 예측해서 비교
+ *   6. Dense Head 재학습 (base Dense 리셋 → 전체 누적 샘플 학습)
+ *   7. 정확도 측정 (공통 테스트셋 1,000장)
  */
 
 import { useRef, useState, useEffect } from 'react'
@@ -20,7 +20,7 @@ import {
   getSampleCount,
   getSamplePreviews,
   removeSamples,
-  clearSamples,
+  clearSavedSamples,
   trainDenseHead,
   evaluateAccuracy,
   clearWeightsFromLocal,
@@ -64,7 +64,19 @@ export default function MnistDevTest() {
       const restored = await loadModel('/models/mnist-model/model.json')
       setIsLoaded(true)
       setRestoredFromLocal(restored)
-      setStatus(restored ? '모델 로드 완료 — 저장된 가중치 복원됨' : '모델 로드 완료 — 숫자를 그려보세요')
+
+      // DB에서 복원된 샘플 수 반영
+      const count = getSampleCount()
+      setSampleCount(count)
+      const perLabel = Array(10).fill(0)
+      getSamplePreviews().forEach(s => perLabel[s.label]++)
+      setSamplePerLabel(perLabel)
+
+      setStatus(
+        restored
+          ? `모델 로드 완료 — 저장된 가중치 복원됨 (누적 샘플 ${count}개)`
+          : `모델 로드 완료 — 숫자를 그려보세요 (누적 샘플 ${count}개)`
+      )
     } catch (e) {
       setStatus(`로드 실패: ${e}`)
     }
@@ -94,7 +106,7 @@ export default function MnistDevTest() {
   function handleMouseMove(e: React.MouseEvent<HTMLCanvasElement>) {
     if (!isDrawing) return
     const ctx = canvasRef.current!.getContext('2d')!
-    ctx.lineWidth = 18
+    ctx.lineWidth = 22
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.strokeStyle = 'black'
@@ -125,9 +137,9 @@ export default function MnistDevTest() {
   }
 
   // ── 샘플 수집 ───────────────────────────────────────────────────────
-  function handleCollect() {
+  async function handleCollect() {
     if (!isLoaded || !canvasRef.current) return
-    collectSample(canvasRef.current, selectedLabel)
+    await collectSample(canvasRef.current, selectedLabel)
     const count = getSampleCount()
     setSampleCount(count)
     setSamplePerLabel(prev => {
@@ -135,15 +147,15 @@ export default function MnistDevTest() {
       next[selectedLabel] += 1
       return next
     })
-    setStatus(`"${selectedLabel}" 샘플 저장 완료 (총 ${count}개)`)
+    setStatus(`"${selectedLabel}" 샘플 저장 완료 (누적 ${count}개)`)
     handleClear()
   }
 
-  function handleClearSamples() {
-    clearSamples()
+  async function handleClearSamples() {
+    await clearSavedSamples()
     setSampleCount(0)
     setSamplePerLabel(Array(10).fill(0))
-    setStatus('샘플 초기화 완료')
+    setStatus('샘플 전체 초기화 완료')
   }
 
   // ── 샘플 수정 모달 ───────────────────────────────────────────────────
@@ -151,7 +163,6 @@ export default function MnistDevTest() {
     const previews = getSamplePreviews()
     setModalPreviews(previews)
     setPendingRemovals(new Set())
-    // 샘플이 있는 첫 번째 라벨 탭으로 이동
     const firstLabel = previews[0]?.label ?? 0
     setActiveModalTab(firstLabel)
     setShowModal(true)
@@ -165,16 +176,15 @@ export default function MnistDevTest() {
     })
   }
 
-  function handleModalConfirm() {
+  async function handleModalConfirm() {
     if (pendingRemovals.size > 0) {
-      removeSamples(Array.from(pendingRemovals))
-      // samplePerLabel 재계산
+      await removeSamples(Array.from(pendingRemovals))
       const remaining = getSamplePreviews()
       const newPerLabel = Array(10).fill(0)
       remaining.forEach(s => newPerLabel[s.label]++)
       setSamplePerLabel(newPerLabel)
       setSampleCount(remaining.length)
-      setStatus(`샘플 ${pendingRemovals.size}개 삭제 완료`)
+      setStatus(`샘플 ${pendingRemovals.size}개 삭제 완료 (누적 ${remaining.length}개)`)
     }
     setShowModal(false)
   }
@@ -188,18 +198,15 @@ export default function MnistDevTest() {
     if (sampleCount === 0) { setStatus('먼저 샘플을 수집하세요'); return }
     setIsTraining(true)
     setTrainLog([])
-    setStatus('재학습 중...')
+    setStatus('재학습 중... (base Dense 리셋 후 누적 샘플 전체 학습)')
     try {
       await trainDenseHead((epoch, loss, acc) => {
         setTrainLog(prev => [
           ...prev,
-          `Epoch ${epoch}/10  |  loss: ${loss.toFixed(4)}  |  acc: ${(acc * 100).toFixed(1)}%`,
+          `Epoch ${epoch}/15  |  loss: ${loss.toFixed(4)}  |  acc: ${(acc * 100).toFixed(1)}%`,
         ])
       })
-      // trainDenseHead 내부에서 clearSamples() 호출됨 (중복 학습 방지)
-      setSampleCount(0)
-      setSamplePerLabel(Array(10).fill(0))
-      setStatus('재학습 완료! 정확도 측정 버튼을 눌러보세요')
+      setStatus(`재학습 완료! (누적 샘플 ${sampleCount}개 사용) — 정확도 측정 버튼을 눌러보세요`)
     } catch (e) {
       setStatus(`재학습 실패: ${e}`)
     } finally {
@@ -241,9 +248,7 @@ export default function MnistDevTest() {
     fontWeight: 'bold',
   }
 
-  // 모달에서 현재 탭의 샘플 목록
   const modalTabPreviews = modalPreviews.filter(s => s.label === activeModalTab)
-  // 샘플이 있는 라벨 목록 (탭 헤더용)
   const labelsWithSamples = Array.from(new Set(modalPreviews.map(s => s.label))).sort((a, b) => a - b)
 
   // ── 렌더링 ──────────────────────────────────────────────────────────
@@ -271,7 +276,7 @@ export default function MnistDevTest() {
           </button>
           {isLoaded && (
             <span style={{ fontSize: '13px', color: '#666' }}>
-              기본 모델: 클래스당 200장 × 10 = <strong>총 2,000장</strong> 학습
+              기본 모델: 클래스당 50장 × 10 = <strong>총 500장</strong> 학습
             </span>
           )}
         </div>
@@ -308,7 +313,7 @@ export default function MnistDevTest() {
               borderRadius: '20px', padding: '4px 12px',
               fontSize: '14px', fontWeight: 'bold',
             }}>
-              총 {sampleCount}개
+              누적 {sampleCount}개
             </span>
           </div>
         </div>
@@ -394,18 +399,18 @@ export default function MnistDevTest() {
             </button>
             <button onClick={handleClearSamples} disabled={sampleCount === 0}
               style={{ ...btnBase, background: '#fff', color: '#c00', border: '1px solid #c00' }}>
-              샘플 초기화
+              샘플 전체 초기화
             </button>
           </div>
         </div>
       </div>
 
-      {/* ── 3. 재학습 ── */}
+      {/* ── 3. 재학습 + 정확도 측정 ── */}
       <div style={card}>
         <h3 style={{ margin: '0 0 12px' }}>3. Dense Head 재학습</h3>
         <button
           onClick={handleTrain}
-          disabled={!isLoaded || isTraining || sampleCount === 0}
+          disabled={!isLoaded || isTraining || isEvaluating || sampleCount === 0}
           style={{
             ...btnBase,
             background: sampleCount === 0 ? '#ccc' : '#9C27B0',
@@ -415,7 +420,7 @@ export default function MnistDevTest() {
             fontSize: '16px',
           }}
         >
-          {isTraining ? '학습 중...' : `재학습 시작 (샘플 ${sampleCount}개)`}
+          {isTraining ? '학습 중...' : `재학습 시작 (누적 샘플 ${sampleCount}개)`}
         </button>
 
         <button
@@ -547,7 +552,6 @@ export default function MnistDevTest() {
               </p>
             )}
 
-            {/* 확인 / 취소 */}
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
               <button
                 onClick={handleModalCancel}

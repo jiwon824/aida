@@ -2,16 +2,18 @@
  * mnistEngine.ts
  * 브라우저에서 MNIST 모델 로드, 예측, Dense Head 재학습을 담당한다.
  * Conv 레이어는 동결하고 Dense Head만 사용자 데이터로 재학습한다.
- * Dense 가중치만 추출해 Spring 서버에 저장/복원할 수 있다.
+ * 사용자 샘플은 IndexedDB에 누적 저장되어 세션을 넘어 유지된다.
+ * 재학습 시 항상 base Dense로 리셋 후 전체 누적 샘플로 학습 (Catastrophic Forgetting 방지)
  *
- * loadModel(url)              - TF.js 모델 로드 + Conv 동결 + IndexedDB 가중치 자동 복원
+ * loadModel(url)              - 모델 로드 + Conv 동결 + DB 샘플 복원 + Dense 가중치 복원
  * predict(canvas)             - 캔버스 → 숫자(0~9) 예측
- * collectSample(canvas, label)- 재학습용 샘플 수집 (imageUrl 포함)
- * getSampleCount()            - 수집된 샘플 수
- * getSamplePreviews()         - 샘플 미리보기 목록 반환 (모달용)
- * removeSamples(indices)      - 선택한 인덱스의 샘플 삭제
- * clearSamples()              - 수집 샘플 전체 초기화
- * trainDenseHead(cb)          - Dense Head 재학습 + IndexedDB 자동 저장 + 샘플 자동 초기화
+ * collectSample(canvas, label)- 샘플 수집 (메모리 + IndexedDB 동시 저장)
+ * getSampleCount()            - 현재 누적 샘플 수
+ * getSamplePreviews()         - 샘플 미리보기 목록 (모달용)
+ * removeSamples(indices)      - 선택 샘플 삭제 (메모리 + DB)
+ * clearSavedSamples()         - 전체 샘플 삭제 (메모리 + DB)
+ * trainDenseHead(cb)          - base Dense 리셋 → 전체 누적 샘플로 재학습 → 가중치 저장
+ * evaluateAccuracy()          - 공통 테스트셋 1,000장으로 정확도 평가
  * getDenseWeights()           - Dense 가중치 추출 (서버 저장용)
  * setDenseWeights(w)          - Dense 가중치 복원 (서버 로드용)
  * saveWeightsToLocal()        - Dense 가중치를 IndexedDB에 저장
@@ -21,19 +23,33 @@
 
 import * as tf from "@tensorflow/tfjs";
 
+type Sample = { xs: tf.Tensor4D; label: number; imageUrl: string; dbId?: number };
+type DBSample = { id?: number; label: number; processedPixels: number[]; imageUrl: string };
+
 let model: tf.LayersModel | null = null;
-const samples: { xs: tf.Tensor4D; label: number; imageUrl: string }[] = [];
+let baseDenseWeights: tf.Tensor[] = []; // base Dense 가중치 (재학습마다 리셋용)
+const samples: Sample[] = [];
 
 const DB_NAME = "mnist_db";
-const DB_VERSION = 1;
-const STORE_NAME = "weights";
+const DB_VERSION = 2; // v2: samples 스토어 추가
+const WEIGHTS_STORE = "weights";
+const SAMPLES_STORE = "samples";
 const WEIGHTS_KEY = "dense_weights";
 
-// IndexedDB 열기 (없으면 생성)
+// IndexedDB 열기 (버전 업 시 samples 스토어 생성)
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(WEIGHTS_STORE)) {
+        db.createObjectStore(WEIGHTS_STORE);
+      }
+      if (!db.objectStoreNames.contains(SAMPLES_STORE)) {
+        // keyPath: 'id' + autoIncrement로 각 샘플에 고유 ID 부여
+        db.createObjectStore(SAMPLES_STORE, { autoIncrement: true, keyPath: "id" });
+      }
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -54,7 +70,7 @@ function canvasToTensor(canvas: HTMLCanvasElement): tf.Tensor4D {
   );
 }
 
-// TF.js 모델 로드, Conv/MaxPooling 레이어 동결, localStorage 가중치 자동 복원
+// TF.js 모델 로드, Conv 동결, base Dense 저장, DB 샘플·가중치 복원
 export async function loadModel(modelUrl: string): Promise<boolean> {
   model = await tf.loadLayersModel(modelUrl);
 
@@ -70,7 +86,16 @@ export async function loadModel(modelUrl: string): Promise<boolean> {
     metrics: ["accuracy"],
   });
 
-  // 저장된 가중치가 있으면 자동 복원, 반환값으로 UI에 알림
+  // 기본 Dense 가중치 메모리에 보관 (재학습 전 리셋용)
+  baseDenseWeights.forEach((w) => w.dispose());
+  baseDenseWeights = model.layers
+    .filter((l) => l.name.startsWith("dense"))
+    .flatMap((l) => l.getWeights().map((w) => w.clone()));
+
+  // 이전 세션 샘플 복원
+  await loadSamplesFromDB();
+
+  // 이전 세션 Dense 가중치 복원, 반환값으로 UI에 알림
   return await loadWeightsFromLocal();
 }
 
@@ -80,8 +105,8 @@ export async function predict(canvas: HTMLCanvasElement): Promise<{ digit: numbe
 
   const tensor = canvasToTensor(canvas);
   const output = model.predict(tensor) as tf.Tensor;
-  const probs = await output.data()         // 0~9 각 숫자의 확률값
-  const digit = await output.argMax(-1).data()
+  const probs = await output.data();
+  const digit = await output.argMax(-1).data();
 
   tensor.dispose();
   output.dispose();
@@ -89,11 +114,46 @@ export async function predict(canvas: HTMLCanvasElement): Promise<{ digit: numbe
   return { digit: digit[0], confidence: probs[digit[0]] };
 }
 
-// 사용자가 그린 캔버스와 정답 레이블을 재학습용으로 저장 (미리보기용 이미지 URL 포함)
-export function collectSample(canvas: HTMLCanvasElement, label: number): void {
-  const tensor = canvasToTensor(canvas);
+// 샘플 수집 — 메모리 + IndexedDB에 동시 저장
+export async function collectSample(canvas: HTMLCanvasElement, label: number): Promise<void> {
+  const xs = canvasToTensor(canvas);
   const imageUrl = canvas.toDataURL();
-  samples.push({ xs: tensor, label, imageUrl });
+
+  // 처리된 픽셀값(784개) 추출 후 DB 저장
+  const processedPixels = Array.from(xs.dataSync());
+
+  const db = await openDB();
+  const dbId = await new Promise<number>((resolve, reject) => {
+    const tx = db.transaction(SAMPLES_STORE, "readwrite");
+    const req = tx.objectStore(SAMPLES_STORE).add({ label, processedPixels, imageUrl });
+    req.onsuccess = () => resolve(req.result as number);
+    req.onerror = () => reject(req.error);
+  });
+
+  samples.push({ xs, label, imageUrl, dbId });
+}
+
+// IndexedDB에 저장된 샘플을 메모리로 복원 (loadModel 시 호출)
+async function loadSamplesFromDB(): Promise<void> {
+  samples.forEach((s) => s.xs.dispose());
+  samples.length = 0;
+
+  const db = await openDB();
+  const dbSamples = await new Promise<DBSample[]>((resolve, reject) => {
+    const tx = db.transaction(SAMPLES_STORE, "readonly");
+    const req = tx.objectStore(SAMPLES_STORE).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+  dbSamples.forEach(({ id, label, processedPixels, imageUrl }) => {
+    const xs = tf.tensor(processedPixels, [1, 28, 28, 1]) as tf.Tensor4D;
+    samples.push({ xs, label, imageUrl, dbId: id });
+  });
+}
+
+export function getSampleCount(): number {
+  return samples.length;
 }
 
 // 샘플 미리보기 목록 반환 (모달에서 썸네일 표시용)
@@ -101,20 +161,42 @@ export function getSamplePreviews(): { index: number; label: number; imageUrl: s
   return samples.map((s, i) => ({ index: i, label: s.label, imageUrl: s.imageUrl }));
 }
 
-// 선택한 인덱스의 샘플 삭제 (텐서 메모리 해제 포함)
-export function removeSamples(indices: number[]): void {
+// 선택한 인덱스의 샘플을 메모리 + DB에서 삭제
+export async function removeSamples(indices: number[]): Promise<void> {
   const toRemove = new Set(indices);
+  const db = await openDB();
+
+  const dbIds = samples
+    .filter((_, i) => toRemove.has(i))
+    .map((s) => s.dbId)
+    .filter((id): id is number => id !== undefined);
+
+  await Promise.all(
+    dbIds.map(
+      (id) =>
+        new Promise<void>((resolve, reject) => {
+          const tx = db.transaction(SAMPLES_STORE, "readwrite");
+          tx.objectStore(SAMPLES_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        }),
+    ),
+  );
+
   const removed = samples.filter((_, i) => toRemove.has(i));
   removed.forEach((s) => s.xs.dispose());
   samples.splice(0, samples.length, ...samples.filter((_, i) => !toRemove.has(i)));
 }
 
-export function getSampleCount(): number {
-  return samples.length;
-}
-
-// 수집된 샘플 전체 삭제 (메모리 해제 포함)
-export function clearSamples(): void {
+// 전체 샘플 삭제 — 메모리 + DB
+export async function clearSavedSamples(): Promise<void> {
+  const db = await openDB();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(SAMPLES_STORE, "readwrite");
+    tx.objectStore(SAMPLES_STORE).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
   samples.forEach((s) => s.xs.dispose());
   samples.length = 0;
 }
@@ -122,69 +204,109 @@ export function clearSamples(): void {
 // 글씨 영역의 무게중심을 28x28 중앙으로 이동
 function centerTensor(t: tf.Tensor3D): tf.Tensor3D {
   return tf.tidy(() => {
-    const img = t.squeeze([2]) as tf.Tensor2D  // (28,28)
-    const indices = tf.range(0, 28)
-    const total = img.sum()
+    const img = t.squeeze([2]) as tf.Tensor2D; // (28,28)
+    const indices = tf.range(0, 28);
+    const total = img.sum();
 
     // 행/열 방향 픽셀 합으로 무게중심 계산
-    const rowCenter = img.sum(1).mul(indices).sum().div(total).arraySync() as number
-    const colCenter = img.sum(0).mul(indices).sum().div(total).arraySync() as number
+    const rowCenter = img.sum(1).mul(indices).sum().div(total).arraySync() as number;
+    const colCenter = img.sum(0).mul(indices).sum().div(total).arraySync() as number;
 
-    const dy = Math.round(14 - rowCenter)
-    const dx = Math.round(14 - colCenter)
+    const dy = Math.round(14 - rowCenter);
+    const dx = Math.round(14 - colCenter);
 
-    const rowTop    = Math.max(0, dy)
-    const rowBottom = Math.max(0, -dy)
-    const colLeft   = Math.max(0, dx)
-    const colRight  = Math.max(0, -dx)
+    const rowTop    = Math.max(0, dy);
+    const rowBottom = Math.max(0, -dy);
+    const colLeft   = Math.max(0, dx);
+    const colRight  = Math.max(0, -dx);
 
     return t
       .pad([[rowTop, rowBottom], [colLeft, colRight], [0, 0]])
-      .slice([rowBottom, colRight, 0], [28, 28, 1]) as tf.Tensor3D
-  })
+      .slice([rowBottom, colRight, 0], [28, 28, 1]) as tf.Tensor3D;
+  });
 }
 
-// 텐서 1장 → 원본 포함 11장으로 증강 (8방향 이동 + 노이즈 + 중앙정렬)
+// 텐서 1장 → 원본 포함 17장으로 증강 (이동 + 노이즈 + 중앙정렬 + 회전 + 크기 + 선두께)
 function augment(tensor: tf.Tensor4D): tf.Tensor4D[] {
   return tf.tidy(() => {
     const base = tensor.squeeze([0]) as tf.Tensor3D; // (28,28,1)
     const D = 3; // 이동 픽셀 수
+    const ANGLE = Math.PI * 15 / 180; // 15도
 
-    // 상하좌우 4방향 이동
-    const shiftLeft  = base.pad([[0,0],[0,D],[0,0]]).slice([0,D,0],[28,28,1]) as tf.Tensor3D
-    const shiftRight = base.pad([[0,0],[D,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D
-    const shiftUp    = base.pad([[0,D],[0,0],[0,0]]).slice([D,0,0],[28,28,1]) as tf.Tensor3D
-    const shiftDown  = base.pad([[D,0],[0,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D
+    // 8방향 이동
+    const shiftLeft      = base.pad([[0,0],[0,D],[0,0]]).slice([0,D,0],[28,28,1]) as tf.Tensor3D;
+    const shiftRight     = base.pad([[0,0],[D,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D;
+    const shiftUp        = base.pad([[0,D],[0,0],[0,0]]).slice([D,0,0],[28,28,1]) as tf.Tensor3D;
+    const shiftDown      = base.pad([[D,0],[0,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D;
+    const shiftUpLeft    = base.pad([[0,D],[0,D],[0,0]]).slice([D,D,0],[28,28,1]) as tf.Tensor3D;
+    const shiftUpRight   = base.pad([[0,D],[D,0],[0,0]]).slice([D,0,0],[28,28,1]) as tf.Tensor3D;
+    const shiftDownLeft  = base.pad([[D,0],[0,D],[0,0]]).slice([0,D,0],[28,28,1]) as tf.Tensor3D;
+    const shiftDownRight = base.pad([[D,0],[D,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D;
 
-    // 대각선 4방향 이동: 좌상, 우상, 좌하, 우하
-    const shiftUpLeft    = base.pad([[0,D],[0,D],[0,0]]).slice([D,D,0],[28,28,1]) as tf.Tensor3D
-    const shiftUpRight   = base.pad([[0,D],[D,0],[0,0]]).slice([D,0,0],[28,28,1]) as tf.Tensor3D
-    const shiftDownLeft  = base.pad([[D,0],[0,D],[0,0]]).slice([0,D,0],[28,28,1]) as tf.Tensor3D
-    const shiftDownRight = base.pad([[D,0],[D,0],[0,0]]).slice([0,0,0],[28,28,1]) as tf.Tensor3D
+    const noise          = base.add(tf.randomNormal([28,28,1], 0, 0.05)).clipByValue(0, 1) as tf.Tensor3D;
+    const centered       = centerTensor(base);
 
-    // 노이즈: 랜덤 픽셀값 추가 후 0~1 클리핑
-    const noise = base.add(tf.randomNormal([28,28,1], 0, 0.05)).clipByValue(0, 1) as tf.Tensor3D
+    // 회전 ±15도 (rotateWithOffset는 4D 텐서 필요)
+    const base4d = base.expandDims(0) as tf.Tensor4D;
+    const rotateLeft  = tf.image.rotateWithOffset(base4d, ANGLE).squeeze([0]) as tf.Tensor3D;
+    const rotateRight = tf.image.rotateWithOffset(base4d, -ANGLE).squeeze([0]) as tf.Tensor3D;
 
-    // 중앙 정렬: 글씨 무게중심을 캔버스 중앙으로 이동
-    const centered = centerTensor(base)
+    // 축소 0.9배: 25x25로 리사이즈 후 28x28로 패딩
+    const zoomOut = tf.image
+      .resizeBilinear(base4d, [25, 25])
+      .pad([[0,0],[1,2],[1,2],[0,0]])
+      .squeeze([0]) as tf.Tensor3D;
+
+    // 확대 1.1배: 31x31로 리사이즈 후 중앙 28x28 crop
+    const zoomIn = tf.image
+      .resizeBilinear(base4d, [31, 31])
+      .slice([0, 1, 1, 0], [1, 28, 28, 1])
+      .squeeze([0]) as tf.Tensor3D;
+
+    // 선 두께 조절 (maxPool 3x3)
+    // 두껍게: white 픽셀 확장 (dilation)
+    const thicker = tf.maxPool(base4d, [3, 3], 1, 'same').squeeze([0]) as tf.Tensor3D;
+    // 얇게: 색 반전 → 확장 → 다시 반전 (erosion)
+    const thinner = tf
+      .maxPool(base4d.mul(-1).add(1) as tf.Tensor4D, [3, 3], 1, 'same')
+      .mul(-1).add(1)
+      .squeeze([0]) as tf.Tensor3D;
 
     return [
       base,
       shiftLeft, shiftRight, shiftUp, shiftDown,
       shiftUpLeft, shiftUpRight, shiftDownLeft, shiftDownRight,
       noise, centered,
-    ].map(t => t.expandDims(0) as tf.Tensor4D)
-  })
+      rotateLeft, rotateRight,
+      zoomOut, zoomIn,
+      thicker, thinner,
+    ].map((t) => t.expandDims(0) as tf.Tensor4D);
+  });
 }
 
-// Dense Head만 재학습 (Conv는 동결 상태), 학습 전 데이터 증강 적용
+// base Dense로 리셋 후 전체 누적 샘플로 재학습 (Catastrophic Forgetting 방지)
 export async function trainDenseHead(
   onProgress: (epoch: number, loss: number, acc: number) => void,
 ): Promise<void> {
   if (!model) throw new Error("모델이 로드되지 않았습니다");
   if (samples.length === 0) throw new Error("학습 샘플이 없습니다");
 
-  // 원본 샘플을 증강해서 6배로 늘림
+  // Dense를 기본 가중치로 리셋
+  let weightIdx = 0;
+  model.layers.forEach((layer) => {
+    if (layer.name.startsWith("dense")) {
+      const existing = layer.getWeights();
+      layer.setWeights(existing.map(() => baseDenseWeights[weightIdx++].clone()));
+    }
+  });
+
+  model.compile({
+    optimizer: tf.train.adam(0.001),
+    loss: "categoricalCrossentropy",
+    metrics: ["accuracy"],
+  });
+
+  // 전체 누적 샘플 증강
   const augmentedXs: tf.Tensor4D[] = [];
   const augmentedLabels: number[] = [];
 
@@ -197,11 +319,10 @@ export async function trainDenseHead(
   const xs = tf.concat(augmentedXs, 0);
   const ys = tf.oneHot(augmentedLabels, 10).toFloat();
 
-  // 증강 텐서 메모리 해제
   augmentedXs.forEach((t) => t.dispose());
 
   await model.fit(xs, ys, {
-    epochs: 10,
+    epochs: 15,
     batchSize: 16,
     callbacks: {
       onEpochEnd: async (epoch, logs) => {
@@ -213,11 +334,8 @@ export async function trainDenseHead(
   xs.dispose();
   ys.dispose();
 
-  // 재학습 완료 후 가중치를 IndexedDB에 자동 저장
+  // 학습 완료 후 Dense 가중치 저장 (샘플은 유지 — 다음 학습에서 누적 사용)
   await saveWeightsToLocal();
-
-  // 중복 학습 방지: 학습에 사용한 샘플 초기화
-  clearSamples();
 }
 
 // 공통 테스트셋(1,000장)으로 현재 모델 정확도 평가
@@ -225,7 +343,7 @@ export async function evaluateAccuracy(): Promise<number> {
   if (!model) throw new Error("모델이 로드되지 않았습니다");
 
   const res = await fetch("/models/mnist-model/test_data.json");
-  const { xs, ys } = await res.json() as { xs: number[][]; ys: number[] };
+  const { xs, ys } = (await res.json()) as { xs: number[][]; ys: number[] };
 
   // uint8(0~255) → float32(0~1), (1000, 784) → (1000, 28, 28, 1)
   const xsTensor = tf.tensor2d(xs).div(255).reshape([1000, 28, 28, 1]) as tf.Tensor4D;
@@ -280,8 +398,8 @@ export async function saveWeightsToLocal(): Promise<void> {
   const weights = getDenseWeights();
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).put(weights, WEIGHTS_KEY);
+    const tx = db.transaction(WEIGHTS_STORE, "readwrite");
+    tx.objectStore(WEIGHTS_STORE).put(weights, WEIGHTS_KEY);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -291,8 +409,8 @@ export async function saveWeightsToLocal(): Promise<void> {
 export async function loadWeightsFromLocal(): Promise<boolean> {
   const db = await openDB();
   const weights = await new Promise<Record<string, number[]> | undefined>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const req = tx.objectStore(STORE_NAME).get(WEIGHTS_KEY);
+    const tx = db.transaction(WEIGHTS_STORE, "readonly");
+    const req = tx.objectStore(WEIGHTS_STORE).get(WEIGHTS_KEY);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -305,8 +423,8 @@ export async function loadWeightsFromLocal(): Promise<boolean> {
 export async function clearWeightsFromLocal(): Promise<void> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).delete(WEIGHTS_KEY);
+    const tx = db.transaction(WEIGHTS_STORE, "readwrite");
+    tx.objectStore(WEIGHTS_STORE).delete(WEIGHTS_KEY);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

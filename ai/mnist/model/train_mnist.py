@@ -32,7 +32,7 @@ from tensorflow.keras import layers
 EPOCHS = 10                # 낮게 설정해 의도적으로 약한 모델 생성
 BATCH_SIZE = 128
 LEARNING_RATE = 0.001
-SAMPLES_PER_CLASS = 200    # 클래스(0~9)당 200장, 총 2,000장
+SAMPLES_PER_CLASS = 50     # 클래스(0~9)당 50장, 총 500장 (사용자 재학습 효과 극대화)
 
 # ── 데이터 로드 ─────────────────────────────────────────────────────────
 # MNIST: 28x28 흑백 손글씨 숫자 이미지
