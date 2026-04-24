@@ -214,6 +214,68 @@ export interface SampleRepository {
 
 ---
 
+## 저장 포맷 — 서버 계약과 일치
+
+### 데이터 흐름
+
+```
+[저장]
+캔버스 그림 → canvas.toDataURL() → imageUrl (base64 data URL)
+           → sampleRepo.add({ label, imageUrl })
+           → IndexedDB (현재) / 서버 S3 (향후)
+
+[불러오기]
+sampleRepo.getAll() → imageUrl 반환
+                      ├─ IndexedDB: base64 그대로
+                      └─ 서버: presigned URL
+           → imageUrlToTensor(imageUrl) → (1, 28, 28, 1) 텐서
+           → 학습/예측 투입
+```
+
+### 핵심 설계 원칙
+
+- **저장은 imageUrl 하나만** — 서버 API 명세(`imageUrl` 필드)와 완벽히 일치
+- **processedPixels(텐서 전처리 값) 저장 안 함** — 필요 시 imageUrl에서 재생성
+- **`imageUrlToTensor()` 단일 함수로 모든 URL 처리** — base64든 HTTPS URL이든 `<Image>` 로딩 후 canvas → 텐서 변환
+- **서버 연동 시 클라이언트 코드 변경 0줄** — Repository 구현체만 교체
+
+### 이미지 형태 정리
+
+| 형태 | 예시 | 사용 시점 |
+|---|---|---|
+| base64 (data URL) | `data:image/png;base64,iVBO...` | 브라우저 내부 저장/표시, 업로드 원본 |
+| Blob (바이너리) | `Blob { size, type }` | 서버로 multipart 업로드 시 변환 |
+| presigned URL | `https://bucket.s3...?X-Amz-Signature=...` | 서버에서 받아 표시/텐서 변환 |
+
+### 서버 API 계약 (백엔드 팀 합의 기준)
+
+**업로드 (프론트 → 백엔드 → S3):**
+```
+POST /api/mnist/images
+Content-Type: multipart/form-data (또는 base64 JSON)
+- file: PNG 바이너리 (280×280)
+- label: 0~9
+```
+
+**조회 (페이지네이션):**
+```
+GET /api/mnist/images?page=0&size=50
+
+응답:
+{
+  "items": [{ "id", "label", "imageUrl": "<presigned>", ... }],
+  "hasNext": boolean
+}
+```
+
+**삭제 (Soft delete):**
+```
+DELETE /api/mnist/images/{id}
+→ 서버에서 is_deleted = true 처리, S3 원본은 유지
+```
+
+---
+
 ## 브라우저 실행 가능한 이유
 
 | 구성 요소         | 기술                         | 비고                               |
