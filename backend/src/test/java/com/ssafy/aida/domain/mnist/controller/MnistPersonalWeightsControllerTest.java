@@ -1,7 +1,6 @@
 package com.ssafy.aida.domain.mnist.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -40,13 +39,21 @@ class MnistPersonalWeightsControllerTest {
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
+    private String saveSuccessMessage;
+    private String badRequestMessage;
 
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
+        MnistPersonalWeightsController controller = new MnistPersonalWeightsController(mnistPersonalWeightsService);
+        GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
+
+        saveSuccessMessage = (String) ReflectionTestUtils.getField(controller, "SAVE_SUCCESS_MESSAGE");
+        badRequestMessage = (String) ReflectionTestUtils.getField(globalExceptionHandler, "BAD_REQUEST_MESSAGE");
+
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new MnistPersonalWeightsController(mnistPersonalWeightsService))
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .standaloneSetup(controller)
+                .setControllerAdvice(globalExceptionHandler)
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
     }
@@ -71,10 +78,10 @@ class MnistPersonalWeightsControllerTest {
 
         mockMvc.perform(post("/api/mnist/personal-weights")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.message").value("개인 MNIST 가중치 저장이 완료되었습니다."))
+                .andExpect(jsonPath("$.message").value(saveSuccessMessage))
                 .andExpect(jsonPath("$.data.personalWeightsId").value(1));
 
         verify(mnistPersonalWeightsService).saveOrUpdate(1L, request.weightsJson(), null);
@@ -90,10 +97,10 @@ class MnistPersonalWeightsControllerTest {
 
         mockMvc.perform(post("/api/mnist/personal-weights")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.message").value(badRequestMessage))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         verify(mnistPersonalWeightsService, never()).saveOrUpdate(any(), any(), any());
@@ -113,10 +120,53 @@ class MnistPersonalWeightsControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.message").value(badRequestMessage))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         verify(mnistPersonalWeightsService, never()).saveOrUpdate(any(), any(), any());
+    }
+
+    @Test
+    void savePersonalWeightsReturnsBadRequestWhenRequestBodyIsMalformedJson() throws Exception {
+        setAuthenticatedUser(1L);
+
+        mockMvc.perform(post("/api/mnist/personal-weights")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "weightsJson": "broken",
+                                  "bestAccuracy":
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(badRequestMessage))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(mnistPersonalWeightsService, never()).saveOrUpdate(any(), any(), any());
+    }
+
+    @Test
+    void savePersonalWeightsAcceptsPlainStringWeightsJsonWithoutParsingInnerJson() throws Exception {
+        setAuthenticatedUser(1L);
+        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
+                "broken",
+                BigDecimal.valueOf(0.91)
+        );
+        MnistPersonalWeights saved = new MnistPersonalWeights(1L, request.weightsJson(), request.bestAccuracy());
+        ReflectionTestUtils.setField(saved, "id", 7L);
+
+        given(mnistPersonalWeightsService.saveOrUpdate(1L, request.weightsJson(), request.bestAccuracy()))
+                .willReturn(saved);
+
+        mockMvc.perform(post("/api/mnist/personal-weights")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.personalWeightsId").value(7));
+
+        verify(mnistPersonalWeightsService).saveOrUpdate(1L, request.weightsJson(), request.bestAccuracy());
     }
 
     private void setAuthenticatedUser(Long userId) {
