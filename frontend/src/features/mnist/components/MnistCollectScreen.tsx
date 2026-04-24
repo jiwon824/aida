@@ -7,7 +7,7 @@
  * 사용처: ③ 데이터 수집, ⑦ 추가 데이터 수집
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 
 import { MNIST_DIGIT_COUNT, MNIST_SAMPLES_PER_DIGIT } from '@/features/mnist/constants'
 import type { MnistSample } from '@/features/mnist/types'
@@ -32,6 +32,12 @@ export default function MnistCollectScreen({
   const isDrawingRef = useRef(false)
   const [selectedDigit, setSelectedDigit] = useState<number>(0)
   const [hasDrawing, setHasDrawing] = useState(false)
+  const [isRunning, setIsRunning] = useState(false)
+
+  const triggerRun = useCallback(() => {
+    setIsRunning(true)
+    setTimeout(() => setIsRunning(false), 1200)
+  }, [])
 
   /** digit별 수집 현황 */
   const digitCounts = Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) =>
@@ -132,6 +138,7 @@ export default function MnistCollectScreen({
       label: selectedDigit,
       collectedAt: Date.now(),
     })
+    triggerRun()
 
     // 현재 digit이 10장 찼으면 다음 미완성 digit으로 자동 이동
     const currentCount = digitCounts[selectedDigit] ?? 0
@@ -182,6 +189,10 @@ export default function MnistCollectScreen({
             }}
             onTouchEnd={endStroke}
           />
+        </div>
+
+        <div className="mnist-runner-track">
+          {isRunning && <div className="mnist-runner" />}
         </div>
 
         <div className="mnist-action-row">

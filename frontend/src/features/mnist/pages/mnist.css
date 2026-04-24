@@ -338,6 +338,29 @@
   gap: 14px;
 }
 
+/* ── 달리는 캐릭터 (저장 성공 시) ── */
+.mnist-runner-track {
+  height: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mnist-runner {
+  position: absolute;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  background: url('@/assets/sprites/collect-runner.png') no-repeat 0 0;
+  background-size: 384px 48px;
+  animation:
+    runner-walk 0.6s steps(8) infinite,
+    runner-move 1.2s linear forwards;
+}
+
+@keyframes runner-walk { to { background-position: -384px 0; } }
+@keyframes runner-move { from { left: -48px; } to { left: 110%; } }
+
 /* ── 수집 현황 전체 진행 바 ── */
 .mnist-collect-progress-bar {
   height: 14px;
