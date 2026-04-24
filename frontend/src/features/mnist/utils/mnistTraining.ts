@@ -7,6 +7,7 @@
 
 import * as tf from '@tensorflow/tfjs'
 
+import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 
 import { loadMnistModel } from './mnistModel'
@@ -55,13 +56,12 @@ export async function trainDenseHead(
   const xs = tf.tensor4d(xsData, [samples.length, 28, 28, 1])
   const ys = tf.oneHot(labels, 10).toFloat()
 
-  const epochs = 10
   let finalLoss = 0
   let finalAccuracy = 0
 
   try {
     await model.fit(xs, ys, {
-      epochs,
+      epochs: MNIST_TRAIN_EPOCHS,
       batchSize: 16,
       callbacks: {
         onEpochEnd: async (epoch, logs) => {
@@ -83,7 +83,7 @@ export async function trainDenseHead(
 
   return {
     sampleCount: samples.length,
-    epochs,
+    epochs: MNIST_TRAIN_EPOCHS,
     finalLoss,
     finalAccuracy,
     trainedAt: Date.now(),

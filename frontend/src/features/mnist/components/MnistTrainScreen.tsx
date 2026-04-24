@@ -8,6 +8,7 @@
 
 import { useState } from 'react'
 
+import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 
@@ -35,9 +36,8 @@ export default function MnistTrainScreen({
   const [summary, setSummary] = useState<MnistTrainSummary | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
 
-  const totalEpochs = 10
   const currentEpoch = epochLogs.length
-  const progressPercent = (currentEpoch / totalEpochs) * 100
+  const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
 
   const handleStartTraining = async () => {
     setTrainState('training')
