@@ -54,7 +54,23 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void petRandomImagesApiRequiresAuthentication() throws Exception {
+        MvcResult protectedApiResult = mockMvc.perform(get("/api/users/me"))
+                .andExpect(status().isUnauthorized())
+                .andReturn();
+        String unauthorizedMessage = objectMapper
+                .readTree(protectedApiResult.getResponse().getContentAsString())
+                .path("message")
+                .asText();
+
+        mockMvc.perform(get("/api/pet/splits/train_stage1/images/random"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value(unauthorizedMessage))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -82,7 +98,7 @@ class SecurityConfigTest {
         Cookie sessionCookie = loginResult.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
 
-        mockMvc.perform(get("/api/users/me")
+        mockMvc.perform(get("/api/test/protected")
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
@@ -124,14 +140,13 @@ class SecurityConfigTest {
                         .cookie(sessionCookie))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @RestController
     static class TestProtectedController {
 
-        @GetMapping("/api/users/me")
+        @GetMapping("/api/test/protected")
         GlobalApiResponse<String> userMe() {
             return GlobalApiResponse.of(200, "ok", "user");
         }

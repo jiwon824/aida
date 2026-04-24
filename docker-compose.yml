@@ -4,8 +4,18 @@ services:
       context: ./frontend
     ports:
       - "80:80"
+      - "443:443"
     depends_on:
       - backend
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
 
   backend:
     build:
@@ -13,10 +23,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       AIDA_DB_URL: jdbc:postgresql://postgres:5432/aida
-      AIDA_DB_USERNAME: aida
+      AIDA_DB_USERNAME: postgres
       AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
       AIDA_REDIS_HOST: redis
       AIDA_REDIS_PORT: 6379
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
+      AWS_REGION: ${AWS_REGION:?AWS_REGION is required}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?AWS_S3_BUCKET is required}
     expose:
       - "8080"
     depends_on:
@@ -27,14 +41,16 @@ services:
 
   postgres:
     image: pgvector/pgvector:pg16
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: aida
-      POSTGRES_USER: aida
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aida -d aida"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d aida" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -42,10 +58,13 @@ services:
   redis:
     image: redis:7-alpine
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
 volumes:
   pgdata:
+  certbot-etc:
+  certbot-www:

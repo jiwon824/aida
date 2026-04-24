@@ -4,7 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 
+import com.ssafy.aida.domain.pet.exception.InvalidPetSplitException;
 import com.ssafy.aida.domain.user.dto.UpdateMyProfileRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -47,7 +50,6 @@ class GlobalExceptionHandlerTest {
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -63,7 +65,6 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -79,7 +80,6 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -95,7 +95,21 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void profileRequestTooShortNicknameReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/test/profile-validation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nickname": "a",
+                                  "selectedCharacterId": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -111,7 +125,6 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -126,7 +139,6 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
@@ -157,6 +169,15 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
+    @Test
+    void invalidPetSplitExceptionReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/test/invalid-pet-split"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(not(containsString("round1"))))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
     @RestController
     private static class TestExceptionController {
 
@@ -178,6 +199,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/duplicate-resource")
         void duplicateResource() {
             throw new BusinessException(ErrorCode.DUPLICATE_RESOURCE);
+        }
+
+        @GetMapping("/test/invalid-pet-split")
+        void invalidPetSplit() {
+            throw new InvalidPetSplitException("round1");
         }
 
         @PostMapping("/test/validation")

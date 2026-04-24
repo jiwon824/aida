@@ -6,8 +6,12 @@ export default function NavBar() {
   const { user, logout } = useAuth()
 
   const handleLogout = async () => {
-    await logout()
-    navigate('/', { replace: true })
+    try {
+      await logout()
+      navigate('/', { replace: true })
+    } catch {
+      // 로그아웃 실패 시 현재 화면에 남아 세션 상태를 오해하지 않도록 한다.
+    }
   }
 
   return (

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import ProtectedRoute from '@/components/ProtectedRoute'
+import PublicOnlyRoute from '@/components/PublicOnlyRoute'
 import LoginPage from '@/features/auth/pages/LoginPage'
 import SignupPage from '@/features/auth/pages/SignupPage'
 import LandingPage from '@/features/landing/pages/LandingPage'
@@ -18,8 +19,10 @@ function App() {
           <Route element={<Layout />}>
             {/* 인증 불필요 */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+            </Route>
 
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />

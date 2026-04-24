@@ -3,6 +3,7 @@ package com.ssafy.aida.global.exception;
 import org.springframework.http.HttpStatus;
 
 public enum ErrorCode {
+    PET_IMAGE_SAMPLE_NOT_ENOUGH(HttpStatus.UNPROCESSABLE_ENTITY, "Pet 이미지가 부족합니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "대상을 찾을 수 없습니다."),
     DUPLICATE_RESOURCE(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다."),
     VALIDATION_FAILED(HttpStatus.UNPROCESSABLE_ENTITY, "유효성 검증에 실패했습니다.");
