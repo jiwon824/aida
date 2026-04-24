@@ -8,10 +8,20 @@
     { "path": "/data/diverse/train/cat_diverse_03.jpg", "label": 0, "note": "삼색 고양이 / 실내" },
     { "path": "/data/diverse/train/cat_diverse_04.jpg", "label": 0, "note": "흰 고양이 / 눈 배경" },
     { "path": "/data/diverse/train/cat_diverse_05.jpg", "label": 0, "note": "턱시도 고양이 / 소파" },
+    { "path": "/data/diverse/train/cat_diverse_06.jpg", "label": 0, "note": "정면 고양이 / 창가" },
+    { "path": "/data/diverse/train/cat_diverse_07.jpg", "label": 0, "note": "갈색 고양이 / 담요" },
+    { "path": "/data/diverse/train/cat_diverse_08.jpg", "label": 0, "note": "회색 고양이 / 실외 계단" },
+    { "path": "/data/diverse/train/cat_diverse_09.jpg", "label": 0, "note": "검은 고양이 / 카펫" },
+    { "path": "/data/diverse/train/cat_diverse_10.jpg", "label": 0, "note": "밝은 고양이 / 소파" },
     { "path": "/data/diverse/train/dog_diverse_01.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경" },
     { "path": "/data/diverse/train/dog_diverse_02.jpg", "label": 1, "note": "골든 리트리버 / 공원" },
     { "path": "/data/diverse/train/dog_diverse_03.jpg", "label": 1, "note": "달마시안(흰+검정) / 실내" },
     { "path": "/data/diverse/train/dog_diverse_04.jpg", "label": 1, "note": "치와와(밝은 갈색) / 밝은 배경" },
-    { "path": "/data/diverse/train/dog_diverse_05.jpg", "label": 1, "note": "시베리안 허스키(회색) / 눈 배경" }
+    { "path": "/data/diverse/train/dog_diverse_05.jpg", "label": 1, "note": "시베리안 허스키(회색) / 눈 배경" },
+    { "path": "/data/diverse/train/dog_diverse_01.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경 (임시 반복 1)" },
+    { "path": "/data/diverse/train/dog_diverse_02.jpg", "label": 1, "note": "골든 리트리버 / 공원 (임시 반복 2)" },
+    { "path": "/data/diverse/train/dog_diverse_03.jpg", "label": 1, "note": "달마시안 / 실내 (임시 반복 3)" },
+    { "path": "/data/diverse/train/dog_diverse_04.jpg", "label": 1, "note": "치와와 / 밝은 배경 (임시 반복 4)" },
+    { "path": "/data/diverse/train/dog_diverse_05.jpg", "label": 1, "note": "허스키 / 눈 배경 (임시 반복 5)" }
   ]
 }
