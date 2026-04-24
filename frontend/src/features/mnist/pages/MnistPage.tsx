@@ -264,7 +264,6 @@ export default function MnistPage() {
 
     const handleCollect = (sample: MnistSample) => {
       storage.addSample(round, sample)
-      // 리렌더를 위해 커마 콴운터 갱신 (간단한 트릭)
       setTestCount((prev) => prev + 1)
     }
 
@@ -315,7 +314,7 @@ export default function MnistPage() {
         round1Summary={r1Summary}
         round2Summary={r2Summary}
         onFinish={() => {
-          navigate('/')
+          navigate('/home')
         }}
       />
     )
