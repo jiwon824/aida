@@ -1,0 +1,21 @@
+# frontend
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# backend
+backend/build
+backend/.gradle
+backend/out
+
+# common
+.git
+.gitignore
+.DS_Store
+*.log
+
+# env / secrets
+.env
+backend/.env
+frontend/.env
+frontend/.env.local
