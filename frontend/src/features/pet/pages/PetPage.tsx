@@ -6,7 +6,7 @@
  * - 라벨링 완료 시 자동으로 학습 단계로 전환
  * - 라벨, 모델은 모두 프론트 메모리 상태만 사용
  */
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
@@ -26,10 +26,11 @@ import {
   getStageStatusText,
   type PetFlowStage,
 } from '../utils/petFlow'
+import type { PetRound } from '../utils/petRoundConfig'
 
 export default function PetPage() {
   const navigate = useNavigate()
-  const { isReady, error, progress, trainModel, predictImages, resetClassifier } = useModel()
+  const { isReady, error, progress, precomputeFeature, trainModel, predictImages, resetClassifier } = useModel()
   const [step, setStep] = useState<PetFlowStage>('intro')
   const [biasedData, setBiasedData] = useState<DatasetItem[]>([])
   const [testData, setTestData] = useState<DatasetItem[]>([])
@@ -44,6 +45,7 @@ export default function PetPage() {
   const [secondAcc, setSecondAcc] = useState(0)
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const precomputeRequestedRef = useRef<Set<string>>(new Set())
 
   const resetSecondRound = useCallback(() => {
     setDiverseLabels(new Array(diverseData.length).fill(null))
@@ -75,10 +77,10 @@ export default function PetPage() {
     [],
   )
 
-  const evaluateModel = useCallback(async () => {
+  const evaluateModel = useCallback(async (round: PetRound) => {
     const { urls } = splitUrlsAndLabels(testData)
     const imgs = await loadImgs(urls)
-    const preds = await predictImages(imgs)
+    const preds = await predictImages(imgs, { round })
     const results: PetReflectionResult[] = testData.map((item, i) => {
       const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
       return { item, predicted, confidence: Math.max(p[0], p[1]) * 100, correct: predicted === item.label }
@@ -86,6 +88,25 @@ export default function PetPage() {
     const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
     return { results, acc }
   }, [testData, predictImages])
+
+  const queuePrecomputeByPath = useCallback((path: string | undefined, round: PetRound) => {
+    if (!path) return
+    const key = `${round}|${path}`
+    if (precomputeRequestedRef.current.has(key)) return
+
+    precomputeRequestedRef.current.add(key)
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      void precomputeFeature(img, { round }).catch(() => {
+        precomputeRequestedRef.current.delete(key)
+      })
+    }
+    img.onerror = () => {
+      precomputeRequestedRef.current.delete(key)
+    }
+    img.src = path
+  }, [precomputeFeature])
 
   useEffect(() => {
     if (!isReady || biasedData.length > 0) return
@@ -131,8 +152,8 @@ export default function PetPage() {
 
     try {
       const { urls, labels } = splitUrlsAndLabels(trainingItems)
-      await trainModel(await loadImgs(urls), labels)
-      const { results, acc } = await evaluateModel()
+      await trainModel(await loadImgs(urls), labels, { round: 'round1' })
+      const { results, acc } = await evaluateModel('round1')
       setFirstResults(results)
       setFirstAcc(acc)
       setStep('reflect-1')
@@ -149,8 +170,8 @@ export default function PetPage() {
     try {
       const combined = [...firstRoundItems, ...secondRoundItems]
       const { urls, labels } = splitUrlsAndLabels(combined)
-      await trainModel(await loadImgs(urls), labels)
-      const { results, acc } = await evaluateModel()
+      await trainModel(await loadImgs(urls), labels, { round: 'round2' })
+      const { results, acc } = await evaluateModel('round2')
       setSecondResults(results)
       setSecondAcc(acc)
       setStep('reflect-2')
@@ -162,6 +183,11 @@ export default function PetPage() {
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
 
+    const currentItem = biasedData[biasedIndex]
+    const nextItem = biasedData[biasedIndex + 1]
+    queuePrecomputeByPath(currentItem?.path, 'round1')
+    queuePrecomputeByPath(nextItem?.path, 'round1')
+
     const nextLabels = [...biasedLabels]
     nextLabels[biasedIndex] = label
     setBiasedLabels(nextLabels)
@@ -172,10 +198,15 @@ export default function PetPage() {
     }
 
     setBiasedIndex((prev) => prev + 1)
-  }, [busy, biasedData, biasedLabels, biasedIndex, handleTrainRoundOne, applyLabels])
+  }, [busy, biasedData, biasedLabels, biasedIndex, handleTrainRoundOne, applyLabels, queuePrecomputeByPath])
 
   const handleDiversePick = useCallback((label: number) => {
     if (busy || !diverseData.length) return
+
+    const currentItem = diverseData[diverseIndex]
+    const nextItem = diverseData[diverseIndex + 1]
+    queuePrecomputeByPath(currentItem?.path, 'round2')
+    queuePrecomputeByPath(nextItem?.path, 'round2')
 
     const nextLabels = [...diverseLabels]
     nextLabels[diverseIndex] = label
@@ -190,7 +221,7 @@ export default function PetPage() {
     }
 
     setDiverseIndex((prev) => prev + 1)
-  }, [busy, diverseData, diverseLabels, diverseIndex, biasedData, biasedLabels, handleTrainRoundTwo, applyLabels])
+  }, [busy, diverseData, diverseLabels, diverseIndex, biasedData, biasedLabels, handleTrainRoundTwo, applyLabels, queuePrecomputeByPath])
 
   useEffect(() => {
     if (busy) return

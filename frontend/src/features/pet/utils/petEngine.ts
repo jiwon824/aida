@@ -13,6 +13,7 @@ export interface AddSampleOptions {
   weight?: number
   augment?: boolean
   featureProfile?: Partial<FeatureProfile>
+  precomputed?: PrecomputedFeatureBundle
 }
 
 export interface TrainOptions {
@@ -45,6 +46,13 @@ export interface EngineStats {
   total: number
   byLabel: { cat: number; dog: number }
   isTrainable: boolean
+}
+
+export interface PrecomputedFeatureBundle {
+  base: number[]
+  flipH?: number[]
+  rotateP15?: number[]
+  rotateM15?: number[]
 }
 
 type SampleInput = HTMLImageElement | File
@@ -249,6 +257,27 @@ export async function extractFeatureVectorFromImage(
   }
 }
 
+export async function precomputeFeatureBundle(
+  input: SampleInput,
+  options: { augment?: boolean; featureProfile?: Partial<FeatureProfile> } = {},
+): Promise<PrecomputedFeatureBundle> {
+  const image = await loadImageFromInput(input)
+  const { augment = false, featureProfile } = options
+  const base = await extractFeatureVectorFromImage(image, { featureProfile })
+
+  if (!augment) {
+    return { base }
+  }
+
+  const [flipH, rotateP15, rotateM15] = await Promise.all([
+    extractFeatureVectorFromImage(image, { flipH: true, featureProfile }),
+    extractFeatureVectorFromImage(image, { rotateDeg: 15, featureProfile }),
+    extractFeatureVectorFromImage(image, { rotateDeg: -15, featureProfile }),
+  ])
+
+  return { base, flipH, rotateP15, rotateM15 }
+}
+
 function buildClassifier(
   inputDim: number,
   options: { dropout?: number; learningRate?: number; seed?: number } = {},
@@ -344,10 +373,18 @@ export async function addLabeledSample(
     throw new Error('label must be 0(cat) or 1(dog)')
   }
 
-  const { weight = 1, augment = false, featureProfile } = options
+  const { weight = 1, augment = false, featureProfile, precomputed } = options
   const repeatCount = Math.max(1, Math.floor(weight))
-  const image = await loadImageFromInput(input)
-  const vector = await extractFeatureVectorFromImage(image, { featureProfile })
+  let image: HTMLImageElement | null = null
+  const loadImage = async () => {
+    if (image) return image
+    image = await loadImageFromInput(input)
+    return image
+  }
+
+  const baseVector =
+    precomputed?.base ??
+    await extractFeatureVectorFromImage(await loadImage(), { featureProfile })
 
   const pushLabeledVector = (candidate: number[]) => {
     for (let i = 0; i < repeatCount; i += 1) {
@@ -356,12 +393,31 @@ export async function addLabeledSample(
     }
   }
 
-  pushLabeledVector(vector)
+  pushLabeledVector(baseVector)
 
   if (augment) {
-    pushLabeledVector(await extractFeatureVectorFromImage(image, { flipH: true, featureProfile }))
-    pushLabeledVector(await extractFeatureVectorFromImage(image, { rotateDeg: 15, featureProfile }))
-    pushLabeledVector(await extractFeatureVectorFromImage(image, { rotateDeg: -15, featureProfile }))
+    const flipH =
+      precomputed?.flipH ??
+      await extractFeatureVectorFromImage(await loadImage(), {
+        flipH: true,
+        featureProfile,
+      })
+    const rotateP15 =
+      precomputed?.rotateP15 ??
+      await extractFeatureVectorFromImage(await loadImage(), {
+        rotateDeg: 15,
+        featureProfile,
+      })
+    const rotateM15 =
+      precomputed?.rotateM15 ??
+      await extractFeatureVectorFromImage(await loadImage(), {
+        rotateDeg: -15,
+        featureProfile,
+      })
+
+    pushLabeledVector(flipH)
+    pushLabeledVector(rotateP15)
+    pushLabeledVector(rotateM15)
   }
 
   return { ok: true, ...getStats() }
