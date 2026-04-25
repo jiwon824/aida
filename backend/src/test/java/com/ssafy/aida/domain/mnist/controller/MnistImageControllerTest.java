@@ -1,16 +1,18 @@
 package com.ssafy.aida.domain.mnist.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.ssafy.aida.domain.mnist.dto.GetMnistImageListItemResponse;
+import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
 import com.ssafy.aida.domain.mnist.service.MnistImageService;
 import com.ssafy.aida.global.exception.BusinessException;
@@ -31,7 +33,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,6 +45,7 @@ class MnistImageControllerTest {
     private MnistImageService mnistImageService;
 
     private MockMvc mockMvc;
+    private String listSuccessMessage;
     private String saveSuccessMessage;
     private String badRequestMessage;
 
@@ -55,6 +57,7 @@ class MnistImageControllerTest {
         MnistImageController controller = new MnistImageController(mnistImageService);
         GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
+        listSuccessMessage = (String) ReflectionTestUtils.getField(controller, "LIST_SUCCESS_MESSAGE");
         saveSuccessMessage = (String) ReflectionTestUtils.getField(controller, "SAVE_SUCCESS_MESSAGE");
         badRequestMessage = (String) ReflectionTestUtils.getField(globalExceptionHandler, "BAD_REQUEST_MESSAGE");
 
@@ -69,6 +72,56 @@ class MnistImageControllerTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void getImagesReturnsOkWhenRequestIsValid() throws Exception {
+        setAuthenticatedUser(2L);
+        GetMnistImageListResponse response = new GetMnistImageListResponse(
+                List.of(new GetMnistImageListItemResponse(
+                        1L,
+                        7,
+                        280,
+                        280,
+                        12345L,
+                        "image/png",
+                        "https://example.com/presigned.png",
+                        LocalDateTime.of(2026, 4, 25, 18, 6, 0)
+                )),
+                0,
+                50,
+                false
+        );
+
+        given(mnistImageService.getImages(2L, null, null, null)).willReturn(response);
+
+        mockMvc.perform(get("/api/mnist/images"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value(listSuccessMessage))
+                .andExpect(jsonPath("$.data.items[0].id").value(1))
+                .andExpect(jsonPath("$.data.items[0].imageUrl").value("https://example.com/presigned.png"))
+                .andExpect(jsonPath("$.data.page").value(0))
+                .andExpect(jsonPath("$.data.size").value(50))
+                .andExpect(jsonPath("$.data.hasNext").value(false));
+
+        verify(mnistImageService).getImages(2L, null, null, null);
+    }
+
+    @Test
+    void getImagesReturnsBadRequestWhenSizeExceedsLimit() throws Exception {
+        setAuthenticatedUser(2L);
+
+        given(mnistImageService.getImages(2L, 0, 101, null))
+                .willThrow(new BusinessException(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."));
+
+        mockMvc.perform(get("/api/mnist/images")
+                        .param("page", "0")
+                        .param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test

@@ -1,14 +1,22 @@
 package com.ssafy.aida.domain.mnist.service;
 
+import com.ssafy.aida.domain.mnist.dto.GetMnistImageListItemResponse;
+import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
 import com.ssafy.aida.domain.mnist.entity.MnistUserImage;
+import com.ssafy.aida.domain.mnist.entity.UploadStatus;
 import com.ssafy.aida.domain.mnist.repository.MnistUserImageRepository;
 import com.ssafy.aida.global.exception.BusinessException;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import javax.imageio.ImageIO;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,16 +30,22 @@ public class MnistImageService {
     private static final String PNG_CONTENT_TYPE = "image/png";
     private static final int REQUIRED_IMAGE_WIDTH = 280;
     private static final int REQUIRED_IMAGE_HEIGHT = 280;
+    private static final int DEFAULT_PAGE = 0;
+    private static final int DEFAULT_SIZE = 50;
+    private static final int MAX_SIZE = 100;
 
     private final MnistUserImageRepository mnistUserImageRepository;
     private final MnistImageStorage mnistImageStorage;
+    private final MnistImageUrlResolver mnistImageUrlResolver;
 
     public MnistImageService(
             MnistUserImageRepository mnistUserImageRepository,
-            MnistImageStorage mnistImageStorage
+            MnistImageStorage mnistImageStorage,
+            MnistImageUrlResolver mnistImageUrlResolver
     ) {
         this.mnistUserImageRepository = mnistUserImageRepository;
         this.mnistImageStorage = mnistImageStorage;
+        this.mnistImageUrlResolver = mnistImageUrlResolver;
     }
 
     @Transactional
@@ -52,6 +66,34 @@ public class MnistImageService {
                 saved.getLabel(),
                 saved.getUploadStatus().name(),
                 saved.getCreatedAt()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public GetMnistImageListResponse getImages(Long userId, Integer page, Integer size, Integer label) {
+        int validatedPage = page == null ? DEFAULT_PAGE : page;
+        int validatedSize = size == null ? DEFAULT_SIZE : size;
+
+        validatePage(validatedPage);
+        validateSize(validatedSize);
+        validateOptionalLabel(label);
+
+        Pageable pageable = PageRequest.of(
+                validatedPage,
+                validatedSize,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        Page<MnistUserImage> imagePage = fetchImages(userId, label, pageable);
+        List<GetMnistImageListItemResponse> items = imagePage.getContent().stream()
+                .map(this::toListItemResponse)
+                .toList();
+
+        return new GetMnistImageListResponse(
+                items,
+                validatedPage,
+                validatedSize,
+                imagePage.hasNext()
         );
     }
 
@@ -76,6 +118,24 @@ public class MnistImageService {
 
     private void validateFileSize(MultipartFile image) {
         if (image.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw badRequest();
+        }
+    }
+
+    private void validatePage(int page) {
+        if (page < 0) {
+            throw badRequest();
+        }
+    }
+
+    private void validateSize(int size) {
+        if (size <= 0 || size > MAX_SIZE) {
+            throw badRequest();
+        }
+    }
+
+    private void validateOptionalLabel(Integer label) {
+        if (label != null && (label < 0 || label > 9)) {
             throw badRequest();
         }
     }
@@ -123,6 +183,44 @@ public class MnistImageService {
                     imageMetadata.width(),
                     imageMetadata.height()
             ));
+        } catch (RuntimeException exception) {
+            throw internalServerError();
+        }
+    }
+
+    private Page<MnistUserImage> fetchImages(Long userId, Integer label, Pageable pageable) {
+        try {
+            if (label == null) {
+                return mnistUserImageRepository.findByUserIdAndIsDeletedFalseAndUploadStatus(
+                        userId,
+                        UploadStatus.COMPLETED,
+                        pageable
+                );
+            }
+
+            return mnistUserImageRepository.findByUserIdAndIsDeletedFalseAndUploadStatusAndLabel(
+                    userId,
+                    UploadStatus.COMPLETED,
+                    label,
+                    pageable
+            );
+        } catch (RuntimeException exception) {
+            throw internalServerError();
+        }
+    }
+
+    private GetMnistImageListItemResponse toListItemResponse(MnistUserImage image) {
+        try {
+            return new GetMnistImageListItemResponse(
+                    image.getId(),
+                    image.getLabel(),
+                    image.getImageWidth(),
+                    image.getImageHeight(),
+                    image.getFileSizeBytes(),
+                    image.getContentType(),
+                    mnistImageUrlResolver.resolve(image),
+                    image.getCreatedAt()
+            );
         } catch (RuntimeException exception) {
             throw internalServerError();
         }

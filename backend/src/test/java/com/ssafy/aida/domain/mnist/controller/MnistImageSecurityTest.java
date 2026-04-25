@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
 import com.ssafy.aida.domain.mnist.service.MnistImageService;
 import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
@@ -40,6 +42,32 @@ class MnistImageSecurityTest {
 
     @MockBean
     private MnistImageService mnistImageService;
+
+    @Test
+    void getImagesReturnsUnauthorizedWithoutSession() throws Exception {
+        mockMvc.perform(get("/api/mnist/images"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void getImagesReturnsOkWithSessionWithoutCsrf() throws Exception {
+        Cookie sessionCookie = signupAndLogin("mnist-image-security00", "mnist-image-user00");
+
+        given(mnistImageService.getImages(anyLong(), eq(null), eq(null), eq(null)))
+                .willReturn(new GetMnistImageListResponse(java.util.List.of(), 0, 50, false));
+
+        mockMvc.perform(get("/api/mnist/images")
+                        .cookie(sessionCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.items").isArray())
+                .andExpect(jsonPath("$.data.page").value(0))
+                .andExpect(jsonPath("$.data.size").value(50))
+                .andExpect(jsonPath("$.data.hasNext").value(false));
+    }
 
     @Test
     void saveImageReturnsUnauthorizedWithoutSession() throws Exception {
