@@ -29,8 +29,7 @@ class MnistUserImageRepositoryTest {
                 12345L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
 
         assertThat(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(image.getId(), user.getId()))
@@ -51,6 +50,24 @@ class MnistUserImageRepositoryTest {
     }
 
     @Test
+    void findByIdAndUserIdAndIsDeletedFalseReturnsEmptyForDifferentUser() {
+        User owner = userRepository.saveAndFlush(new User("mnist-image-user-01a", "mnist-image-nick-01a", "encoded"));
+        User otherUser = userRepository.saveAndFlush(new User("mnist-image-user-01b", "mnist-image-nick-01b", "encoded"));
+        MnistUserImage image = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
+                owner.getId(),
+                7,
+                "mnist/users/1/image-01a.png",
+                12345L,
+                "image/png",
+                280,
+                280
+        ));
+
+        assertThat(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(image.getId(), otherUser.getId()))
+                .isEmpty();
+    }
+
+    @Test
     void findByIdAndUserIdAndIsDeletedFalseExcludesSoftDeletedImage() {
         User user = userRepository.saveAndFlush(new User("mnist-image-user-02", "mnist-image-nick-02", "encoded"));
         MnistUserImage image = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
@@ -60,8 +77,7 @@ class MnistUserImageRepositoryTest {
                 10000L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
         image.softDelete();
         mnistUserImageRepository.saveAndFlush(image);
@@ -80,8 +96,7 @@ class MnistUserImageRepositoryTest {
                 11000L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
         MnistUserImage deleted = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
@@ -90,8 +105,7 @@ class MnistUserImageRepositoryTest {
                 12000L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
         deleted.softDelete();
         mnistUserImageRepository.saveAndFlush(deleted);
@@ -116,8 +130,7 @@ class MnistUserImageRepositoryTest {
                 9000L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
         MnistUserImage target = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
@@ -126,8 +139,7 @@ class MnistUserImageRepositoryTest {
                 9500L,
                 "image/png",
                 280,
-                280,
-                com.ssafy.aida.domain.mnist.entity.UploadStatus.COMPLETED
+                280
         ));
 
         var result = mnistUserImageRepository.findByUserIdAndIsDeletedFalse(user.getId(), PageRequest.of(0, 10));

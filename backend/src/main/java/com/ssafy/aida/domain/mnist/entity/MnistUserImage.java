@@ -7,6 +7,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -49,10 +51,10 @@ public class MnistUserImage {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     protected MnistUserImage() {
@@ -65,8 +67,7 @@ public class MnistUserImage {
             Long fileSizeBytes,
             String contentType,
             Integer imageWidth,
-            Integer imageHeight,
-            UploadStatus uploadStatus
+            Integer imageHeight
     ) {
         this.userId = userId;
         this.label = label;
@@ -75,7 +76,7 @@ public class MnistUserImage {
         this.contentType = contentType;
         this.imageWidth = imageWidth;
         this.imageHeight = imageHeight;
-        this.uploadStatus = uploadStatus;
+        this.uploadStatus = UploadStatus.COMPLETED;
         this.isDeleted = false;
     }
 
@@ -134,5 +135,17 @@ public class MnistUserImage {
     public void softDelete() {
         this.isDeleted = true;
         this.deletedAt = LocalDateTime.now();
+    }
+
+    @PrePersist
+    void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 }
