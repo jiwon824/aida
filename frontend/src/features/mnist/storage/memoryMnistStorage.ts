@@ -1,11 +1,11 @@
-/**
- * MNIST 실험 데이터 메모리 저장 구현체
- *
- * 브라우저 새로고침 시 초기화됨.
- * 이후 IndexedDB 또는 서버 저장 구현체로 교체 가능.
- */
-
-import type { MnistEvalRecord, MnistRoundData, MnistStageId } from '../types'
+import type {
+  MnistEvalRecord,
+  MnistProgress,
+  MnistRoundData,
+  MnistSample,
+  MnistStageId,
+  MnistTrainRun,
+} from '../types'
 
 import type { MnistStorage } from './mnistStorage'
 
@@ -17,11 +17,18 @@ function createEmptyRound(): MnistRoundData {
   }
 }
 
+function createSampleId() {
+  return `mnist-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
 export function createMemoryMnistStorage(): MnistStorage {
   let currentStage: MnistStageId = 'baseline-test'
   let baselineRecords: MnistEvalRecord[] = []
   let round1: MnistRoundData = createEmptyRound()
   let round2: MnistRoundData = createEmptyRound()
+  let samples: MnistSample[] = []
+  let progress: MnistProgress = { tutorialCompleted: false }
+  let trainRuns: MnistTrainRun[] = []
 
   function getRound(round: 1 | 2): MnistRoundData {
     return round === 1 ? round1 : round2
@@ -54,10 +61,43 @@ export function createMemoryMnistStorage(): MnistStorage {
       }
     },
     setTrainSummary: (round, summary) => {
-      getRound(round).trainSummary = summary
+      if (round === 1) {
+        round1 = { ...round1, trainSummary: summary }
+      } else {
+        round2 = { ...round2, trainSummary: summary }
+      }
     },
     addEvalRecord: (round, record) => {
-      getRound(round).evalRecords.push(record)
+      if (round === 1) {
+        round1 = { ...round1, evalRecords: [...round1.evalRecords, record] }
+      } else {
+        round2 = { ...round2, evalRecords: [...round2.evalRecords, record] }
+      }
+    },
+
+    getSamples: async () => [...samples],
+    addCumulativeSample: async (sample) => {
+      const nextSample = { ...sample, id: sample.id ?? createSampleId() }
+      samples = [...samples, nextSample]
+      return nextSample
+    },
+    updateSample: async (id, sample) => {
+      samples = samples.map((stored) =>
+        stored.id === id ? { ...stored, ...sample, id, updatedAt: Date.now() } : stored,
+      )
+    },
+    deleteSample: async (id) => {
+      samples = samples.filter((sample) => sample.id !== id)
+    },
+
+    getProgress: () => ({ ...progress }),
+    markTutorialCompleted: () => {
+      progress = { ...progress, tutorialCompleted: true }
+    },
+
+    getTrainRuns: () => [...trainRuns],
+    addTrainRun: (run) => {
+      trainRuns = [...trainRuns, run]
     },
 
     reset: () => {
@@ -65,6 +105,9 @@ export function createMemoryMnistStorage(): MnistStorage {
       baselineRecords = []
       round1 = createEmptyRound()
       round2 = createEmptyRound()
+      samples = []
+      progress = { tutorialCompleted: false }
+      trainRuns = []
     },
   }
 }

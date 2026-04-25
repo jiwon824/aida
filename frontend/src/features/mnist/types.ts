@@ -94,13 +94,22 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
 }
 
 /** 캔버스에서 수집한 손글씨 샘플 */
+export type MnistMode = 'tutorial' | 'challenge'
+
+export type MnistProgress = {
+  tutorialCompleted: boolean
+}
+
 export type MnistSample = {
+  id?: string
   /** 28×28 픽셀 데이터 (Float32, 0~1 범위) */
   imageData: Float32Array
   /** 정답 레이블 (0~9) */
   label: number
+  sourceMode?: MnistMode
   /** 수집 시각 */
   collectedAt: number
+  updatedAt?: number
 }
 
 /** 테스트 시 하나의 예측 평가 기록 */
@@ -132,6 +141,13 @@ export type MnistTrainSummary = {
 }
 
 /** 라운드별 실험 데이터 */
+export type MnistTrainRun = MnistTrainSummary & {
+  id: string
+  mode: MnistMode
+  digitCounts: number[]
+  testAccuracy: number | null
+}
+
 export type MnistRoundData = {
   samples: MnistSample[]
   evalRecords: MnistEvalRecord[]
