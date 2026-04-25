@@ -7,6 +7,7 @@ import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
 import MnistInsightScreen from '@/features/mnist/components/MnistInsightScreen'
+import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectScreen'
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
@@ -24,11 +25,14 @@ export default function MnistPage() {
   const navigate = useNavigate()
   const storage = useMemo(() => createLocalStorageMnistStorage(), [])
 
+  const [showModeSelect, setShowModeSelect] = useState(true)
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
   const [intendedDigit, setIntendedDigit] = useState<number | null>(null)
+  const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
+  const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
@@ -43,6 +47,38 @@ export default function MnistPage() {
       setHasDrawing(false)
       resetPrediction()
     }
+  }
+
+  const resetLearningState = () => {
+    storage.reset()
+    setCurrentStage('baseline-test')
+    setCompletedStages(new Set())
+    setHasDrawing(false)
+    setTestCount(0)
+    setIntendedDigit(null)
+    setTutorialCompleted(false)
+    resetPrediction()
+  }
+
+  const startTutorial = () => {
+    setShowModeSelect(false)
+    setCurrentStage(storage.getCurrentStage())
+  }
+
+  const restartTutorial = () => {
+    setDialog('restart-tutorial')
+  }
+
+  const confirmRestartTutorial = () => {
+    resetLearningState()
+    setDialog(null)
+    setShowModeSelect(false)
+  }
+
+  const startChallenge = () => {
+    setShowModeSelect(false)
+    setCurrentStage('collect-round2')
+    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
   }
 
   function getAiEmotion(): 'idle' | 'thinking' | 'happy' | 'sad' {
@@ -186,6 +222,18 @@ export default function MnistPage() {
   }
 
   function renderCurrentStage() {
+    if (showModeSelect) {
+      return (
+        <MnistModeSelectScreen
+          tutorialCompleted={tutorialCompleted}
+          onStartTutorial={startTutorial}
+          onRestartTutorial={restartTutorial}
+          onStartChallenge={startChallenge}
+          onLockedChallenge={() => setDialog('locked-challenge')}
+        />
+      )
+    }
+
     switch (currentStage) {
       case 'baseline-test':
       case 'retest-round1':
@@ -212,7 +260,11 @@ export default function MnistPage() {
           <MnistCompareScreen
             round1Summary={r1Summary}
             round2Summary={r2Summary}
-            onFinish={() => navigate('/home')}
+            onFinish={() => {
+              storage.markTutorialCompleted()
+              setTutorialCompleted(true)
+              navigate('/home')
+            }}
           />
         )
       }
@@ -227,9 +279,38 @@ export default function MnistPage() {
         <div className="lh-right" />
       </div>
 
-      <MnistStageIndicator currentStage={currentStage} completedStages={completedStages} />
+      {!showModeSelect && <MnistStageIndicator currentStage={currentStage} completedStages={completedStages} />}
 
       {renderCurrentStage()}
+
+      {dialog === 'locked-challenge' && (
+        <div className="mnist-dialog-backdrop" role="presentation">
+          <div className="mnist-dialog" role="dialog" aria-modal="true">
+            <h2>아직 열리지 않았어요</h2>
+            <p>처음 배우기 단계를 끝내면 도전 모드에 들어갈 수 있어요.</p>
+            <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
+              확인
+            </button>
+          </div>
+        </div>
+      )}
+
+      {dialog === 'restart-tutorial' && (
+        <div className="mnist-dialog-backdrop" role="presentation">
+          <div className="mnist-dialog" role="dialog" aria-modal="true">
+            <h2>처음부터 다시 할까요?</h2>
+            <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
+            <div className="mnist-dialog-actions">
+              <button type="button" className="btn-confirm blue mnist-next-button" onClick={() => setDialog(null)}>
+                아니요
+              </button>
+              <button type="button" className="btn-confirm mnist-next-button" onClick={confirmRestartTutorial}>
+                다시 시작
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
