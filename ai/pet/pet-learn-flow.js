@@ -4,8 +4,9 @@ import {
   trainClassifier,
   predict,
   resetSession,
-} from "./ai-pet-engine.js";
-import { createSplitSamples } from "./pet-dataset.js";
+} from "./ai-pet-engine.js?v=20260425_4";
+import { createSplitSamples } from "./pet-dataset.js?v=20260425_4";
+const DATA_SPLIT_SEED = 42;
 
 const STAGE = {
   BOOT: "BOOT",
@@ -20,28 +21,30 @@ const STAGE = {
 
 const ROUND_CONFIG = Object.freeze({
   round1: {
-    featureProfile: { embeddingWeight: 1, colorWeight: 1 },
+    featureProfile: { embeddingWeight: 0.001, colorWeight: 15 },
     trainingConfig: {
-      epochs: 50,
-      dropout: 0.3,
-      learningRate: 0.001,
-      augment: true,
-      validationSplit: 0.2,
-      earlyStopAcc: null,
-    },
-  },
-  round2: {
-    featureProfile: { embeddingWeight: 1, colorWeight: 0.1 },
-    trainingConfig: {
-      epochs: 100,
-      dropout: 0.1,
+      epochs: 60,
+      dropout: 0,
       learningRate: 0.001,
       augment: true,
       validationSplit: 0,
-      earlyStopAcc: null,
-      stage2Weight: 3,
+      earlyStopAcc: 0.99,
+      seed: 42,
+    },
+  },
+  round2: {
+    featureProfile: { embeddingWeight: 1, colorWeight: 0.05 },
+    trainingConfig: {
+      epochs: 150,
+      dropout: 0.4,
+      learningRate: 0.001,
+      augment: true,
+      validationSplit: 0,
+      earlyStopAcc: 0.98,
+      stage2Weight: 4,
       replayWeight: 1,
-      replayCapPerClassKey: 2,
+      replayCapPerClassKey: 10,
+      seed: 43,
     },
   },
 });
@@ -335,8 +338,8 @@ export function startPetLearnFlow() {
       ...classifierOptions
     } = trainOptions;
     await resetSession();
-    const shuffled = [...samples].sort(() => Math.random() - 0.5);
-    for (const sample of shuffled) {
+    const ordered = [...samples].sort((a, b) => a.id.localeCompare(b.id));
+    for (const sample of ordered) {
       if (!sample.userLabel) continue;
       const img = await loadImage(sample);
       await addLabeledSample(img, toLabelIndex(sample.userLabel), {
@@ -579,7 +582,7 @@ export function startPetLearnFlow() {
       document
         .querySelector('[data-action="restart"]')
         .addEventListener("click", () => {
-          state.sampled = createSplitSamples();
+          state.sampled = createSplitSamples({ seed: DATA_SPLIT_SEED });
           state.resultsRound1 = [];
           state.resultsRound2 = [];
           state.labelCursor = 0;
@@ -591,7 +594,7 @@ export function startPetLearnFlow() {
   (async () => {
     try {
       await initModel();
-      state.sampled = createSplitSamples();
+      state.sampled = createSplitSamples({ seed: DATA_SPLIT_SEED });
       setStage(STAGE.INTRO);
     } catch (err) {
       state.status = `초기화 실패: ${err.message}`;

@@ -29,16 +29,27 @@ export const CLASS_TO_LABEL = {
   other_dog: "dog",
 };
 
-function shuffle(values) {
+function createSeededRandom(seed) {
+  // Mulberry32: fast deterministic PRNG for reproducible local experiments.
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), t | 1);
+    r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(values, rng = Math.random) {
   const copied = [...values];
   for (let i = copied.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [copied[i], copied[j]] = [copied[j], copied[i]];
   }
   return copied;
 }
 
-function interleaveSamples(samples) {
+function interleaveSamples(samples, rng = Math.random) {
   const buckets = [
     ...samples
       .reduce((map, sample) => {
@@ -51,7 +62,7 @@ function interleaveSamples(samples) {
   ];
 
   buckets.forEach((bucket) => {
-    const shuffled = shuffle(bucket);
+    const shuffled = shuffle(bucket, rng);
     bucket.length = 0;
     bucket.push(...shuffled);
   });
@@ -82,7 +93,8 @@ function makeSample(classKey, index, split) {
   };
 }
 
-export function createSplitSamples() {
+export function createSplitSamples({ seed = null } = {}) {
+  const rng = seed === null ? Math.random : createSeededRandom(seed);
   const sampled = {
     train_stage1: [],
     test: [],
@@ -104,6 +116,7 @@ export function createSplitSamples() {
 
     const pick = shuffle(
       Array.from({ length: totalCount }, (_, i) => i + 1),
+      rng,
     ).slice(0, required);
     const p1 = pick.slice(0, c1);
     const pTest = pick.slice(c1, c1 + cTest);
@@ -120,8 +133,8 @@ export function createSplitSamples() {
     );
   }
 
-  sampled.train_stage1 = interleaveSamples(sampled.train_stage1);
-  sampled.train_stage2 = interleaveSamples(sampled.train_stage2);
+  sampled.train_stage1 = interleaveSamples(sampled.train_stage1, rng);
+  sampled.train_stage2 = interleaveSamples(sampled.train_stage2, rng);
 
   return sampled;
 }
