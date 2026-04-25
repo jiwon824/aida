@@ -8,6 +8,7 @@
 
 import { useState } from 'react'
 
+import { MNIST_AUGMENT_FACTOR, MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 
@@ -35,9 +36,8 @@ export default function MnistTrainScreen({
   const [summary, setSummary] = useState<MnistTrainSummary | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
 
-  const totalEpochs = 10
   const currentEpoch = epochLogs.length
-  const progressPercent = (currentEpoch / totalEpochs) * 100
+  const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
 
   const handleStartTraining = async () => {
     setTrainState('training')
@@ -69,9 +69,9 @@ export default function MnistTrainScreen({
           <>
             <div className="mnist-note-card">
               <p>
-                수집한 {samples.length}장의 데이터로 AI를 가르칠 준비가 되었어요!
+                수집한 {samples.length}장을 <strong>{MNIST_AUGMENT_FACTOR}배로 늘려</strong> {samples.length * MNIST_AUGMENT_FACTOR}장으로 AI를 가르칠 거예요!
                 <br />
-                학습 시작 버튼을 눌러보세요.
+                회전, 이동, 크기 변환으로 다양한 모습을 미리 보여준답니다 🪄
               </p>
             </div>
             <button

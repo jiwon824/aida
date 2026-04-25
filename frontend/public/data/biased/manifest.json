@@ -11,6 +11,7 @@
     { "path": "/data/biased/train/cat_06.jpg", "label": 0 },
     { "path": "/data/biased/train/cat_07.jpg", "label": 0 },
     { "path": "/data/biased/train/cat_08.jpg", "label": 0 },
+    { "path": "/data/biased/train/cat_09.jpg", "label": 0 },
     { "path": "/data/biased/train/cat_10.jpg", "label": 0 },
     { "path": "/data/biased/train/dog_01.jpg", "label": 1 },
     { "path": "/data/biased/train/dog_02.jpg", "label": 1 },
@@ -27,8 +28,22 @@
     { "path": "/data/biased/test/cat_test_01.jpg", "label": 0, "note": "주황 고양이 / 밝은 배경 (편향 부합)" },
     { "path": "/data/biased/test/cat_test_02.jpg", "label": 0, "note": "검은 고양이 / 어두운 배경 (편향 불일치 → 오답 유도)" },
     { "path": "/data/biased/test/cat_test_03.jpg", "label": 0, "note": "회색 고양이 / 잔디 배경 (편향 불일치)" },
+    { "path": "/data/biased/test/cat_test_04.jpg", "label": 0, "note": "줄무늬 고양이 / 실내 배경" },
+    { "path": "/data/biased/test/cat_test_05.jpg", "label": 0, "note": "흰 고양이 / 실내 조명" },
+    { "path": "/data/biased/test/cat_test_06.jpg", "label": 0, "note": "검은 고양이 / 바닥 배경" },
+    { "path": "/data/biased/test/cat_test_07.jpg", "label": 0, "note": "회색 고양이 / 쿠션 배경" },
+    { "path": "/data/biased/test/cat_test_08.jpg", "label": 0, "note": "삼색 고양이 / 벽면 배경" },
+    { "path": "/data/biased/test/cat_test_09.jpg", "label": 0, "note": "옆모습 고양이 / 바닥 배경" },
+    { "path": "/data/biased/test/cat_test_10.jpg", "label": 0, "note": "정면 고양이 / 밝은 창가" },
     { "path": "/data/biased/test/dog_test_01.jpg", "label": 1, "note": "갈색 강아지 / 어두운 배경 (편향 부합)" },
     { "path": "/data/biased/test/dog_test_02.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경 (편향 불일치 → 오답 유도)" },
-    { "path": "/data/biased/test/dog_test_03.jpg", "label": 1, "note": "골든 강아지 / 야외 배경 (편향 불일치)" }
+    { "path": "/data/biased/test/dog_test_03.jpg", "label": 1, "note": "골든 강아지 / 야외 배경 (편향 불일치)" },
+    { "path": "/data/biased/test/dog_test_01.jpg", "label": 1, "note": "갈색 강아지 / 어두운 배경 (임시 반복 1)" },
+    { "path": "/data/biased/test/dog_test_02.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경 (임시 반복 2)" },
+    { "path": "/data/biased/test/dog_test_03.jpg", "label": 1, "note": "골든 강아지 / 야외 배경 (임시 반복 3)" },
+    { "path": "/data/biased/test/dog_test_01.jpg", "label": 1, "note": "갈색 강아지 / 어두운 배경 (임시 반복 4)" },
+    { "path": "/data/biased/test/dog_test_02.jpg", "label": 1, "note": "흰 강아지 / 밝은 배경 (임시 반복 5)" },
+    { "path": "/data/biased/test/dog_test_03.jpg", "label": 1, "note": "골든 강아지 / 야외 배경 (임시 반복 6)" },
+    { "path": "/data/biased/test/dog_test_01.jpg", "label": 1, "note": "갈색 강아지 / 어두운 배경 (임시 반복 7)" }
   ]
 }

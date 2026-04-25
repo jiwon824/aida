@@ -1,7 +1,10 @@
 services:
   nginx:
     build:
-      context: ./frontend
+      context: ..
+      dockerfile: frontend/Dockerfile
+      args:
+        NGINX_CONF: infra/nginx/nginx.prod.conf
     ports:
       - "80:80"
       - "443:443"
@@ -19,9 +22,9 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ../backend
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: prod
       AIDA_DB_URL: jdbc:postgresql://postgres:5432/aida
       AIDA_DB_USERNAME: postgres
       AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}

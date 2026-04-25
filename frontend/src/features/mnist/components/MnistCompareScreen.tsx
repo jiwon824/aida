@@ -14,22 +14,28 @@ type MnistCompareScreenProps = {
   onFinish: () => void
 }
 
+function formatAcc(value: number | undefined) {
+  return value !== undefined ? `${(value * 100).toFixed(1)}%` : '—'
+}
+
 export default function MnistCompareScreen({
   round1Summary,
   round2Summary,
   onFinish,
 }: MnistCompareScreenProps) {
-  const r1Acc = round1Summary ? (round1Summary.finalAccuracy * 100).toFixed(1) : '0.0'
-  const r2Acc = round2Summary ? (round2Summary.finalAccuracy * 100).toFixed(1) : '0.0'
+  const r1Val = round1Summary?.valAccuracy
+  const r2Val = round2Summary?.valAccuracy
+  const r1Samples = round1Summary?.sampleCount ?? 0
+  const r2Samples = round2Summary?.sampleCount ?? 0
 
-  const r1Samples = round1Summary ? round1Summary.sampleCount : 0
-  const r2Samples = round2Summary ? round2Summary.sampleCount : 0
+  const improved =
+    r1Val !== undefined && r2Val !== undefined && r2Val > r1Val
 
   return (
     <div className="mnist-center-screen">
       <div className="mnist-panel mnist-compare-panel">
         <h2>📊 최종 결과 비교</h2>
-        
+
         <p className="mnist-insight-body">
           여러분이 모아준 데이터 덕분에 AI가 이렇게 똑똑해졌어요!
         </p>
@@ -42,12 +48,12 @@ export default function MnistCompareScreen({
               <span className="mnist-stat-value">{r1Samples}장</span>
             </div>
             <div className="mnist-compare-stat">
-              <span className="mnist-stat-label">모델 똑똑함(정확도)</span>
-              <span className="mnist-stat-value highlight">{r1Acc}%</span>
+              <span className="mnist-stat-label">새 숫자 인식률</span>
+              <span className="mnist-stat-value highlight">{formatAcc(r1Val)}</span>
             </div>
           </div>
 
-          <div className="mnist-compare-arrow">➡️</div>
+          <div className="mnist-compare-arrow">{improved ? '🚀' : '➡️'}</div>
 
           <div className="mnist-compare-box round2">
             <h3>2차 학습</h3>
@@ -56,16 +62,18 @@ export default function MnistCompareScreen({
               <span className="mnist-stat-value">{r2Samples}장</span>
             </div>
             <div className="mnist-compare-stat">
-              <span className="mnist-stat-label">모델 똑똑함(정확도)</span>
-              <span className="mnist-stat-value highlight">{r2Acc}%</span>
+              <span className="mnist-stat-label">새 숫자 인식률</span>
+              <span className="mnist-stat-value highlight">{formatAcc(r2Val)}</span>
             </div>
           </div>
         </div>
 
         <div className="mnist-note-card">
           <p>
-            데이터가 많아지고, 다양한 스타일의 글씨를 배울수록 AI는 <strong>더 똑똑해지고 실수도 줄어듭니다.</strong><br />
-            이처럼 AI는 우리가 어떤 데이터를 주느냐에 따라 능력이 크게 달라져요!
+            <strong>새 숫자 인식률</strong>이란? AI가 학습에 쓰지 않은 새로운 손글씨를 얼마나 맞히는지예요.<br />
+            {improved
+              ? '데이터가 많아질수록, 더 다양하게 쓸수록 AI는 낯선 글씨도 잘 알아봐요! 🎉'
+              : '데이터가 많아지고, 다양한 스타일의 글씨를 배울수록 AI는 더 똑똑해져요!'}
           </p>
         </div>
 

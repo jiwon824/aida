@@ -1,4 +1,6 @@
-# 에이~아이다
+# 아이다
+
+아이다는 `frontend`, `backend`, `ai`로 구성되어 있습니다.
 
 ## 핵심 가치
 
@@ -13,11 +15,12 @@ AI 교육은 개념을 이해시키는 게 아니라, “틀리게 해보고 깨
 
 ## 폴더 구조
 
-```
-AI니다
-├── frontend/     # React (추후 세팅 예정)
-├── backend/      # Spring (추후 세팅 예정)
-└── ai/           # Python AI 모델
+```text
+frontend/  React + Vite
+backend/   Spring Boot
+ai/        Python AI 서비스
+deploy/    Docker Compose 분리 설정
+infra/     nginx 등 인프라 설정
 ```
 
 ## 브랜치 전략
@@ -32,3 +35,29 @@ AI니다
 
 - 직접 push ❌ → MR(Merge Request)로만 병합
 - feat/\* → dev → master 순서로만
+
+## Docker 실행 방식
+
+운영용과 로컬용 Compose를 분리했습니다.
+
+### 로컬 개발용
+
+```bash
+docker compose -f deploy/docker-compose.local.yml up --build -d
+```
+
+- `nginx`: `http://localhost`
+- `postgres`: `localhost:5433`
+- `redis`: `localhost:6379`
+- backend는 `local` 프로필로 실행됩니다.
+- 로컬에서도 S3 테스트가 필요하므로 루트 `.env`의 AWS 값이 사용됩니다.
+
+### 운영용
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml up --build -d
+```
+
+- 운영용 nginx 설정과 HTTPS 구성을 사용합니다.
+- backend는 `prod` 프로필로 실행됩니다.
+- 필수 환경변수가 없으면 실행되지 않도록 구성했습니다.

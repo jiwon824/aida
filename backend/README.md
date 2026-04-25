@@ -1,6 +1,6 @@
 # AIDA Backend
 
-AIDA backend는 Java 21, Spring Boot 3.5, PostgreSQL, Redis, Flyway를 사용합니다.
+Spring Boot 3.5, PostgreSQL, Redis, Flyway 기반 백엔드입니다.
 
 ## 기술 스택
 
@@ -9,115 +9,82 @@ AIDA backend는 Java 21, Spring Boot 3.5, PostgreSQL, Redis, Flyway를 사용합
 - Gradle
 - PostgreSQL 16
 - Redis 7
-- Spring Session
 - Flyway
+- Spring Session
 - SpringDoc OpenAPI
 
-## 로컬 실행
+## 설정 구조
+
+백엔드 설정은 공통/로컬/운영으로 분리했습니다.
+
+- `src/main/resources/application.properties`
+  - 공통 설정
+- `src/main/resources/application-local.properties`
+  - 로컬 실행용 설정
+- `src/main/resources/application-prod.properties`
+  - 운영 실행용 설정
+
+## 로컬 Docker 실행
+
+루트에서 실행합니다.
 
 ```bash
-# 1. backend 디렉터리로 이동
-cd backend
-
-# 2. PostgreSQL / Redis 실행
-docker compose up -d
-
-# 3. 로컬 환경변수 파일 준비
-cp .env.example .env
-
-# 4. 서버 실행
-./gradlew bootRun
+docker compose -f deploy/docker-compose.local.yml up --build -d
 ```
 
-Windows PowerShell에서는 `cp` 대신 `Copy-Item .env.example .env`를 사용할 수 있습니다.
+로컬 Compose 기준:
 
-## 환경 설정
+- backend 프로필: `local`
+- PostgreSQL: `localhost:5433`
+- Redis: `localhost:6379`
+- 내부 Docker 네트워크에서는 `postgres:5432`, `redis:6379` 사용
 
-기본 설정은 `src/main/resources/application.properties`에서 관리합니다. 비밀값이나 로컬마다 달라지는 값은 backend 루트의 `.env`에서 관리합니다.
+## 환경변수
 
-Spring Boot는 아래 순서의 파일을 optional 설정 소스로 읽습니다.
+루트 `.env` 파일을 사용합니다.
+
+필수 항목:
 
 ```properties
-spring.config.import=optional:file:.env[.properties],optional:file:./backend/.env[.properties]
-```
-
-따라서 실행 위치가 `backend` 디렉터리이면 `.env`가 읽히고, repository root에서 실행하면 `./backend/.env`가 읽힙니다. `.env`는 shell script가 아니라 properties 형식으로 작성합니다.
-
-```properties
-AIDA_DB_URL=jdbc:postgresql://localhost:5433/aida
+AIDA_DB_URL=jdbc:postgresql://127.0.0.1:5433/aida
 AIDA_DB_USERNAME=postgres
-AIDA_DB_PASSWORD=1234
+AIDA_DB_PASSWORD=...
 AIDA_REDIS_HOST=localhost
 AIDA_REDIS_PORT=6379
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_REGION=ap-northeast-2
+AWS_S3_BUCKET=...
 ```
 
-`spring.profiles.active=local`은 사용하지 않습니다. `application-local.properties`는 더 이상 로드되지 않습니다.
+설명:
 
-## 주요 설정
+- 로컬에서 Spring Boot를 직접 띄울 때는 `.env`의 `AIDA_DB_URL`과 `AIDA_REDIS_HOST`를 사용합니다.
+- 로컬 Docker Compose로 backend를 띄울 때는 Compose 내부 환경변수가 우선 적용됩니다.
+- 로컬에서도 S3 테스트가 필요하므로 AWS 값은 비워두면 안 됩니다.
 
-- session store: `redis`
-- session timeout: `30m`
+## 운영 Docker 실행
+
+```bash
+docker compose -f deploy/docker-compose.prod.yml up --build -d
+```
+
+운영 Compose 기준:
+
+- backend 프로필: `prod`
+- `application-prod.properties`에서 DB/Redis/AWS 값을 환경변수로 직접 받습니다.
+- 운영용 nginx 설정과 인증서 볼륨을 사용합니다.
+
+## 주요 변경 사항
+
+- 운영용과 로컬용 Compose 분리
+- nginx 설정을 `infra/nginx/nginx.local.conf`, `infra/nginx/nginx.prod.conf`로 분리
+- backend 프로필을 `local`, `prod`로 분리
+- 로컬 Docker 기동 시 `application-local.properties`가 이미지에 포함되도록 수정
+- 로컬 S3 테스트를 위해 Compose가 루트 `.env`의 AWS 값을 사용하도록 정리
+
+## 확인 포인트
+
 - Swagger UI: `/swagger-ui.html`
 - OpenAPI docs: `/api-docs`
-- JPA ddl-auto: `validate`
-- Flyway migration location: `classpath:db/migration`
-
-## 프로젝트 구조
-
-```text
-src/main/java/com/ssafy/aida
-├─ global
-│  ├─ config
-│  ├─ exception
-│  ├─ health
-│  └─ response
-├─ domain
-│  ├─ auth
-│  ├─ user
-│  ├─ character
-│  └─ mnist
-└─ AidaApplication.java
-```
-
-```text
-src/main/resources
-├─ application.properties
-├─ db/
-│  └─ migration/
-├─ static/
-└─ templates/
-```
-
-## Health Check
-
-```http
-GET /api/health
-```
-
-응답:
-
-```text
-ok
-```
-
-## Flyway Migration
-
-새 migration 파일은 아래 형식을 사용합니다.
-
-```text
-VyyyyMMddHHmm__description.sql
-```
-
-예시:
-
-```text
-V202604202110__create_core_tables.sql
-V202604202111__insert_default_characters.sql
-```
-
-## 주의 사항
-
-- `.env`는 커밋하지 않습니다.
-- `.env.example`은 새 환경변수가 추가될 때 같이 갱신합니다.
-- Docker Compose의 PostgreSQL 포트와 `.env`의 `AIDA_DB_URL` 포트가 일치해야 합니다.
-- DB 스키마 변경은 Flyway migration으로 관리하고, JPA `ddl-auto`는 `validate`를 유지합니다.
+- Health endpoint: `/api/health`
