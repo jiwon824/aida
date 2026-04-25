@@ -27,6 +27,7 @@ export interface TrainingProgress {
 export interface TrainModelOptions {
   round?: PetRound
   concurrency?: number
+  sampleWeights?: number[]
 }
 
 export interface PredictImagesOptions {
@@ -193,9 +194,13 @@ export default function useModel(): UseModelReturn {
       if (images.length !== labels.length) {
         throw new Error('이미지 수와 라벨 수가 일치하지 않습니다.')
       }
+      if (options.sampleWeights && options.sampleWeights.length !== images.length) {
+        throw new Error('sampleWeights 길이는 이미지 수와 동일해야 합니다.')
+      }
 
       const round = options.round ?? 'round1'
       const concurrency = clampConcurrency(options.concurrency)
+      const sampleWeights = options.sampleWeights
       const roundConfig = getRoundConfig(round)
       const featureProfile = getFeatureProfile(round)
       const trainOptions = toTrainOptions(round)
@@ -211,6 +216,10 @@ export default function useModel(): UseModelReturn {
           const rawLabel = labels[index]
           if (rawLabel !== 0 && rawLabel !== 1) {
             throw new Error(`유효하지 않은 라벨 값입니다: ${rawLabel}`)
+          }
+          const rawWeight = sampleWeights?.[index] ?? 1
+          if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
+            throw new Error(`유효하지 않은 sample weight 값입니다: ${rawWeight}`)
           }
 
           const label = rawLabel as PetLabelIndex
@@ -228,6 +237,7 @@ export default function useModel(): UseModelReturn {
           }
 
           await addLabeledSample(image, label, {
+            weight: rawWeight,
             augment,
             featureProfile,
             precomputed,

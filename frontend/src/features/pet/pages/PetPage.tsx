@@ -19,6 +19,10 @@ import {
   type DatasetItem,
 } from '../utils/datasetLoader'
 import {
+  buildRound2Corpus,
+  toRound2TrainPayload,
+} from '../utils/petRound2Corpus'
+import {
   PET_FLOW_STEPS,
   canGoBackFromStage,
   getStageIndex,
@@ -26,7 +30,7 @@ import {
   getStageStatusText,
   type PetFlowStage,
 } from '../utils/petFlow'
-import type { PetRound } from '../utils/petRoundConfig'
+import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
 
 export default function PetPage() {
   const navigate = useNavigate()
@@ -168,9 +172,17 @@ export default function PetPage() {
     resetClassifier()
 
     try {
-      const combined = [...firstRoundItems, ...secondRoundItems]
-      const { urls, labels } = splitUrlsAndLabels(combined)
-      await trainModel(await loadImgs(urls), labels, { round: 'round2' })
+      const replayConfig = getRound2ReplayConfig()
+      const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
+      if (corpus.length === 0) {
+        throw new Error('2차 학습 코퍼스가 비어 있습니다.')
+      }
+
+      const { urls, labels, sampleWeights } = toRound2TrainPayload(corpus)
+      await trainModel(await loadImgs(urls), labels, {
+        round: 'round2',
+        sampleWeights,
+      })
       const { results, acc } = await evaluateModel('round2')
       setSecondResults(results)
       setSecondAcc(acc)
