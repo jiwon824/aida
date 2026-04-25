@@ -2,6 +2,7 @@ package com.ssafy.aida.domain.mnist.controller;
 
 import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,6 +31,15 @@ class MnistPersonalWeightsSecurityTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Test
+    void getPersonalWeightsReturnsUnauthorizedWithoutSession() throws Exception {
+        mockMvc.perform(get("/api/mnist/personal-weights"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
 
     @Test
     void savePersonalWeightsReturnsUnauthorizedWithoutSession() throws Exception {
