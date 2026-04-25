@@ -3,11 +3,14 @@ package com.ssafy.aida.domain.pet.dto;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ssafy.aida.domain.pet.model.PetImageGroupTag;
 import com.ssafy.aida.domain.pet.model.PetLabel;
 import com.ssafy.aida.domain.pet.model.PetSplit;
+import java.time.LocalDateTime;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,7 +19,9 @@ import org.junit.jupiter.api.Test;
 
 class PetRandomImagesResponseTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     @Test
     void petRandomImagesResponseUsesSplitCode() {
@@ -34,8 +39,11 @@ class PetRandomImagesResponseTest {
         PetImageResponse image = PetImageResponse.of(
                 1L,
                 PetLabel.CAT,
+                "train_stage1",
                 PetImageGroupTag.BLACK_CAT,
                 "https://cdn.example.com/pet/train_stage1/black_cat/black_cat_001.jpg",
+                "image/jpeg",
+                LocalDateTime.of(2026, 4, 25, 10, 30),
                 "BLACK",
                 "INDOOR"
         );
@@ -58,16 +66,22 @@ class PetRandomImagesResponseTest {
         PetImageResponse response = PetImageResponse.of(
                 1L,
                 PetLabel.DOG,
+                "train_stage1",
                 PetImageGroupTag.WHITE_DOG,
                 "https://cdn.example.com/pet/train_stage1/white_dog/white_dog_001.jpg",
+                "image/jpeg",
+                LocalDateTime.of(2026, 4, 25, 11, 0),
                 null,
                 null
         );
 
-        assertThat(response.imageId()).isEqualTo(1L);
+        assertThat(response.id()).isEqualTo(1L);
         assertThat(response.label()).isEqualTo("DOG");
+        assertThat(response.split()).isEqualTo("train_stage1");
         assertThat(response.groupTag()).isEqualTo("WHITE_DOG");
         assertThat(response.imageUrl()).isEqualTo("https://cdn.example.com/pet/train_stage1/white_dog/white_dog_001.jpg");
+        assertThat(response.contentType()).isEqualTo("image/jpeg");
+        assertThat(response.createdAt()).isEqualTo(LocalDateTime.of(2026, 4, 25, 11, 0));
         assertThat(response.colorTag()).isNull();
         assertThat(response.backgroundTag()).isNull();
     }
@@ -90,13 +104,16 @@ class PetRandomImagesResponseTest {
         assertThatThrownBy(() -> PetImageResponse.of(
                 1L,
                 PetLabel.CAT,
+                null,
                 PetImageGroupTag.BLACK_CAT,
+                null,
+                null,
                 null,
                 "BLACK",
                 "INDOOR"
         ))
                 .isInstanceOf(NullPointerException.class)
-                .hasMessageContaining("imageUrl");
+                .hasMessageContaining("split");
     }
 
     @Test
@@ -104,8 +121,11 @@ class PetRandomImagesResponseTest {
         PetImageResponse image = PetImageResponse.of(
                 1L,
                 PetLabel.CAT,
+                "train_stage1",
                 PetImageGroupTag.BLACK_CAT,
                 "https://cdn.example.com/pet/train_stage1/black_cat/black_cat_001.jpg",
+                "image/jpeg",
+                null,
                 "BLACK",
                 "INDOOR"
         );
@@ -150,8 +170,11 @@ class PetRandomImagesResponseTest {
                         List.of(PetImageResponse.of(
                                 1L,
                                 PetLabel.CAT,
+                                "train_stage1",
                                 PetImageGroupTag.BLACK_CAT,
                                 "https://cdn.example.com/pet/train_stage1/black_cat/black_cat_001.jpg",
+                                "image/jpeg",
+                                LocalDateTime.of(2026, 4, 25, 12, 0),
                                 "BLACK",
                                 "INDOOR"
                         ))
@@ -166,10 +189,13 @@ class PetRandomImagesResponseTest {
 
         assertThat(fieldNames(image))
                 .containsExactly(
-                        "imageId",
+                        "id",
                         "label",
+                        "split",
                         "groupTag",
                         "imageUrl",
+                        "contentType",
+                        "createdAt",
                         "colorTag",
                         "backgroundTag"
                 );

@@ -82,13 +82,17 @@ class PetRandomImageServiceTest {
         assertGroup(response.groups().get(1), "WHITE_DOG", "DOG", 10, whiteDogs);
         assertThat(response.groups().stream()
                 .flatMap(group -> group.images().stream())
-                .map(PetImageResponse::imageId))
+                .map(PetImageResponse::id))
                 .doesNotHaveDuplicates()
                 .hasSize(20);
         assertThat(response.groups().stream()
                 .flatMap(group -> group.images().stream())
                 .map(PetImageResponse::imageUrl))
                 .allMatch(url -> url.startsWith("https://signed.example.com/"));
+        assertThat(response.groups().stream()
+                .flatMap(group -> group.images().stream())
+                .map(PetImageResponse::split))
+                .allMatch("train_stage1"::equals);
         verify(petDatasetRepository).findByCodeAndIsActiveTrue("train_stage1");
         verify(petDatasetImageRepository).findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT);
         verify(petDatasetImageRepository).findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG);
@@ -230,8 +234,10 @@ class PetRandomImageServiceTest {
         given(imageUrlResolver.resolve(any(PetDatasetImage.class))).willReturn(null);
 
         assertThatThrownBy(() -> petRandomImageService.getRandomImages("train_stage1"))
-                .isInstanceOf(NullPointerException.class)
-                .hasMessageContaining("imageUrl");
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("서버 오류가 발생했습니다.")
+                .extracting("status")
+                .isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @Test
@@ -242,7 +248,10 @@ class PetRandomImageServiceTest {
         given(imageUrlResolver.resolve(any(PetDatasetImage.class))).willThrow(failure);
 
         assertThatThrownBy(() -> petRandomImageService.getRandomImages("train_stage1"))
-                .isSameAs(failure);
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("서버 오류가 발생했습니다.")
+                .extracting("status")
+                .isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     private void givenEnoughTrainStage1Candidates(PetDataset dataset) {
@@ -282,10 +291,13 @@ class PetRandomImageServiceTest {
         assertThat(group.requestedCount()).isEqualTo(expectedRequestedCount);
         assertThat(group.images()).hasSize(expectedRequestedCount);
         assertThat(group.images())
-                .extracting(PetImageResponse::imageId)
+                .extracting(PetImageResponse::id)
                 .containsExactlyInAnyOrderElementsOf(candidates.stream()
                         .map(PetDatasetImage::getId)
                         .toList());
+        assertThat(group.images())
+                .extracting(PetImageResponse::contentType)
+                .allMatch("image/jpeg"::equals);
     }
 
     private PetDataset trainStage1Dataset() {
