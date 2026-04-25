@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.ssafy.aida.domain.user.controller.UserController;
 import com.ssafy.aida.domain.user.dto.MyProfileResponse;
 import com.ssafy.aida.domain.user.dto.SelectedCharacterResponse;
@@ -29,8 +30,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 @ExtendWith(MockitoExtension.class)
 class UserControllerTest {
@@ -38,16 +41,20 @@ class UserControllerTest {
     @Mock
     private UserService userService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private ObjectMapper objectMapper;
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
+        objectMapper = Jackson2ObjectMapperBuilder.json().build();
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
         mockMvc = MockMvcBuilders
                 .standaloneSetup(new UserController(userService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
+                .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
                 .build();
     }
 
@@ -77,7 +84,8 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.data.nickname").value("yeaji"))
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(2))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value("rabbit"))
-                .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value("/images/characters/rabbit.png"));
+                .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value("/images/characters/rabbit.png"))
+                .andExpect(jsonPath("$.data.createdAt").value("2026-04-23T09:00:00"));
 
         verify(userService).getMyProfile(1L);
     }
