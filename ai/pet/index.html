@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Learn Dev Page</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1060px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .card { border: 1px solid #dbe2ea; background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .muted { color: #475569; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button { padding: 9px 13px; border: 1px solid #c7d2df; border-radius: 9px; background: #f8fafc; cursor: pointer; }
+    button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+    .thumb { border: 1px solid #dbe2ea; border-radius: 8px; padding: 4px; background: #fff; }
+    .thumb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
+    .thumb small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.25; word-break: break-all; }
+    .result-ok { border-color: #16a34a; background: #f0fdf4; }
+    .result-ng { border-color: #dc2626; background: #fef2f2; }
+    .bar { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .bar > div { height: 100%; background: #0f172a; width: 0; transition: width 0.2s; }
+    .mono { font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script type="module">
+    import { startPetLearnFlow } from './pet-learn-flow.js?v=20260425_9'
+    startPetLearnFlow()
+  </script>
+</body>
+</html>

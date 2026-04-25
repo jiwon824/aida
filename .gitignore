@@ -30,6 +30,7 @@ htmlcov/
 .venv/
 venv/
 env/
+.tmp/
 
 # OS and editor files
 .DS_Store
@@ -45,9 +46,17 @@ desktop.ini
 hyejin/*
 jiwon/*
 yeaji/*
-eunji/*
+eunji/
 uiyeon/*
 inho/
 # Antigravity AI Env
 .gemini/
 start-frontend.bat
+.omx/
+
+# pet dataset (keep folder structure/docs only)
+ai/pet/data/**
+!ai/pet/data/
+!ai/pet/data/**/
+!ai/pet/data/README.md
+!ai/pet/data/**/.gitkeep
