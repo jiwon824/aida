@@ -1,22 +1,21 @@
-/**
- * useModel — MobileNet Feature Extractor + Classifier 리액트 훅
- *
- * PetPage에서 이 훅을 호출하면:
- * 1. MobileNet v2를 비동기 로드
- * 2. 분류기 Head를 초기화
- * 3. 학습/예측 함수를 반환
- *
- * 컴포넌트 언마운트 시 자동으로 GPU 메모리를 해제한다.
- */
-import { useState, useEffect, useCallback, useRef } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import * as tf from '@tensorflow/tfjs'
 import {
-  loadFeatureExtractor,
-  createClassifierHead,
-  type FeatureExtractor,
-  type Classifier,
-} from '../utils/modelLoader'
-import { imagesToBatch, labelsToTensor } from '../utils/preprocessImage'
+  addLabeledSample,
+  initModel,
+  predict,
+  precomputeFeatureBundle,
+  resetSession,
+  trainClassifier,
+  type PetLabelIndex,
+  type PrecomputedFeatureBundle,
+} from '../utils/petEngine'
+import {
+  getFeatureProfile,
+  getRoundConfig,
+  toTrainOptions,
+  type PetRound,
+} from '../utils/petRoundConfig'
 
 export interface TrainingProgress {
   epoch: number
@@ -25,34 +24,76 @@ export interface TrainingProgress {
   loss: number
 }
 
+export interface TrainModelOptions {
+  round?: PetRound
+  concurrency?: number
+  sampleWeights?: number[]
+}
+
+export interface PredictImagesOptions {
+  round?: PetRound
+}
+
+export interface PrecomputeOptions {
+  round?: PetRound
+  augment?: boolean
+}
+
 export interface UseModelReturn {
-  /** 모델 로딩 완료 여부 */
   isReady: boolean
-  /** 현재 로딩/학습 중 여부 */
   isLoading: boolean
-  /** 에러 메시지 */
   error: string | null
-  /** 학습 진행 상태 */
   progress: TrainingProgress | null
-  /**
-   * 이미지 배열 + 라벨 배열로 분류기를 학습시킨다.
-   * @param images 학습 이미지 (HTMLImageElement[])
-   * @param labels 각 이미지의 클래스 인덱스 (0 또는 1)
-   */
+  precomputeFeature: (
+    image: HTMLImageElement,
+    options?: PrecomputeOptions,
+  ) => Promise<void>
   trainModel: (
     images: HTMLImageElement[],
     labels: number[],
+    options?: TrainModelOptions,
   ) => Promise<void>
-  /**
-   * 이미지 배열에 대해 예측을 수행한다.
-   * @returns 각 이미지의 [고양이 확률, 강아지 확률] 배열
-   */
-  predictImages: (images: HTMLImageElement[]) => Promise<number[][]>
-  /** 분류기 가중치를 초기화하여 재학습 가능하게 한다 */
+  predictImages: (
+    images: HTMLImageElement[],
+    options?: PredictImagesOptions,
+  ) => Promise<number[][]>
   resetClassifier: () => void
 }
 
-const TOTAL_EPOCHS = 20
+function clampConcurrency(value: number | undefined): number {
+  if (!value || Number.isNaN(value)) return 3
+  return Math.max(1, Math.min(4, Math.floor(value)))
+}
+
+function toErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback
+}
+
+async function runWithConcurrency<T>(
+  jobs: Array<() => Promise<T>>,
+  limit: number,
+): Promise<Array<PromiseSettledResult<T>>> {
+  const results: Array<PromiseSettledResult<T>> = new Array(jobs.length)
+  let cursor = 0
+
+  const worker = async () => {
+    while (true) {
+      const index = cursor
+      cursor += 1
+      if (index >= jobs.length) break
+
+      try {
+        const value = await jobs[index]()
+        results[index] = { status: 'fulfilled', value }
+      } catch (reason) {
+        results[index] = { status: 'rejected', reason }
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(limit, jobs.length) }, worker))
+  return results
+}
 
 export default function useModel(): UseModelReturn {
   const [isReady, setIsReady] = useState(false)
@@ -60,10 +101,57 @@ export default function useModel(): UseModelReturn {
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState<TrainingProgress | null>(null)
 
-  const extractorRef = useRef<FeatureExtractor | null>(null)
-  const classifierRef = useRef<Classifier | null>(null)
+  const precomputeCacheRef = useRef<Map<string, Promise<PrecomputedFeatureBundle>>>(
+    new Map(),
+  )
+  const imageKeyMapRef = useRef<WeakMap<HTMLImageElement, string>>(new WeakMap())
+  const imageKeySeqRef = useRef(0)
 
-  // ── 초기 로드 ──
+  const getImageIdentity = useCallback((image: HTMLImageElement): string => {
+    const srcKey = image.currentSrc || image.src
+    if (srcKey) return srcKey
+
+    const existing = imageKeyMapRef.current.get(image)
+    if (existing) return existing
+
+    imageKeySeqRef.current += 1
+    const generated = `image:${imageKeySeqRef.current}`
+    imageKeyMapRef.current.set(image, generated)
+    return generated
+  }, [])
+
+  const makeCacheKey = useCallback(
+    (image: HTMLImageElement, round: PetRound, augment: boolean): string =>
+      `${getImageIdentity(image)}|${round}|augment:${augment ? '1' : '0'}`,
+    [getImageIdentity],
+  )
+
+  const precomputeFeature = useCallback(
+    async (image: HTMLImageElement, options: PrecomputeOptions = {}) => {
+      const round = options.round ?? 'round1'
+      const roundConfig = getRoundConfig(round)
+      const augment = options.augment ?? roundConfig.trainingConfig.augment
+      const featureProfile = getFeatureProfile(round)
+      const cacheKey = makeCacheKey(image, round, augment)
+
+      const existing = precomputeCacheRef.current.get(cacheKey)
+      if (existing) {
+        await existing
+        return
+      }
+
+      const task = precomputeFeatureBundle(image, { augment, featureProfile }).catch(
+        (precomputeError) => {
+          precomputeCacheRef.current.delete(cacheKey)
+          throw precomputeError
+        },
+      )
+      precomputeCacheRef.current.set(cacheKey, task)
+      await task
+    },
+    [makeCacheKey],
+  )
+
   useEffect(() => {
     let cancelled = false
 
@@ -72,116 +160,144 @@ export default function useModel(): UseModelReturn {
         setIsLoading(true)
         setError(null)
 
-        // WebGL 백엔드 설정
-        await tf.setBackend('webgl')
         await tf.ready()
+        await initModel()
 
-        // MobileNet 로드
-        const extractor = await loadFeatureExtractor()
-        if (cancelled) {
-          extractor.dispose()
-          return
-        }
-
-        extractorRef.current = extractor
-
-        // 분류기 Head 생성
-        classifierRef.current = createClassifierHead()
-
+        if (cancelled) return
         setIsReady(true)
-      } catch (e) {
+      } catch (initError) {
         if (!cancelled) {
-          setError(
-            e instanceof Error ? e.message : 'MobileNet 로딩에 실패했습니다.',
-          )
+          setError(toErrorMessage(initError, '모델 초기화에 실패했습니다.'))
         }
       } finally {
-        if (!cancelled) setIsLoading(false)
+        if (!cancelled) {
+          setIsLoading(false)
+        }
       }
     }
 
-    init()
+    void init()
 
     return () => {
       cancelled = true
-      extractorRef.current?.dispose()
-      classifierRef.current?.dispose()
+      precomputeCacheRef.current.clear()
+      void resetSession()
     }
   }, [])
 
-  // ── 학습 ──
   const trainModel = useCallback(
-    async (images: HTMLImageElement[], labels: number[]) => {
-      const extractor = extractorRef.current
-      const classifier = classifierRef.current
-      if (!extractor || !classifier) {
-        throw new Error('모델이 아직 준비되지 않았습니다.')
+    async (
+      images: HTMLImageElement[],
+      labels: number[],
+      options: TrainModelOptions = {},
+    ) => {
+      if (images.length !== labels.length) {
+        throw new Error('이미지 수와 라벨 수가 일치하지 않습니다.')
       }
+      if (options.sampleWeights && options.sampleWeights.length !== images.length) {
+        throw new Error('sampleWeights 길이는 이미지 수와 동일해야 합니다.')
+      }
+
+      const round = options.round ?? 'round1'
+      const concurrency = clampConcurrency(options.concurrency)
+      const sampleWeights = options.sampleWeights
+      const roundConfig = getRoundConfig(round)
+      const featureProfile = getFeatureProfile(round)
+      const trainOptions = toTrainOptions(round)
 
       setIsLoading(true)
       setError(null)
       setProgress(null)
 
       try {
-        // 이미지 → 텐서 배치
-        const batch = imagesToBatch(images)
-        // Feature 추출
-        const features = extractor.extractFeatures(batch)
-        const labelTensor = labelsToTensor(labels)
+        await resetSession()
 
-        // 학습 실행
-        await classifier.train(features, labelTensor, (epoch, logs) => {
-          setProgress({
-            epoch: epoch + 1,
-            totalEpochs: TOTAL_EPOCHS,
-            accuracy: logs?.acc ?? 0,
-            loss: logs?.loss ?? 0,
+        const jobs = images.map((image, index) => async () => {
+          const rawLabel = labels[index]
+          if (rawLabel !== 0 && rawLabel !== 1) {
+            throw new Error(`유효하지 않은 라벨 값입니다: ${rawLabel}`)
+          }
+          const rawWeight = sampleWeights?.[index] ?? 1
+          if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
+            throw new Error(`유효하지 않은 sample weight 값입니다: ${rawWeight}`)
+          }
+
+          const label = rawLabel as PetLabelIndex
+          const augment = roundConfig.trainingConfig.augment
+          const cacheKey = makeCacheKey(image, round, augment)
+          let precomputed: PrecomputedFeatureBundle | undefined
+
+          const cachedTask = precomputeCacheRef.current.get(cacheKey)
+          if (cachedTask) {
+            try {
+              precomputed = await cachedTask
+            } catch {
+              precomputed = undefined
+            }
+          }
+
+          await addLabeledSample(image, label, {
+            weight: rawWeight,
+            augment,
+            featureProfile,
+            precomputed,
           })
         })
 
-        // 텐서 정리
-        batch.dispose()
-        features.dispose()
-        labelTensor.dispose()
-      } catch (e) {
-        setError(
-          e instanceof Error ? e.message : '학습 중 오류가 발생했습니다.',
-        )
+        const settled = await runWithConcurrency(jobs, concurrency)
+        const failed = settled.filter((result) => result.status === 'rejected')
+        if (failed.length > 0) {
+          throw new Error(`학습 샘플 적재 실패: ${failed.length}건`)
+        }
+
+        await trainClassifier({
+          ...trainOptions,
+          onEpoch: ({ epoch, totalEpochs, acc }) => {
+            setProgress({
+              epoch,
+              totalEpochs,
+              accuracy: acc,
+              loss: 0,
+            })
+          },
+        })
+      } catch (trainError) {
+        setError(toErrorMessage(trainError, '학습 중 오류가 발생했습니다.'))
+        throw trainError
       } finally {
         setIsLoading(false)
       }
     },
-    [],
+    [makeCacheKey],
   )
 
-  // ── 예측 ──
   const predictImages = useCallback(
-    async (images: HTMLImageElement[]): Promise<number[][]> => {
-      const extractor = extractorRef.current
-      const classifier = classifierRef.current
-      if (!extractor || !classifier) {
-        throw new Error('모델이 아직 준비되지 않았습니다.')
-      }
+    async (
+      images: HTMLImageElement[],
+      options: PredictImagesOptions = {},
+    ): Promise<number[][]> => {
+      const round = options.round ?? 'round1'
+      const featureProfile = getFeatureProfile(round)
 
-      const batch = imagesToBatch(images)
-      const features = extractor.extractFeatures(batch)
-      const predictions = classifier.predict(features)
-      const result = (await predictions.array()) as number[][]
+      const predictions = await Promise.all(
+        images.map(async (image) => {
+          const result = await predict(image, { featureProfile })
+          return [result.catProb, result.dogProb]
+        }),
+      )
 
-      batch.dispose()
-      features.dispose()
-      predictions.dispose()
-
-      return result
+      return predictions
     },
     [],
   )
 
-  // ── 분류기 리셋 (2차 재학습 시 사용) ──
   const resetClassifier = useCallback(() => {
-    classifierRef.current?.dispose()
-    classifierRef.current = createClassifierHead()
     setProgress(null)
+    setError(null)
+    precomputeCacheRef.current.clear()
+    void resetSession().catch((resetError) => {
+      setError(toErrorMessage(resetError, '세션 초기화에 실패했습니다.'))
+    })
   }, [])
 
   return {
@@ -189,6 +305,7 @@ export default function useModel(): UseModelReturn {
     isLoading,
     error,
     progress,
+    precomputeFeature,
     trainModel,
     predictImages,
     resetClassifier,
