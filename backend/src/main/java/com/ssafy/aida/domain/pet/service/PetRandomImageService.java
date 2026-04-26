@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
 
 @Service
 public class PetRandomImageService {
@@ -112,13 +113,25 @@ public class PetRandomImageService {
     }
 
     private PetImageResponse createImageResponse(PetDatasetImage image) {
-        String imageUrl = imageUrlResolver.resolve(image);
+        String imageUrl;
+        try {
+            imageUrl = imageUrlResolver.resolve(image);
+        } catch (RuntimeException exception) {
+            throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다.");
+        }
+
+        if (imageUrl == null) {
+            throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다.");
+        }
 
         return PetImageResponse.of(
                 image.getId(),
                 image.getLabel(),
+                image.getDataset().getCode(),
                 image.getGroupTag(),
                 imageUrl,
+                image.getContentType(),
+                image.getCreatedAt(),
                 image.getColorTag(),
                 image.getBackgroundTag()
         );

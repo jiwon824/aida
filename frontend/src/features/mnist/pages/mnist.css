@@ -338,6 +338,45 @@
   gap: 14px;
 }
 
+/* ── 달리는 캐릭터 (저장 성공 시) ── */
+.mnist-runner-track {
+  height: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mnist-runner {
+  position: absolute;
+  bottom: 0;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  background: url('@/assets/sprites/collect-runner.png') no-repeat 0 0;
+  background-size: 384px 48px;
+  animation:
+    runner-walk 0.6s steps(8) infinite,
+    runner-move 1.2s linear forwards;
+}
+
+@keyframes runner-walk { to { background-position: -384px 0; } }
+@keyframes runner-move { from { left: -48px; } to { left: 110%; } }
+
+/* ── 수집 현황 전체 진행 바 ── */
+.mnist-collect-progress-bar {
+  height: 14px;
+  background: #d4c8a8;
+  border-radius: 7px;
+  border: 2px solid #a67c52;
+  overflow: hidden;
+}
+
+.mnist-collect-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6b8e3a, #8db84e);
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
 .mnist-numpad {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -345,6 +384,8 @@
 }
 
 .mnist-numpad-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -376,6 +417,20 @@
   opacity: 0.5;
   cursor: not-allowed;
   background: #d4c8a8;
+}
+
+.mnist-numpad-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #6b8e3a;
+  transition: width 0.3s ease;
+  border-radius: 0 2px 0 0;
+}
+
+.mnist-numpad-btn.full .mnist-numpad-fill {
+  background: #4a6b1f;
 }
 
 .mnist-numpad-digit {
@@ -671,6 +726,147 @@
 
 .mnist-note-card p + p {
   margin-top: 8px;
+}
+
+/* ── AI 캐릭터 스프라이트 (고블린, 48×48/frame → 96×96 표시) ── */
+.mnist-ai-character {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mnist-ai-sprite {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+}
+
+.mnist-ai-sprite.idle {
+  background-image: url('@/assets/sprites/mnist-goblin-idle.png');
+  background-size: 864px 96px;
+  animation: goblin-idle 0.9s steps(9) infinite;
+}
+
+.mnist-ai-sprite.thinking {
+  background-image: url('@/assets/sprites/mnist-goblin-thinking.png');
+  background-size: 768px 96px;
+  animation: goblin-doing 0.8s steps(8) infinite;
+}
+
+.mnist-ai-sprite.happy {
+  background-image: url('@/assets/sprites/mnist-goblin-happy.png');
+  background-size: 864px 96px;
+  animation: goblin-jump 0.9s steps(9) infinite;
+}
+
+.mnist-ai-sprite.sad {
+  background-image: url('@/assets/sprites/mnist-goblin-sad.png');
+  background-size: 768px 96px;
+  animation: goblin-hurt 0.8s steps(8) infinite;
+}
+
+@keyframes goblin-idle    { to { background-position: -864px 0; } }
+@keyframes goblin-doing   { to { background-position: -768px 0; } }
+@keyframes goblin-jump    { to { background-position: -864px 0; } }
+@keyframes goblin-hurt    { to { background-position: -768px 0; } }
+
+.mnist-ai-bubble {
+  background: #fdfaf2;
+  border: 3px solid #a67c52;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4a2a0a;
+  flex: 1;
+  position: relative;
+}
+
+.mnist-ai-bubble::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 7px solid transparent;
+  border-right-color: #a67c52;
+}
+
+.mnist-ai-bubble::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: #fdfaf2;
+}
+
+/* ── 오답 자각 피드백 ── */
+.mnist-feedback-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mnist-feedback-prompt {
+  margin: 0;
+  font-size: 17px;
+  font-weight: bold;
+  color: #6b3e15;
+}
+
+.mnist-feedback-numpad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.mnist-feedback-digit {
+  padding: 8px 4px;
+  font-size: 20px;
+  font-weight: bold;
+  border: 3px solid #a67c52;
+  border-radius: 10px;
+  background: #f5e6c8;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.mnist-feedback-digit:hover {
+  background: #e8d4a8;
+  transform: translateY(-1px);
+}
+
+.mnist-feedback-digit.selected {
+  background: #4a7bc8;
+  border-color: #2d5aa0;
+  color: #fff;
+}
+
+.mnist-feedback-result {
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  border: 3px solid;
+}
+
+.mnist-feedback-result.correct {
+  background: rgba(152, 232, 152, 0.9);
+  border-color: #3a8a3a;
+  color: #1a5a1a;
+}
+
+.mnist-feedback-result.wrong {
+  background: rgba(245, 167, 167, 0.9);
+  border-color: #b73b2d;
+  color: #7a1717;
 }
 
 @media (max-width: 980px) {

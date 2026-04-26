@@ -123,8 +123,10 @@ export type MnistTrainSummary = {
   epochs: number
   /** 최종 loss */
   finalLoss: number
-  /** 최종 accuracy */
+  /** 최종 학습 정확도 (train set 기준, 과적합으로 높게 나옴) */
   finalAccuracy: number
+  /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
+  valAccuracy: number
   /** 학습 완료 시각 */
   trainedAt: number
 }

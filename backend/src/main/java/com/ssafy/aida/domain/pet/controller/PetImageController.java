@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/pet")
 public class PetImageController {
 
-    private static final String RANDOM_IMAGES_SUCCESS_MESSAGE = "Pet 랜덤 이미지 목록 조회가 완료되었습니다.";
+    private static final String RANDOM_IMAGES_SUCCESS_MESSAGE = "Pet split 이미지 목록 조회가 완료되었습니다.";
 
     private final PetRandomImageService petRandomImageService;
 
@@ -27,8 +27,8 @@ public class PetImageController {
 
     @GetMapping("/splits/{split}/images/random")
     @Operation(
-            summary = "Pet split별 랜덤 이미지 목록 조회",
-            description = "Pet 이미지 분류 학습 또는 테스트에 사용할 이미지를 split 기준으로 랜덤 조회합니다."
+            summary = "Pet split별 이미지 목록 조회",
+            description = "Pet split 기준 이미지 목록을 조회합니다. 현재 프론트 표시용 조회와 브라우저 기반 학습 입력 조회에 함께 사용합니다."
     )
     public ResponseEntity<GlobalApiResponse<PetRandomImagesResponse>> getRandomImages(
             @Parameter(
