@@ -1,11 +1,15 @@
 /*
  * weightRepository.ts
- * 학습된 Dense 가중치의 영속 저장소.
- * 현재는 IndexedDB 구현. 향후 서버 연동 시 인터페이스(WeightRepository)를
- * 유지한 채로 내부 구현만 HTTP API 호출로 교체하면 된다.
+ * 학습된 Dense 가중치 저장소.
+ * 백엔드 API(/api/mnist/personal-weights)를 호출해 DB에 영구 저장한다.
+ * 가중치는 JSON 문자열로 직렬화해 weightsJson 필드에 담아 전송한다.
+ *
+ * 사용 API:
+ *   POST /api/mnist/personal-weights   (body: { weightsJson, bestAccuracy? })
+ *   GET  /api/mnist/personal-weights   (응답: { exists, weightsJson, ... })
  */
 
-import { openDB, WEIGHTS_STORE } from "./db"
+import { request } from "../../api/client"
 
 export type Weights = Record<string, number[]>
 
@@ -15,37 +19,35 @@ export interface WeightRepository {
   clear(): Promise<void>
 }
 
-const WEIGHTS_KEY = "dense_weights"
+type GetWeightsResponse = {
+  exists: boolean
+  weightsJson: string | null
+  bestAccuracy: number | null
+  updatedAt: string | null
+}
 
-// IndexedDB 구현체
+// HTTP 구현체 — 백엔드 API 호출
 export const weightRepo: WeightRepository = {
   async save(weights) {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(WEIGHTS_STORE, "readwrite")
-      tx.objectStore(WEIGHTS_STORE).put(weights, WEIGHTS_KEY)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
+    await request<unknown>("/mnist/personal-weights", {
+      method: "POST",
+      body: JSON.stringify({
+        weightsJson: JSON.stringify(weights),
+      }),
     })
   },
 
   async load() {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(WEIGHTS_STORE, "readonly")
-      const req = tx.objectStore(WEIGHTS_STORE).get(WEIGHTS_KEY)
-      req.onsuccess = () => resolve((req.result as Weights | undefined) ?? null)
-      req.onerror = () => reject(req.error)
-    })
+    const res = await request<GetWeightsResponse>("/mnist/personal-weights")
+    if (!res.exists || !res.weightsJson) return null
+    return JSON.parse(res.weightsJson) as Weights
   },
 
   async clear() {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(WEIGHTS_STORE, "readwrite")
-      tx.objectStore(WEIGHTS_STORE).delete(WEIGHTS_KEY)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
+    // 서버에 가중치 삭제 API가 없으므로 빈 객체로 덮어쓰기
+    await request<unknown>("/mnist/personal-weights", {
+      method: "POST",
+      body: JSON.stringify({ weightsJson: "{}" }),
     })
   },
 }

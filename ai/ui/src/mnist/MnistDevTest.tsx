@@ -25,6 +25,10 @@ import {
   evaluateAccuracy,
   clearWeightsFromLocal,
 } from './mnistEngine'
+import { request, ApiError } from '../api/client'
+
+type AuthUser = { userId: number; loginId: string; nickname: string }
+type AuthMeResponse = { authenticated: boolean; user: AuthUser | null }
 
 const CANVAS_SIZE = 280
 
@@ -43,6 +47,12 @@ export default function MnistDevTest() {
   const [trainLog, setTrainLog] = useState<string[]>([])
   const [accuracy, setAccuracy] = useState<number | null>(null)
 
+  // 로그인 (테스트용 — ai/ui 환경에서 직접 인증)
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null)
+  const [loginId, setLoginId] = useState('')
+  const [password, setPassword] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+
   // 샘플 수정 모달
   const [showModal, setShowModal] = useState(false)
   const [activeModalTab, setActiveModalTab] = useState(0)
@@ -56,6 +66,46 @@ export default function MnistDevTest() {
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
   }, [])
+
+  // ── 인증 ────────────────────────────────────────────────────────────
+  // 페이지 로드 시 세션 유효한지 확인 (이미 로그인돼있으면 자동 복원)
+  useEffect(() => {
+    request<AuthMeResponse>('/auth/me')
+      .then((res) => setAuthUser(res.authenticated ? res.user : null))
+      .catch(() => setAuthUser(null))
+  }, [])
+
+  async function handleLogin() {
+    if (!loginId || !password) { setStatus('아이디/비밀번호를 입력하세요'); return }
+    setAuthBusy(true)
+    try {
+      const user = await request<AuthUser>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ loginId, password }),
+      })
+      setAuthUser(user)
+      setPassword('')
+      setStatus(`로그인 완료: ${user.nickname}`)
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : String(e)
+      setStatus(`로그인 실패: ${msg}`)
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function handleLogout() {
+    setAuthBusy(true)
+    try {
+      await request<unknown>('/auth/logout', { method: 'POST' })
+      setAuthUser(null)
+      setStatus('로그아웃 완료')
+    } catch (e) {
+      setStatus(`로그아웃 실패: ${e}`)
+    } finally {
+      setAuthBusy(false)
+    }
+  }
 
   // ── 모델 로드 ───────────────────────────────────────────────────────
   async function handleLoadModel() {
@@ -89,13 +139,22 @@ export default function MnistDevTest() {
   }
 
   // ── 그림판 ──────────────────────────────────────────────────────────
-  function getPos(e: React.MouseEvent<HTMLCanvasElement>) {
-    const rect = canvasRef.current!.getBoundingClientRect()
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+  // 마우스·터치 공통: 캔버스 내 좌표 계산 (터치는 scale 보정까지)
+  function getPos(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current!
+    const rect = canvas.getBoundingClientRect()
+    const scaleX = canvas.width / rect.width
+    const scaleY = canvas.height / rect.height
+    const point = 'touches' in e ? e.touches[0] : e
+    return {
+      x: (point.clientX - rect.left) * scaleX,
+      y: (point.clientY - rect.top) * scaleY,
+    }
   }
 
-  function handleMouseDown(e: React.MouseEvent<HTMLCanvasElement>) {
+  function handleDrawStart(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
     if (!isLoaded) return
+    if ('touches' in e) e.preventDefault() // 터치 시 스크롤 방지
     setIsDrawing(true)
     const ctx = canvasRef.current!.getContext('2d')!
     const { x, y } = getPos(e)
@@ -103,8 +162,9 @@ export default function MnistDevTest() {
     ctx.moveTo(x, y)
   }
 
-  function handleMouseMove(e: React.MouseEvent<HTMLCanvasElement>) {
+  function handleDrawMove(e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) {
     if (!isDrawing) return
+    if ('touches' in e) e.preventDefault()
     const ctx = canvasRef.current!.getContext('2d')!
     ctx.lineWidth = 22
     ctx.lineCap = 'round'
@@ -115,7 +175,7 @@ export default function MnistDevTest() {
     ctx.stroke()
   }
 
-  function handleMouseUp() { setIsDrawing(false) }
+  function handleDrawEnd() { setIsDrawing(false) }
 
   function handleClear() {
     const ctx = canvasRef.current!.getContext('2d')!
@@ -259,6 +319,52 @@ export default function MnistDevTest() {
         상태: <strong>{status}</strong>
       </p>
 
+      {/* ── 0. 로그인 (서버 API 테스트용) ── */}
+      <div style={card}>
+        <h3 style={{ margin: '0 0 12px' }}>0. 로그인</h3>
+        {authUser ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '14px' }}>
+              ✅ <strong>{authUser.nickname}</strong> ({authUser.loginId})
+            </span>
+            <button
+              onClick={handleLogout}
+              disabled={authBusy}
+              style={{ ...btnBase, padding: '6px 14px', fontSize: '12px', background: '#fff', color: '#c00', border: '1px solid #c00' }}
+            >
+              로그아웃
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              placeholder="아이디"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              disabled={authBusy}
+              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '14px' }}
+            />
+            <input
+              type="password"
+              placeholder="비밀번호"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+              disabled={authBusy}
+              style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '14px' }}
+            />
+            <button
+              onClick={handleLogin}
+              disabled={authBusy}
+              style={{ ...btnBase, background: '#4CAF50', color: 'white' }}
+            >
+              {authBusy ? '...' : '로그인'}
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* ── 1. 모델 로드 ── */}
       <div style={card}>
         <h3 style={{ margin: '0 0 12px' }}>1. 모델 로드</h3>
@@ -328,11 +434,16 @@ export default function MnistDevTest() {
               border: '2px solid #333', borderRadius: '8px',
               cursor: isLoaded ? 'default' : 'not-allowed',
               background: 'white', flexShrink: 0,
+              touchAction: 'none', // 터치 시 브라우저 기본 제스처(스크롤/줌) 차단
             }}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
+            onMouseDown={handleDrawStart}
+            onMouseMove={handleDrawMove}
+            onMouseUp={handleDrawEnd}
+            onMouseLeave={handleDrawEnd}
+            onTouchStart={handleDrawStart}
+            onTouchMove={handleDrawMove}
+            onTouchEnd={handleDrawEnd}
+            onTouchCancel={handleDrawEnd}
           />
 
           {/* 오른쪽 패널 */}
@@ -394,7 +505,7 @@ export default function MnistDevTest() {
             </div>
 
             <button onClick={handleCollect} disabled={!isLoaded}
-              style={{ ...btnBase, background: '#FF9800', color: 'white' }}>
+              style={{ ...btnBase, background: '#FF9800', color: 'white', padding: '16px 20px', fontSize: '17px' }}>
               "{selectedLabel}" 으로 저장
             </button>
             <button onClick={handleClearSamples} disabled={sampleCount === 0}
