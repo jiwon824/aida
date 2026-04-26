@@ -96,6 +96,13 @@ export default function MnistPage() {
   }
 
   const startTutorial = () => {
+    if (!tutorialCompleted) {
+      resetLearningState()
+      setCurrentMode('tutorial')
+      setShowModeSelect(false)
+      return
+    }
+
     setCurrentMode('tutorial')
     setShowModeSelect(false)
     setCurrentStage(storage.getCurrentStage())
