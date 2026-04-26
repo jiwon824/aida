@@ -11,6 +11,8 @@ public interface MnistUserImageRepository extends JpaRepository<MnistUserImage, 
 
     Optional<MnistUserImage> findByIdAndUserIdAndIsDeletedFalse(Long id, Long userId);
 
+    long countByUserIdAndIsDeletedFalse(Long userId);
+
     Page<MnistUserImage> findByUserIdAndIsDeletedFalse(Long userId, Pageable pageable);
 
     Page<MnistUserImage> findByUserIdAndIsDeletedFalseAndUploadStatus(
