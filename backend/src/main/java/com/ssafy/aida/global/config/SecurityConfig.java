@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/auth/csrf",
                                 "/api/auth/me",
+                                "/api/characters",
                                 "/api/health",
                                 "/api-docs/**",
                                 "/swagger-ui/**",

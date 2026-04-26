@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 public class S3MnistImageStorage implements MnistImageStorage {
@@ -33,6 +34,18 @@ public class S3MnistImageStorage implements MnistImageStorage {
             return key;
         } catch (IOException | RuntimeException exception) {
             throw new IllegalStateException("MNIST image upload failed.", exception);
+        }
+    }
+
+    @Override
+    public void delete(String s3Key) {
+        try {
+            s3Client.deleteObject(DeleteObjectRequest.builder()
+                    .bucket(requireBucket())
+                    .key(s3Key)
+                    .build());
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException("MNIST image delete failed.", exception);
         }
     }
 

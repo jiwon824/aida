@@ -10,4 +10,9 @@ public class UnsupportedMnistImageStorage implements MnistImageStorage {
     public String upload(Long userId, MultipartFile image) {
         throw new IllegalStateException(DISABLED_MESSAGE);
     }
+
+    @Override
+    public void delete(String s3Key) {
+        throw new IllegalStateException(DISABLED_MESSAGE);
+    }
 }
