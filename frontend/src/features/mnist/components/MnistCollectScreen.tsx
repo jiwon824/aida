@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { MNIST_DIGIT_COUNT, MNIST_SAMPLES_PER_DIGIT } from '@/features/mnist/constants'
 import MnistSampleEditor from '@/features/mnist/components/MnistSampleEditor'
 import MnistSampleGallery from '@/features/mnist/components/MnistSampleGallery'
+import MnistSamplePreviewDialog from '@/features/mnist/components/MnistSamplePreviewDialog'
 import type { MnistMode, MnistSample } from '@/features/mnist/types'
 
 const CANVAS_SIZE = 280
@@ -53,6 +54,8 @@ export default function MnistCollectScreen({
   const [selectedDigit, setSelectedDigit] = useState(0)
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false)
+  const [previewSample, setPreviewSample] = useState<MnistSample | null>(null)
   const [editingSample, setEditingSample] = useState<MnistSample | null>(null)
 
   const isChallenge = mode === 'challenge'
@@ -62,11 +65,12 @@ export default function MnistCollectScreen({
     setTimeout(() => setIsRunning(false), 1200)
   }, [])
 
+  const visibleSamples = gallerySamples.length > 0 ? gallerySamples : collected
   const digitCounts = Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) =>
-    collected.filter((sample) => sample.label === digit).length,
+    visibleSamples.filter((sample) => sample.label === digit).length,
   )
 
-  const totalCollected = collected.length
+  const totalCollected = visibleSamples.length
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
   const allComplete = isChallenge || digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
 
@@ -165,12 +169,20 @@ export default function MnistCollectScreen({
   const updateEditingSample = async (patch: Pick<MnistSample, 'imageData' | 'label'>) => {
     if (!editingSample?.id) return
     await onUpdateSample(editingSample.id, { ...patch, updatedAt: Date.now() })
+    setSelectedDigit(patch.label)
     setEditingSample(null)
   }
 
   const deleteSample = async (sample: MnistSample) => {
     if (!sample.id) return
     await onDeleteSample(sample.id)
+    setPreviewSample(null)
+  }
+
+  const openEditor = (sample: MnistSample) => {
+    setIsGalleryOpen(false)
+    setPreviewSample(null)
+    setEditingSample(sample)
   }
 
   return (
@@ -289,8 +301,42 @@ export default function MnistCollectScreen({
       </section>
 
       <div className="mnist-collect-gallery-row">
-        <MnistSampleGallery samples={gallerySamples} onEdit={setEditingSample} onDelete={deleteSample} />
+        <section className="mnist-panel mnist-sample-summary">
+          <div>
+            <h2>내가 쓴 손글씨</h2>
+            <p>숫자 {selectedDigit} 손글씨 {digitCounts[selectedDigit] ?? 0}장 · 전체 {totalCollected}장</p>
+          </div>
+          <button type="button" className="btn-confirm mnist-next-button" onClick={() => setIsGalleryOpen(true)}>
+            모아보기
+          </button>
+        </section>
       </div>
+
+      {isGalleryOpen && (
+        <div className="mnist-dialog-backdrop" role="presentation">
+          <div className="mnist-dialog mnist-sample-gallery-dialog" role="dialog" aria-modal="true">
+            <MnistSampleGallery
+              samples={gallerySamples}
+              selectedDigit={selectedDigit}
+              onSelectDigit={setSelectedDigit}
+              onOpen={setPreviewSample}
+              onDelete={deleteSample}
+            />
+            <button type="button" className="btn-confirm blue mnist-next-button" onClick={() => setIsGalleryOpen(false)}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
+
+      {previewSample && (
+        <MnistSamplePreviewDialog
+          sample={previewSample}
+          onClose={() => setPreviewSample(null)}
+          onEdit={openEditor}
+          onDelete={deleteSample}
+        />
+      )}
 
       {editingSample && (
         <MnistSampleEditor
