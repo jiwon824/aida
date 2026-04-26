@@ -581,6 +581,131 @@
   align-items: stretch;
 }
 
+.mnist-collect-board {
+  grid-template-rows: auto auto;
+}
+
+.mnist-collect-gallery-row {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.mnist-sample-gallery {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mnist-sample-groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mnist-sample-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid #d4b896;
+  border-radius: 12px;
+  background: rgba(255, 252, 244, 0.86);
+}
+
+.mnist-sample-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #6b3e15;
+}
+
+.mnist-sample-group-head strong {
+  font-size: 22px;
+}
+
+.mnist-sample-group-head span {
+  font-size: 13px;
+  color: #8b6332;
+}
+
+.mnist-sample-list {
+  min-height: 86px;
+  max-height: 154px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.mnist-sample-empty {
+  grid-column: 1 / -1;
+  padding: 12px 4px;
+  font-size: 13px;
+  color: #a67c52;
+  text-align: center;
+}
+
+.mnist-sample-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mnist-sample-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 2px solid #a67c52;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mnist-sample-thumb canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.mnist-sample-delete {
+  min-height: 26px;
+  border: 2px solid #b73b2d;
+  border-radius: 8px;
+  background: #f5bbb3;
+  color: #7a1717;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.mnist-sample-editor {
+  width: min(520px, calc(100% - 32px));
+}
+
+.mnist-editor-numpad {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mnist-editor-canvas {
+  width: min(360px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  border: 4px solid #6b3e15;
+  border-radius: 16px;
+}
+
+.mnist-sample-editor .mnist-dialog-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .mnist-panel {
   border: 4px solid #a67c52;
   border-radius: 18px;
@@ -1017,6 +1142,10 @@
     align-items: start;
   }
 
+  .mnist-sample-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .mnist-side-column {
     grid-template-rows: auto auto;
     min-height: 0;
@@ -1033,6 +1162,11 @@
 @media (max-width: 720px) {
   .mnist-action-row,
   .mnist-ranking {
+    grid-template-columns: 1fr;
+  }
+
+  .mnist-sample-groups,
+  .mnist-sample-editor .mnist-dialog-actions {
     grid-template-columns: 1fr;
   }
 

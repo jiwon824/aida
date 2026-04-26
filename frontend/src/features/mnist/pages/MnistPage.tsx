@@ -1,6 +1,6 @@
 import './mnist.css'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
@@ -13,7 +13,7 @@ import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { STAGE_ORDER, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
+import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
 
 const guideSteps = [
   '마우스나 손가락으로 숫자를 그려보세요.',
@@ -27,15 +27,25 @@ export default function MnistPage() {
 
   const [showModeSelect, setShowModeSelect] = useState(true)
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
+  const [currentMode, setCurrentMode] = useState<MnistMode>('tutorial')
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
   const [intendedDigit, setIntendedDigit] = useState<number | null>(null)
   const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
   const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
+  const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
+
+  const refreshCumulativeSamples = async () => {
+    setCumulativeSamples(await storage.getSamples())
+  }
+
+  useEffect(() => {
+    void refreshCumulativeSamples()
+  }, [storage])
 
   const goToNextStage = () => {
     const currentIndex = STAGE_ORDER.indexOf(currentStage)
@@ -57,10 +67,12 @@ export default function MnistPage() {
     setTestCount(0)
     setIntendedDigit(null)
     setTutorialCompleted(false)
+    setCumulativeSamples([])
     resetPrediction()
   }
 
   const startTutorial = () => {
+    setCurrentMode('tutorial')
     setShowModeSelect(false)
     setCurrentStage(storage.getCurrentStage())
   }
@@ -71,11 +83,13 @@ export default function MnistPage() {
 
   const confirmRestartTutorial = () => {
     resetLearningState()
+    setCurrentMode('tutorial')
     setDialog(null)
     setShowModeSelect(false)
   }
 
   const startChallenge = () => {
+    setCurrentMode('challenge')
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
     setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
@@ -190,16 +204,32 @@ export default function MnistPage() {
     const round: 1 | 2 = currentStage === 'collect-round2' ? 2 : 1
     const roundData = storage.getRoundData(round)
 
-    const handleCollect = (sample: MnistSample) => {
-      storage.addSample(round, sample)
+    const handleCollect = async (sample: MnistSample) => {
+      const savedSample = await storage.addCumulativeSample(sample)
+      storage.addSample(round, savedSample)
+      await refreshCumulativeSamples()
       setTestCount((prev) => prev + 1)
+    }
+
+    const handleUpdateSample = async (id: string, patch: Partial<MnistSample>) => {
+      await storage.updateSample(id, patch)
+      await refreshCumulativeSamples()
+    }
+
+    const handleDeleteSample = async (id: string) => {
+      await storage.deleteSample(id)
+      await refreshCumulativeSamples()
     }
 
     return (
       <MnistCollectScreen
         collected={roundData.samples}
+        gallerySamples={cumulativeSamples}
         isRound2={round === 2}
+        mode={currentMode}
         onCollect={handleCollect}
+        onUpdateSample={handleUpdateSample}
+        onDeleteSample={handleDeleteSample}
         onComplete={() => { setTestCount(0); goToNextStage() }}
       />
     )
@@ -210,8 +240,8 @@ export default function MnistPage() {
     const roundData = storage.getRoundData(round)
     const trainSamples =
       round === 2
-        ? [...storage.getRoundData(1).samples, ...roundData.samples]
-        : roundData.samples
+        ? cumulativeSamples
+        : (cumulativeSamples.length > 0 ? cumulativeSamples : roundData.samples)
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
       storage.setTrainSummary(round, summary)

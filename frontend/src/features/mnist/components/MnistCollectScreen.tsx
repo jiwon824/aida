@@ -1,59 +1,79 @@
-/**
- * MNIST 데이터 수집 화면
- *
- * 좌: 캔버스 (숫자 그리기)
- * 우: 넘패드(0~9) + digit별 수집 카운터
- *
- * 사용처: ③ 데이터 수집, ⑦ 추가 데이터 수집
- */
-
 import { useEffect, useRef, useState, useCallback } from 'react'
 
 import { MNIST_DIGIT_COUNT, MNIST_SAMPLES_PER_DIGIT } from '@/features/mnist/constants'
-import type { MnistSample } from '@/features/mnist/types'
+import MnistSampleEditor from '@/features/mnist/components/MnistSampleEditor'
+import MnistSampleGallery from '@/features/mnist/components/MnistSampleGallery'
+import type { MnistMode, MnistSample } from '@/features/mnist/types'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
+const MNIST_SIZE = 28
 
 type MnistCollectScreenProps = {
   collected: MnistSample[]
+  gallerySamples: MnistSample[]
   isRound2: boolean
-  onCollect: (sample: MnistSample) => void
+  mode: MnistMode
+  onCollect: (sample: MnistSample) => Promise<void> | void
+  onUpdateSample: (id: string, patch: Partial<MnistSample>) => Promise<void> | void
+  onDeleteSample: (id: string) => Promise<void> | void
   onComplete: () => void
+}
+
+function readCanvasAsSample(canvas: HTMLCanvasElement) {
+  const offscreen = document.createElement('canvas')
+  offscreen.width = MNIST_SIZE
+  offscreen.height = MNIST_SIZE
+  const offCtx = offscreen.getContext('2d')
+  if (!offCtx) return null
+
+  offCtx.drawImage(canvas, 0, 0, MNIST_SIZE, MNIST_SIZE)
+  const imageData = offCtx.getImageData(0, 0, MNIST_SIZE, MNIST_SIZE)
+  const grayscale = new Float32Array(MNIST_SIZE * MNIST_SIZE)
+
+  for (let i = 0; i < MNIST_SIZE * MNIST_SIZE; i += 1) {
+    grayscale[i] = 1 - (imageData.data[i * 4] ?? 0) / 255
+  }
+
+  return grayscale
 }
 
 export default function MnistCollectScreen({
   collected,
+  gallerySamples,
   isRound2,
+  mode,
   onCollect,
+  onUpdateSample,
+  onDeleteSample,
   onComplete,
 }: MnistCollectScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
-  const [selectedDigit, setSelectedDigit] = useState<number>(0)
+  const [selectedDigit, setSelectedDigit] = useState(0)
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
+  const [editingSample, setEditingSample] = useState<MnistSample | null>(null)
+
+  const isChallenge = mode === 'challenge'
 
   const triggerRun = useCallback(() => {
     setIsRunning(true)
     setTimeout(() => setIsRunning(false), 1200)
   }, [])
 
-  /** digit별 수집 현황 */
   const digitCounts = Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) =>
-    collected.filter((s) => s.label === digit).length,
+    collected.filter((sample) => sample.label === digit).length,
   )
 
   const totalCollected = collected.length
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
-  const allComplete = digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
+  const allComplete = isChallenge || digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
-
-    const context = canvas.getContext('2d')
-    if (!context) return
+    const context = canvas?.getContext('2d')
+    if (!canvas || !context) return
 
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
@@ -68,12 +88,11 @@ export default function MnistCollectScreen({
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
     if (!canvas) return null
+
     const rect = canvas.getBoundingClientRect()
-    const scaleX = CANVAS_SIZE / rect.width
-    const scaleY = CANVAS_SIZE / rect.height
     return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY,
+      x: ((clientX - rect.left) / rect.width) * CANVAS_SIZE,
+      y: ((clientY - rect.top) / rect.height) * CANVAS_SIZE,
     }
   }
 
@@ -81,9 +100,12 @@ export default function MnistCollectScreen({
     const context = getContext()
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
+
     isDrawingRef.current = true
     context.beginPath()
     context.moveTo(point.x, point.y)
+    context.lineTo(point.x, point.y)
+    context.stroke()
     setHasDrawing(true)
   }
 
@@ -92,6 +114,7 @@ export default function MnistCollectScreen({
     const context = getContext()
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
+
     context.lineTo(point.x, point.y)
     context.stroke()
   }
@@ -103,6 +126,7 @@ export default function MnistCollectScreen({
   const handleClear = () => {
     const context = getContext()
     if (!context) return
+
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
     context.beginPath()
@@ -110,41 +134,26 @@ export default function MnistCollectScreen({
     setHasDrawing(false)
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!hasDrawing || !canvasRef.current) return
+    if (!isChallenge && (digitCounts[selectedDigit] ?? 0) >= MNIST_SAMPLES_PER_DIGIT) return
 
-    const context = canvasRef.current.getContext('2d')
-    if (!context) return
+    const imageData = readCanvasAsSample(canvasRef.current)
+    if (!imageData) return
 
-    // 28×28로 리사이즈하여 Float32Array로 변환
-    const offscreen = document.createElement('canvas')
-    offscreen.width = 28
-    offscreen.height = 28
-    const offCtx = offscreen.getContext('2d')
-    if (!offCtx) return
-
-    offCtx.drawImage(canvasRef.current, 0, 0, 28, 28)
-    const imageData = offCtx.getImageData(0, 0, 28, 28)
-    const grayscale = new Float32Array(28 * 28)
-
-    for (let i = 0; i < 28 * 28; i++) {
-      // RGBA → grayscale (반전: 흰 배경=0, 검은 글씨=1)
-      const r = imageData.data[i * 4]
-      grayscale[i] = 1 - (r ?? 0) / 255
-    }
-
-    onCollect({
-      imageData: grayscale,
+    await onCollect({
+      imageData,
       label: selectedDigit,
+      sourceMode: mode,
       collectedAt: Date.now(),
     })
+
     triggerRun()
 
-    // 현재 digit이 10장 찼으면 다음 미완성 digit으로 자동 이동
     const currentCount = digitCounts[selectedDigit] ?? 0
-    if (currentCount + 1 >= MNIST_SAMPLES_PER_DIGIT) {
-      const nextDigit = Array.from({ length: 10 }, (_, i) => (selectedDigit + 1 + i) % 10)
-        .find((d) => (digitCounts[d] ?? 0) < MNIST_SAMPLES_PER_DIGIT)
+    if (!isChallenge && currentCount + 1 >= MNIST_SAMPLES_PER_DIGIT) {
+      const nextDigit = Array.from({ length: MNIST_DIGIT_COUNT }, (_, i) => (selectedDigit + 1 + i) % MNIST_DIGIT_COUNT)
+        .find((digit) => (digitCounts[digit] ?? 0) < MNIST_SAMPLES_PER_DIGIT)
       if (nextDigit !== undefined) {
         setSelectedDigit(nextDigit)
       }
@@ -153,19 +162,25 @@ export default function MnistCollectScreen({
     handleClear()
   }
 
+  const updateEditingSample = async (patch: Pick<MnistSample, 'imageData' | 'label'>) => {
+    if (!editingSample?.id) return
+    await onUpdateSample(editingSample.id, { ...patch, updatedAt: Date.now() })
+    setEditingSample(null)
+  }
+
+  const deleteSample = async (sample: MnistSample) => {
+    if (!sample.id) return
+    await onDeleteSample(sample.id)
+  }
+
   return (
-    <div className="mnist-board">
-      {/* 좌: 캔버스 */}
+    <div className="mnist-board mnist-collect-board">
       <section className="mnist-panel mnist-draw-panel">
         <div className="mnist-panel-head">
           <div>
-            <h2>숫자 그리기</h2>
+            <h2>숫자 손글씨 쓰기</h2>
           </div>
-          {selectedDigit !== null && (
-            <span className="mnist-badge">
-              숫자 {selectedDigit} 그리기
-            </span>
-          )}
+          <span className="mnist-badge">지금 쓰는 숫자 {selectedDigit}</span>
         </div>
 
         <div className="mnist-canvas-shell">
@@ -174,17 +189,17 @@ export default function MnistCollectScreen({
             className="mnist-draw-canvas"
             width={CANVAS_SIZE}
             height={CANVAS_SIZE}
-            onMouseDown={(e) => startStroke(e.clientX, e.clientY)}
-            onMouseMove={(e) => continueStroke(e.clientX, e.clientY)}
+            onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
+            onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
             onMouseUp={endStroke}
             onMouseLeave={endStroke}
-            onTouchStart={(e) => {
-              const touch = e.touches[0]
+            onTouchStart={(event) => {
+              const touch = event.touches[0]
               if (touch) startStroke(touch.clientX, touch.clientY)
             }}
-            onTouchMove={(e) => {
-              e.preventDefault()
-              const touch = e.touches[0]
+            onTouchMove={(event) => {
+              event.preventDefault()
+              const touch = event.touches[0]
               if (touch) continueStroke(touch.clientX, touch.clientY)
             }}
             onTouchEnd={endStroke}
@@ -196,56 +211,51 @@ export default function MnistCollectScreen({
         </div>
 
         <div className="mnist-action-row">
-          <button
-            type="button"
-            className="btn-confirm blue mnist-action-button"
-            onClick={handleClear}
-          >
-            다시 쓰기
+          <button type="button" className="btn-confirm blue mnist-action-button" onClick={handleClear}>
+            지우기
           </button>
           <button
             type="button"
             className="btn-confirm mnist-action-button"
             onClick={handleSave}
-            disabled={!hasDrawing || (digitCounts[selectedDigit] ?? 0) >= MNIST_SAMPLES_PER_DIGIT}
+            disabled={!hasDrawing || (!isChallenge && (digitCounts[selectedDigit] ?? 0) >= MNIST_SAMPLES_PER_DIGIT)}
           >
             저장하기
           </button>
         </div>
       </section>
 
-      {/* 우: 넘패드 + 수집 현황 */}
       <section className="mnist-panel mnist-collect-side">
         <div className="mnist-panel-head">
           <div>
-            <h2>{isRound2 ? '추가 데이터 수집' : '데이터 수집'}</h2>
+            <h2>{isChallenge ? '도전 데이터 모으기' : isRound2 ? '추가 손글씨 모으기' : '손글씨 모으기'}</h2>
           </div>
           <span className="mnist-badge">
-            {totalCollected} / {totalTarget}
+            {isChallenge ? `${totalCollected}장` : `${totalCollected} / ${totalTarget}`}
           </span>
         </div>
 
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${(totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${isChallenge ? 100 : (totalCollected / totalTarget) * 100}%` }}
           />
         </div>
 
         <div className="mnist-note-card">
           <p>
-            {isRound2
-              ? '이번에는 다양한 스타일로 써보세요! 삐뚤게, 작게, 크게… 다양할수록 AI가 더 잘 배워요.'
-              : '아래 숫자 버튼을 누른 뒤 그 숫자를 그려서 저장하세요. 0~9 각 10장이 필요해요!'}
+            {isChallenge
+              ? '도전 모드에서는 숫자별 제한 없이 손글씨를 계속 모을 수 있어요. 한 숫자만 너무 많이 넣으면 AI가 치우쳐 배울 수 있어요.'
+              : '각 숫자를 10장씩 모아 AI가 내 손글씨를 배울 수 있게 해보세요. 이미 다 모은 숫자도 눌러서 다시 확인할 수 있어요.'}
           </p>
         </div>
 
         <div className="mnist-numpad">
-          {Array.from({ length: 10 }, (_, digit) => {
+          {Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) => {
             const count = digitCounts[digit] ?? 0
-            const isFull = count >= MNIST_SAMPLES_PER_DIGIT
+            const isFull = !isChallenge && count >= MNIST_SAMPLES_PER_DIGIT
             const isSelected = selectedDigit === digit
-            const fillPct = Math.min(100, (count / MNIST_SAMPLES_PER_DIGIT) * 100)
+            const fillPct = isChallenge ? 100 : Math.min(100, (count / MNIST_SAMPLES_PER_DIGIT) * 100)
 
             return (
               <button
@@ -256,32 +266,39 @@ export default function MnistCollectScreen({
                   + (isSelected ? ' selected' : '')
                   + (isFull ? ' full' : '')
                 }
-                onClick={() => setSelectedDigit(digit)}
-                disabled={isFull}
+                onClick={() => {
+                  setSelectedDigit(digit)
+                  handleClear()
+                }}
               >
                 <span className="mnist-numpad-digit">{digit}</span>
                 <span className="mnist-numpad-count">
-                  {count}/{MNIST_SAMPLES_PER_DIGIT}
+                  {isChallenge ? `${count}장` : `${count}/${MNIST_SAMPLES_PER_DIGIT}`}
                 </span>
-                <div
-                  className="mnist-numpad-fill"
-                  style={{ width: `${fillPct}%` }}
-                />
+                <div className="mnist-numpad-fill" style={{ width: `${fillPct}%` }} />
               </button>
             )
           })}
         </div>
 
         {allComplete && (
-          <button
-            type="button"
-            className="btn-confirm mnist-next-button"
-            onClick={onComplete}
-          >
-            수집 완료! 다음 단계로 →
+          <button type="button" className="btn-confirm mnist-next-button" onClick={onComplete}>
+            {isChallenge ? '학습하러 가기' : '수집 완료! 다음 단계로'}
           </button>
         )}
       </section>
+
+      <div className="mnist-collect-gallery-row">
+        <MnistSampleGallery samples={gallerySamples} onEdit={setEditingSample} onDelete={deleteSample} />
+      </div>
+
+      {editingSample && (
+        <MnistSampleEditor
+          sample={editingSample}
+          onCancel={() => setEditingSample(null)}
+          onSave={updateEditingSample}
+        />
+      )}
     </div>
   )
 }
