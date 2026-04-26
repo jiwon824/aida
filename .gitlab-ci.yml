@@ -1,0 +1,14 @@
+stages:
+  - deploy
+
+deploy-prod:
+  stage: deploy
+  tags:
+    - ec2
+  only:
+    - master
+  script:
+    - test -f /home/gitlab-runner/S14P31D105/.env
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml down
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml up --build -d
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml ps
