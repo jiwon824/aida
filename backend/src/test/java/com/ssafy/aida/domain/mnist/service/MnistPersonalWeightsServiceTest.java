@@ -2,10 +2,12 @@ package com.ssafy.aida.domain.mnist.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ssafy.aida.domain.mnist.dto.GetMnistPersonalWeightsResponse;
 import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
 import com.ssafy.aida.domain.mnist.repository.MnistPersonalWeightsRepository;
 import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,9 @@ class MnistPersonalWeightsServiceTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void saveOrUpdateInsertsWhenRowDoesNotExist() {
@@ -88,5 +93,33 @@ class MnistPersonalWeightsServiceTest {
         assertThat(mnistPersonalWeightsRepository.countByUserId(secondUser.getId())).isEqualTo(1);
         assertThat(mnistPersonalWeightsRepository.findByUserId(firstUser.getId())).isPresent();
         assertThat(mnistPersonalWeightsRepository.findByUserId(secondUser.getId())).isPresent();
+    }
+
+    @Test
+    void getPersonalWeightsReturnsStoredDataWhenRowExists() {
+        User user = userRepository.saveAndFlush(new User("mnist-get-user-01", "mnist-get-nick-01", "encoded"));
+        MnistPersonalWeights saved = mnistPersonalWeightsService.saveOrUpdate(
+                user.getId(),
+                "{\"dense_2\":{\"weights\":[0.4],\"biases\":[0.5]}}",
+                BigDecimal.valueOf(0.87)
+        );
+        entityManager.flush();
+        entityManager.clear();
+
+        GetMnistPersonalWeightsResponse response = mnistPersonalWeightsService.getPersonalWeights(user.getId());
+
+        assertThat(response.exists()).isTrue();
+        assertThat(response.weightsJson()).isEqualTo(saved.getWeightsJson());
+        assertThat(response.bestAccuracy()).isEqualTo(saved.getBestAccuracy());
+        assertThat(response.updatedAt()).isNotNull();
+    }
+
+    @Test
+    void getPersonalWeightsReturnsEmptyWhenRowDoesNotExist() {
+        User user = userRepository.saveAndFlush(new User("mnist-get-user-02", "mnist-get-nick-02", "encoded"));
+
+        GetMnistPersonalWeightsResponse response = mnistPersonalWeightsService.getPersonalWeights(user.getId());
+
+        assertThat(response).isEqualTo(GetMnistPersonalWeightsResponse.empty());
     }
 }

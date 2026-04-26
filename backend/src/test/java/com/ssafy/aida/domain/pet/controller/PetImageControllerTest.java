@@ -53,8 +53,11 @@ class PetImageControllerTest {
                         List.of(PetImageResponse.of(
                                 1L,
                                 PetLabel.CAT,
+                                "train_stage1",
                                 PetImageGroupTag.BLACK_CAT,
                                 "https://signed.example.com/pet/train_stage1/black_cat/1.jpg",
+                                "image/jpeg",
+                                null,
                                 "BLACK",
                                 "INDOOR"
                         ))
@@ -65,14 +68,16 @@ class PetImageControllerTest {
         mockMvc.perform(get("/api/pet/splits/train_stage1/images/random"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.message").value("Pet 랜덤 이미지 목록 조회가 완료되었습니다."))
+                .andExpect(jsonPath("$.message").value("Pet split 이미지 목록 조회가 완료되었습니다."))
                 .andExpect(jsonPath("$.data.split").value("train_stage1"))
                 .andExpect(jsonPath("$.data.groups[0].groupTag").value("BLACK_CAT"))
                 .andExpect(jsonPath("$.data.groups[0].label").value("CAT"))
                 .andExpect(jsonPath("$.data.groups[0].requestedCount").value(10))
-                .andExpect(jsonPath("$.data.groups[0].images[0].imageId").value(1))
+                .andExpect(jsonPath("$.data.groups[0].images[0].id").value(1))
+                .andExpect(jsonPath("$.data.groups[0].images[0].split").value("train_stage1"))
                 .andExpect(jsonPath("$.data.groups[0].images[0].imageUrl")
-                        .value("https://signed.example.com/pet/train_stage1/black_cat/1.jpg"));
+                        .value("https://signed.example.com/pet/train_stage1/black_cat/1.jpg"))
+                .andExpect(jsonPath("$.data.groups[0].images[0].contentType").value("image/jpeg"));
 
         verify(petRandomImageService).getRandomImages("train_stage1");
     }

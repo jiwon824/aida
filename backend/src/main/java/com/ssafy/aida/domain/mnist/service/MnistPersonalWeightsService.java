@@ -1,5 +1,6 @@
 package com.ssafy.aida.domain.mnist.service;
 
+import com.ssafy.aida.domain.mnist.dto.GetMnistPersonalWeightsResponse;
 import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
 import com.ssafy.aida.domain.mnist.repository.MnistPersonalWeightsRepository;
 import java.math.BigDecimal;
@@ -25,5 +26,16 @@ public class MnistPersonalWeightsService {
                 .orElseGet(() -> mnistPersonalWeightsRepository.save(
                         new MnistPersonalWeights(userId, weightsJson, bestAccuracy)
                 ));
+    }
+
+    @Transactional(readOnly = true)
+    public GetMnistPersonalWeightsResponse getPersonalWeights(Long userId) {
+        return mnistPersonalWeightsRepository.findByUserId(userId)
+                .map(weights -> GetMnistPersonalWeightsResponse.of(
+                        weights.getWeightsJson(),
+                        weights.getBestAccuracy(),
+                        weights.getUpdatedAt()
+                ))
+                .orElseGet(GetMnistPersonalWeightsResponse::empty);
     }
 }

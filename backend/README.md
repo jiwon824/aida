@@ -66,7 +66,10 @@ AWS_S3_BUCKET=...
 ## 운영 Docker 실행
 
 ```bash
-docker compose -f deploy/docker-compose.prod.yml up --build -d
+# 실행
+docker compose --env-file .env -f deploy/docker-compose.prod.yml up --build -d
+# 종료
+docker compose --env-file .env -f deploy/docker-compose.prod.yml down
 ```
 
 운영 Compose 기준:
