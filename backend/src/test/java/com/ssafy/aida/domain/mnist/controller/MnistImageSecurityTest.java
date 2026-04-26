@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistImageResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
 import com.ssafy.aida.domain.mnist.service.MnistImageService;
@@ -123,6 +125,48 @@ class MnistImageSecurityTest {
                 .andExpect(jsonPath("$.data.imageId").value(11))
                 .andExpect(jsonPath("$.data.label").value(7))
                 .andExpect(jsonPath("$.data.uploadStatus").value("COMPLETED"));
+    }
+
+    @Test
+    void deleteImageReturnsUnauthorizedWithoutSession() throws Exception {
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        mockMvc.perform(delete("/api/mnist/images/11")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(csrfToken.cookie()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void deleteImageReturnsForbiddenWithoutCsrfToken() throws Exception {
+        Cookie sessionCookie = signupAndLogin("mnist-image-security03", "mnist-image-user03");
+
+        mockMvc.perform(delete("/api/mnist/images/11")
+                        .cookie(sessionCookie))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void deleteImageReturnsOkWithSessionAndCsrf() throws Exception {
+        Cookie sessionCookie = signupAndLogin("mnist-image-security04", "mnist-image-user04");
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        given(mnistImageService.delete(anyLong(), eq(11L)))
+                .willReturn(new DeleteMnistImageResponse(11L, true));
+
+        mockMvc.perform(delete("/api/mnist/images/11")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(sessionCookie, csrfToken.cookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.imageId").value(11))
+                .andExpect(jsonPath("$.data.deleted").value(true));
     }
 
     private Cookie signupAndLogin(String loginId, String nickname) throws Exception {

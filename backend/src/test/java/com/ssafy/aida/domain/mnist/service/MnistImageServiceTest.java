@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistImageResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
 import com.ssafy.aida.domain.mnist.entity.MnistUserImage;
@@ -19,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,8 +28,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -303,6 +305,79 @@ class MnistImageServiceTest {
         assertThatThrownBy(() -> mnistImageService.getImages(2L, null, null, null))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(exception -> assertThat(((BusinessException) exception).getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR));
+    }
+
+    @Test
+    void deleteSoftDeletesImageOwnedByUser() {
+        MnistImageService mnistImageService = new MnistImageService(
+                mnistUserImageRepository,
+                mnistImageStorage,
+                mnistImageUrlResolver
+        );
+        MnistUserImage image = new MnistUserImage(2L, 7, "mnist/2/test-key.png", 12345L, "image/png", 280, 280);
+        ReflectionTestUtils.setField(image, "id", 15L);
+
+        given(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(15L, 2L))
+                .willReturn(Optional.of(image));
+
+        DeleteMnistImageResponse response = mnistImageService.delete(2L, 15L);
+
+        assertThat(response.imageId()).isEqualTo(15L);
+        assertThat(response.deleted()).isTrue();
+        assertThat(image.isDeleted()).isTrue();
+        assertThat(image.getDeletedAt()).isNotNull();
+    }
+
+    @Test
+    void deleteThrowsNotFoundWhenImageOwnedByAnotherUser() {
+        MnistImageService mnistImageService = new MnistImageService(
+                mnistUserImageRepository,
+                mnistImageStorage,
+                mnistImageUrlResolver
+        );
+
+        given(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(15L, 2L))
+                .willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> mnistImageService.delete(2L, 15L))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> {
+                    BusinessException businessException = (BusinessException) exception;
+                    assertThat(businessException.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(businessException.getMessage()).isEqualTo("대상을 찾을 수 없습니다.");
+                });
+    }
+
+    @Test
+    void deleteThrowsNotFoundWhenImageAlreadyDeleted() {
+        MnistImageService mnistImageService = new MnistImageService(
+                mnistUserImageRepository,
+                mnistImageStorage,
+                mnistImageUrlResolver
+        );
+
+        given(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(15L, 2L))
+                .willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> mnistImageService.delete(2L, 15L))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> assertThat(((BusinessException) exception).getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void deleteThrowsNotFoundWhenImageDoesNotExist() {
+        MnistImageService mnistImageService = new MnistImageService(
+                mnistUserImageRepository,
+                mnistImageStorage,
+                mnistImageUrlResolver
+        );
+
+        given(mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(99L, 2L))
+                .willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> mnistImageService.delete(2L, 99L))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(exception -> assertThat(((BusinessException) exception).getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     private MockMultipartFile pngFile(String name, String filename, int width, int height) throws IOException {

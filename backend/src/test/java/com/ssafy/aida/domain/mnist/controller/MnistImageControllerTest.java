@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistImageResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListItemResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
@@ -45,6 +47,7 @@ class MnistImageControllerTest {
     private MnistImageService mnistImageService;
 
     private MockMvc mockMvc;
+    private String deleteSuccessMessage;
     private String listSuccessMessage;
     private String saveSuccessMessage;
     private String badRequestMessage;
@@ -57,6 +60,7 @@ class MnistImageControllerTest {
         MnistImageController controller = new MnistImageController(mnistImageService);
         GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
+        deleteSuccessMessage = (String) ReflectionTestUtils.getField(controller, "DELETE_SUCCESS_MESSAGE");
         listSuccessMessage = (String) ReflectionTestUtils.getField(controller, "LIST_SUCCESS_MESSAGE");
         saveSuccessMessage = (String) ReflectionTestUtils.getField(controller, "SAVE_SUCCESS_MESSAGE");
         badRequestMessage = (String) ReflectionTestUtils.getField(globalExceptionHandler, "BAD_REQUEST_MESSAGE");
@@ -197,6 +201,36 @@ class MnistImageControllerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
 
         verify(mnistImageService).save(2L, image, 7);
+    }
+
+    @Test
+    void deleteImageReturnsOkWhenRequestIsValid() throws Exception {
+        setAuthenticatedUser(2L);
+        DeleteMnistImageResponse response = new DeleteMnistImageResponse(10L, true);
+
+        given(mnistImageService.delete(2L, 10L)).willReturn(response);
+
+        mockMvc.perform(delete("/api/mnist/images/10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value(deleteSuccessMessage))
+                .andExpect(jsonPath("$.data.imageId").value(10))
+                .andExpect(jsonPath("$.data.deleted").value(true));
+
+        verify(mnistImageService).delete(2L, 10L);
+    }
+
+    @Test
+    void deleteImageReturnsBadRequestWhenImageIdIsNotLong() throws Exception {
+        setAuthenticatedUser(2L);
+
+        mockMvc.perform(delete("/api/mnist/images/not-a-number"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(badRequestMessage))
+                .andExpect(jsonPath("$.data").doesNotExist());
+
+        verify(mnistImageService, never()).delete(any(), any());
     }
 
     private void setAuthenticatedUser(Long userId) {

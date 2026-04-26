@@ -1,5 +1,6 @@
 package com.ssafy.aida.domain.mnist.service;
 
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistImageResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListItemResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
@@ -7,6 +8,7 @@ import com.ssafy.aida.domain.mnist.entity.MnistUserImage;
 import com.ssafy.aida.domain.mnist.entity.UploadStatus;
 import com.ssafy.aida.domain.mnist.repository.MnistUserImageRepository;
 import com.ssafy.aida.global.exception.BusinessException;
+import com.ssafy.aida.global.exception.ErrorCode;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -95,6 +97,16 @@ public class MnistImageService {
                 validatedSize,
                 imagePage.hasNext()
         );
+    }
+
+    @Transactional
+    public DeleteMnistImageResponse delete(Long userId, Long imageId) {
+        MnistUserImage image = mnistUserImageRepository.findByIdAndUserIdAndIsDeletedFalse(imageId, userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
+
+        image.softDelete();
+
+        return new DeleteMnistImageResponse(image.getId(), true);
     }
 
     private void validateLabel(Integer label) {
