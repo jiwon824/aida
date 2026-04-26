@@ -16,7 +16,7 @@ import {
   updateStoredMnistSample,
 } from './mnistSampleDb'
 
-const STORAGE_KEY = 'aida_mnist_v1'
+const STORAGE_KEY_PREFIX = 'aida_mnist_v1'
 
 type SerializedSample = Omit<MnistSample, 'imageData'> & { imageData: number[] }
 
@@ -62,9 +62,13 @@ function normalizeState(value: Partial<PersistedState>): PersistedState {
   }
 }
 
-function load(): PersistedState {
+function getStorageKey(ownerKey: string) {
+  return `${STORAGE_KEY_PREFIX}:${ownerKey}`
+}
+
+function load(storageKey: string): PersistedState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(storageKey)
     if (raw) return normalizeState(JSON.parse(raw) as Partial<PersistedState>)
   } catch {
     // Ignore corrupted local data and start fresh.
@@ -72,9 +76,9 @@ function load(): PersistedState {
   return defaultState()
 }
 
-function persist(state: PersistedState) {
+function persist(storageKey: string, state: PersistedState) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.setItem(storageKey, JSON.stringify(state))
   } catch {
     // Storage can fail when quota is exceeded. UI flows handle missing persistence.
   }
@@ -92,20 +96,21 @@ function deserializeSamples(list: SerializedSample[]): MnistSample[] {
   return list.map(deserializeSample)
 }
 
-export function createLocalStorageMnistStorage(): MnistStorage {
-  let state = load()
+export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
+  const storageKey = getStorageKey(ownerKey)
+  let state = load(storageKey)
 
   return {
     getCurrentStage: () => state.currentStage,
     setCurrentStage: (stage) => {
       state = { ...state, currentStage: stage }
-      persist(state)
+      persist(storageKey, state)
     },
 
     getBaselineRecords: () => [...state.baselineRecords],
     addBaselineRecord: (record) => {
       state = { ...state, baselineRecords: [...state.baselineRecords, record] }
-      persist(state)
+      persist(storageKey, state)
     },
 
     getRoundData: (round): MnistRoundData => {
@@ -120,40 +125,40 @@ export function createLocalStorageMnistStorage(): MnistStorage {
       const key = round === 1 ? 'round1' : 'round2'
       const serialized = serializeSample(sample)
       state = { ...state, [key]: { ...state[key], samples: [...state[key].samples, serialized] } }
-      persist(state)
+      persist(storageKey, state)
     },
     setTrainSummary: (round, summary) => {
       const key = round === 1 ? 'round1' : 'round2'
       state = { ...state, [key]: { ...state[key], trainSummary: summary } }
-      persist(state)
+      persist(storageKey, state)
     },
     addEvalRecord: (round, record) => {
       const key = round === 1 ? 'round1' : 'round2'
       state = { ...state, [key]: { ...state[key], evalRecords: [...state[key].evalRecords, record] } }
-      persist(state)
+      persist(storageKey, state)
     },
 
-    getSamples: getStoredMnistSamples,
-    addCumulativeSample: addStoredMnistSample,
-    updateSample: updateStoredMnistSample,
-    deleteSample: deleteStoredMnistSample,
+    getSamples: () => getStoredMnistSamples(ownerKey),
+    addCumulativeSample: (sample) => addStoredMnistSample(ownerKey, sample),
+    updateSample: (id, sample) => updateStoredMnistSample(ownerKey, id, sample),
+    deleteSample: (id) => deleteStoredMnistSample(ownerKey, id),
 
     getProgress: () => ({ ...state.progress }),
     markTutorialCompleted: () => {
       state = { ...state, progress: { ...state.progress, tutorialCompleted: true } }
-      persist(state)
+      persist(storageKey, state)
     },
 
     getTrainRuns: () => [...state.trainRuns],
     addTrainRun: (run) => {
       state = { ...state, trainRuns: [...state.trainRuns, run] }
-      persist(state)
+      persist(storageKey, state)
     },
 
     reset: () => {
       state = defaultState()
-      localStorage.removeItem(STORAGE_KEY)
-      void clearStoredMnistSamples()
+      localStorage.removeItem(storageKey)
+      void clearStoredMnistSamples(ownerKey)
     },
   }
 }

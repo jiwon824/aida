@@ -14,6 +14,7 @@ import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
+import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
   '마우스나 손가락으로 숫자를 그려보세요.',
@@ -23,7 +24,9 @@ const guideSteps = [
 
 export default function MnistPage() {
   const navigate = useNavigate()
-  const storage = useMemo(() => createLocalStorageMnistStorage(), [])
+  const { user } = useAuth()
+  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
+  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
 
   const [showModeSelect, setShowModeSelect] = useState(true)
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
@@ -44,6 +47,10 @@ export default function MnistPage() {
   }
 
   useEffect(() => {
+    setTutorialCompleted(storage.getProgress().tutorialCompleted)
+    setCurrentStage(storage.getCurrentStage())
+    setCompletedStages(new Set())
+    setShowModeSelect(true)
     void refreshCumulativeSamples()
   }, [storage])
 
