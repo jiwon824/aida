@@ -34,7 +34,6 @@ export default function MnistPage() {
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
-  const [intendedDigit, setIntendedDigit] = useState<number | null>(null)
   const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
   const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
@@ -58,7 +57,6 @@ export default function MnistPage() {
       setShowModeSelect(true)
       setHasDrawing(false)
       setTestCount(0)
-      setIntendedDigit(null)
       setCumulativeSamples([])
       resetPrediction()
       return
@@ -89,7 +87,6 @@ export default function MnistPage() {
     setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
-    setIntendedDigit(null)
     setTutorialCompleted(false)
     setCumulativeSamples([])
     resetPrediction()
@@ -128,22 +125,15 @@ export default function MnistPage() {
 
   function getAiEmotion(): 'idle' | 'thinking' | 'happy' | 'sad' {
     if (prediction.status === 'loading') return 'thinking'
-    if (prediction.status === 'success' && intendedDigit !== null) {
-      return String(intendedDigit) === prediction.featuredLabel ? 'happy' : 'sad'
-    }
+    if (prediction.status === 'success') return 'happy'
     return 'idle'
   }
 
   function getAiBubbleText(): string {
-    if (prediction.status === 'loading') return '흠... 잠깐만요!'
-    if (prediction.status === 'success' && intendedDigit !== null) {
-      return String(intendedDigit) === prediction.featuredLabel
-        ? '맞혔어요! 역시 저죠! 🎉'
-        : `${intendedDigit}이었군요... 저는 ${prediction.featuredLabel}인 줄 알았어요. 😅`
-    }
-    if (prediction.status === 'success') return '어떤 숫자를 그렸나요?'
-    if (prediction.status === 'error') return '앗, 다시 그려볼까요?'
-    return '숫자를 그려주세요!'
+    if (prediction.status === 'loading') return '잠깐만요, 생각하고 있어요!'
+    if (prediction.status === 'success') return 'AI가 숫자를 골라봤어요.'
+    if (prediction.status === 'error') return '다시 한 번 그려볼까요?'
+    return '숫자를 그려보세요.'
   }
 
   function renderTestScreen() {
@@ -157,9 +147,9 @@ export default function MnistPage() {
           guideSteps={guideSteps}
           isModelReady={isModelReady}
           isPredicting={isPredicting}
-          onClear={() => { setHasDrawing(false); resetPrediction(); setIntendedDigit(null) }}
-          onDrawChange={(drawing) => { setHasDrawing(drawing); if (drawing) setIntendedDigit(null) }}
-          onPredict={async (canvas) => { setIntendedDigit(null); const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+          onClear={() => { setHasDrawing(false); resetPrediction() }}
+          onDrawChange={(drawing) => { setHasDrawing(drawing) }}
+          onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
         />
 
         <section className="mnist-side-column">
@@ -182,40 +172,15 @@ export default function MnistPage() {
               <p className="mnist-ai-bubble">{getAiBubbleText()}</p>
             </div>
 
-            {prediction.status === 'success' ? (
-              <div className="mnist-feedback-section">
-                <p className="mnist-feedback-prompt">내가 쓴 숫자는?</p>
-                <div className="mnist-feedback-numpad">
-                  {Array.from({ length: 10 }, (_, d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      className={`mnist-feedback-digit${intendedDigit === d ? ' selected' : ''}`}
-                      onClick={() => setIntendedDigit(d)}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
-                {intendedDigit !== null && (
-                  <div
-                    className={`mnist-feedback-result ${String(intendedDigit) === prediction.featuredLabel ? 'correct' : 'wrong'}`}
-                  >
-                    {String(intendedDigit) === prediction.featuredLabel
-                      ? '✓ AI가 맞혔어요!'
-                      : `✗ AI가 틀렸어요! (정답: ${intendedDigit})`}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="mnist-note-card">
-                <p>
-                  {isBaseline
-                    ? '숫자를 그려서 AI가 얼마나 멍청한지 확인해보세요! 최소 3번은 테스트해야 다음으로 넘어갈 수 있어요.'
-                    : '학습 후 AI가 얼마나 똑똑해졌는지 다시 테스트해보세요!'}
-                </p>
-              </div>
-            )}
+            <div className="mnist-note-card">
+              <p>
+                {prediction.status === 'success'
+                  ? 'AI가 고른 숫자를 결과 칸에서 확인해 보세요.'
+                  : isBaseline
+                    ? '숫자를 그리면 AI가 처음에는 자주 틀릴 수 있어요! 최소 3번 테스트해보고 다음으로 넘어가요.'
+                    : '학습 후 AI가 어떻게 달라졌는지 다시 테스트해보세요.'}
+              </p>
+            </div>
             {canProceed && (
               <button
                 type="button"
