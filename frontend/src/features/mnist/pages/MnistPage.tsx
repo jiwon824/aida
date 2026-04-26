@@ -47,7 +47,24 @@ export default function MnistPage() {
   }
 
   useEffect(() => {
-    setTutorialCompleted(storage.getProgress().tutorialCompleted)
+    const progress = storage.getProgress()
+
+    if (!progress.tutorialCompleted) {
+      storage.reset()
+      setTutorialCompleted(false)
+      setCurrentStage('baseline-test')
+      setCurrentMode('tutorial')
+      setCompletedStages(new Set())
+      setShowModeSelect(true)
+      setHasDrawing(false)
+      setTestCount(0)
+      setIntendedDigit(null)
+      setCumulativeSamples([])
+      resetPrediction()
+      return
+    }
+
+    setTutorialCompleted(true)
     setCurrentStage(storage.getCurrentStage())
     setCompletedStages(new Set())
     setShowModeSelect(true)
