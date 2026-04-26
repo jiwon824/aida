@@ -297,7 +297,7 @@ export default function MnistPage() {
 
       {dialog === 'locked-challenge' && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog" role="dialog" aria-modal="true">
+          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>아직 열리지 않았어요</h2>
             <p>처음 배우기 단계를 끝내면 도전 모드에 들어갈 수 있어요.</p>
             <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
@@ -309,7 +309,7 @@ export default function MnistPage() {
 
       {dialog === 'restart-tutorial' && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog" role="dialog" aria-modal="true">
+          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>처음부터 다시 할까요?</h2>
             <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
             <div className="mnist-dialog-actions">
