@@ -16,6 +16,8 @@ import com.ssafy.aida.domain.mnist.dto.GetMnistPersonalWeightsResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistPersonalWeightsRequest;
 import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
 import com.ssafy.aida.domain.mnist.service.MnistPersonalWeightsService;
+import com.ssafy.aida.global.exception.BusinessException;
+import com.ssafy.aida.global.exception.ErrorCode;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
 import com.ssafy.aida.global.security.AuthenticatedUserPrincipal;
 import java.math.BigDecimal;
@@ -219,6 +221,28 @@ class MnistPersonalWeightsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.data.personalWeightsId").value(7));
+
+        verify(mnistPersonalWeightsService).saveOrUpdate(1L, request.weightsJson(), request.bestAccuracy());
+    }
+
+    @Test
+    void savePersonalWeightsReturnsPayloadTooLargeWhenWeightsJsonExceedsLimit() throws Exception {
+        setAuthenticatedUser(1L);
+        SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
+                "too-large",
+                BigDecimal.valueOf(0.91)
+        );
+
+        given(mnistPersonalWeightsService.saveOrUpdate(1L, request.weightsJson(), request.bestAccuracy()))
+                .willThrow(new BusinessException(ErrorCode.MNIST_PERSONAL_WEIGHTS_PAYLOAD_TOO_LARGE));
+
+        mockMvc.perform(post("/api/mnist/personal-weights")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.status").value(413))
+                .andExpect(jsonPath("$.message").value("MNIST 개인 가중치 요청 본문이 허용 크기를 초과했습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
 
         verify(mnistPersonalWeightsService).saveOrUpdate(1L, request.weightsJson(), request.bestAccuracy());
     }
