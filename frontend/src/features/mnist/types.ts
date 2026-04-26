@@ -102,6 +102,7 @@ export type MnistProgress = {
 
 export type MnistSample = {
   id?: string
+  remoteImageId?: number
   /** 28×28 픽셀 데이터 (Float32, 0~1 범위) */
   imageData: Float32Array
   /** 정답 레이블 (0~9) */

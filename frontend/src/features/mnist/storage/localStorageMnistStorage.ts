@@ -7,6 +7,8 @@ import type {
   MnistTrainRun,
   MnistTrainSummary,
 } from '../types'
+import { deleteMnistImage, fetchMnistImages, resetMnistTrainingState, saveMnistImage } from '@/api/mnist'
+import { imageUrlToMnistImageData, mnistSampleToPngBlob } from '@/features/mnist/utils/mnistSampleImage'
 import type { MnistStorage } from './mnistStorage'
 import {
   addStoredMnistSample,
@@ -66,6 +68,14 @@ function getStorageKey(ownerKey: string) {
   return `${STORAGE_KEY_PREFIX}:${ownerKey}`
 }
 
+function canSyncWithBackend(ownerKey: string) {
+  return ownerKey.startsWith('user:')
+}
+
+function remoteSampleId(remoteImageId: number) {
+  return `remote-${remoteImageId}`
+}
+
 function load(storageKey: string): PersistedState {
   try {
     const raw = localStorage.getItem(storageKey)
@@ -98,7 +108,73 @@ function deserializeSamples(list: SerializedSample[]): MnistSample[] {
 
 export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
   const storageKey = getStorageKey(ownerKey)
+  const shouldSyncBackend = canSyncWithBackend(ownerKey)
   let state = load(storageKey)
+
+  const uploadSample = async (sample: MnistSample): Promise<number | null> => {
+    if (!shouldSyncBackend) return null
+
+    try {
+      const image = await mnistSampleToPngBlob(sample)
+      const response = await saveMnistImage({ image, label: sample.label })
+      return response.imageId
+    } catch {
+      return null
+    }
+  }
+
+  const deleteRemoteImage = async (remoteImageId: number | undefined) => {
+    if (!shouldSyncBackend || remoteImageId === undefined) return
+
+    try {
+      await deleteMnistImage(remoteImageId)
+    } catch {
+      // Local deletion should not be blocked by a temporary backend failure.
+    }
+  }
+
+  const importRemoteSamples = async (localSamples: MnistSample[]) => {
+    if (!shouldSyncBackend) return localSamples
+
+    try {
+      const localRemoteIds = new Set(localSamples.map((sample) => sample.remoteImageId).filter((id): id is number => id !== undefined))
+      const importedSamples: MnistSample[] = []
+      let page = 0
+      const size = 100
+
+      while (true) {
+        const response = await fetchMnistImages({ page, size })
+
+        for (const item of response.items) {
+          if (localRemoteIds.has(item.id)) continue
+
+          try {
+            const imageData = await imageUrlToMnistImageData(item.imageUrl)
+            const sample: MnistSample = {
+              id: remoteSampleId(item.id),
+              remoteImageId: item.id,
+              imageData,
+              label: item.label,
+              sourceMode: 'challenge',
+              collectedAt: Date.parse(item.createdAt) || Date.now(),
+            }
+            await addStoredMnistSample(ownerKey, sample)
+            importedSamples.push(sample)
+            localRemoteIds.add(item.id)
+          } catch {
+            // Skip images that cannot be read by the browser, but keep the flow usable.
+          }
+        }
+
+        if (!response.hasNext) break
+        page += 1
+      }
+
+      return [...localSamples, ...importedSamples]
+    } catch {
+      return localSamples
+    }
+  }
 
   return {
     getCurrentStage: () => state.currentStage,
@@ -138,10 +214,38 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
       persist(storageKey, state)
     },
 
-    getSamples: () => getStoredMnistSamples(ownerKey),
-    addCumulativeSample: (sample) => addStoredMnistSample(ownerKey, sample),
-    updateSample: (id, sample) => updateStoredMnistSample(ownerKey, id, sample),
-    deleteSample: (id) => deleteStoredMnistSample(ownerKey, id),
+    getSamples: async () => importRemoteSamples(await getStoredMnistSamples(ownerKey)),
+    addCumulativeSample: async (sample) => {
+      const savedSample = await addStoredMnistSample(ownerKey, sample)
+      const remoteImageId = await uploadSample(savedSample)
+
+      if (remoteImageId === null || !savedSample.id) {
+        return savedSample
+      }
+
+      await updateStoredMnistSample(ownerKey, savedSample.id, { remoteImageId })
+      return { ...savedSample, remoteImageId }
+    },
+    updateSample: async (id, patch) => {
+      const samples = await getStoredMnistSamples(ownerKey)
+      const current = samples.find((sample) => sample.id === id)
+      await updateStoredMnistSample(ownerKey, id, patch)
+
+      if (!current) return
+
+      const nextSample = { ...current, ...patch, id, updatedAt: Date.now() }
+      const remoteImageId = await uploadSample(nextSample)
+      if (remoteImageId === null) return
+
+      await deleteRemoteImage(current.remoteImageId)
+      await updateStoredMnistSample(ownerKey, id, { remoteImageId })
+    },
+    deleteSample: async (id) => {
+      const samples = await getStoredMnistSamples(ownerKey)
+      const current = samples.find((sample) => sample.id === id)
+      await deleteStoredMnistSample(ownerKey, id)
+      await deleteRemoteImage(current?.remoteImageId)
+    },
 
     getProgress: () => ({ ...state.progress }),
     markTutorialCompleted: () => {
@@ -159,6 +263,9 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
       state = defaultState()
       localStorage.removeItem(storageKey)
       void clearStoredMnistSamples(ownerKey)
+      if (shouldSyncBackend) {
+        void resetMnistTrainingState().catch(() => undefined)
+      }
     },
   }
 }
