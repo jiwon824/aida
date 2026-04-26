@@ -739,8 +739,31 @@
 }
 
 .mnist-test-side {
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  align-content: stretch;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+}
+
+.mnist-test-side .mnist-result-panel {
+  height: auto;
+  align-self: start;
+  min-height: 462px;
+}
+
+.mnist-test-side .mnist-highlight-card {
+  min-height: 172px;
+}
+
+.mnist-test-side .mnist-highlight-copy {
+  min-height: 72px;
+}
+
+.mnist-test-side .mnist-ranking {
+  min-height: 126px;
+}
+
+.mnist-test-side .mnist-rank-item {
+  min-height: 118px;
+  box-sizing: border-box;
 }
 
 .mnist-test-next-button {
