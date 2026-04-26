@@ -3,12 +3,14 @@ package com.ssafy.aida.domain.mnist.controller;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.service.MnistTrainingStateService;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
@@ -40,6 +42,7 @@ class MnistTrainingStateControllerTest {
 
     private MockMvc mockMvc;
     private String getSuccessMessage;
+    private String resetSuccessMessage;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +53,7 @@ class MnistTrainingStateControllerTest {
         GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
         getSuccessMessage = (String) ReflectionTestUtils.getField(controller, "GET_SUCCESS_MESSAGE");
+        resetSuccessMessage = (String) ReflectionTestUtils.getField(controller, "RESET_SUCCESS_MESSAGE");
 
         mockMvc = MockMvcBuilders
                 .standaloneSetup(controller)
@@ -104,6 +108,40 @@ class MnistTrainingStateControllerTest {
                 .andExpect(jsonPath("$.data.lastTrainedAt").value(nullValue()));
 
         verify(mnistTrainingStateService).getTrainingState(1L);
+    }
+
+    @Test
+    void resetTrainingStateReturnsDeletedCounts() throws Exception {
+        setAuthenticatedUser(1L);
+        DeleteMnistTrainingStateResponse response = new DeleteMnistTrainingStateResponse(12L, true);
+
+        given(mnistTrainingStateService.resetTrainingState(1L)).willReturn(response);
+
+        mockMvc.perform(delete("/api/mnist/training-state"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value(resetSuccessMessage))
+                .andExpect(jsonPath("$.data.deletedImageCount").value(12))
+                .andExpect(jsonPath("$.data.deletedWeight").value(true));
+
+        verify(mnistTrainingStateService).resetTrainingState(1L);
+    }
+
+    @Test
+    void resetTrainingStateReturnsOkWhenAlreadyInitialized() throws Exception {
+        setAuthenticatedUser(1L);
+        DeleteMnistTrainingStateResponse response = new DeleteMnistTrainingStateResponse(0L, false);
+
+        given(mnistTrainingStateService.resetTrainingState(1L)).willReturn(response);
+
+        mockMvc.perform(delete("/api/mnist/training-state"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value(resetSuccessMessage))
+                .andExpect(jsonPath("$.data.deletedImageCount").value(0))
+                .andExpect(jsonPath("$.data.deletedWeight").value(false));
+
+        verify(mnistTrainingStateService).resetTrainingState(1L);
     }
 
     private void setAuthenticatedUser(Long userId) {

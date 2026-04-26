@@ -1,8 +1,10 @@
 package com.ssafy.aida.domain.mnist.controller;
 
+import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -11,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.mnist.dto.DeleteMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.service.MnistTrainingStateService;
 import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
@@ -22,10 +25,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
-import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -69,6 +71,48 @@ class MnistTrainingStateSecurityTest {
                 .andExpect(jsonPath("$.data.bestAccuracy").value(0.88));
     }
 
+    @Test
+    void resetTrainingStateReturnsUnauthorizedWithoutSession() throws Exception {
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        mockMvc.perform(delete("/api/mnist/training-state")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(csrfToken.cookie()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value("인증이 필요합니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void resetTrainingStateReturnsForbiddenWithoutCsrfToken() throws Exception {
+        Cookie sessionCookie = signupAndLogin("mnist-training-state01", "mnist-training-user01");
+
+        mockMvc.perform(delete("/api/mnist/training-state")
+                        .cookie(sessionCookie))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("접근 권한이 없습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void resetTrainingStateReturnsOkWithSessionAndCsrf() throws Exception {
+        Cookie sessionCookie = signupAndLogin("mnist-training-state02", "mnist-training-user02");
+        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
+
+        given(mnistTrainingStateService.resetTrainingState(anyLong()))
+                .willReturn(new DeleteMnistTrainingStateResponse(3L, true));
+
+        mockMvc.perform(delete("/api/mnist/training-state")
+                        .header(csrfToken.headerName(), csrfToken.token())
+                        .cookie(sessionCookie, csrfToken.cookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.deletedImageCount").value(3))
+                .andExpect(jsonPath("$.data.deletedWeight").value(true));
+    }
+
     private Cookie signupAndLogin(String loginId, String nickname) throws Exception {
         signup(loginId, nickname);
         return login(loginId);
@@ -81,7 +125,7 @@ class MnistTrainingStateSecurityTest {
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
                         .cookie(csrfToken.cookie())
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated());
     }
@@ -93,7 +137,7 @@ class MnistTrainingStateSecurityTest {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
                         .cookie(csrfToken.cookie())
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andReturn();
