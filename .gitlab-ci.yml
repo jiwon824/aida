@@ -4,7 +4,8 @@ stages:
 
 frontend-verify:
   stage: verify
-  image: node:22
+  tags:
+    - ec2
   script:
     - cd frontend
     - corepack enable
@@ -14,7 +15,8 @@ frontend-verify:
 
 backend-verify:
   stage: verify
-  image: eclipse-temurin:21
+  tags:
+    - ec2
   script:
     - cd backend
     - chmod +x gradlew
