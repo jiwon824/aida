@@ -9,6 +9,7 @@ import type { MnistMode, MnistSample } from '@/features/mnist/types'
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 const MNIST_SIZE = 28
+const IS_DEV = import.meta.env.DEV
 
 type MnistCollectScreenProps = {
   collected: MnistSample[]
@@ -296,6 +297,11 @@ export default function MnistCollectScreen({
         {allComplete && (
           <button type="button" className="btn-confirm mnist-next-button" onClick={onComplete}>
             {isChallenge ? '학습하러 가기' : '수집 완료! 다음 단계로'}
+          </button>
+        )}
+        {IS_DEV && !allComplete && (
+          <button type="button" className="btn-confirm blue mnist-next-button" onClick={onComplete}>
+            개발용 건너뛰기
           </button>
         )}
       </section>

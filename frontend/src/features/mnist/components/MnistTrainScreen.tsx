@@ -12,6 +12,8 @@ import { MNIST_AUGMENT_FACTOR, MNIST_TRAIN_EPOCHS } from '@/features/mnist/const
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 
+const IS_DEV = import.meta.env.DEV
+
 type MnistTrainScreenProps = {
   samples: MnistSample[]
   isRound2: boolean
@@ -38,6 +40,19 @@ export default function MnistTrainScreen({
 
   const currentEpoch = epochLogs.length
   const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
+
+  const handleDevComplete = () => {
+    const result: MnistTrainSummary = {
+      sampleCount: samples.length,
+      epochs: 0,
+      finalLoss: 0,
+      finalAccuracy: 0,
+      valAccuracy: 0,
+      trainedAt: Date.now(),
+    }
+    setSummary(result)
+    setTrainState('done')
+  }
 
   const handleStartTraining = async () => {
     setTrainState('training')
@@ -78,9 +93,19 @@ export default function MnistTrainScreen({
               type="button"
               className="btn-confirm mnist-next-button"
               onClick={handleStartTraining}
+              disabled={samples.length === 0}
             >
-              학습 시작! 🚀
+              학습 시작!
             </button>
+            {IS_DEV && (
+              <button
+                type="button"
+                className="btn-confirm blue mnist-next-button"
+                onClick={handleDevComplete}
+              >
+                개발용 학습 완료 처리
+              </button>
+            )}
           </>
         )}
 
