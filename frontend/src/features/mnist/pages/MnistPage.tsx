@@ -1,7 +1,6 @@
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
@@ -23,7 +22,6 @@ const guideSteps = [
 ]
 
 export default function MnistPage() {
-  const navigate = useNavigate()
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
@@ -272,7 +270,12 @@ export default function MnistPage() {
             onFinish={() => {
               storage.markTutorialCompleted()
               setTutorialCompleted(true)
-              navigate('/home')
+              setCurrentStage('baseline-test')
+              setCompletedStages(new Set())
+              setHasDrawing(false)
+              setTestCount(0)
+              setShowModeSelect(true)
+              resetPrediction()
             }}
           />
         )
