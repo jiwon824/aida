@@ -178,6 +178,15 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
+    @Test
+    void payloadTooLargeReturnsGlobalFailureResponse() throws Exception {
+        mockMvc.perform(get("/test/payload-too-large"))
+                .andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.status").value(413))
+                .andExpect(jsonPath("$.message").value("MNIST 개인 가중치 요청 본문이 허용 크기를 초과했습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
     @RestController
     private static class TestExceptionController {
 
@@ -204,6 +213,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/invalid-pet-split")
         void invalidPetSplit() {
             throw new InvalidPetSplitException("round1");
+        }
+
+        @GetMapping("/test/payload-too-large")
+        void payloadTooLarge() {
+            throw new BusinessException(ErrorCode.MNIST_PERSONAL_WEIGHTS_PAYLOAD_TOO_LARGE);
         }
 
         @PostMapping("/test/validation")

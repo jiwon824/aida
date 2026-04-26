@@ -1,12 +1,15 @@
 package com.ssafy.aida.domain.mnist.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ssafy.aida.domain.mnist.dto.GetMnistPersonalWeightsResponse;
 import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
 import com.ssafy.aida.domain.mnist.repository.MnistPersonalWeightsRepository;
+import com.ssafy.aida.domain.mnist.validation.MnistWeightsPayloadValidator;
 import com.ssafy.aida.domain.user.entity.User;
 import com.ssafy.aida.domain.user.repository.UserRepository;
+import com.ssafy.aida.global.exception.BusinessException;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
@@ -15,7 +18,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
 @DataJpaTest
-@Import(MnistPersonalWeightsService.class)
+@Import({MnistPersonalWeightsService.class, MnistWeightsPayloadValidator.class})
 class MnistPersonalWeightsServiceTest {
 
     @Autowired
@@ -121,5 +124,19 @@ class MnistPersonalWeightsServiceTest {
         GetMnistPersonalWeightsResponse response = mnistPersonalWeightsService.getPersonalWeights(user.getId());
 
         assertThat(response).isEqualTo(GetMnistPersonalWeightsResponse.empty());
+    }
+
+    @Test
+    void saveOrUpdateThrowsPayloadTooLargeWhenWeightsJsonExceedsUtf8ByteLimit() {
+        User user = userRepository.saveAndFlush(new User("mnist-limit-user-01", "mnist-limit-nick-01", "encoded"));
+        String oversizedWeightsJson = "가".repeat(2_700_000);
+
+        assertThatThrownBy(() -> mnistPersonalWeightsService.saveOrUpdate(
+                user.getId(),
+                oversizedWeightsJson,
+                BigDecimal.valueOf(0.91)
+        ))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("MNIST 개인 가중치 요청 본문이 허용 크기를 초과했습니다.");
     }
 }
