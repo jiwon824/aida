@@ -8,10 +8,7 @@ deploy-prod:
   only:
     - master
   script:
-    - cd /home/gitlab-runner/S14P31D105
-    - git checkout master
-    - git pull origin master
-    - test -f .env
-    - docker compose --env-file .env -f deploy/docker-compose.prod.yml down
-    - docker compose --env-file .env -f deploy/docker-compose.prod.yml up --build -d
-    - docker compose --env-file .env -f deploy/docker-compose.prod.yml ps
+    - test -f /home/gitlab-runner/S14P31D105/.env
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml down
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml up --build -d
+    - docker compose --env-file /home/gitlab-runner/S14P31D105/.env -f deploy/docker-compose.prod.yml ps
