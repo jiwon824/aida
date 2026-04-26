@@ -1,11 +1,7 @@
 package com.ssafy.aida.domain.mnist.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.ssafy.aida.domain.mnist.dto.DeleteMnistTrainingStateResponse;
@@ -14,7 +10,6 @@ import com.ssafy.aida.domain.mnist.entity.MnistPersonalWeights;
 import com.ssafy.aida.domain.mnist.entity.MnistUserImage;
 import com.ssafy.aida.domain.mnist.repository.MnistPersonalWeightsRepository;
 import com.ssafy.aida.domain.mnist.repository.MnistUserImageRepository;
-import com.ssafy.aida.global.exception.BusinessException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,9 +28,6 @@ class MnistTrainingStateServiceTest {
 
     @Mock
     private MnistUserImageRepository mnistUserImageRepository;
-
-    @Mock
-    private MnistImageStorage mnistImageStorage;
 
     @Mock
     private MnistTrainingStateDbService mnistTrainingStateDbService;
@@ -93,7 +84,7 @@ class MnistTrainingStateServiceTest {
     }
 
     @Test
-    void resetTrainingStateDeletesS3ObjectsThenResetsDb() {
+    void resetTrainingStateResetsDbUsingActiveImages() {
         MnistTrainingStateService mnistTrainingStateService = createService();
         MnistPersonalWeights weights = new MnistPersonalWeights(2L, "{\"dense_2\":{}}", BigDecimal.valueOf(0.91));
         MnistUserImage image = new MnistUserImage(2L, 7, "mnist/2/image-1.png", 12345L, "image/png", 280, 280);
@@ -107,12 +98,11 @@ class MnistTrainingStateServiceTest {
 
         assertThat(response.deletedImageCount()).isEqualTo(1L);
         assertThat(response.deletedWeight()).isTrue();
-        verify(mnistImageStorage).delete("mnist/2/image-1.png");
         verify(mnistTrainingStateDbService).resetDb(Optional.of(weights), List.of(image));
     }
 
     @Test
-    void resetTrainingStateSkipsBlankS3KeyButStillSoftDeletesImageInDb() {
+    void resetTrainingStateIncludesBlankS3KeyImagesInDbResetTarget() {
         MnistTrainingStateService mnistTrainingStateService = createService();
         MnistUserImage blankKeyImage = new MnistUserImage(2L, 7, "   ", 12345L, "image/png", 280, 280);
         MnistUserImage validKeyImage = new MnistUserImage(2L, 8, "mnist/2/image-2.png", 12345L, "image/png", 280, 280);
@@ -127,8 +117,6 @@ class MnistTrainingStateServiceTest {
 
         assertThat(response.deletedImageCount()).isEqualTo(2L);
         assertThat(response.deletedWeight()).isFalse();
-        verify(mnistImageStorage, never()).delete("   ");
-        verify(mnistImageStorage).delete("mnist/2/image-2.png");
         verify(mnistTrainingStateDbService).resetDb(Optional.empty(), activeImages);
     }
 
@@ -147,33 +135,10 @@ class MnistTrainingStateServiceTest {
         assertThat(response.deletedWeight()).isFalse();
     }
 
-    @Test
-    void resetTrainingStateThrowsInternalServerErrorWhenS3DeleteFails() {
-        MnistTrainingStateService mnistTrainingStateService = createService();
-        MnistUserImage image = new MnistUserImage(2L, 7, "mnist/2/image-1.png", 12345L, "image/png", 280, 280);
-
-        given(mnistPersonalWeightsRepository.findByUserId(2L)).willReturn(Optional.empty());
-        given(mnistUserImageRepository.findAllByUserIdAndIsDeletedFalse(2L)).willReturn(List.of(image));
-        willThrow(new IllegalStateException("s3 failed"))
-                .given(mnistImageStorage)
-                .delete("mnist/2/image-1.png");
-
-        assertThatThrownBy(() -> mnistTrainingStateService.resetTrainingState(2L))
-                .isInstanceOf(BusinessException.class)
-                .satisfies(exception -> {
-                    BusinessException businessException = (BusinessException) exception;
-                    assertThat(businessException.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
-                    assertThat(businessException.getMessage()).isEqualTo("?ì’•ì¾­ ?ã…»ìªŸåª›Â€ è«›ì’–ê¹®?ë‰ë’¿?ëˆë–Ž.");
-                });
-
-        verify(mnistTrainingStateDbService, never()).resetDb(any(), any());
-    }
-
     private MnistTrainingStateService createService() {
         return new MnistTrainingStateService(
                 mnistPersonalWeightsRepository,
                 mnistUserImageRepository,
-                mnistImageStorage,
                 mnistTrainingStateDbService
         );
     }
