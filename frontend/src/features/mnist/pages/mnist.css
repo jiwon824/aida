@@ -738,6 +738,47 @@
   align-self: stretch;
 }
 
+.mnist-test-side {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-content: stretch;
+}
+
+.mnist-test-next-button {
+  justify-self: stretch;
+}
+
+.mnist-observe-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mnist-observe-card p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #6b3e15;
+}
+
+.mnist-observe-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mnist-observe-step {
+  height: 14px;
+  border: 2px solid #a67c52;
+  border-radius: 999px;
+  background: #ead8b8;
+}
+
+.mnist-observe-step.done {
+  background: #6b8e3a;
+  border-color: #4a6b1f;
+}
+
 .mnist-result-panel {
   padding: 22px 24px;
   gap: 18px;

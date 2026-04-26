@@ -123,22 +123,7 @@ export default function MnistPage() {
     setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
   }
 
-  function getAiEmotion(): 'idle' | 'thinking' | 'happy' | 'sad' {
-    if (prediction.status === 'loading') return 'thinking'
-    if (prediction.status === 'success') return 'happy'
-    return 'idle'
-  }
-
-  function getAiBubbleText(): string {
-    if (prediction.status === 'loading') return '잠깐만요, 생각하고 있어요!'
-    if (prediction.status === 'success') return 'AI가 숫자를 골라봤어요.'
-    if (prediction.status === 'error') return '다시 한 번 그려볼까요?'
-    return '숫자를 그려보세요.'
-  }
-
   function renderTestScreen() {
-    const isBaseline = currentStage === 'baseline-test'
-    const isRound2 = currentStage === 'retest-round2'
     const canProceed = testCount >= 3
 
     return (
@@ -152,49 +137,47 @@ export default function MnistPage() {
           onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
         />
 
-        <section className="mnist-side-column">
+        <section className="mnist-side-column mnist-test-side">
           <MnistResultPanel
             prediction={
               hasDrawing
                 ? prediction
-                : { ...prediction, description: '숫자를 그리면 예측 결과가 여기에 표시됩니다.' }
+                : { ...prediction, description: '숫자를 그려야 AI의 결과를 볼 수 있어요.' }
             }
           />
-          <article className="mnist-panel mnist-log-panel">
+          <article className="mnist-panel mnist-observe-card">
             <div className="mnist-panel-head">
               <div>
-                <h2>{isBaseline ? '멍청이 테스트' : (isRound2 ? '2차 재테스트' : '1차 재테스트')}</h2>
+                <h2>관찰 미션</h2>
               </div>
-              <span className="mnist-badge">테스트 {testCount}회</span>
+              <span className="mnist-badge">{Math.min(testCount, 3)} / 3</span>
             </div>
-            <div className="mnist-ai-character">
-              <div className={`mnist-ai-sprite ${getAiEmotion()}`} />
-              <p className="mnist-ai-bubble">{getAiBubbleText()}</p>
+            <p>
+              숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.
+            </p>
+            <div className="mnist-observe-steps" aria-label="관찰 미션 진행도">
+              {Array.from({ length: 3 }, (_, index) => (
+                <span
+                  key={index}
+                  className={`mnist-observe-step${testCount > index ? ' done' : ''}`}
+                />
+              ))}
             </div>
-
-            <div className="mnist-note-card">
-              <p>
-                {prediction.status === 'success'
-                  ? 'AI가 고른 숫자를 결과 칸에서 확인해 보세요.'
-                  : isBaseline
-                    ? '숫자를 그리면 AI가 처음에는 자주 틀릴 수 있어요! 최소 3번 테스트해보고 다음으로 넘어가요.'
-                    : '학습 후 AI가 어떻게 달라졌는지 다시 테스트해보세요.'}
-              </p>
-            </div>
-            {canProceed && (
-              <button
-                type="button"
-                className="btn-confirm mnist-next-button"
-                onClick={() => { setTestCount(0); goToNextStage() }}
-              >
-                다음 단계로 →
-              </button>
-            )}
           </article>
+          {canProceed && (
+            <button
+              type="button"
+              className="btn-confirm mnist-next-button mnist-test-next-button"
+              onClick={() => { setTestCount(0); goToNextStage() }}
+            >
+              다음 단계로
+            </button>
+          )}
         </section>
       </div>
     )
   }
+
 
   function renderCollectScreen() {
     const round: 1 | 2 = currentStage === 'collect-round2' ? 2 : 1
