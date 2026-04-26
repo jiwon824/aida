@@ -117,6 +117,97 @@ base Dense로 리셋 후 전체 재학습하면 샘플 분포 그대로 반영�
 
 ---
 
+### MNIST 교육 흐름 — 2단계 스토리텔링
+
+#### Section 1 — 학습 흐름 (개인화 체험)
+
+```
+1. 내 글씨 그림 → AI가 다른 숫자로 예측 (틀림)
+       ↓ 무력감·실망
+2. 0~9 각 10장씩, 총 100장 직접 가르침
+       ↓ 몰입·집중
+3. 다시 그림 → AI가 정답 맞춤
+       ↓ 뿌듯함·통제감
+```
+
+**아이들이 배우는 것:**
+- AI가 처음부터 모든 걸 잘 아는 게 아님 (전지전능 환상 깨기)
+- "AI는 학습한 만큼만 안다"
+- 내가 데이터를 주면 AI를 가르칠 수 있다
+
+#### Section 2 — 정확도 향상 (양적 학습 체험)
+
+```
+1. 100장 학습 모델로 공통 테스트셋 측정 → 41% 노출
+       ↓ "더 가르치면 올라갈 거야!"
+2. 50장, 100장 더 그려서 누적 학습 → 41% → 53% → 70%대
+       ↓ 점진적 성취감
+3. 어느 순간부터 정체 (예: 70%대)
+       ↓ "왜 안 올라가지?"
+       ↓ AI의 근본적 한계 인식
+```
+
+**아이들이 배우는 것:**
+- "데이터가 많을수록 AI는 똑똑해진다" (양적 학습)
+- "아무리 많이 가르쳐도 100%는 어렵다" (불완전성)
+- AI는 도구지 마법이 아님
+
+#### 왜 base 모델 정확도(81%)를 노출하지 않나
+
+기본 모델은 MNIST에 최적화돼 있어 공통 테스트셋에서 ~81%를 기록한다.
+사용자가 본인 스타일로 100장 학습 후엔 분포 시프트(distribution shift)로
+정확도가 41%대로 떨어질 수 있다. 이 숫자만 보면 "오히려 나빠졌다"는
+오해가 발생하므로, 측정 시 base 정확도는 노출하지 않고 학습한 모델의
+숫자만 단독 노출한다.
+
+```
+사용자 추론(의도된 흐름):
+  "Section 1에서 base는 내 글씨 못 맞췄음 → 41%보다 낮을 것"
+  → "내 모델은 그래도 41%니까 base보다 낫다"
+  → "더 가르쳐서 41%를 더 올려보자"
+```
+
+이 설계는 *기술적 진실(distribution shift)을 단순화*해
+"더 많이 가르치면 더 잘한다"는 교육적 메시지에 집중하기 위한 의도적 선택이다.
+
+#### "AI도 틀릴 수 있다"를 체감하는 4개 순간
+
+| 순간 | 메시지 |
+| --- | --- |
+| Section 1 첫 예측 실패 | "AI는 모르면 틀린다" |
+| Section 2 측정 41% | "내가 가르친 것 이상은 모른다" |
+| 추가 학습 후에도 100% 안 됨 | "AI는 본질적으로 완벽할 수 없다" |
+| 내 7과 MNIST 7이 다름을 인식 | "AI는 본 데이터로만 판단한다" |
+
+---
+
+### MNIST 서버 연동 (백엔드 API)
+
+#### 인증
+세션 쿠키 + CSRF 토큰 보호. 클라이언트는 `credentials: 'include'`와
+변경 요청 시 `X-CSRF-TOKEN` 헤더를 자동 부착하는 공통 API 래퍼(`api/client.ts`)를 사용한다.
+
+#### Repository → HTTP 구현 전환
+- `sampleRepository.ts` — IndexedDB → `fetch('/api/mnist/images', ...)`
+- `weightRepository.ts` — IndexedDB → `fetch('/api/mnist/personal-weights', ...)`
+- `mnistEngine.ts`는 인터페이스만 호출하므로 변경 0줄
+
+#### 데이터 흐름
+```
+이미지 업로드: base64 → Blob → multipart/form-data → POST /api/mnist/images → S3 + DB
+이미지 조회:   GET /api/mnist/images → presigned URL 응답 → 로드 후 텐서 변환
+이미지 삭제:   DELETE /api/mnist/images/{id} (soft delete)
+가중치 저장:   POST /api/mnist/personal-weights (weightsJson 문자열)
+가중치 복원:   GET /api/mnist/personal-weights → exists 체크 후 setDenseWeights
+```
+
+#### 인프라 제약 사항
+Dense 가중치 JSON ≈ 4MB. nginx `client_max_body_size` 기본 1MB,
+Spring 기본 ~2MB로 인해 `ERR_CONNECTION_RESET` 발생 가능.
+운영 시 두 곳을 10MB 이상으로 상향 필요.
+
+---
+
 ### RAG 도서관 사서 — "AI가 틀리는 경험" 설계
 
 ```
@@ -211,6 +302,68 @@ export interface SampleRepository {
 ```
 
 서버 연동 시 이 인터페이스만 지켜서 HTTP 구현체로 교체하면 나머지 코드는 그대로 동작한다.
+
+---
+
+## 저장 포맷 — 서버 계약과 일치
+
+### 데이터 흐름
+
+```
+[저장]
+캔버스 그림 → canvas.toDataURL() → imageUrl (base64 data URL)
+           → sampleRepo.add({ label, imageUrl })
+           → IndexedDB (현재) / 서버 S3 (향후)
+
+[불러오기]
+sampleRepo.getAll() → imageUrl 반환
+                      ├─ IndexedDB: base64 그대로
+                      └─ 서버: presigned URL
+           → imageUrlToTensor(imageUrl) → (1, 28, 28, 1) 텐서
+           → 학습/예측 투입
+```
+
+### 핵심 설계 원칙
+
+- **저장은 imageUrl 하나만** — 서버 API 명세(`imageUrl` 필드)와 완벽히 일치
+- **processedPixels(텐서 전처리 값) 저장 안 함** — 필요 시 imageUrl에서 재생성
+- **`imageUrlToTensor()` 단일 함수로 모든 URL 처리** — base64든 HTTPS URL이든 `<Image>` 로딩 후 canvas → 텐서 변환
+- **서버 연동 시 클라이언트 코드 변경 0줄** — Repository 구현체만 교체
+
+### 이미지 형태 정리
+
+| 형태 | 예시 | 사용 시점 |
+|---|---|---|
+| base64 (data URL) | `data:image/png;base64,iVBO...` | 브라우저 내부 저장/표시, 업로드 원본 |
+| Blob (바이너리) | `Blob { size, type }` | 서버로 multipart 업로드 시 변환 |
+| presigned URL | `https://bucket.s3...?X-Amz-Signature=...` | 서버에서 받아 표시/텐서 변환 |
+
+### 서버 API 계약 (백엔드 팀 합의 기준)
+
+**업로드 (프론트 → 백엔드 → S3):**
+```
+POST /api/mnist/images
+Content-Type: multipart/form-data (또는 base64 JSON)
+- file: PNG 바이너리 (280×280)
+- label: 0~9
+```
+
+**조회 (페이지네이션):**
+```
+GET /api/mnist/images?page=0&size=50
+
+응답:
+{
+  "items": [{ "id", "label", "imageUrl": "<presigned>", ... }],
+  "hasNext": boolean
+}
+```
+
+**삭제 (Soft delete):**
+```
+DELETE /api/mnist/images/{id}
+→ 서버에서 is_deleted = true 처리, S3 원본은 유지
+```
 
 ---
 

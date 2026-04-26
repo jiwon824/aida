@@ -1,15 +1,17 @@
 /*
  * sampleRepository.ts
- * 사용자 샘플(손글씨 이미지 + 라벨)의 영속 저장소.
- * 현재는 IndexedDB 구현. 향후 서버 연동 시 인터페이스(SampleRepository)를
- * 유지한 채로 내부 구현만 HTTP API 호출로 교체하면 된다.
+ * 사용자 샘플(손글씨 이미지 + 라벨) 저장소.
+ * 백엔드 API(/api/mnist/images)를 호출해 S3 + DB에 영구 저장한다.
  * mnistEngine.ts는 이 인터페이스만 사용하므로 저장 방식 변경의 영향을 받지 않는다.
+ *
+ * 사용 API:
+ *   POST   /api/mnist/images               (multipart: image, label)
+ *   GET    /api/mnist/images?page=&size=   (페이지네이션 응답)
+ *   DELETE /api/mnist/images/{imageId}
  */
 
-import { openDB, SAMPLES_STORE } from "./db"
+import { request } from "../../api/client"
 
-// 서버 계약과 동일한 형태: imageUrl 하나만 저장
-// (processedPixels는 저장하지 않고 학습 시 imageUrl에서 텐서로 변환)
 export type StoredSample = {
   id?: number
   label: number
@@ -23,45 +25,79 @@ export interface SampleRepository {
   clear(): Promise<void>
 }
 
-// IndexedDB 구현체
+// 서버 응답 타입
+type ImageListItem = {
+  id: number
+  label: number
+  imageWidth: number
+  imageHeight: number
+  fileSizeBytes: number
+  contentType: string
+  imageUrl: string  // presigned URL
+  createdAt: string
+}
+type ImageListResponse = {
+  items: ImageListItem[]
+  page: number
+  size: number
+  hasNext: boolean
+}
+type SaveImageResponse = {
+  imageId: number
+  label: number
+  uploadStatus: string
+  createdAt: string
+}
+
+// base64 data URL → Blob (multipart 업로드용)
+async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
+  const res = await fetch(dataUrl)
+  return res.blob()
+}
+
+// HTTP 구현체 — 백엔드 API 호출
 export const sampleRepo: SampleRepository = {
-  async add(sample) {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(SAMPLES_STORE, "readwrite")
-      const req = tx.objectStore(SAMPLES_STORE).add(sample)
-      req.onsuccess = () => resolve(req.result as number)
-      req.onerror = () => reject(req.error)
+  async add({ label, imageUrl }) {
+    const blob = await dataUrlToBlob(imageUrl)
+    const form = new FormData()
+    form.append("image", blob, "sample.png")
+    form.append("label", String(label))
+
+    // multipart 업로드는 label을 query param으로 받음 (Spring @RequestParam)
+    const res = await request<SaveImageResponse>(`/mnist/images?label=${label}`, {
+      method: "POST",
+      body: form,
     })
+    return res.imageId
   },
 
   async getAll() {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(SAMPLES_STORE, "readonly")
-      const req = tx.objectStore(SAMPLES_STORE).getAll()
-      req.onsuccess = () => resolve(req.result as StoredSample[])
-      req.onerror = () => reject(req.error)
-    })
+    // 모든 페이지를 순회해 누적 (사용자당 최대 1,000장 가정)
+    const all: StoredSample[] = []
+    let page = 0
+    const size = 100
+
+    while (true) {
+      const res = await request<ImageListResponse>(
+        `/mnist/images?page=${page}&size=${size}`,
+      )
+      res.items.forEach((it) => {
+        all.push({ id: it.id, label: it.label, imageUrl: it.imageUrl })
+      })
+      if (!res.hasNext) break
+      page += 1
+    }
+
+    return all
   },
 
   async delete(id) {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(SAMPLES_STORE, "readwrite")
-      tx.objectStore(SAMPLES_STORE).delete(id)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
-    })
+    await request<unknown>(`/mnist/images/${id}`, { method: "DELETE" })
   },
 
   async clear() {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(SAMPLES_STORE, "readwrite")
-      tx.objectStore(SAMPLES_STORE).clear()
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error)
-    })
+    // 서버에 일괄 삭제 API가 없으므로 개별 삭제로 처리
+    const all = await this.getAll()
+    await Promise.all(all.map((s) => s.id !== undefined && this.delete(s.id)))
   },
 }
