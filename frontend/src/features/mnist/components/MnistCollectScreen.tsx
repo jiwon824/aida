@@ -5,6 +5,7 @@ import MnistSampleEditor from '@/features/mnist/components/MnistSampleEditor'
 import MnistSampleGallery from '@/features/mnist/components/MnistSampleGallery'
 import MnistSamplePreviewDialog from '@/features/mnist/components/MnistSamplePreviewDialog'
 import type { MnistMode, MnistSample, MnistTrainRun } from '@/features/mnist/types'
+import { getMnistCollectionSamplesForProgress } from '@/features/mnist/utils/mnistCollection'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -73,12 +74,16 @@ export default function MnistCollectScreen({
     setTimeout(() => setIsRunning(false), 1200)
   }, [])
 
-  const visibleSamples = gallerySamples.length > 0 ? gallerySamples : collected
+  const progressSamples = getMnistCollectionSamplesForProgress({
+    collected,
+    gallerySamples,
+    mode,
+  })
   const digitCounts = Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) =>
-    visibleSamples.filter((sample) => sample.label === digit).length,
+    progressSamples.filter((sample) => sample.label === digit).length,
   )
 
-  const totalCollected = visibleSamples.length
+  const totalCollected = progressSamples.length
   const mostCollectedDigit = digitCounts.reduce(
     (maxDigit, count, digit) => (count > (digitCounts[maxDigit] ?? 0) ? digit : maxDigit),
     0,
