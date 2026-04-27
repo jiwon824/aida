@@ -3,6 +3,7 @@ import type { MnistTrainRun } from '@/features/mnist/types'
 type MnistChallengeResultScreenProps = {
   currentRun: MnistTrainRun
   previousBestRun: MnistTrainRun | null
+  previousBestAccuracy?: number | null
   onRetry: () => void
   onFinish: () => void
 }
@@ -14,14 +15,15 @@ function formatAccuracy(value: number | null | undefined) {
 export default function MnistChallengeResultScreen({
   currentRun,
   previousBestRun,
+  previousBestAccuracy,
   onRetry,
   onFinish,
 }: MnistChallengeResultScreenProps) {
   const currentAccuracy = currentRun.testAccuracy
-  const previousBestAccuracy = previousBestRun?.testAccuracy ?? null
+  const previousAccuracy = previousBestAccuracy ?? previousBestRun?.testAccuracy ?? null
   const diff =
-    currentAccuracy !== null && previousBestAccuracy !== null
-      ? currentAccuracy - previousBestAccuracy
+    currentAccuracy !== null && previousAccuracy !== null
+      ? currentAccuracy - previousAccuracy
       : null
   const improved = diff !== null && diff > 0
 
@@ -33,7 +35,7 @@ export default function MnistChallengeResultScreen({
         <div className="mnist-challenge-result-grid">
           <div className="mnist-challenge-result-box">
             <span>이전 최고 정확도</span>
-            <strong>{formatAccuracy(previousBestAccuracy)}</strong>
+            <strong>{formatAccuracy(previousAccuracy)}</strong>
           </div>
           <div className="mnist-challenge-result-box highlight">
             <span>이번 정확도</span>
