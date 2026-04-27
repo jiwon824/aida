@@ -42,6 +42,20 @@ infra/     nginx 등 인프라 설정
 
 ### 로컬 개발용
 
+Windows에서는 루트 실행파일로 프론트엔드, 백엔드, DB, Redis를 한 번에 올릴 수 있습니다.
+
+```bat
+start-local-fullstack.bat
+```
+
+실행 전 점검만 하려면 아래처럼 실행합니다.
+
+```bat
+start-local-fullstack.bat --check
+```
+
+직접 Docker Compose 명령을 사용할 수도 있습니다.
+
 ```bash
 docker compose -f deploy/docker-compose.local.yml up --build -d
 ```

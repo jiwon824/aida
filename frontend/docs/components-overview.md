@@ -6,8 +6,8 @@
 - 대상 범위: `src/features/` 하위 feature 및 인증 관련 공통 흐름
 - 참고: 기능 개념과 ML 배경은 루트 [`concept.md`](../../concept.md) 참고
 - 최종 갱신 시점의 구현 상태:
-  - 랜딩, 홈, 로그인, 인증 가드, NavBar 로그인 상태 UI까지 반영됨
-  - 회원가입, MNIST, Pet, RAG 페이지 본문은 아직 스켈레톤 또는 초기 상태
+  - 랜딩, 홈, 로그인, 프로필, 인증 가드, NavBar 로그인 상태 UI까지 반영됨
+  - 회원가입, MNIST, RAG 페이지 본문은 아직 스켈레톤 또는 초기 상태
 
 ---
 
@@ -21,6 +21,7 @@
 | `/login`  | `LoginPage`    | auth     | ✕         | O   | 구현됨    |
 | `/signup` | `SignupPage`   | auth     | ✕         | O   | 스켈레톤  |
 | `/home`   | `HomePage`     | home     | O         | O   | 구현됨    |
+| `/profile` | `ProfilePage` | profile  | O         | O   | 구현됨    |
 | `/mnist`  | `MnistPage`    | mnist    | O         | O   | 스켈레톤  |
 | `/pet`    | `PetPage`      | pet      | O         | O   | 스켈레톤  |
 | `/rag`    | `RagPage`      | rag      | O         | 후속 | 스켈레톤  |
@@ -28,7 +29,7 @@
 추가 공통 흐름:
 
 - `Layout`은 모든 라우트에서 공통 `NavBar`와 `main` 레이아웃을 렌더링한다.
-- `ProtectedRoute`는 `/home`, `/mnist`, `/pet`, `/rag`에 적용되어 비인증 사용자를 `/login`으로 보낸다.
+- `ProtectedRoute`는 `/home`, `/profile`, `/mnist`, `/pet`, `/rag`에 적용되어 비인증 사용자를 `/login`으로 보낸다.
 - 로그인 상태 사용자가 `/`에 접근하면 `LandingPage`에서 `/home`으로 리다이렉트한다.
 
 ---
@@ -111,6 +112,38 @@
 
 ## 3. `mnist` — MNIST 손글씨 학습
 
+## 3. `profile` — 내 농장 프로필
+
+로그인한 사용자의 닉네임과 선택 캐릭터를 확인하고 수정하는 feature. 현재 구현 기준은 `users/me` API와 캐릭터 목록 fallback을 함께 사용한다.
+
+### ProfilePage (`/profile`)
+
+- **역할**: 사용자의 학습 정체성을 보여주고 닉네임/캐릭터 선택을 수정하는 화면
+- **현재 상태**
+  - 보호 라우트 연결 완료
+  - NavBar 닉네임 클릭 시 `/profile` 진입
+  - `GET /api/users/me`, `PATCH /api/users/me` 연결 완료
+  - `GET /api/characters` 연결 완료
+  - 캐릭터 목록 요청이 일시 실패해도 현재 선택 캐릭터와 닉네임 수정은 계속 가능
+  - 로컬 미리보기용 `previewAuth=1` 모드 제공
+- **주요 책임**
+  - 현재 닉네임, 로그인 아이디, 가입일, 선택 캐릭터 표시
+  - 닉네임 길이 검증 및 변경 여부 감지
+  - 선택 캐릭터 변경 또는 미선택 상태 저장
+  - 저장 중/성공/오류/변경 없음 상태 메시지 표시
+- **하위 컴포넌트 / 데이터**
+  - `ProfileHeroPanel` — 현재 선택 캐릭터, 닉네임, 아이디, 가입일 표시
+  - `ProfileStatusPanel` — 로딩/오류 상태 패널 표시
+  - `profilePreview.ts` — 로컬 미리보기용 프로필/캐릭터 데이터와 preview mode 판정
+- **관련 유틸**
+  - `src/features/profile/utils/profileForm.ts` — 닉네임 검증, 변경 감지, 이미지 경로 정규화, 캐릭터 fallback 목록 생성
+- **관련 API**
+  - `src/api/user.ts` — `GET /api/users/me`, `PATCH /api/users/me`, `GET /api/characters`
+
+---
+
+## 4. `mnist` — MNIST 손글씨 학습
+
 0~9 손글씨 수집 → Dense 레이어 재학습 → 리더보드 경쟁. ML 처리는 브라우저(TensorFlow.js).
 
 ### MnistPage (`/mnist`)
@@ -139,7 +172,7 @@
 
 ---
 
-## 4. `pet` — 이미지 분류 + 데이터 편향 체험
+## 5. `pet` — 이미지 분류 + 데이터 편향 체험
 
 편향된 데이터셋을 사용자가 직접 1차 라벨링 → 학습 및 오답 관찰 → 다양한 데이터셋 2차 라벨링 → 재학습 및 성능 비교.
 라벨과 모델은 모두 프론트 메모리 상태만 사용하며, 새로고침 시 초기화된다.
@@ -168,7 +201,7 @@
 
 ---
 
-## 5. `rag` — RAG 도서관 사서
+## 6. `rag` — RAG 도서관 사서
 
 지식 카드를 만들고 AI에게 질문 → 카드 기반 답변. 서버(FastAPI + pgvector + OpenAI) 경유.
 **MVP 1차 범위 외** — 스켈레톤만 유지, 후속 스프린트에서 구현.
