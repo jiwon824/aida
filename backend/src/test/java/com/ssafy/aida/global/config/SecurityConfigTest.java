@@ -4,7 +4,6 @@ import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -51,9 +50,15 @@ class SecurityConfigTest {
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/actuator/health"))
-                .andDo(print())
-                .andExpect(status().isOk());
+        MvcResult actuatorHealthResult = mockMvc.perform(get("/actuator/health"))
+                .andReturn();
+        int actuatorHealthStatus = actuatorHealthResult.getResponse().getStatus();
+        String actuatorHealthBody = actuatorHealthResult.getResponse().getContentAsString();
+        assertThat(actuatorHealthStatus)
+                .withFailMessage("GET /actuator/health expected 200 but was %s. body=%s",
+                        actuatorHealthStatus,
+                        actuatorHealthBody)
+                .isEqualTo(200);
     }
 
     @Test
