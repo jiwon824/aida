@@ -66,6 +66,15 @@ body {
   box-shadow: 0 3px 0 rgba(90, 58, 10, 0.35);
 }
 
+.app-navbar-profile-link {
+  text-decoration: none;
+}
+
+.app-navbar-profile-link:hover {
+  background: #fff3d0;
+  border-color: #d98a2b;
+}
+
 .app-navbar-logout {
   padding: 8px 12px;
   font-size: 16px;
@@ -491,6 +500,329 @@ body {
 .signup-right .pixel-input {
   padding: 12px 16px;
   font-size: 18px;
+}
+
+/* ── 프로필: 가벼운 픽셀 농장 카드 ── */
+.profile-shell {
+  width: min(1060px, 96%);
+  min-height: min(660px, calc(100dvh - 120px));
+  flex-direction: column;
+  gap: 18px;
+  padding: 36px 28px 26px;
+  color: #3c1e08;
+}
+
+.profile-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #4a2a0a;
+  text-align: center;
+}
+
+.profile-loading.error {
+  color: #8a1f1f;
+}
+
+.profile-hero-panel,
+.profile-form-panel {
+  border: 3px solid rgba(139, 99, 50, 0.72);
+  border-radius: 18px;
+  background: rgba(255, 248, 236, 0.9);
+  box-shadow: inset 0 0 0 3px rgba(255, 252, 244, 0.64);
+}
+
+.profile-hero-panel {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 22px;
+}
+
+.profile-avatar-stage {
+  position: relative;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(187, 219, 145, 0.42), rgba(242, 219, 154, 0.38)),
+    repeating-linear-gradient(0deg, rgba(107, 142, 58, 0.16) 0 8px, transparent 8px 16px);
+  overflow: hidden;
+}
+
+.profile-avatar-glow {
+  position: absolute;
+  width: 150px;
+  height: 62px;
+  bottom: 34px;
+  border-radius: 50%;
+  background: rgba(94, 128, 54, 0.24);
+}
+
+.profile-avatar-card {
+  position: relative;
+  z-index: 1;
+  width: 126px;
+  height: 126px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #8b6332;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff8e8 0%, #f2dba0 100%);
+  box-shadow: 0 8px 0 rgba(91, 61, 25, 0.2);
+  overflow: hidden;
+}
+
+.profile-avatar-card img {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.profile-avatar-fallback {
+  position: absolute;
+  color: #b76b28;
+  font-size: 54px;
+  opacity: 0.48;
+}
+
+.profile-hero-copy {
+  min-width: 0;
+}
+
+.profile-eyebrow {
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border: 2px solid #d6a45c;
+  border-radius: 999px;
+  color: #8f4f16;
+  background: #fff4d6;
+  font-size: 13px;
+}
+
+.profile-hero-copy h1 {
+  margin: 0 0 10px;
+  color: #4a2a0a;
+  font-size: 36px;
+  text-shadow: 2px 2px 0 #f0c36d;
+}
+
+.profile-hero-copy p {
+  margin: 0;
+  color: #5d4024;
+  font-size: 17px;
+  line-height: 1.62;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.profile-facts div {
+  padding: 12px;
+  border: 2px solid rgba(166, 124, 82, 0.5);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.46);
+}
+
+.profile-facts dt {
+  margin-bottom: 6px;
+  color: #8f4f16;
+  font-size: 12px;
+}
+
+.profile-facts dd {
+  margin: 0;
+  color: #3c1e08;
+  font-size: 16px;
+}
+
+.profile-form-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #4a2a0a;
+  font-size: 16px;
+}
+
+.profile-input {
+  max-width: 420px;
+  font-size: 18px;
+}
+
+.profile-character-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-character-fieldset legend {
+  margin-bottom: 10px;
+  color: #4a2a0a;
+  font-size: 16px;
+}
+
+.profile-inline-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid #d6a45c;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #6b3e15;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.profile-character-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-character-card {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 3px solid rgba(139, 99, 50, 0.62);
+  border-radius: 16px;
+  background: rgba(255, 252, 244, 0.78);
+  font-family: inherit;
+  color: #4a2a0a;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-character-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #d98a2b;
+  box-shadow: 0 5px 0 rgba(91, 61, 25, 0.18);
+}
+
+.profile-character-card.selected {
+  border-color: #4f8d3a;
+  background: linear-gradient(180deg, #f8ffe8 0%, #e2f3bd 100%);
+  box-shadow: 0 5px 0 rgba(58, 105, 39, 0.24), inset 0 0 0 3px rgba(255, 255, 255, 0.58);
+}
+
+.profile-character-card strong {
+  font-size: 18px;
+}
+
+.profile-character-card small {
+  min-height: 34px;
+  color: #6b3e15;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.profile-character-thumb,
+.profile-character-empty {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(139, 99, 50, 0.45);
+  border-radius: 14px;
+  background: #fff2d0;
+  overflow: hidden;
+  color: #c8822a;
+  font-size: 28px;
+}
+
+.profile-character-thumb img {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.profile-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.profile-message.error {
+  color: #8a1f1f;
+  background: #fbe5e5;
+  border: 2px solid #c44b4b;
+}
+
+.profile-message.success {
+  color: #315b20;
+  background: #e7f5d3;
+  border: 2px solid #6b8e3a;
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-save {
+  min-width: 190px;
+  font-size: 20px;
+}
+
+.profile-save:disabled,
+.profile-character-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+@media (max-width: 820px) {
+  .profile-shell {
+    padding: 34px 18px 20px;
+  }
+
+  .profile-hero-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-character-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-character-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Pet: 동물 분류하기 ── */
