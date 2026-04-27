@@ -1,10 +1,4 @@
-/**
- * 데이터셋 로더
- *
- * 역할:
- * - JSON 매니페스트를 읽어 학습/테스트 이미지 URL과 라벨을 반환
- * - 1차 편향 데이터셋과 2차 확장 데이터셋을 구분하여 로딩
- */
+import { request } from '@/api/client'
 
 export interface DatasetItem {
   path: string
@@ -27,27 +21,103 @@ export interface DiverseManifest {
   additional_train: DatasetItem[]
 }
 
-/**
- * 1차 편향 데이터셋 매니페스트를 로드한다.
- */
+type PetApiSplit = 'train_stage1' | 'test' | 'train_stage2'
+
+interface PetApiImage {
+  id: number
+  label: 'CAT' | 'DOG'
+  split: string
+  groupTag: string
+  imageUrl: string
+  contentType?: string | null
+  createdAt?: string | null
+  colorTag?: string | null
+  backgroundTag?: string | null
+}
+
+interface PetApiGroup {
+  groupTag: string
+  label: 'CAT' | 'DOG'
+  requestedCount: number
+  images: PetApiImage[]
+}
+
+interface PetRandomImagesData {
+  split: PetApiSplit
+  groups: PetApiGroup[]
+}
+
+function toLabelIndex(label: string): number {
+  const upper = label.toUpperCase()
+  if (upper === 'CAT') return 0
+  if (upper === 'DOG') return 1
+  throw new Error(`Unsupported pet label: ${label}`)
+}
+
+function toDatasetItems(groups: PetApiGroup[]): DatasetItem[] {
+  const flatImages = groups.flatMap((group) =>
+    group.images.map((image) => {
+      if (!image.imageUrl) {
+        throw new Error('imageUrl is missing in API response.')
+      }
+
+      const meta = [image.groupTag, image.colorTag, image.backgroundTag]
+        .filter((value): value is string => Boolean(value))
+        .join(' / ')
+
+      return {
+        id: image.id,
+        path: image.imageUrl,
+        label: toLabelIndex(image.label),
+        note: meta.length > 0 ? meta : undefined,
+      }
+    }),
+  )
+
+  return flatImages
+    .sort((left, right) => {
+      if (left.id !== right.id) return left.id - right.id
+      return left.path.localeCompare(right.path)
+    })
+    .map(({ path, label, note }) => ({ path, label, note }))
+}
+
+async function fetchSplitImages(split: PetApiSplit): Promise<DatasetItem[]> {
+  try {
+    const data = await request<PetRandomImagesData>(`/pet/splits/${split}/images/random`)
+    return toDatasetItems(data.groups)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'unknown error'
+    throw new Error(`Failed to load pet split (${split}): ${message}`)
+  }
+}
+
 export async function loadBiasedDataset(): Promise<BiasedManifest> {
-  const res = await fetch('/data/biased/manifest.json')
-  if (!res.ok) throw new Error('편향 데이터셋 매니페스트를 불러올 수 없습니다.')
-  return res.json()
+  const [train, test] = await Promise.all([
+    fetchSplitImages('train_stage1'),
+    fetchSplitImages('test'),
+  ])
+
+  return {
+    description: 'API-based biased/train+test pet dataset',
+    classes: ['cat', 'dog'],
+    labelMap: { cat: 0, dog: 1 },
+    train,
+    test,
+  }
 }
 
-/**
- * 2차 확장 데이터셋 매니페스트를 로드한다.
- */
 export async function loadDiverseDataset(): Promise<DiverseManifest> {
-  const res = await fetch('/data/diverse/manifest.json')
-  if (!res.ok) throw new Error('확장 데이터셋 매니페스트를 불러올 수 없습니다.')
-  return res.json()
+  const additionalTrain = await fetchSplitImages('train_stage2')
+
+  return {
+    description: 'API-based diverse/additional_train pet dataset',
+    classes: ['cat', 'dog'],
+    labelMap: { cat: 0, dog: 1 },
+    additional_train: additionalTrain,
+  }
 }
 
-/**
- * DatasetItem 배열에서 이미지 URL 배열과 라벨 배열을 분리한다.
- */
 export function splitUrlsAndLabels(items: DatasetItem[]): {
   urls: string[]
   labels: number[]
