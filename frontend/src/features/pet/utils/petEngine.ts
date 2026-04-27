@@ -148,6 +148,7 @@ async function loadImageFromInput(input: SampleInput): Promise<HTMLImageElement>
 
   return new Promise((resolve, reject) => {
     const image = new Image()
+    image.crossOrigin = 'anonymous'
     const objectUrl = URL.createObjectURL(input)
     image.onload = () => {
       URL.revokeObjectURL(objectUrl)
@@ -363,6 +364,22 @@ export async function initModel(): Promise<{ ok: true }> {
   }
 }
 
+export async function reinitializeModel(): Promise<{ ok: true }> {
+  if (classifier) {
+    classifier.dispose()
+    classifier = null
+  }
+
+  ;(mobileNetModel as unknown as { dispose?: () => void } | null)?.dispose?.()
+  ;(objectDetectorModel as unknown as { dispose?: () => void } | null)?.dispose?.()
+
+  mobileNetModel = null
+  objectDetectorModel = null
+  initPromise = null
+
+  return initModel()
+}
+
 export async function addLabeledSample(
   input: SampleInput,
   label: PetLabelIndex,
@@ -466,9 +483,7 @@ export async function trainClassifier(
   try {
     await classifier.fit(xs, ys, {
       epochs,
-      batchSize: deterministic
-        ? trainingSet.vectors.length
-        : Math.min(16, trainingSet.vectors.length),
+      batchSize: Math.min(8, trainingSet.vectors.length),
       shuffle: !deterministic,
       validationSplit,
       callbacks: {
