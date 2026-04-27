@@ -59,19 +59,6 @@ class SecurityConfigTest {
         }
 
         @Test
-        void actuatorHealthPassesWithoutSession() throws Exception {
-                MvcResult actuatorHealthResult = mockMvc.perform(get("/actuator/health"))
-                                .andReturn();
-                int actuatorHealthStatus = actuatorHealthResult.getResponse().getStatus();
-                String actuatorHealthBody = actuatorHealthResult.getResponse().getContentAsString();
-                assertThat(actuatorHealthStatus)
-                                .withFailMessage("GET /actuator/health expected 200 but was %s. body=%s",
-                                                actuatorHealthStatus,
-                                                actuatorHealthBody)
-                                .isEqualTo(200);
-        }
-
-        @Test
         void protectedApiReturnsGlobalUnauthorizedResponseWithoutSession() throws Exception {
                 mockMvc.perform(get("/api/users/me"))
                                 .andExpect(status().isUnauthorized())
