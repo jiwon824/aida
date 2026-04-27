@@ -19,8 +19,8 @@ export interface Round2CorpusBuildResult {
   meta: Round2CorpusMeta
 }
 
-export function toPathKey(item: Pick<DatasetItem, 'path'>): string {
-  return item.path
+export function toClassKey(item: Pick<DatasetItem, 'label'>): string {
+  return item.label === 0 ? 'cat' : 'dog'
 }
 
 function isLabeled(item: DatasetItem): boolean {
@@ -45,7 +45,7 @@ export function buildRound2Corpus(
       .filter(isLabeled)
       .map((item) => ({
         ...item,
-        classKey: toPathKey(item),
+        classKey: toClassKey(item),
         trainingWeight: replayConfig.stage2Weight,
         sourceSplit: 'train_stage2' as const,
       })),
@@ -54,7 +54,7 @@ export function buildRound2Corpus(
   const stage1Buckets = stage1Items
     .filter(isLabeled)
     .reduce((map, item) => {
-      const key = toPathKey(item)
+      const key = toClassKey(item)
       const bucket = map.get(key) ?? []
       bucket.push(item)
       map.set(key, bucket)
@@ -70,7 +70,7 @@ export function buildRound2Corpus(
           .slice(0, replayConfig.replayCapPerClassKey)
           .map((item) => ({
             ...item,
-            classKey: toPathKey(item),
+            classKey: toClassKey(item),
             trainingWeight: replayConfig.replayWeight,
             sourceSplit: 'train_stage1_replay' as const,
           })),
