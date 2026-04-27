@@ -107,6 +107,44 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
   const shouldSyncBackend = canSyncWithBackend(ownerKey)
   let state = load(storageKey)
 
+  const updateRoundSample = (id: string, patch: Partial<MnistSample>) => {
+    const updateRound = (round: SerializedRound): SerializedRound => ({
+      ...round,
+      samples: round.samples.map((stored) => {
+        if (stored.id !== id) return stored
+
+        return serializeSample({
+          ...deserializeSample(stored),
+          ...patch,
+          id,
+          updatedAt: Date.now(),
+        })
+      }),
+    })
+
+    state = {
+      ...state,
+      round1: updateRound(state.round1),
+      round2: updateRound(state.round2),
+    }
+    persist(storageKey, state)
+  }
+
+  const deleteRoundSample = (id: string) => {
+    state = {
+      ...state,
+      round1: {
+        ...state.round1,
+        samples: state.round1.samples.filter((sample) => sample.id !== id),
+      },
+      round2: {
+        ...state.round2,
+        samples: state.round2.samples.filter((sample) => sample.id !== id),
+      },
+    }
+    persist(storageKey, state)
+  }
+
   const uploadSample = async (sample: MnistSample): Promise<number | null> => {
     if (!shouldSyncBackend) return null
 
@@ -226,6 +264,7 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
       const samples = await getStoredMnistSamples(ownerKey)
       const current = samples.find((sample) => sample.id === id)
       await updateStoredMnistSample(ownerKey, id, patch)
+      updateRoundSample(id, patch)
 
       if (!current) return
 
@@ -235,11 +274,13 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
 
       await deleteRemoteImage(current.remoteImageId)
       await updateStoredMnistSample(ownerKey, id, { remoteImageId })
+      updateRoundSample(id, { remoteImageId })
     },
     deleteSample: async (id) => {
       const samples = await getStoredMnistSamples(ownerKey)
       const current = samples.find((sample) => sample.id === id)
       await deleteStoredMnistSample(ownerKey, id)
+      deleteRoundSample(id)
       await deleteRemoteImage(current?.remoteImageId)
     },
 

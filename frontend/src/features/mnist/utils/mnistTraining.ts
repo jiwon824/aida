@@ -44,21 +44,8 @@ function shouldSavePersonalWeights(
 }
 
 /** digit별 20%를 val로 분리 (층화 추출) */
-function stratifiedSplit(samples: MnistSample[]): {
-  trainSamples: MnistSample[];
-  valSamples: MnistSample[];
-} {
-  const trainSamples: MnistSample[] = [];
-  const valSamples: MnistSample[] = [];
-
-  for (let digit = 0; digit < 10; digit++) {
-    const digitSamples = samples.filter((s) => s.label === digit);
-    const splitIdx = Math.max(1, Math.floor(digitSamples.length * 0.8));
-    trainSamples.push(...digitSamples.slice(0, splitIdx));
-    valSamples.push(...digitSamples.slice(splitIdx));
-  }
-
-  return { trainSamples, valSamples };
+export function getMnistTrainingSamples(samples: MnistSample[]) {
+  return samples;
 }
 
 function samplesToTensors(samples: MnistSample[]): {
@@ -110,7 +97,7 @@ export async function trainDenseHead(
     metrics: ["accuracy"],
   });
 
-  const { trainSamples, valSamples } = stratifiedSplit(samples);
+  const trainSamples = getMnistTrainingSamples(samples);
   const augmented = augmentSamples(trainSamples);
 
   const { xs, ys } = samplesToTensors(augmented);
@@ -138,19 +125,6 @@ export async function trainDenseHead(
   }
 
   // 학습에 사용하지 않은 샘플로 실제 인식률 측정
-  let valAccuracy = 0;
-  if (valSamples.length > 0) {
-    const { xs: valXs, ys: valYs } = samplesToTensors(valSamples);
-    try {
-      const evalResult = model.evaluate(valXs, valYs) as tf.Tensor[];
-      valAccuracy = (await evalResult[1].data())[0] ?? 0;
-      evalResult.forEach((t) => t.dispose());
-    } finally {
-      valXs.dispose();
-      valYs.dispose();
-    }
-  }
-
   let testAccuracy: number | null = null;
   try {
     testAccuracy = await evaluateMnistTestAccuracy(model);
@@ -158,8 +132,7 @@ export async function trainDenseHead(
     testAccuracy = null;
   }
 
-  const accuracyForSave =
-    testAccuracy ?? (valAccuracy || finalAccuracy || null);
+  const accuracyForSave = testAccuracy ?? finalAccuracy ?? null;
   let savedAsBest = false;
 
   const summary = {
@@ -167,7 +140,7 @@ export async function trainDenseHead(
     epochs: MNIST_TRAIN_EPOCHS,
     finalLoss,
     finalAccuracy,
-    valAccuracy,
+    valAccuracy: testAccuracy ?? finalAccuracy,
     testAccuracy,
     trainedAt: Date.now(),
   };

@@ -32,6 +32,23 @@ export function createMemoryMnistStorage(): MnistStorage {
     return round === 1 ? round1 : round2
   }
 
+  function updateRoundSample(id: string, patch: Partial<MnistSample>) {
+    const updateSamples = (round: MnistRoundData) => ({
+      ...round,
+      samples: round.samples.map((stored) =>
+        stored.id === id ? { ...stored, ...patch, id, updatedAt: Date.now() } : stored,
+      ),
+    })
+
+    round1 = updateSamples(round1)
+    round2 = updateSamples(round2)
+  }
+
+  function deleteRoundSample(id: string) {
+    round1 = { ...round1, samples: round1.samples.filter((sample) => sample.id !== id) }
+    round2 = { ...round2, samples: round2.samples.filter((sample) => sample.id !== id) }
+  }
+
   return {
     getCurrentStage: () => currentStage,
     setCurrentStage: (stage) => {
@@ -83,9 +100,11 @@ export function createMemoryMnistStorage(): MnistStorage {
       samples = samples.map((stored) =>
         stored.id === id ? { ...stored, ...sample, id, updatedAt: Date.now() } : stored,
       )
+      updateRoundSample(id, sample)
     },
     deleteSample: async (id) => {
       samples = samples.filter((sample) => sample.id !== id)
+      deleteRoundSample(id)
     },
 
     getTrainRuns: () => [...trainRuns],
