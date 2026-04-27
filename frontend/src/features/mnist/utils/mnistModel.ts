@@ -143,6 +143,30 @@ export async function setMnistDenseWeights(
   })
 }
 
+export async function evaluateMnistTestAccuracy(targetModel?: tf.LayersModel) {
+  const model = targetModel ?? (await loadMnistModel())
+  const response = await fetch('/models/mnist-model/test_data.json')
+  if (!response.ok) {
+    throw new Error('Failed to load MNIST test data.')
+  }
+
+  const { xs, ys } = (await response.json()) as { xs: number[][]; ys: number[] }
+  const xsTensor = tf.tensor2d(xs).div(255).reshape([ys.length, 28, 28, 1]) as tf.Tensor4D
+  const output = model.predict(xsTensor) as tf.Tensor
+  const predictions = output.argMax(-1)
+  const labels = tf.tensor1d(ys, 'int32')
+
+  try {
+    const correct = (await predictions.equal(labels).sum().data())[0]
+    return correct / ys.length
+  } finally {
+    xsTensor.dispose()
+    output.dispose()
+    predictions.dispose()
+    labels.dispose()
+  }
+}
+
 export async function predictMnist(canvas: HTMLCanvasElement): Promise<MnistPredictionResult> {
   const model = await loadMnistModel()
   const activePixelCount = countActivePixels(canvas)

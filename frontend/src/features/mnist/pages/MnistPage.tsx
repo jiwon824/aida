@@ -242,7 +242,7 @@ export default function MnistPage() {
           id: createTrainRunId(),
           mode: 'challenge',
           digitCounts: countSamplesByDigit(trainSamples),
-          testAccuracy: summary.valAccuracy || summary.finalAccuracy || null,
+          testAccuracy: summary.testAccuracy,
         }
         storage.addTrainRun(run)
         setCurrentStage('collect-round2')

@@ -12,7 +12,7 @@ import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 
 import { augmentSamples } from './mnistAugmentation'
-import { getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights } from './mnistModel'
+import { evaluateMnistTestAccuracy, getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights } from './mnistModel'
 
 type TrainProgressCallback = (epoch: number, loss: number, accuracy: number) => void
 
@@ -121,19 +121,27 @@ export async function trainDenseHead(
     }
   }
 
+  let testAccuracy: number | null = null
+  try {
+    testAccuracy = await evaluateMnistTestAccuracy(model)
+  } catch {
+    testAccuracy = null
+  }
+
   const summary = {
     sampleCount: trainSamples.length,
     epochs: MNIST_TRAIN_EPOCHS,
     finalLoss,
     finalAccuracy,
     valAccuracy,
+    testAccuracy,
     trainedAt: Date.now(),
   }
 
   try {
     await saveMnistPersonalWeights({
       weightsJson: JSON.stringify(getMnistDenseWeights(model)),
-      bestAccuracy: valAccuracy || finalAccuracy || null,
+      bestAccuracy: testAccuracy ?? (valAccuracy || finalAccuracy || null),
     })
   } catch {
     // Training should remain usable when the backend is unavailable in local development.

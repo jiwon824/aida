@@ -137,6 +137,7 @@ export type MnistTrainSummary = {
   finalAccuracy: number
   /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
   valAccuracy: number
+  testAccuracy: number | null
   /** 학습 완료 시각 */
   trainedAt: number
 }
@@ -146,7 +147,6 @@ export type MnistTrainRun = MnistTrainSummary & {
   id: string
   mode: MnistMode
   digitCounts: number[]
-  testAccuracy: number | null
 }
 
 export type MnistRoundData = {
