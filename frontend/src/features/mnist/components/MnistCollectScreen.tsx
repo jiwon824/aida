@@ -238,7 +238,6 @@ export default function MnistCollectScreen({
               if (touch) startStroke(touch.clientX, touch.clientY)
             }}
             onTouchMove={(event) => {
-              event.preventDefault()
               const touch = event.touches[0]
               if (touch) continueStroke(touch.clientX, touch.clientY)
             }}

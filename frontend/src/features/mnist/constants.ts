@@ -1,4 +1,4 @@
-export const MNIST_TRAIN_EPOCHS = 30;
+export const MNIST_TRAIN_EPOCHS = 20;
 
 export const MNIST_AUGMENT_FACTOR = 17;
 

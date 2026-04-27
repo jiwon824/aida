@@ -108,10 +108,6 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
 /** 캔버스에서 수집한 손글씨 샘플 */
 export type MnistMode = 'tutorial' | 'challenge'
 
-export type MnistProgress = {
-  tutorialCompleted: boolean
-}
-
 export type MnistSample = {
   id?: string
   remoteImageId?: number

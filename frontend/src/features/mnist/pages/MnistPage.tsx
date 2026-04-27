@@ -62,7 +62,6 @@ export default function MnistPage() {
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
-  const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
   const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
   const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
@@ -70,6 +69,8 @@ export default function MnistPage() {
   const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
   const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
   const [restartTutorialError, setRestartTutorialError] = useState('')
+
+  const tutorialCompleted = trainingState?.trained ?? false
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
@@ -96,11 +97,10 @@ export default function MnistPage() {
   }
 
   useEffect(() => {
-    const progress = storage.getProgress()
+    if (trainingState === null) return
 
-    if (!progress.tutorialCompleted) {
+    if (!trainingState.trained) {
       storage.reset()
-      setTutorialCompleted(false)
       setCurrentStage('baseline-test')
       setCurrentMode('tutorial')
       setCompletedStages(new Set())
@@ -112,12 +112,11 @@ export default function MnistPage() {
       return
     }
 
-    setTutorialCompleted(true)
     setCurrentStage(storage.getCurrentStage())
     setCompletedStages(new Set())
     setShowModeSelect(true)
     void refreshCumulativeSamples()
-  }, [storage])
+  }, [storage, trainingState?.trained])
 
   useEffect(() => {
     if (showModeSelect) {
@@ -154,7 +153,6 @@ export default function MnistPage() {
     setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
-    setTutorialCompleted(false)
     setCumulativeSamples([])
     resetPrediction()
   }
@@ -439,8 +437,6 @@ export default function MnistPage() {
             round1Summary={r1Summary}
             round2Summary={r2Summary}
             onFinish={() => {
-              storage.markTutorialCompleted()
-              setTutorialCompleted(true)
               setCurrentStage('baseline-test')
               setCompletedStages(new Set())
               setHasDrawing(false)

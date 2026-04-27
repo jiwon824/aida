@@ -1,6 +1,5 @@
 import type {
   MnistEvalRecord,
-  MnistProgress,
   MnistRoundData,
   MnistSample,
   MnistStageId,
@@ -33,7 +32,6 @@ type PersistedState = {
   baselineRecords: MnistEvalRecord[]
   round1: SerializedRound
   round2: SerializedRound
-  progress: MnistProgress
   trainRuns: MnistTrainRun[]
 }
 
@@ -47,7 +45,6 @@ function defaultState(): PersistedState {
     baselineRecords: [],
     round1: emptyRound(),
     round2: emptyRound(),
-    progress: { tutorialCompleted: false },
     trainRuns: [],
   }
 }
@@ -59,7 +56,6 @@ function normalizeState(value: Partial<PersistedState>): PersistedState {
     ...value,
     round1: { ...base.round1, ...value.round1 },
     round2: { ...base.round2, ...value.round2 },
-    progress: { ...base.progress, ...value.progress },
     trainRuns: value.trainRuns ?? [],
   }
 }
@@ -245,12 +241,6 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
       const current = samples.find((sample) => sample.id === id)
       await deleteStoredMnistSample(ownerKey, id)
       await deleteRemoteImage(current?.remoteImageId)
-    },
-
-    getProgress: () => ({ ...state.progress }),
-    markTutorialCompleted: () => {
-      state = { ...state, progress: { ...state.progress, tutorialCompleted: true } }
-      persist(storageKey, state)
     },
 
     getTrainRuns: () => [...state.trainRuns],
