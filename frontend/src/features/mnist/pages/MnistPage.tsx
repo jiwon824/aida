@@ -14,7 +14,7 @@ import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
+import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -135,6 +135,17 @@ export default function MnistPage() {
     }
   }
 
+  const goToNextChallengeStage = () => {
+    const currentIndex = CHALLENGE_STAGE_ORDER.indexOf(currentStage)
+    if (currentIndex < CHALLENGE_STAGE_ORDER.length - 1) {
+      setCompletedStages((prev) => new Set([...prev, currentStage]))
+      const nextStage = CHALLENGE_STAGE_ORDER[currentIndex + 1]
+      setCurrentStage(nextStage)
+      setHasDrawing(false)
+      resetPrediction()
+    }
+  }
+
   const resetLearningState = () => {
     storage.reset()
     setCurrentStage('baseline-test')
@@ -175,7 +186,7 @@ export default function MnistPage() {
     setCurrentMode('challenge')
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
-    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setCompletedStages(new Set())
   }
 
   const retryChallenge = () => {
@@ -184,8 +195,7 @@ export default function MnistPage() {
       getHigherAccuracy(previous, bestRun?.testAccuracy),
     )
     setCurrentStage('collect-round2')
-    storage.setCurrentStage('collect-round2')
-    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
     resetPrediction()
@@ -295,7 +305,14 @@ export default function MnistPage() {
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
-        onComplete={() => { setTestCount(0); goToNextStage() }}
+        onComplete={() => {
+          setTestCount(0)
+          if (currentMode === 'challenge') {
+            goToNextChallengeStage()
+          } else {
+            goToNextStage()
+          }
+        }}
       />
     )
   }
@@ -320,8 +337,7 @@ export default function MnistPage() {
         }
         storage.addTrainRun(run)
         setCurrentStage('challenge-result')
-        storage.setCurrentStage('challenge-result')
-        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('challenge-result'))))
+        setCompletedStages(new Set(['collect-round2', 'train-round2']))
         setHasDrawing(false)
         setTestCount(0)
         resetPrediction()
@@ -331,7 +347,14 @@ export default function MnistPage() {
       goToNextStage()
     }
 
-    return <MnistTrainScreen samples={trainSamples} isRound2={round === 2} onComplete={handleTrainComplete} />
+    return (
+      <MnistTrainScreen
+        samples={trainSamples}
+        isRound2={round === 2}
+        mode={currentMode}
+        onComplete={handleTrainComplete}
+      />
+    )
   }
 
   function renderCurrentStage() {
@@ -422,7 +445,13 @@ export default function MnistPage() {
         <div className="lh-right" />
       </div>
 
-      {!showModeSelect && <MnistStageIndicator currentStage={currentStage} completedStages={completedStages} />}
+      {!showModeSelect && (
+        <MnistStageIndicator
+          currentStage={currentStage}
+          completedStages={completedStages}
+          mode={currentMode}
+        />
+      )}
 
       {renderCurrentStage()}
 

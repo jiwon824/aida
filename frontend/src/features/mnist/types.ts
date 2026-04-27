@@ -29,9 +29,14 @@ export const STAGE_ORDER: readonly MnistStageId[] = [
   'insight-round2',
   'collect-round2',
   'train-round2',
-  'challenge-result',
   'retest-round2',
   'final-compare',
+] as const
+
+export const CHALLENGE_STAGE_ORDER: readonly MnistStageId[] = [
+  'collect-round2',
+  'train-round2',
+  'challenge-result',
 ] as const
 
 /** 단계별 표시 정보 */
