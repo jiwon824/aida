@@ -40,16 +40,25 @@ class SecurityConfigTest {
     private ObjectMapper objectMapper;
 
     @Test
-    void publicApiPassesWithoutSession() throws Exception {
+    void authMePassesWithoutSession() throws Exception {
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isOk());
+    }
 
+    @Test
+    void csrfPassesWithoutSession() throws Exception {
         mockMvc.perform(get("/api/auth/csrf"))
                 .andExpect(status().isOk());
+    }
 
+    @Test
+    void apiHealthPassesWithoutSession() throws Exception {
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk());
+    }
 
+    @Test
+    void actuatorHealthPassesWithoutSession() throws Exception {
         MvcResult actuatorHealthResult = mockMvc.perform(get("/actuator/health"))
                 .andReturn();
         int actuatorHealthStatus = actuatorHealthResult.getResponse().getStatus();
