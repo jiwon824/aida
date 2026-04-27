@@ -7,11 +7,12 @@
 
 import * as tf from '@tensorflow/tfjs'
 
+import { saveMnistPersonalWeights } from '@/api/mnist'
 import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 
 import { augmentSamples } from './mnistAugmentation'
-import { loadMnistModel } from './mnistModel'
+import { evaluateMnistTestAccuracy, getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights } from './mnistModel'
 
 type TrainProgressCallback = (epoch: number, loss: number, accuracy: number) => void
 
@@ -62,6 +63,7 @@ export async function trainDenseHead(
   }
 
   const model = await loadMnistModel()
+  resetMnistDenseWeights(model)
 
   // Conv/MaxPooling 동결, Dense만 학습
   for (const layer of model.layers) {
@@ -119,12 +121,31 @@ export async function trainDenseHead(
     }
   }
 
-  return {
+  let testAccuracy: number | null = null
+  try {
+    testAccuracy = await evaluateMnistTestAccuracy(model)
+  } catch {
+    testAccuracy = null
+  }
+
+  const summary = {
     sampleCount: trainSamples.length,
     epochs: MNIST_TRAIN_EPOCHS,
     finalLoss,
     finalAccuracy,
     valAccuracy,
+    testAccuracy,
     trainedAt: Date.now(),
   }
+
+  try {
+    await saveMnistPersonalWeights({
+      weightsJson: JSON.stringify(getMnistDenseWeights(model)),
+      bestAccuracy: testAccuracy ?? (valAccuracy || finalAccuracy || null),
+    })
+  } catch {
+    // Training should remain usable when the backend is unavailable in local development.
+  }
+
+  return summary
 }

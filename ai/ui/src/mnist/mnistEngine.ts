@@ -319,6 +319,10 @@ export async function evaluateAccuracy(): Promise<number> {
 }
 
 // Dense 레이어 가중치만 추출
+// 모델은 Float32(7자리)로 학습되지만 JS는 모든 숫자를 Float64로 다뤄
+// JSON 직렬화 시 17자리짜리 노이즈가 붙어 크기가 ~2배 부풀어 오른다.
+// 7자리로 반올림해 JSON 크기를 ~50% 감소시키며, 정확도 손실은 없음
+// (Float32 정밀도와 동일).
 export function getDenseWeights(): Record<string, number[]> {
   if (!model) throw new Error("모델이 로드되지 않았습니다")
 
@@ -327,6 +331,7 @@ export function getDenseWeights(): Record<string, number[]> {
     if (layer.name.startsWith("dense")) {
       layer.getWeights().forEach((w, i) => {
         weights[`${layer.name}_${i}`] = Array.from(w.dataSync())
+          .map((n) => Number(n.toFixed(7)))
       })
     }
   })

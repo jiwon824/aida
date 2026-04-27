@@ -15,6 +15,7 @@ export type MnistStageId =
   | 'insight-round2'
   | 'collect-round2'
   | 'train-round2'
+  | 'challenge-result'
   | 'retest-round2'
   | 'final-compare'
 
@@ -28,6 +29,7 @@ export const STAGE_ORDER: readonly MnistStageId[] = [
   'insight-round2',
   'collect-round2',
   'train-round2',
+  'challenge-result',
   'retest-round2',
   'final-compare',
 ] as const
@@ -81,6 +83,11 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
     label: '2차 재학습',
     shortLabel: '학습',
   },
+  'challenge-result': {
+    id: 'challenge-result',
+    label: '도전 결과 비교',
+    shortLabel: '결과',
+  },
   'retest-round2': {
     id: 'retest-round2',
     label: '2차 재테스트',
@@ -94,13 +101,23 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
 }
 
 /** 캔버스에서 수집한 손글씨 샘플 */
+export type MnistMode = 'tutorial' | 'challenge'
+
+export type MnistProgress = {
+  tutorialCompleted: boolean
+}
+
 export type MnistSample = {
+  id?: string
+  remoteImageId?: number
   /** 28×28 픽셀 데이터 (Float32, 0~1 범위) */
   imageData: Float32Array
   /** 정답 레이블 (0~9) */
   label: number
+  sourceMode?: MnistMode
   /** 수집 시각 */
   collectedAt: number
+  updatedAt?: number
 }
 
 /** 테스트 시 하나의 예측 평가 기록 */
@@ -127,11 +144,18 @@ export type MnistTrainSummary = {
   finalAccuracy: number
   /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
   valAccuracy: number
+  testAccuracy: number | null
   /** 학습 완료 시각 */
   trainedAt: number
 }
 
 /** 라운드별 실험 데이터 */
+export type MnistTrainRun = MnistTrainSummary & {
+  id: string
+  mode: MnistMode
+  digitCounts: number[]
+}
+
 export type MnistRoundData = {
   samples: MnistSample[]
   evalRecords: MnistEvalRecord[]

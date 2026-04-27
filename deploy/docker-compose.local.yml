@@ -17,10 +17,10 @@ services:
     env_file:
       - ../.env
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/api/health >/dev/null || exit 1" ]
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/api/health" ]
       interval: 10s
-      timeout: 3s
-      retries: 10
+      timeout: 5s
+      retries: 5
       start_period: 30s
     environment:
       SPRING_PROFILES_ACTIVE: local

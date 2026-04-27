@@ -1,5 +1,27 @@
 stages:
+  - verify
   - deploy
+
+frontend-verify:
+  stage: verify
+  tags:
+    - ec2
+  script:
+    - cd frontend
+    - corepack enable
+    - pnpm install --frozen-lockfile
+    - pnpm build
+    - pnpm test
+
+backend-verify:
+  stage: verify
+  tags:
+    - ec2
+  script:
+    - cd backend
+    - chmod +x gradlew
+    - ./gradlew test
+    - ./gradlew bootJar
 
 deploy-prod:
   stage: deploy
