@@ -42,6 +42,15 @@ function getBestRun(runs: MnistTrainRun[]) {
     .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0] ?? null
 }
 
+function getHigherAccuracy(
+  left: number | null | undefined,
+  right: number | null | undefined,
+) {
+  if (left === null || left === undefined) return right ?? null
+  if (right === null || right === undefined) return left
+  return Math.max(left, right)
+}
+
 export default function MnistPage() {
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
@@ -58,6 +67,7 @@ export default function MnistPage() {
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
   const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
   const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
+  const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
@@ -161,6 +171,7 @@ export default function MnistPage() {
   }
 
   const startChallenge = () => {
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null)
     setCurrentMode('challenge')
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
@@ -168,6 +179,10 @@ export default function MnistPage() {
   }
 
   const retryChallenge = () => {
+    const bestRun = getBestRun(storage.getTrainRuns())
+    setChallengeBaselineBestAccuracy((previous) =>
+      getHigherAccuracy(previous, bestRun?.testAccuracy),
+    )
     setCurrentStage('collect-round2')
     storage.setCurrentStage('collect-round2')
     setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
@@ -182,6 +197,7 @@ export default function MnistPage() {
     setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
+    setChallengeBaselineBestAccuracy(null)
     setShowModeSelect(true)
     resetPrediction()
     void refreshTrainingState()
@@ -360,6 +376,10 @@ export default function MnistPage() {
           <MnistChallengeResultScreen
             currentRun={currentRun}
             previousBestRun={previousBestRun}
+            previousBestAccuracy={getHigherAccuracy(
+              challengeBaselineBestAccuracy,
+              previousBestRun?.testAccuracy,
+            )}
             onRetry={retryChallenge}
             onFinish={finishChallenge}
           />

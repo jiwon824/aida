@@ -7,14 +7,25 @@
 
 import * as tf from '@tensorflow/tfjs'
 
-import { saveMnistPersonalWeights } from '@/api/mnist'
+import { fetchMnistPersonalWeights, saveMnistPersonalWeights } from '@/api/mnist'
 import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
 import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 
 import { augmentSamples } from './mnistAugmentation'
-import { evaluateMnistTestAccuracy, getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights } from './mnistModel'
+import { evaluateMnistTestAccuracy, getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights, setMnistDenseWeights, type MnistDenseWeights } from './mnistModel'
 
 type TrainProgressCallback = (epoch: number, loss: number, accuracy: number) => void
+
+function shouldSavePersonalWeights(
+  currentAccuracy: number | null,
+  previousBestAccuracy: number | null,
+) {
+  if (currentAccuracy === null) {
+    return previousBestAccuracy === null
+  }
+
+  return previousBestAccuracy === null || currentAccuracy > previousBestAccuracy
+}
 
 /** digit별 20%를 val로 분리 (층화 추출) */
 function stratifiedSplit(samples: MnistSample[]): {
@@ -128,6 +139,9 @@ export async function trainDenseHead(
     testAccuracy = null
   }
 
+  const accuracyForSave = testAccuracy ?? (valAccuracy || finalAccuracy || null)
+  let savedAsBest = false
+
   const summary = {
     sampleCount: trainSamples.length,
     epochs: MNIST_TRAIN_EPOCHS,
@@ -139,13 +153,24 @@ export async function trainDenseHead(
   }
 
   try {
-    await saveMnistPersonalWeights({
-      weightsJson: JSON.stringify(getMnistDenseWeights(model)),
-      bestAccuracy: testAccuracy ?? (valAccuracy || finalAccuracy || null),
-    })
+    const existingPersonalWeights = await fetchMnistPersonalWeights()
+    const previousBestAccuracy = existingPersonalWeights.bestAccuracy
+
+    if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
+      await saveMnistPersonalWeights({
+        weightsJson: JSON.stringify(getMnistDenseWeights(model)),
+        bestAccuracy: accuracyForSave,
+      })
+      savedAsBest = true
+    } else if (existingPersonalWeights.weightsJson) {
+      await setMnistDenseWeights(
+        JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
+        model,
+      )
+    }
   } catch {
     // Training should remain usable when the backend is unavailable in local development.
   }
 
-  return summary
+  return { ...summary, savedAsBest }
 }

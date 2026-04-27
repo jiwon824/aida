@@ -145,6 +145,8 @@ export type MnistTrainSummary = {
   /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
   valAccuracy: number
   testAccuracy: number | null
+  /** Whether this run updated the persisted best personal model. */
+  savedAsBest?: boolean
   /** 학습 완료 시각 */
   trainedAt: number
 }
