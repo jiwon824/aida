@@ -1,233 +1,209 @@
-import type { MnistSample } from '@/features/mnist/types'
+/**
+ * MNIST 데이터 증강 — 1장당 17종 변형 (원본 포함)
+ *
+ * 종류:
+ *   - 원본 ×1
+ *   - 8방향 이동 (상하좌우 + 4대각선) ×8
+ *   - 노이즈 ×1
+ *   - 중앙정렬 (글씨 무게중심을 28×28 중앙으로 이동) ×1
+ *   - 회전 ±15° ×2
+ *   - 확대·축소 (1.1×, 0.9×) ×2
+ *   - 선 두께 (dilation·erosion) ×2
+ *
+ * 소량 데이터로 Fine-tuning 시 과적합 방지 + 다양한 필기체·기울기·크기·두께 대응.
+ */
 
-const MNIST_SIZE = 28
-const PIXEL_COUNT = MNIST_SIZE * MNIST_SIZE
-const SHIFT_DISTANCE = 3
-const ROTATE_ANGLE = 15 * Math.PI / 180
+import * as tf from "@tensorflow/tfjs";
 
-type ShiftType =
-  | 'left'
-  | 'right'
-  | 'up'
-  | 'down'
-  | 'up-left'
-  | 'up-right'
-  | 'down-left'
-  | 'down-right'
+import type { MnistSample } from "@/features/mnist/types";
 
-const SHIFT_TYPES: ShiftType[] = [
-  'left',
-  'right',
-  'up',
-  'down',
-  'up-left',
-  'up-right',
-  'down-left',
-  'down-right',
-]
-
-function cloneSample(sample: MnistSample, imageData: Float32Array): MnistSample {
-  return {
-    imageData,
-    label: sample.label,
-    collectedAt: sample.collectedAt,
-  }
+// MnistSample.imageData(Float32Array 784) → (1, 28, 28, 1) 텐서
+function sampleToTensor(sample: MnistSample): tf.Tensor4D {
+  return tf.tensor(sample.imageData, [1, 28, 28, 1]);
 }
 
-function floatArrayToCanvas(data: Float32Array): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  canvas.width = MNIST_SIZE
-  canvas.height = MNIST_SIZE
+// 글씨 영역의 무게중심을 28×28 중앙(14,14)으로 이동
+function centerTensor(t: tf.Tensor3D): tf.Tensor3D {
+  return tf.tidy(() => {
+    const img = t.squeeze([2]) as tf.Tensor2D;
+    const indices = tf.range(0, 28);
+    const total = img.sum();
 
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return canvas
+    const rowCenter = img
+      .sum(1)
+      .mul(indices)
+      .sum()
+      .div(total)
+      .arraySync() as number;
+    const colCenter = img
+      .sum(0)
+      .mul(indices)
+      .sum()
+      .div(total)
+      .arraySync() as number;
 
-  const imageData = ctx.createImageData(MNIST_SIZE, MNIST_SIZE)
-  for (let index = 0; index < PIXEL_COUNT; index += 1) {
-    const gray = Math.round((1 - data[index]) * 255)
-    imageData.data[index * 4] = gray
-    imageData.data[index * 4 + 1] = gray
-    imageData.data[index * 4 + 2] = gray
-    imageData.data[index * 4 + 3] = 255
-  }
-  ctx.putImageData(imageData, 0, 0)
-  return canvas
+    const dy = Math.round(14 - rowCenter);
+    const dx = Math.round(14 - colCenter);
+
+    const rowTop = Math.max(0, dy);
+    const rowBottom = Math.max(0, -dy);
+    const colLeft = Math.max(0, dx);
+    const colRight = Math.max(0, -dx);
+
+    return t
+      .pad([
+        [rowTop, rowBottom],
+        [colLeft, colRight],
+        [0, 0],
+      ])
+      .slice([rowBottom, colRight, 0], [28, 28, 1]) as tf.Tensor3D;
+  });
 }
 
-function canvasToFloatArray(canvas: HTMLCanvasElement): Float32Array {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return new Float32Array(PIXEL_COUNT)
+// 텐서 1장 → 17장 증강 (원본 포함)
+function augmentTensor(tensor: tf.Tensor4D): tf.Tensor4D[] {
+  return tf.tidy(() => {
+    const base = tensor.squeeze([0]) as tf.Tensor3D;
+    const D = 3;
+    const ANGLE = (Math.PI * 15) / 180;
 
-  const imageData = ctx.getImageData(0, 0, MNIST_SIZE, MNIST_SIZE)
-  const result = new Float32Array(PIXEL_COUNT)
+    // 8방향 이동
+    const shiftLeft = base
+      .pad([
+        [0, 0],
+        [0, D],
+        [0, 0],
+      ])
+      .slice([0, D, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftRight = base
+      .pad([
+        [0, 0],
+        [D, 0],
+        [0, 0],
+      ])
+      .slice([0, 0, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftUp = base
+      .pad([
+        [0, D],
+        [0, 0],
+        [0, 0],
+      ])
+      .slice([D, 0, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftDown = base
+      .pad([
+        [D, 0],
+        [0, 0],
+        [0, 0],
+      ])
+      .slice([0, 0, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftUpLeft = base
+      .pad([
+        [0, D],
+        [0, D],
+        [0, 0],
+      ])
+      .slice([D, D, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftUpRight = base
+      .pad([
+        [0, D],
+        [D, 0],
+        [0, 0],
+      ])
+      .slice([D, 0, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftDownLeft = base
+      .pad([
+        [D, 0],
+        [0, D],
+        [0, 0],
+      ])
+      .slice([0, D, 0], [28, 28, 1]) as tf.Tensor3D;
+    const shiftDownRight = base
+      .pad([
+        [D, 0],
+        [D, 0],
+        [0, 0],
+      ])
+      .slice([0, 0, 0], [28, 28, 1]) as tf.Tensor3D;
 
-  for (let index = 0; index < PIXEL_COUNT; index += 1) {
-    result[index] = 1 - imageData.data[index * 4] / 255
-  }
+    const noise = base
+      .add(tf.randomNormal([28, 28, 1], 0, 0.05))
+      .clipByValue(0, 1) as tf.Tensor3D;
+    const centered = centerTensor(base);
 
-  return result
+    const base4d = base.expandDims(0) as tf.Tensor4D;
+    const rotateLeft = tf.image
+      .rotateWithOffset(base4d, ANGLE)
+      .squeeze([0]) as tf.Tensor3D;
+    const rotateRight = tf.image
+      .rotateWithOffset(base4d, -ANGLE)
+      .squeeze([0]) as tf.Tensor3D;
+
+    const zoomOut = tf.image
+      .resizeBilinear(base4d, [25, 25])
+      .pad([
+        [0, 0],
+        [1, 2],
+        [1, 2],
+        [0, 0],
+      ])
+      .squeeze([0]) as tf.Tensor3D;
+
+    const zoomIn = tf.image
+      .resizeBilinear(base4d, [31, 31])
+      .slice([0, 1, 1, 0], [1, 28, 28, 1])
+      .squeeze([0]) as tf.Tensor3D;
+
+    const thicker = tf
+      .maxPool(base4d, [3, 3], 1, "same")
+      .squeeze([0]) as tf.Tensor3D;
+    const thinner = tf
+      .maxPool(base4d.mul(-1).add(1) as tf.Tensor4D, [3, 3], 1, "same")
+      .mul(-1)
+      .add(1)
+      .squeeze([0]) as tf.Tensor3D;
+
+    return [
+      base,
+      shiftLeft,
+      shiftRight,
+      shiftUp,
+      shiftDown,
+      shiftUpLeft,
+      shiftUpRight,
+      shiftDownLeft,
+      shiftDownRight,
+      noise,
+      centered,
+      rotateLeft,
+      rotateRight,
+      zoomOut,
+      zoomIn,
+      thicker,
+      thinner,
+    ].map((t) => t.expandDims(0) as tf.Tensor4D);
+  });
 }
 
-function shiftArray(data: Float32Array, dx: number, dy: number): Float32Array {
-  const result = new Float32Array(PIXEL_COUNT)
-
-  for (let y = 0; y < MNIST_SIZE; y += 1) {
-    for (let x = 0; x < MNIST_SIZE; x += 1) {
-      const sourceX = x - dx
-      const sourceY = y - dy
-      if (sourceX < 0 || sourceX >= MNIST_SIZE || sourceY < 0 || sourceY >= MNIST_SIZE) {
-        continue
-      }
-      result[y * MNIST_SIZE + x] = data[sourceY * MNIST_SIZE + sourceX]
-    }
-  }
-
-  return result
-}
-
-function shiftVariant(data: Float32Array, type: ShiftType): Float32Array {
-  const delta = SHIFT_DISTANCE
-
-  switch (type) {
-    case 'left': return shiftArray(data, -delta, 0)
-    case 'right': return shiftArray(data, delta, 0)
-    case 'up': return shiftArray(data, 0, -delta)
-    case 'down': return shiftArray(data, 0, delta)
-    case 'up-left': return shiftArray(data, -delta, -delta)
-    case 'up-right': return shiftArray(data, delta, -delta)
-    case 'down-left': return shiftArray(data, -delta, delta)
-    case 'down-right': return shiftArray(data, delta, delta)
-  }
-}
-
-function addNoise(data: Float32Array): Float32Array {
-  const result = new Float32Array(PIXEL_COUNT)
-
-  for (let index = 0; index < PIXEL_COUNT; index += 1) {
-    const noise = (Math.random() * 2 - 1) * 0.05
-    result[index] = Math.min(1, Math.max(0, data[index] + noise))
-  }
-
-  return result
-}
-
-function centerArray(data: Float32Array): Float32Array {
-  let total = 0
-  let weightedX = 0
-  let weightedY = 0
-
-  for (let y = 0; y < MNIST_SIZE; y += 1) {
-    for (let x = 0; x < MNIST_SIZE; x += 1) {
-      const value = data[y * MNIST_SIZE + x]
-      total += value
-      weightedX += value * x
-      weightedY += value * y
-    }
-  }
-
-  if (total === 0) return new Float32Array(data)
-
-  const dx = Math.round(14 - weightedX / total)
-  const dy = Math.round(14 - weightedY / total)
-  return shiftArray(data, dx, dy)
-}
-
-function canvasTransform(draw: (ctx: CanvasRenderingContext2D) => void): Float32Array {
-  const canvas = document.createElement('canvas')
-  canvas.width = MNIST_SIZE
-  canvas.height = MNIST_SIZE
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return new Float32Array(PIXEL_COUNT)
-
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, MNIST_SIZE, MNIST_SIZE)
-  draw(ctx)
-
-  return canvasToFloatArray(canvas)
-}
-
-function rotateArray(srcCanvas: HTMLCanvasElement, angle: number): Float32Array {
-  return canvasTransform((ctx) => {
-    ctx.translate(14, 14)
-    ctx.rotate(angle)
-    ctx.drawImage(srcCanvas, -14, -14)
-  })
-}
-
-function resizeArray(srcCanvas: HTMLCanvasElement, size: number, offset: number): Float32Array {
-  return canvasTransform((ctx) => {
-    ctx.drawImage(srcCanvas, offset, offset, size, size)
-  })
-}
-
-function thickenArray(data: Float32Array): Float32Array {
-  const result = new Float32Array(PIXEL_COUNT)
-
-  for (let y = 0; y < MNIST_SIZE; y += 1) {
-    for (let x = 0; x < MNIST_SIZE; x += 1) {
-      let maxValue = 0
-      for (let dy = -1; dy <= 1; dy += 1) {
-        for (let dx = -1; dx <= 1; dx += 1) {
-          const nx = x + dx
-          const ny = y + dy
-          if (nx >= 0 && nx < MNIST_SIZE && ny >= 0 && ny < MNIST_SIZE) {
-            maxValue = Math.max(maxValue, data[ny * MNIST_SIZE + nx])
-          }
-        }
-      }
-      result[y * MNIST_SIZE + x] = maxValue
-    }
-  }
-
-  return result
-}
-
-function thinArray(data: Float32Array): Float32Array {
-  const result = new Float32Array(PIXEL_COUNT)
-
-  for (let y = 0; y < MNIST_SIZE; y += 1) {
-    for (let x = 0; x < MNIST_SIZE; x += 1) {
-      let minValue = 1
-      for (let dy = -1; dy <= 1; dy += 1) {
-        for (let dx = -1; dx <= 1; dx += 1) {
-          const nx = x + dx
-          const ny = y + dy
-          if (nx >= 0 && nx < MNIST_SIZE && ny >= 0 && ny < MNIST_SIZE) {
-            minValue = Math.min(minValue, data[ny * MNIST_SIZE + nx])
-          }
-        }
-      }
-      result[y * MNIST_SIZE + x] = minValue
-    }
-  }
-
-  return result
-}
-
-// Matches the AI prototype policy: 1 original sample becomes 17 samples.
+/** 원본 1장당 17장 (원본 + 16종 변형)으로 증강 */
 export function augmentSamples(samples: MnistSample[]): MnistSample[] {
-  const result: MnistSample[] = []
+  const result: MnistSample[] = [];
 
   for (const sample of samples) {
-    const srcCanvas = floatArrayToCanvas(sample.imageData)
-    const variants = [
-      sample.imageData,
-      ...SHIFT_TYPES.map((type) => shiftVariant(sample.imageData, type)),
-      addNoise(sample.imageData),
-      centerArray(sample.imageData),
-      rotateArray(srcCanvas, ROTATE_ANGLE),
-      rotateArray(srcCanvas, -ROTATE_ANGLE),
-      resizeArray(srcCanvas, 25, 1),
-      resizeArray(srcCanvas, 31, -1),
-      thickenArray(sample.imageData),
-      thinArray(sample.imageData),
-    ]
+    const inputTensor = sampleToTensor(sample);
+    const variants = augmentTensor(inputTensor);
 
-    variants.forEach((imageData) => {
-      result.push(cloneSample(sample, imageData))
-    })
+    for (const variant of variants) {
+      const data = new Float32Array(variant.dataSync());
+      result.push({
+        imageData: data,
+        label: sample.label,
+        collectedAt: sample.collectedAt,
+      });
+      variant.dispose();
+    }
+
+    inputTensor.dispose();
   }
 
-  return result
+  return result;
 }
