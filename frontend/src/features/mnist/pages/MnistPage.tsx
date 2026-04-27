@@ -12,7 +12,7 @@ import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
+import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -20,6 +20,19 @@ const guideSteps = [
   '다시 쓰기로 지운 뒤 다시 입력할 수 있어요.',
   '그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.',
 ]
+
+function createTrainRunId() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return `mnist-train-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+function countSamplesByDigit(samples: MnistSample[]) {
+  return Array.from({ length: 10 }, (_, digit) =>
+    samples.filter((sample) => sample.label === digit).length,
+  )
+}
 
 export default function MnistPage() {
   const { user } = useAuth()
@@ -204,6 +217,7 @@ export default function MnistPage() {
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
+        trainRuns={currentMode === 'challenge' ? storage.getTrainRuns() : []}
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
@@ -222,6 +236,24 @@ export default function MnistPage() {
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
       storage.setTrainSummary(round, summary)
+      if (currentMode === 'challenge') {
+        const run: MnistTrainRun = {
+          ...summary,
+          id: createTrainRunId(),
+          mode: 'challenge',
+          digitCounts: countSamplesByDigit(trainSamples),
+          testAccuracy: summary.valAccuracy || summary.finalAccuracy || null,
+        }
+        storage.addTrainRun(run)
+        setCurrentStage('collect-round2')
+        storage.setCurrentStage('collect-round2')
+        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+        setHasDrawing(false)
+        setTestCount(0)
+        resetPrediction()
+        void refreshCumulativeSamples()
+        return
+      }
       goToNextStage()
     }
 
