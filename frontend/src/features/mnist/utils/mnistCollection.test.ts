@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { getMnistCollectionSamplesForProgress } from './mnistCollection'
+import {
+  getMnistCollectionSamplesForGallery,
+  getMnistCollectionSamplesForProgress,
+} from './mnistCollection'
 import type { MnistSample } from '../types'
 
 function sample(label: number): MnistSample {
@@ -36,6 +39,32 @@ describe('mnistCollection', () => {
     })
 
     expect(progressSamples).toHaveLength(2)
+  })
+
+  it('shows current-round samples in the tutorial gallery so deletion matches progress counts', () => {
+    const firstRoundSamples = Array.from({ length: 10 }, () => sample(0))
+    const secondRoundSamples = [sample(0), sample(0)]
+
+    const gallerySamples = getMnistCollectionSamplesForGallery({
+      collected: secondRoundSamples,
+      gallerySamples: [...firstRoundSamples, ...secondRoundSamples],
+      mode: 'tutorial',
+    })
+
+    expect(gallerySamples).toBe(secondRoundSamples)
+  })
+
+  it('shows cumulative samples in the challenge gallery', () => {
+    const collected = [sample(1)]
+    const cumulativeSamples = [sample(1), sample(2), sample(3)]
+
+    const gallerySamples = getMnistCollectionSamplesForGallery({
+      collected,
+      gallerySamples: cumulativeSamples,
+      mode: 'challenge',
+    })
+
+    expect(gallerySamples).toBe(cumulativeSamples)
   })
 
   it('counts challenge progress from cumulative gallery samples', () => {

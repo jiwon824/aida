@@ -22,6 +22,16 @@ describe('memoryMnistStorage', () => {
     expect(storage.getRoundData(2).samples[0]?.id).toBe(savedSample.id)
   })
 
+  it('keeps baseline prediction records separate from collected training samples', async () => {
+    const storage = createMemoryMnistStorage()
+
+    storage.addBaselineRecord({ predicted: 0, confidence: 0.9 })
+
+    expect(storage.getBaselineRecords()).toHaveLength(1)
+    expect(await storage.getSamples()).toHaveLength(0)
+    expect(storage.getRoundData(2).samples).toHaveLength(0)
+  })
+
   it('removes a deleted sample from round collection data as well as cumulative samples', async () => {
     const storage = createMemoryMnistStorage()
     const savedSample = await storage.addCumulativeSample(sample(3))

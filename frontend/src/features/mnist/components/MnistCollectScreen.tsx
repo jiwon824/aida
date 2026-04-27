@@ -5,7 +5,10 @@ import MnistSampleEditor from '@/features/mnist/components/MnistSampleEditor'
 import MnistSampleGallery from '@/features/mnist/components/MnistSampleGallery'
 import MnistSamplePreviewDialog from '@/features/mnist/components/MnistSamplePreviewDialog'
 import type { MnistMode, MnistSample, MnistTrainRun } from '@/features/mnist/types'
-import { getMnistCollectionSamplesForProgress } from '@/features/mnist/utils/mnistCollection'
+import {
+  getMnistCollectionSamplesForGallery,
+  getMnistCollectionSamplesForProgress,
+} from '@/features/mnist/utils/mnistCollection'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -75,6 +78,11 @@ export default function MnistCollectScreen({
   }, [])
 
   const progressSamples = getMnistCollectionSamplesForProgress({
+    collected,
+    gallerySamples,
+    mode,
+  })
+  const visibleGallerySamples = getMnistCollectionSamplesForGallery({
     collected,
     gallerySamples,
     mode,
@@ -378,7 +386,7 @@ export default function MnistCollectScreen({
         <div className="mnist-dialog-backdrop" role="presentation">
           <div className="mnist-dialog mnist-sample-gallery-dialog" role="dialog" aria-modal="true">
             <MnistSampleGallery
-              samples={gallerySamples}
+              samples={visibleGallerySamples}
               selectedDigit={selectedDigit}
               onSelectDigit={setSelectedDigit}
               onOpen={setPreviewSample}
