@@ -2,7 +2,7 @@ import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
 
-import { fetchMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
+import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
@@ -68,6 +68,8 @@ export default function MnistPage() {
   const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
   const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
   const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
+  const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
+  const [restartTutorialError, setRestartTutorialError] = useState('')
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
@@ -171,14 +173,30 @@ export default function MnistPage() {
   }
 
   const restartTutorial = () => {
+    setRestartTutorialError('')
     setDialog('restart-tutorial')
   }
 
-  const confirmRestartTutorial = () => {
-    resetLearningState()
-    setCurrentMode('tutorial')
-    setDialog(null)
-    setShowModeSelect(false)
+  const confirmRestartTutorial = async () => {
+    setIsRestartingTutorial(true)
+    setRestartTutorialError('')
+
+    try {
+      if (user) {
+        await resetMnistTrainingState()
+      }
+
+      resetLearningState()
+      setTrainingState(null)
+      setChallengeBaselineBestAccuracy(null)
+      setCurrentMode('tutorial')
+      setDialog(null)
+      setShowModeSelect(false)
+    } catch {
+      setRestartTutorialError('서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    } finally {
+      setIsRestartingTutorial(false)
+    }
   }
 
   const startChallenge = () => {
@@ -472,12 +490,25 @@ export default function MnistPage() {
           <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>처음부터 다시 할까요?</h2>
             <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
+            {restartTutorialError && (
+              <p className="mnist-dialog-error">{restartTutorialError}</p>
+            )}
             <div className="mnist-dialog-actions">
-              <button type="button" className="btn-confirm blue mnist-next-button" onClick={() => setDialog(null)}>
+              <button
+                type="button"
+                className="btn-confirm blue mnist-next-button"
+                disabled={isRestartingTutorial}
+                onClick={() => setDialog(null)}
+              >
                 아니요
               </button>
-              <button type="button" className="btn-confirm mnist-next-button" onClick={confirmRestartTutorial}>
-                다시 시작
+              <button
+                type="button"
+                className="btn-confirm mnist-next-button"
+                disabled={isRestartingTutorial}
+                onClick={confirmRestartTutorial}
+              >
+                {isRestartingTutorial ? '초기화 중...' : '다시 시작'}
               </button>
             </div>
           </div>
