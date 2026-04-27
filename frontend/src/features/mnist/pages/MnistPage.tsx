@@ -2,6 +2,7 @@ import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
 
+import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
@@ -32,6 +33,12 @@ function countSamplesByDigit(samples: MnistSample[]) {
   return Array.from({ length: 10 }, (_, digit) =>
     samples.filter((sample) => sample.label === digit).length,
   )
+}
+
+function getBestRun(runs: MnistTrainRun[]) {
+  return runs
+    .filter((run) => run.testAccuracy !== null)
+    .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0] ?? null
 }
 
 export default function MnistPage() {
@@ -132,6 +139,25 @@ export default function MnistPage() {
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
     setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+  }
+
+  const retryChallenge = () => {
+    setCurrentStage('collect-round2')
+    storage.setCurrentStage('collect-round2')
+    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setHasDrawing(false)
+    setTestCount(0)
+    resetPrediction()
+    void refreshCumulativeSamples()
+  }
+
+  const finishChallenge = () => {
+    setCurrentStage('baseline-test')
+    setCompletedStages(new Set())
+    setHasDrawing(false)
+    setTestCount(0)
+    setShowModeSelect(true)
+    resetPrediction()
   }
 
   function renderTestScreen() {
@@ -245,9 +271,9 @@ export default function MnistPage() {
           testAccuracy: summary.testAccuracy,
         }
         storage.addTrainRun(run)
-        setCurrentStage('collect-round2')
-        storage.setCurrentStage('collect-round2')
-        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+        setCurrentStage('challenge-result')
+        storage.setCurrentStage('challenge-result')
+        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('challenge-result'))))
         setHasDrawing(false)
         setTestCount(0)
         resetPrediction()
@@ -292,6 +318,24 @@ export default function MnistPage() {
       case 'train-round1':
       case 'train-round2':
         return renderTrainScreen()
+      case 'challenge-result': {
+        const trainRuns = storage.getTrainRuns()
+        const currentRun = trainRuns.at(-1)
+        const previousBestRun = getBestRun(trainRuns.slice(0, -1))
+
+        if (!currentRun) {
+          return renderCollectScreen()
+        }
+
+        return (
+          <MnistChallengeResultScreen
+            currentRun={currentRun}
+            previousBestRun={previousBestRun}
+            onRetry={retryChallenge}
+            onFinish={finishChallenge}
+          />
+        )
+      }
       case 'final-compare': {
         const r1Summary = storage.getRoundData(1).trainSummary
         const r2Summary = storage.getRoundData(2).trainSummary

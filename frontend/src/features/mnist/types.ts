@@ -15,6 +15,7 @@ export type MnistStageId =
   | 'insight-round2'
   | 'collect-round2'
   | 'train-round2'
+  | 'challenge-result'
   | 'retest-round2'
   | 'final-compare'
 
@@ -28,6 +29,7 @@ export const STAGE_ORDER: readonly MnistStageId[] = [
   'insight-round2',
   'collect-round2',
   'train-round2',
+  'challenge-result',
   'retest-round2',
   'final-compare',
 ] as const
@@ -80,6 +82,11 @@ export const STAGE_META: Record<MnistStageId, MnistStageInfo> = {
     id: 'train-round2',
     label: '2차 재학습',
     shortLabel: '학습',
+  },
+  'challenge-result': {
+    id: 'challenge-result',
+    label: '도전 결과 비교',
+    shortLabel: '결과',
   },
   'retest-round2': {
     id: 'retest-round2',
