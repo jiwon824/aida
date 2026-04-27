@@ -208,6 +208,36 @@
   color: #6b3e15;
 }
 
+.mnist-mode-stats {
+  width: 100%;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mnist-mode-stat {
+  min-height: 70px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border: 3px solid #a67c52;
+  border-radius: 10px;
+  background: rgba(245, 230, 200, 0.86);
+}
+
+.mnist-mode-stat small {
+  font-size: 13px;
+  color: #7a4a24;
+}
+
+.mnist-mode-stat b {
+  font-size: 22px;
+  color: #4a6b1f;
+}
+
 .mnist-dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -245,6 +275,16 @@
   color: #6b3e15;
 }
 
+.mnist-dialog-error {
+  width: 100%;
+  padding: 10px 12px;
+  border: 3px solid #b73b2d;
+  border-radius: 10px;
+  background: rgba(245, 187, 179, 0.9);
+  color: #7a1717 !important;
+  font-size: 15px !important;
+}
+
 .mnist-dialog-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -265,6 +305,12 @@
   padding: 12px 14px;
   font-size: 18px;
   line-height: 1.2;
+}
+
+.mnist-status-dialog .mnist-next-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  filter: grayscale(0.15);
 }
 
 .mnist-status-dialog > .mnist-next-button {

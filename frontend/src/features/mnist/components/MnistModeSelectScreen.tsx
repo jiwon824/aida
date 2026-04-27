@@ -1,13 +1,27 @@
+import type { MnistTrainingStateResponse } from '@/api/mnist'
+
 type MnistModeSelectScreenProps = {
   tutorialCompleted: boolean
+  trainingState: MnistTrainingStateResponse | null
+  isTrainingStateLoading: boolean
   onStartTutorial: () => void
   onRestartTutorial: () => void
   onStartChallenge: () => void
   onLockedChallenge: () => void
 }
 
+function formatAccuracy(accuracy: number | null | undefined) {
+  if (accuracy === null || accuracy === undefined) {
+    return '-'
+  }
+
+  return `${(accuracy * 100).toFixed(1)}%`
+}
+
 export default function MnistModeSelectScreen({
   tutorialCompleted,
+  trainingState,
+  isTrainingStateLoading,
   onStartTutorial,
   onRestartTutorial,
   onStartChallenge,
@@ -20,7 +34,7 @@ export default function MnistModeSelectScreen({
       <div className="mnist-mode-panel">
         <div className="mnist-mode-head">
           <h2>MNIST 숫자 학습소</h2>
-          <p>AI가 내 손글씨를 어떻게 배우는지 단계별로 확인해요.</p>
+          <p>AI가 숫자를 어떻게 배우고, 데이터에 따라 판단이 어떻게 달라지는지 확인해 보세요.</p>
         </div>
 
         <div className="mnist-mode-grid">
@@ -30,8 +44,8 @@ export default function MnistModeSelectScreen({
             onClick={tutorialCompleted ? onRestartTutorial : onStartTutorial}
           >
             <span className="mnist-mode-tag">처음 배우기</span>
-            <strong>AI가 틀리는 이유 알아보기</strong>
-            <p>숫자를 그려보고, 데이터를 모아 AI가 어떻게 달라지는지 확인해요.</p>
+            <strong>AI가 숫자를 배우는 과정을 따라가기</strong>
+            <p>숫자를 그려 보고, 데이터를 모으고, 학습 전후 결과를 비교하면서 AI가 처음부터 정답을 아는 것은 아니라는 점을 배워요.</p>
           </button>
 
           <button
@@ -40,13 +54,25 @@ export default function MnistModeSelectScreen({
             onClick={challengeLocked ? onLockedChallenge : onStartChallenge}
             aria-disabled={challengeLocked}
           >
-            <span className="mnist-mode-tag">도전하기</span>
-            <strong>{challengeLocked ? '잠겨 있어요' : '정확도 높이기'}</strong>
+            <span className="mnist-mode-tag">도전 모드</span>
+            <strong>{challengeLocked ? '아직 열리지 않았어요' : '최고 정확도에 도전하기'}</strong>
             <p>
               {challengeLocked
-                ? '처음 배우기를 끝내면 도전 모드가 열려요.'
-                : '손글씨를 더 모으고 다시 학습시키며 정확도를 올려요.'}
+                ? '처음 배우기를 끝내면 도전 모드에서 직접 정확도를 높여 볼 수 있어요.'
+                : '손글씨 데이터를 더 모으고 다시 학습시켜 테스트셋 정확도가 어떻게 달라지는지 비교해요.'}
             </p>
+            {!challengeLocked && (
+              <div className="mnist-mode-stats" aria-label="MNIST 학습 상태">
+                <span className="mnist-mode-stat">
+                  <small>저장된 손글씨</small>
+                  <b>{isTrainingStateLoading ? '-' : `${trainingState?.imageCount ?? 0}장`}</b>
+                </span>
+                <span className="mnist-mode-stat">
+                  <small>최고 정확도</small>
+                  <b>{isTrainingStateLoading ? '-' : formatAccuracy(trainingState?.bestAccuracy)}</b>
+                </span>
+              </div>
+            )}
           </button>
         </div>
       </div>
