@@ -9,7 +9,8 @@ services:
       - "80:80"
       - "443:443"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     volumes:
       - certbot-etc:/etc/letsencrypt
       - certbot-www:/var/www/certbot
@@ -23,6 +24,12 @@ services:
   backend:
     build:
       context: ../backend
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/api/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     environment:
       SPRING_PROFILES_ACTIVE: prod
       AIDA_DB_URL: jdbc:postgresql://postgres:5432/aida
