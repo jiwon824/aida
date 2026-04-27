@@ -32,6 +32,7 @@ services:
       start_period: 30s
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      TZ: Asia/Seoul
       AIDA_DB_URL: jdbc:postgresql://postgres:5432/aida
       AIDA_DB_USERNAME: postgres
       AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
@@ -57,6 +58,7 @@ services:
       POSTGRES_DB: aida
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
+      TZ: Asia/Seoul
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
