@@ -2,6 +2,7 @@ import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
 
+import { fetchMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
@@ -55,12 +56,31 @@ export default function MnistPage() {
   const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
   const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
+  const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
+  const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
 
   const refreshCumulativeSamples = async () => {
     setCumulativeSamples(await storage.getSamples())
+  }
+
+  const refreshTrainingState = async () => {
+    if (!user) {
+      setTrainingState(null)
+      setIsTrainingStateLoading(false)
+      return
+    }
+
+    setIsTrainingStateLoading(true)
+    try {
+      setTrainingState(await fetchMnistTrainingState())
+    } catch {
+      setTrainingState(null)
+    } finally {
+      setIsTrainingStateLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -86,6 +106,12 @@ export default function MnistPage() {
     setShowModeSelect(true)
     void refreshCumulativeSamples()
   }, [storage])
+
+  useEffect(() => {
+    if (showModeSelect) {
+      void refreshTrainingState()
+    }
+  }, [showModeSelect, user?.userId])
 
   const goToNextStage = () => {
     const currentIndex = STAGE_ORDER.indexOf(currentStage)
@@ -158,6 +184,7 @@ export default function MnistPage() {
     setTestCount(0)
     setShowModeSelect(true)
     resetPrediction()
+    void refreshTrainingState()
   }
 
   function renderTestScreen() {
@@ -291,6 +318,8 @@ export default function MnistPage() {
       return (
         <MnistModeSelectScreen
           tutorialCompleted={tutorialCompleted}
+          trainingState={trainingState}
+          isTrainingStateLoading={isTrainingStateLoading}
           onStartTutorial={startTutorial}
           onRestartTutorial={restartTutorial}
           onStartChallenge={startChallenge}
@@ -352,6 +381,7 @@ export default function MnistPage() {
               setTestCount(0)
               setShowModeSelect(true)
               resetPrediction()
+              void refreshTrainingState()
             }}
           />
         )
