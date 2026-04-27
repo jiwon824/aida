@@ -10,6 +10,9 @@ const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 const MNIST_SIZE = 28
 const IS_DEV = import.meta.env.DEV
+const IMBALANCE_MIN_TOTAL = 10
+const IMBALANCE_MIN_DIGIT_COUNT = 5
+const IMBALANCE_RATIO = 0.4
 
 type MnistCollectScreenProps = {
   collected: MnistSample[]
@@ -74,6 +77,16 @@ export default function MnistCollectScreen({
   )
 
   const totalCollected = visibleSamples.length
+  const mostCollectedDigit = digitCounts.reduce(
+    (maxDigit, count, digit) => (count > (digitCounts[maxDigit] ?? 0) ? digit : maxDigit),
+    0,
+  )
+  const mostCollectedCount = digitCounts[mostCollectedDigit] ?? 0
+  const hasImbalanceWarning =
+    isChallenge
+    && totalCollected >= IMBALANCE_MIN_TOTAL
+    && mostCollectedCount >= IMBALANCE_MIN_DIGIT_COUNT
+    && mostCollectedCount / totalCollected >= IMBALANCE_RATIO
   const latestTrainRun = trainRuns.at(-1)
   const bestTrainRun = trainRuns
     .filter((run) => run.testAccuracy !== null)
@@ -285,6 +298,13 @@ export default function MnistCollectScreen({
               <span>최고 정확도</span>
               <strong>{bestTrainRun?.testAccuracy !== null && bestTrainRun?.testAccuracy !== undefined ? `${(bestTrainRun.testAccuracy * 100).toFixed(1)}%` : '-'}</strong>
             </div>
+          </div>
+        )}
+
+        {hasImbalanceWarning && (
+          <div className="mnist-balance-warning" role="alert">
+            <strong>{mostCollectedDigit} 손글씨가 너무 많아요.</strong>
+            <p>여러 숫자를 골고루 모아야 AI가 더 안정적으로 배울 수 있어요.</p>
           </div>
         )}
 

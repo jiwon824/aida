@@ -377,6 +377,26 @@
   color: #4a2a0a;
 }
 
+.mnist-balance-warning {
+  padding: 14px 16px;
+  border: 3px solid #b85a2a;
+  border-radius: 8px;
+  background: #ffe2bd;
+  color: #5b260c;
+}
+
+.mnist-balance-warning strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.mnist-balance-warning p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .mnist-challenge-result-panel {
   max-width: 760px;
   width: 100%;
