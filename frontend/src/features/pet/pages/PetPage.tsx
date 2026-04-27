@@ -32,6 +32,8 @@ import {
 } from '../utils/petFlow'
 import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
 
+const IMAGE_LOAD_CONCURRENCY = 3
+
 export default function PetPage() {
   const navigate = useNavigate()
   const { isReady, error, progress, precomputeFeature, trainModel, predictImages, resetClassifier } = useModel()
@@ -67,11 +69,66 @@ export default function PetPage() {
     resetClassifier()
   }, [biasedData.length, resetClassifier, resetSecondRound])
 
-  const loadImgs = (urls: string[]) =>
-    Promise.all(urls.map((u) => new Promise<HTMLImageElement>((res, rej) => {
-      const img = new Image(); img.crossOrigin = 'anonymous'
-      img.onload = () => res(img); img.onerror = () => rej(new Error(u)); img.src = u
-    })))
+  const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
+    const response = await fetch(url, {
+      mode: 'cors',
+      cache: 'no-store',
+    })
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => '')
+      const detail = body.replace(/\s+/g, ' ').trim().slice(0, 180)
+      throw new Error(
+        `Failed to fetch model image (${response.status}): ${url}${detail ? ` | ${detail}` : ''}`,
+      )
+    }
+
+    const blob = await response.blob()
+    const objectUrl = URL.createObjectURL(blob)
+
+    return new Promise((resolve, reject) => {
+      const img = new Image()
+      img.dataset.petSourceKey = url
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl)
+        resolve(img)
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        reject(new Error(`Failed to decode model image: ${url}`))
+      }
+      img.src = objectUrl
+    })
+  }, [])
+
+  const loadImgs = useCallback(
+    async (urls: string[]) => {
+      if (urls.length === 0) return []
+
+      const images = new Array<HTMLImageElement>(urls.length)
+      let cursor = 0
+
+      const worker = async () => {
+        while (true) {
+          const index = cursor
+          cursor += 1
+          if (index >= urls.length) break
+
+          images[index] = await loadModelImage(urls[index])
+        }
+      }
+
+      await Promise.all(
+        Array.from(
+          { length: Math.min(IMAGE_LOAD_CONCURRENCY, urls.length) },
+          worker,
+        ),
+      )
+
+      return images
+    },
+    [loadModelImage],
+  )
 
   const applyLabels = useCallback(
     (items: DatasetItem[], labels: Array<number | null>) => items.map((item, index) => ({
@@ -99,18 +156,12 @@ export default function PetPage() {
     if (precomputeRequestedRef.current.has(key)) return
 
     precomputeRequestedRef.current.add(key)
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
-      void precomputeFeature(img, { round }).catch(() => {
+    void loadModelImage(path)
+      .then((img) => precomputeFeature(img, { round }))
+      .catch(() => {
         precomputeRequestedRef.current.delete(key)
       })
-    }
-    img.onerror = () => {
-      precomputeRequestedRef.current.delete(key)
-    }
-    img.src = path
-  }, [precomputeFeature])
+  }, [loadModelImage, precomputeFeature])
 
   useEffect(() => {
     if (!isReady || biasedData.length > 0) return

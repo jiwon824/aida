@@ -12,6 +12,10 @@ export interface RoundTrainConfig {
   seed: number
 }
 
+export interface RoundPreprocessConfig {
+  useSmartCrop: boolean
+}
+
 export interface Round2ReplayConfig {
   stage2Weight: number
   replayWeight: number
@@ -20,6 +24,7 @@ export interface Round2ReplayConfig {
 
 export interface PetRoundConfigItem {
   featureProfile: FeatureProfile
+  preprocessConfig: RoundPreprocessConfig
   trainingConfig: RoundTrainConfig
   replayConfig?: Round2ReplayConfig
 }
@@ -31,6 +36,9 @@ export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
     featureProfile: Object.freeze({
       embeddingWeight: 0.001,
       colorWeight: 15,
+    }),
+    preprocessConfig: Object.freeze({
+      useSmartCrop: true,
     }),
     trainingConfig: Object.freeze({
       epochs: 20,
@@ -45,13 +53,16 @@ export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
   round2: Object.freeze({
     featureProfile: Object.freeze({
       embeddingWeight: 1,
-      colorWeight: 0.05,
+      colorWeight: 0.02,
+    }),
+    preprocessConfig: Object.freeze({
+      useSmartCrop: false,
     }),
     trainingConfig: Object.freeze({
-      epochs: 40,
-      dropout: 0.4,
+      epochs: 50,
+      dropout: 0.15,
       learningRate: 0.001,
-      augment: false,
+      augment: true,
       validationSplit: 0,
       earlyStopAcc: 0.95,
       seed: 43,
@@ -70,6 +81,10 @@ export function getRoundConfig(round: PetRound): PetRoundConfigItem {
 
 export function getFeatureProfile(round: PetRound): FeatureProfile {
   return PET_ROUND_CONFIG[round].featureProfile
+}
+
+export function getUseSmartCrop(round: PetRound): boolean {
+  return PET_ROUND_CONFIG[round].preprocessConfig.useSmartCrop
 }
 
 export function toTrainOptions(round: PetRound): TrainOptions {

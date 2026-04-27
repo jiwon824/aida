@@ -12,6 +12,7 @@ export interface FeatureProfile {
 export interface AddSampleOptions {
   weight?: number
   augment?: boolean
+  useSmartCrop?: boolean
   featureProfile?: Partial<FeatureProfile>
   precomputed?: PrecomputedFeatureBundle
 }
@@ -33,6 +34,7 @@ export interface TrainOptions {
 
 export interface PredictOptions {
   featureProfile?: Partial<FeatureProfile>
+  useSmartCrop?: boolean
 }
 
 export interface PredictResult {
@@ -60,11 +62,13 @@ type SampleInput = HTMLImageElement | File
 interface ExtractFeatureOptions {
   flipH?: boolean
   rotateDeg?: number
+  useSmartCrop?: boolean
   featureProfile?: Partial<FeatureProfile>
 }
 
 const IMAGE_SIZE = 224
 const REDUCED_DIM = 512
+const TF_MEMORY_DEBUG = false
 
 const DEFAULT_FEATURE_PROFILE: FeatureProfile = Object.freeze({
   embeddingWeight: 1,
@@ -79,9 +83,25 @@ let initPromise: Promise<void> | null = null
 const featureVectors: number[][] = []
 const labels: PetLabelIndex[] = []
 
-function ensureReady(): void {
-  if (!mobileNetModel || !objectDetectorModel) {
-    throw new Error('Model is not initialized. Call initModel() first.')
+function logMemorySnapshot(tag: string): void {
+  if (!TF_MEMORY_DEBUG) return
+  const memory = tf.memory()
+  // Debug-only trace for tensor leak investigation.
+  console.debug(
+    `[petEngine][memory] ${tag}`,
+    { numTensors: memory.numTensors, numBytes: memory.numBytes },
+  )
+}
+
+function ensureFeatureModelReady(): void {
+  if (!mobileNetModel) {
+    throw new Error('Feature model is not initialized. Call initModel() first.')
+  }
+}
+
+function ensureDetectorReady(): void {
+  if (!objectDetectorModel) {
+    throw new Error('Object detector is not initialized. Call initModel() first.')
   }
 }
 
@@ -163,7 +183,7 @@ async function loadImageFromInput(input: SampleInput): Promise<HTMLImageElement>
 }
 
 async function getSmartCrop(imgEl: HTMLImageElement): Promise<tf.Tensor4D> {
-  ensureReady()
+  ensureDetectorReady()
   const detections = await objectDetectorModel!.detect(imgEl)
 
   return tf.tidy(() => {
@@ -197,14 +217,21 @@ export async function extractFeatureVectorFromImage(
   imgEl: HTMLImageElement,
   options: ExtractFeatureOptions = {},
 ): Promise<number[]> {
-  ensureReady()
-  const { flipH = false, rotateDeg = 0, featureProfile } = options
+  ensureFeatureModelReady()
+  const {
+    flipH = false,
+    rotateDeg = 0,
+    useSmartCrop = true,
+    featureProfile,
+  } = options
   const profile = normalizeFeatureProfile(featureProfile)
-  const crop = await getSmartCrop(imgEl)
+  const processed = useSmartCrop
+    ? await getSmartCrop(imgEl)
+    : preprocessImage(imgEl)
 
   try {
     return tf.tidy(() => {
-      let input: tf.Tensor4D = crop
+      let input: tf.Tensor4D = processed
 
       if (flipH) {
         input = tf.image.flipLeftRight(input)
@@ -254,26 +281,33 @@ export async function extractFeatureVectorFromImage(
       return Array.from(feature.dataSync())
     })
   } finally {
-    crop.dispose()
+    processed.dispose()
   }
 }
 
 export async function precomputeFeatureBundle(
   input: SampleInput,
-  options: { augment?: boolean; featureProfile?: Partial<FeatureProfile> } = {},
+  options: {
+    augment?: boolean
+    useSmartCrop?: boolean
+    featureProfile?: Partial<FeatureProfile>
+  } = {},
 ): Promise<PrecomputedFeatureBundle> {
   const image = await loadImageFromInput(input)
-  const { augment = false, featureProfile } = options
-  const base = await extractFeatureVectorFromImage(image, { featureProfile })
+  const { augment = false, useSmartCrop = true, featureProfile } = options
+  const base = await extractFeatureVectorFromImage(image, {
+    useSmartCrop,
+    featureProfile,
+  })
 
   if (!augment) {
     return { base }
   }
 
   const [flipH, rotateP15, rotateM15] = await Promise.all([
-    extractFeatureVectorFromImage(image, { flipH: true, featureProfile }),
-    extractFeatureVectorFromImage(image, { rotateDeg: 15, featureProfile }),
-    extractFeatureVectorFromImage(image, { rotateDeg: -15, featureProfile }),
+    extractFeatureVectorFromImage(image, { flipH: true, useSmartCrop, featureProfile }),
+    extractFeatureVectorFromImage(image, { rotateDeg: 15, useSmartCrop, featureProfile }),
+    extractFeatureVectorFromImage(image, { rotateDeg: -15, useSmartCrop, featureProfile }),
   ])
 
   return { base, flipH, rotateP15, rotateM15 }
@@ -385,13 +419,20 @@ export async function addLabeledSample(
   label: PetLabelIndex,
   options: AddSampleOptions = {},
 ): Promise<{ ok: true } & EngineStats> {
-  ensureReady()
+  ensureFeatureModelReady()
   if (label !== 0 && label !== 1) {
     throw new Error('label must be 0(cat) or 1(dog)')
   }
 
-  const { weight = 1, augment = false, featureProfile, precomputed } = options
+  const {
+    weight = 1,
+    augment = false,
+    useSmartCrop = true,
+    featureProfile,
+    precomputed,
+  } = options
   const repeatCount = Math.max(1, Math.floor(weight))
+  logMemorySnapshot('addLabeledSample:start')
   let image: HTMLImageElement | null = null
   const loadImage = async () => {
     if (image) return image
@@ -401,7 +442,10 @@ export async function addLabeledSample(
 
   const baseVector =
     precomputed?.base ??
-    await extractFeatureVectorFromImage(await loadImage(), { featureProfile })
+    await extractFeatureVectorFromImage(await loadImage(), {
+      useSmartCrop,
+      featureProfile,
+    })
 
   const pushLabeledVector = (candidate: number[]) => {
     for (let i = 0; i < repeatCount; i += 1) {
@@ -417,18 +461,21 @@ export async function addLabeledSample(
       precomputed?.flipH ??
       await extractFeatureVectorFromImage(await loadImage(), {
         flipH: true,
+        useSmartCrop,
         featureProfile,
       })
     const rotateP15 =
       precomputed?.rotateP15 ??
       await extractFeatureVectorFromImage(await loadImage(), {
         rotateDeg: 15,
+        useSmartCrop,
         featureProfile,
       })
     const rotateM15 =
       precomputed?.rotateM15 ??
       await extractFeatureVectorFromImage(await loadImage(), {
         rotateDeg: -15,
+        useSmartCrop,
         featureProfile,
       })
 
@@ -437,13 +484,15 @@ export async function addLabeledSample(
     pushLabeledVector(rotateM15)
   }
 
+  logMemorySnapshot('addLabeledSample:end')
+
   return { ok: true, ...getStats() }
 }
 
 export async function trainClassifier(
   options: TrainOptions = {},
 ): Promise<{ ok: true; epochs: number; finalAcc: number }> {
-  ensureReady()
+  ensureFeatureModelReady()
   const stats = getStats()
   if (!stats.isTrainable) {
     throw new Error('Need at least one cat and one dog sample.')
@@ -522,13 +571,14 @@ export async function predict(
   input: SampleInput,
   options: PredictOptions = {},
 ): Promise<PredictResult> {
-  ensureReady()
+  ensureFeatureModelReady()
   if (!classifier) {
     throw new Error('Classifier is not trained yet.')
   }
 
   const image = await loadImageFromInput(input)
   const feature = await extractFeatureVectorFromImage(image, {
+    useSmartCrop: options.useSmartCrop,
     featureProfile: options.featureProfile,
   })
 
