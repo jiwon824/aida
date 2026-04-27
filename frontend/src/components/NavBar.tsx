@@ -21,7 +21,9 @@ export default function NavBar() {
       </Link>
       {user && (
         <div className="app-navbar-actions">
-          <span className="app-navbar-user">{user.nickname}</span>
+          <Link to="/profile" className="app-navbar-user app-navbar-profile-link">
+            {user.nickname}
+          </Link>
           <button type="button" className="app-navbar-logout" onClick={handleLogout}>
             로그아웃
           </button>

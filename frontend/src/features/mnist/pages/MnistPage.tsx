@@ -2,6 +2,7 @@ import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
 
+import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
@@ -13,7 +14,7 @@ import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
+import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -41,6 +42,15 @@ function getBestRun(runs: MnistTrainRun[]) {
     .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0] ?? null
 }
 
+function getHigherAccuracy(
+  left: number | null | undefined,
+  right: number | null | undefined,
+) {
+  if (left === null || left === undefined) return right ?? null
+  if (right === null || right === undefined) return left
+  return Math.max(left, right)
+}
+
 export default function MnistPage() {
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
@@ -55,12 +65,34 @@ export default function MnistPage() {
   const [tutorialCompleted, setTutorialCompleted] = useState(() => storage.getProgress().tutorialCompleted)
   const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
+  const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
+  const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
+  const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
+  const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
+  const [restartTutorialError, setRestartTutorialError] = useState('')
 
   const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
     useMnistPredict(storage, currentStage)
 
   const refreshCumulativeSamples = async () => {
     setCumulativeSamples(await storage.getSamples())
+  }
+
+  const refreshTrainingState = async () => {
+    if (!user) {
+      setTrainingState(null)
+      setIsTrainingStateLoading(false)
+      return
+    }
+
+    setIsTrainingStateLoading(true)
+    try {
+      setTrainingState(await fetchMnistTrainingState())
+    } catch {
+      setTrainingState(null)
+    } finally {
+      setIsTrainingStateLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -87,6 +119,12 @@ export default function MnistPage() {
     void refreshCumulativeSamples()
   }, [storage])
 
+  useEffect(() => {
+    if (showModeSelect) {
+      void refreshTrainingState()
+    }
+  }, [showModeSelect, user?.userId])
+
   const goToNextStage = () => {
     const currentIndex = STAGE_ORDER.indexOf(currentStage)
     if (currentIndex < STAGE_ORDER.length - 1) {
@@ -94,6 +132,17 @@ export default function MnistPage() {
       const nextStage = STAGE_ORDER[currentIndex + 1]
       setCurrentStage(nextStage)
       storage.setCurrentStage(nextStage)
+      setHasDrawing(false)
+      resetPrediction()
+    }
+  }
+
+  const goToNextChallengeStage = () => {
+    const currentIndex = CHALLENGE_STAGE_ORDER.indexOf(currentStage)
+    if (currentIndex < CHALLENGE_STAGE_ORDER.length - 1) {
+      setCompletedStages((prev) => new Set([...prev, currentStage]))
+      const nextStage = CHALLENGE_STAGE_ORDER[currentIndex + 1]
+      setCurrentStage(nextStage)
       setHasDrawing(false)
       resetPrediction()
     }
@@ -124,27 +173,47 @@ export default function MnistPage() {
   }
 
   const restartTutorial = () => {
+    setRestartTutorialError('')
     setDialog('restart-tutorial')
   }
 
-  const confirmRestartTutorial = () => {
-    resetLearningState()
-    setCurrentMode('tutorial')
-    setDialog(null)
-    setShowModeSelect(false)
+  const confirmRestartTutorial = async () => {
+    setIsRestartingTutorial(true)
+    setRestartTutorialError('')
+
+    try {
+      if (user) {
+        await resetMnistTrainingState()
+      }
+
+      resetLearningState()
+      setTrainingState(null)
+      setChallengeBaselineBestAccuracy(null)
+      setCurrentMode('tutorial')
+      setDialog(null)
+      setShowModeSelect(false)
+    } catch {
+      setRestartTutorialError('서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    } finally {
+      setIsRestartingTutorial(false)
+    }
   }
 
   const startChallenge = () => {
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null)
     setCurrentMode('challenge')
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
-    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setCompletedStages(new Set())
   }
 
   const retryChallenge = () => {
+    const bestRun = getBestRun(storage.getTrainRuns())
+    setChallengeBaselineBestAccuracy((previous) =>
+      getHigherAccuracy(previous, bestRun?.testAccuracy),
+    )
     setCurrentStage('collect-round2')
-    storage.setCurrentStage('collect-round2')
-    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
     resetPrediction()
@@ -156,8 +225,10 @@ export default function MnistPage() {
     setCompletedStages(new Set())
     setHasDrawing(false)
     setTestCount(0)
+    setChallengeBaselineBestAccuracy(null)
     setShowModeSelect(true)
     resetPrediction()
+    void refreshTrainingState()
   }
 
   function renderTestScreen() {
@@ -244,10 +315,22 @@ export default function MnistPage() {
         isRound2={round === 2}
         mode={currentMode}
         trainRuns={currentMode === 'challenge' ? storage.getTrainRuns() : []}
+        bestAccuracy={
+          currentMode === 'challenge'
+            ? getHigherAccuracy(trainingState?.bestAccuracy, challengeBaselineBestAccuracy)
+            : null
+        }
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
-        onComplete={() => { setTestCount(0); goToNextStage() }}
+        onComplete={() => {
+          setTestCount(0)
+          if (currentMode === 'challenge') {
+            goToNextChallengeStage()
+          } else {
+            goToNextStage()
+          }
+        }}
       />
     )
   }
@@ -272,8 +355,7 @@ export default function MnistPage() {
         }
         storage.addTrainRun(run)
         setCurrentStage('challenge-result')
-        storage.setCurrentStage('challenge-result')
-        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('challenge-result'))))
+        setCompletedStages(new Set(['collect-round2', 'train-round2']))
         setHasDrawing(false)
         setTestCount(0)
         resetPrediction()
@@ -283,7 +365,14 @@ export default function MnistPage() {
       goToNextStage()
     }
 
-    return <MnistTrainScreen samples={trainSamples} isRound2={round === 2} onComplete={handleTrainComplete} />
+    return (
+      <MnistTrainScreen
+        samples={trainSamples}
+        isRound2={round === 2}
+        mode={currentMode}
+        onComplete={handleTrainComplete}
+      />
+    )
   }
 
   function renderCurrentStage() {
@@ -291,6 +380,8 @@ export default function MnistPage() {
       return (
         <MnistModeSelectScreen
           tutorialCompleted={tutorialCompleted}
+          trainingState={trainingState}
+          isTrainingStateLoading={isTrainingStateLoading}
           onStartTutorial={startTutorial}
           onRestartTutorial={restartTutorial}
           onStartChallenge={startChallenge}
@@ -331,6 +422,10 @@ export default function MnistPage() {
           <MnistChallengeResultScreen
             currentRun={currentRun}
             previousBestRun={previousBestRun}
+            previousBestAccuracy={getHigherAccuracy(
+              challengeBaselineBestAccuracy,
+              previousBestRun?.testAccuracy,
+            )}
             onRetry={retryChallenge}
             onFinish={finishChallenge}
           />
@@ -352,6 +447,7 @@ export default function MnistPage() {
               setTestCount(0)
               setShowModeSelect(true)
               resetPrediction()
+              void refreshTrainingState()
             }}
           />
         )
@@ -367,7 +463,13 @@ export default function MnistPage() {
         <div className="lh-right" />
       </div>
 
-      {!showModeSelect && <MnistStageIndicator currentStage={currentStage} completedStages={completedStages} />}
+      {!showModeSelect && (
+        <MnistStageIndicator
+          currentStage={currentStage}
+          completedStages={completedStages}
+          mode={currentMode}
+        />
+      )}
 
       {renderCurrentStage()}
 
@@ -388,12 +490,25 @@ export default function MnistPage() {
           <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>처음부터 다시 할까요?</h2>
             <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
+            {restartTutorialError && (
+              <p className="mnist-dialog-error">{restartTutorialError}</p>
+            )}
             <div className="mnist-dialog-actions">
-              <button type="button" className="btn-confirm blue mnist-next-button" onClick={() => setDialog(null)}>
+              <button
+                type="button"
+                className="btn-confirm blue mnist-next-button"
+                disabled={isRestartingTutorial}
+                onClick={() => setDialog(null)}
+              >
                 아니요
               </button>
-              <button type="button" className="btn-confirm mnist-next-button" onClick={confirmRestartTutorial}>
-                다시 시작
+              <button
+                type="button"
+                className="btn-confirm mnist-next-button"
+                disabled={isRestartingTutorial}
+                onClick={confirmRestartTutorial}
+              >
+                {isRestartingTutorial ? '초기화 중...' : '다시 시작'}
               </button>
             </div>
           </div>

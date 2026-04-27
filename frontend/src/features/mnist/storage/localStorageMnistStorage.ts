@@ -7,7 +7,7 @@ import type {
   MnistTrainRun,
   MnistTrainSummary,
 } from '../types'
-import { deleteMnistImage, fetchMnistImages, resetMnistTrainingState, saveMnistImage } from '@/api/mnist'
+import { deleteMnistImage, fetchMnistImages, saveMnistImage } from '@/api/mnist'
 import { imageUrlToMnistImageData, mnistSampleToPngBlob } from '@/features/mnist/utils/mnistSampleImage'
 import type { MnistStorage } from './mnistStorage'
 import {
@@ -263,9 +263,6 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
       state = defaultState()
       localStorage.removeItem(storageKey)
       void clearStoredMnistSamples(ownerKey)
-      if (shouldSyncBackend) {
-        void resetMnistTrainingState().catch(() => undefined)
-      }
     },
   }
 }
