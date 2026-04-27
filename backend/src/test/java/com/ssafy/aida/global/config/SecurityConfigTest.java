@@ -47,6 +47,9 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk());
+
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
     }
 
     @Test

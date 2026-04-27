@@ -49,6 +49,9 @@ public class SecurityConfig {
                                 "/api/auth/me",
                                 "/api/characters",
                                 "/api/health",
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/actuator/prometheus",
                                 "/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
