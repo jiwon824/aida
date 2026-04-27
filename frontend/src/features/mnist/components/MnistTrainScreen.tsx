@@ -48,6 +48,7 @@ export default function MnistTrainScreen({
       finalLoss: 0,
       finalAccuracy: 0,
       valAccuracy: 0,
+      testAccuracy: null,
       trainedAt: Date.now(),
     }
     setSummary(result)
@@ -131,7 +132,7 @@ export default function MnistTrainScreen({
                 {summary.sampleCount}장의 데이터로 {summary.epochs}번 학습했어요.
               </p>
               <p>
-                최종 정확도: <strong>{(summary.finalAccuracy * 100).toFixed(1)}%</strong>
+                최종 정확도: <strong>{((summary.testAccuracy ?? summary.finalAccuracy) * 100).toFixed(1)}%</strong>
               </p>
             </div>
             <button

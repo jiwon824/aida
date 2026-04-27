@@ -1,7 +1,10 @@
 import * as tf from '@tensorflow/tfjs'
 
+import { fetchMnistPersonalWeights } from '@/api/mnist'
+
 let cachedModel: tf.LayersModel | null = null
 let loadingPromise: Promise<tf.LayersModel> | null = null
+let baseDenseWeights: tf.Tensor[] = []
 
 type PredictionCandidate = {
   digit: string
@@ -54,19 +57,114 @@ function countActivePixels(canvas: HTMLCanvasElement) {
   return activeCount
 }
 
+function isDenseLayer(layer: tf.layers.Layer) {
+  return layer.name.startsWith('dense')
+}
+
+function captureBaseDenseWeights(model: tf.LayersModel) {
+  baseDenseWeights.forEach((weight) => weight.dispose())
+  baseDenseWeights = model.layers
+    .filter(isDenseLayer)
+    .flatMap((layer) => layer.getWeights().map((weight) => weight.clone()))
+}
+
+async function restorePersonalWeights(model: tf.LayersModel) {
+  try {
+    const response = await fetchMnistPersonalWeights()
+    if (!response.exists || !response.weightsJson) return
+
+    await setMnistDenseWeights(JSON.parse(response.weightsJson) as MnistDenseWeights, model)
+  } catch {
+    // A missing backend session or local backend server should not block MNIST.
+  }
+}
+
 export async function loadMnistModel() {
   if (cachedModel) {
     return cachedModel
   }
 
   if (!loadingPromise) {
-    loadingPromise = tf.loadLayersModel('/models/mnist-model/model.json').then((model) => {
+    loadingPromise = tf.loadLayersModel('/models/mnist-model/model.json').then(async (model) => {
+      captureBaseDenseWeights(model)
+      await restorePersonalWeights(model)
       cachedModel = model
       return model
     })
   }
 
   return loadingPromise
+}
+
+export type MnistDenseWeights = Record<string, number[]>
+
+export function resetMnistDenseWeights(model: tf.LayersModel) {
+  let weightIndex = 0
+
+  model.layers.forEach((layer) => {
+    if (!isDenseLayer(layer)) return
+
+    const existingWeights = layer.getWeights()
+    layer.setWeights(existingWeights.map(() => baseDenseWeights[weightIndex++].clone()))
+  })
+}
+
+export function getMnistDenseWeights(model: tf.LayersModel): MnistDenseWeights {
+  const weights: MnistDenseWeights = {}
+
+  model.layers.forEach((layer) => {
+    if (!isDenseLayer(layer)) return
+
+    layer.getWeights().forEach((weight, index) => {
+      weights[`${layer.name}_${index}`] = Array.from(weight.dataSync()).map((value) =>
+        Number(value.toFixed(7)),
+      )
+    })
+  })
+
+  return weights
+}
+
+export async function setMnistDenseWeights(
+  weights: MnistDenseWeights,
+  targetModel?: tf.LayersModel,
+) {
+  const model = targetModel ?? (await loadMnistModel())
+
+  model.layers.forEach((layer) => {
+    if (!isDenseLayer(layer)) return
+
+    const existingWeights = layer.getWeights()
+    const nextWeights = existingWeights.map((weight, index) => {
+      const key = `${layer.name}_${index}`
+      return weights[key] ? tf.tensor(weights[key], weight.shape) : weight
+    })
+    layer.setWeights(nextWeights)
+  })
+}
+
+export async function evaluateMnistTestAccuracy(targetModel?: tf.LayersModel) {
+  const model = targetModel ?? (await loadMnistModel())
+  const response = await fetch('/models/mnist-model/test_data.json')
+  if (!response.ok) {
+    throw new Error('Failed to load MNIST test data.')
+  }
+
+  const { xs, ys } = (await response.json()) as { xs: number[][]; ys: number[] }
+  const xsTensor = tf.tensor2d(xs).div(255).reshape([ys.length, 28, 28, 1]) as tf.Tensor4D
+  const output = model.predict(xsTensor) as tf.Tensor
+  const predictions = output.argMax(-1)
+  const labels = tf.tensor1d(ys, 'int32')
+
+  try {
+    const correct = (await predictions.equal(labels).sum().data())[0]
+    return correct / ys.length
+  } finally {
+    xsTensor.dispose()
+    output.dispose()
+    predictions.dispose()
+    labels.dispose()
+  }
 }
 
 export async function predictMnist(canvas: HTMLCanvasElement): Promise<MnistPredictionResult> {

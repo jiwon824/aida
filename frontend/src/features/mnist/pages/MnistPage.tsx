@@ -1,8 +1,8 @@
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
+import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
@@ -13,7 +13,7 @@ import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainSummary } from '@/features/mnist/types'
+import { STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -22,8 +22,26 @@ const guideSteps = [
   '그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.',
 ]
 
+function createTrainRunId() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+  return `mnist-train-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+function countSamplesByDigit(samples: MnistSample[]) {
+  return Array.from({ length: 10 }, (_, digit) =>
+    samples.filter((sample) => sample.label === digit).length,
+  )
+}
+
+function getBestRun(runs: MnistTrainRun[]) {
+  return runs
+    .filter((run) => run.testAccuracy !== null)
+    .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0] ?? null
+}
+
 export default function MnistPage() {
-  const navigate = useNavigate()
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
@@ -123,6 +141,25 @@ export default function MnistPage() {
     setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
   }
 
+  const retryChallenge = () => {
+    setCurrentStage('collect-round2')
+    storage.setCurrentStage('collect-round2')
+    setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('collect-round2'))))
+    setHasDrawing(false)
+    setTestCount(0)
+    resetPrediction()
+    void refreshCumulativeSamples()
+  }
+
+  const finishChallenge = () => {
+    setCurrentStage('baseline-test')
+    setCompletedStages(new Set())
+    setHasDrawing(false)
+    setTestCount(0)
+    setShowModeSelect(true)
+    resetPrediction()
+  }
+
   function renderTestScreen() {
     const canProceed = testCount >= 3
 
@@ -206,6 +243,7 @@ export default function MnistPage() {
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
+        trainRuns={currentMode === 'challenge' ? storage.getTrainRuns() : []}
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
@@ -224,6 +262,24 @@ export default function MnistPage() {
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
       storage.setTrainSummary(round, summary)
+      if (currentMode === 'challenge') {
+        const run: MnistTrainRun = {
+          ...summary,
+          id: createTrainRunId(),
+          mode: 'challenge',
+          digitCounts: countSamplesByDigit(trainSamples),
+          testAccuracy: summary.testAccuracy,
+        }
+        storage.addTrainRun(run)
+        setCurrentStage('challenge-result')
+        storage.setCurrentStage('challenge-result')
+        setCompletedStages(new Set(STAGE_ORDER.slice(0, STAGE_ORDER.indexOf('challenge-result'))))
+        setHasDrawing(false)
+        setTestCount(0)
+        resetPrediction()
+        void refreshCumulativeSamples()
+        return
+      }
       goToNextStage()
     }
 
@@ -262,6 +318,24 @@ export default function MnistPage() {
       case 'train-round1':
       case 'train-round2':
         return renderTrainScreen()
+      case 'challenge-result': {
+        const trainRuns = storage.getTrainRuns()
+        const currentRun = trainRuns.at(-1)
+        const previousBestRun = getBestRun(trainRuns.slice(0, -1))
+
+        if (!currentRun) {
+          return renderCollectScreen()
+        }
+
+        return (
+          <MnistChallengeResultScreen
+            currentRun={currentRun}
+            previousBestRun={previousBestRun}
+            onRetry={retryChallenge}
+            onFinish={finishChallenge}
+          />
+        )
+      }
       case 'final-compare': {
         const r1Summary = storage.getRoundData(1).trainSummary
         const r2Summary = storage.getRoundData(2).trainSummary
@@ -272,7 +346,12 @@ export default function MnistPage() {
             onFinish={() => {
               storage.markTutorialCompleted()
               setTutorialCompleted(true)
-              navigate('/home')
+              setCurrentStage('baseline-test')
+              setCompletedStages(new Set())
+              setHasDrawing(false)
+              setTestCount(0)
+              setShowModeSelect(true)
+              resetPrediction()
             }}
           />
         )
@@ -294,7 +373,7 @@ export default function MnistPage() {
 
       {dialog === 'locked-challenge' && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog" role="dialog" aria-modal="true">
+          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>아직 열리지 않았어요</h2>
             <p>처음 배우기 단계를 끝내면 도전 모드에 들어갈 수 있어요.</p>
             <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
@@ -306,7 +385,7 @@ export default function MnistPage() {
 
       {dialog === 'restart-tutorial' && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog" role="dialog" aria-modal="true">
+          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>처음부터 다시 할까요?</h2>
             <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
             <div className="mnist-dialog-actions">

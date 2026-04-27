@@ -253,6 +253,24 @@
 }
 
 /* ── 학습 화면 ── */
+.mnist-status-dialog {
+  width: min(430px, calc(100% - 32px));
+  padding: 28px 30px;
+}
+
+.mnist-status-dialog .mnist-next-button {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+  padding: 12px 14px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.mnist-status-dialog > .mnist-next-button {
+  max-width: 220px;
+}
+
 .mnist-train-panel {
   max-width: 680px;
   width: 100%;
@@ -330,6 +348,119 @@
 }
 
 /* ── 최종 비교 화면 ── */
+.mnist-challenge-loop-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mnist-challenge-loop-card > div {
+  min-height: 74px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border: 3px solid #a87a4d;
+  border-radius: 8px;
+  background: rgba(255, 248, 229, 0.86);
+  text-align: center;
+}
+
+.mnist-challenge-loop-card span {
+  font-size: 14px;
+  color: #7a4a24;
+}
+
+.mnist-challenge-loop-card strong {
+  font-size: 20px;
+  color: #4a2a0a;
+}
+
+.mnist-balance-warning {
+  padding: 14px 16px;
+  border: 3px solid #b85a2a;
+  border-radius: 8px;
+  background: #ffe2bd;
+  color: #5b260c;
+}
+
+.mnist-balance-warning strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.mnist-balance-warning p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.mnist-challenge-result-panel {
+  max-width: 760px;
+  width: 100%;
+  padding: 32px 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mnist-challenge-result-panel h2 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.mnist-challenge-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mnist-challenge-result-box {
+  min-height: 120px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  border: 3px solid #a87a4d;
+  border-radius: 8px;
+  background: #fdfaf2;
+}
+
+.mnist-challenge-result-box.highlight {
+  background: #f6c464;
+  border-color: #7a4a12;
+}
+
+.mnist-challenge-result-box.improved {
+  background: #dff2c1;
+  border-color: #5f8f2e;
+}
+
+.mnist-challenge-result-box span {
+  font-size: 16px;
+  color: #7a4a24;
+}
+
+.mnist-challenge-result-box strong {
+  font-size: 30px;
+  color: #4a2a0a;
+}
+
+.mnist-challenge-result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mnist-challenge-result-actions .mnist-next-button {
+  width: 100%;
+  min-width: 0;
+}
+
 .mnist-compare-panel {
   max-width: 760px;
   width: 100%;

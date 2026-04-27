@@ -4,18 +4,22 @@ import { MNIST_DIGIT_COUNT, MNIST_SAMPLES_PER_DIGIT } from '@/features/mnist/con
 import MnistSampleEditor from '@/features/mnist/components/MnistSampleEditor'
 import MnistSampleGallery from '@/features/mnist/components/MnistSampleGallery'
 import MnistSamplePreviewDialog from '@/features/mnist/components/MnistSamplePreviewDialog'
-import type { MnistMode, MnistSample } from '@/features/mnist/types'
+import type { MnistMode, MnistSample, MnistTrainRun } from '@/features/mnist/types'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 const MNIST_SIZE = 28
 const IS_DEV = import.meta.env.DEV
+const IMBALANCE_MIN_TOTAL = 10
+const IMBALANCE_MIN_DIGIT_COUNT = 5
+const IMBALANCE_RATIO = 0.4
 
 type MnistCollectScreenProps = {
   collected: MnistSample[]
   gallerySamples: MnistSample[]
   isRound2: boolean
   mode: MnistMode
+  trainRuns?: MnistTrainRun[]
   onCollect: (sample: MnistSample) => Promise<void> | void
   onUpdateSample: (id: string, patch: Partial<MnistSample>) => Promise<void> | void
   onDeleteSample: (id: string) => Promise<void> | void
@@ -45,6 +49,7 @@ export default function MnistCollectScreen({
   gallerySamples,
   isRound2,
   mode,
+  trainRuns = [],
   onCollect,
   onUpdateSample,
   onDeleteSample,
@@ -72,8 +77,24 @@ export default function MnistCollectScreen({
   )
 
   const totalCollected = visibleSamples.length
+  const mostCollectedDigit = digitCounts.reduce(
+    (maxDigit, count, digit) => (count > (digitCounts[maxDigit] ?? 0) ? digit : maxDigit),
+    0,
+  )
+  const mostCollectedCount = digitCounts[mostCollectedDigit] ?? 0
+  const hasImbalanceWarning =
+    isChallenge
+    && totalCollected >= IMBALANCE_MIN_TOTAL
+    && mostCollectedCount >= IMBALANCE_MIN_DIGIT_COUNT
+    && mostCollectedCount / totalCollected >= IMBALANCE_RATIO
+  const latestTrainRun = trainRuns.at(-1)
+  const bestTrainRun = trainRuns
+    .filter((run) => run.testAccuracy !== null)
+    .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0]
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
-  const allComplete = isChallenge || digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
+  const allComplete = isChallenge
+    ? totalCollected > 0
+    : digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -251,7 +272,7 @@ export default function MnistCollectScreen({
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${isChallenge ? 100 : (totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${isChallenge ? Math.min(100, totalCollected * 10) : (totalCollected / totalTarget) * 100}%` }}
           />
         </div>
 
@@ -262,6 +283,30 @@ export default function MnistCollectScreen({
               : '각 숫자를 10장씩 모아 AI가 내 손글씨를 배울 수 있게 해보세요. 이미 다 모은 숫자도 눌러서 다시 확인할 수 있어요.'}
           </p>
         </div>
+
+        {isChallenge && (
+          <div className="mnist-challenge-loop-card">
+            <div>
+              <span>학습 횟수</span>
+              <strong>{trainRuns.length}회</strong>
+            </div>
+            <div>
+              <span>최근 정확도</span>
+              <strong>{latestTrainRun?.testAccuracy !== null && latestTrainRun?.testAccuracy !== undefined ? `${(latestTrainRun.testAccuracy * 100).toFixed(1)}%` : '-'}</strong>
+            </div>
+            <div>
+              <span>최고 정확도</span>
+              <strong>{bestTrainRun?.testAccuracy !== null && bestTrainRun?.testAccuracy !== undefined ? `${(bestTrainRun.testAccuracy * 100).toFixed(1)}%` : '-'}</strong>
+            </div>
+          </div>
+        )}
+
+        {hasImbalanceWarning && (
+          <div className="mnist-balance-warning" role="alert">
+            <strong>{mostCollectedDigit} 손글씨가 너무 많아요.</strong>
+            <p>여러 숫자를 골고루 모아야 AI가 더 안정적으로 배울 수 있어요.</p>
+          </div>
+        )}
 
         <div className="mnist-numpad">
           {Array.from({ length: MNIST_DIGIT_COUNT }, (_, digit) => {
