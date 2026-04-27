@@ -29,9 +29,14 @@ export const STAGE_ORDER: readonly MnistStageId[] = [
   'insight-round2',
   'collect-round2',
   'train-round2',
-  'challenge-result',
   'retest-round2',
   'final-compare',
+] as const
+
+export const CHALLENGE_STAGE_ORDER: readonly MnistStageId[] = [
+  'collect-round2',
+  'train-round2',
+  'challenge-result',
 ] as const
 
 /** 단계별 표시 정보 */
@@ -145,6 +150,8 @@ export type MnistTrainSummary = {
   /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
   valAccuracy: number
   testAccuracy: number | null
+  /** Whether this run updated the persisted best personal model. */
+  savedAsBest?: boolean
   /** 학습 완료 시각 */
   trainedAt: number
 }

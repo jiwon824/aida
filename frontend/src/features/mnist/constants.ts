@@ -1,6 +1,6 @@
-export const MNIST_TRAIN_EPOCHS = 30
+export const MNIST_TRAIN_EPOCHS = 30;
 
-export const MNIST_AUGMENT_FACTOR = 7
+export const MNIST_AUGMENT_FACTOR = 17;
 
-export const MNIST_SAMPLES_PER_DIGIT = 10
-export const MNIST_DIGIT_COUNT = 10
+export const MNIST_SAMPLES_PER_DIGIT = 10;
+export const MNIST_DIGIT_COUNT = 10;

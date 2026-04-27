@@ -1,15 +1,7 @@
-/**
- * MNIST 재학습 화면
- *
- * Dense Head 재학습을 실행하고 에폭별 진행 상황을 표시한다.
- *
- * 사용처: ④ 1차 재학습, ⑧ 2차 재학습
- */
-
 import { useState } from 'react'
 
 import { MNIST_AUGMENT_FACTOR, MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
-import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
+import type { MnistMode, MnistSample, MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 
 const IS_DEV = import.meta.env.DEV
@@ -17,6 +9,7 @@ const IS_DEV = import.meta.env.DEV
 type MnistTrainScreenProps = {
   samples: MnistSample[]
   isRound2: boolean
+  mode: MnistMode
   onComplete: (summary: MnistTrainSummary) => void
 }
 
@@ -31,6 +24,7 @@ type EpochLog = {
 export default function MnistTrainScreen({
   samples,
   isRound2,
+  mode,
   onComplete,
 }: MnistTrainScreenProps) {
   const [trainState, setTrainState] = useState<TrainState>('ready')
@@ -40,6 +34,9 @@ export default function MnistTrainScreen({
 
   const currentEpoch = epochLogs.length
   const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
+  const title = mode === 'challenge'
+    ? '도전 학습'
+    : isRound2 ? '2차 재학습' : '1차 재학습'
 
   const handleDevComplete = () => {
     const result: MnistTrainSummary = {
@@ -68,7 +65,7 @@ export default function MnistTrainScreen({
       setSummary(result)
       setTrainState('done')
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : '학습 중 오류가 발생했습니다.')
+      setErrorMessage(err instanceof Error ? err.message : '학습 중 오류가 발생했어요. 다시 시도해 주세요.')
       setTrainState('error')
     }
   }
@@ -76,18 +73,16 @@ export default function MnistTrainScreen({
   return (
     <div className="mnist-center-screen">
       <div className="mnist-panel mnist-train-panel">
-        <h2>
-          {isRound2 ? '🧠 2차 재학습' : '🧠 1차 재학습'}
-        </h2>
-        <h3 className="mnist-train-subtitle">AI가 데이터를 열심히 짚어보는 중입니다... 🧐</h3>
+        <h2>{title}</h2>
+        <h3 className="mnist-train-subtitle">AI가 데이터를 살펴보며 숫자 판단 기준을 다시 배우는 중이에요.</h3>
 
         {trainState === 'ready' && (
           <>
             <div className="mnist-note-card">
               <p>
-                수집한 {samples.length}장을 <strong>{MNIST_AUGMENT_FACTOR}배로 늘려</strong> {samples.length * MNIST_AUGMENT_FACTOR}장으로 AI를 가르칠 거예요!
+                수집한 {samples.length}장을 <strong>{MNIST_AUGMENT_FACTOR}배로 늘려</strong> {samples.length * MNIST_AUGMENT_FACTOR}장으로 AI를 가르칠 거예요.
                 <br />
-                회전, 이동, 크기 변환으로 다양한 모습을 미리 보여준답니다 🪄
+                위치를 조금 옮기고, 회전하거나 굵기를 바꾼 예시를 함께 만들어 다양한 손글씨를 배울 수 있게 해요.
               </p>
             </div>
             <button
@@ -119,7 +114,7 @@ export default function MnistTrainScreen({
               />
             </div>
             <p className="mnist-train-status">
-              AI가 열심히 생각하고 있어요! ({progressPercent.toFixed(0)}%)
+              AI가 데이터를 반복해서 보고 있어요. ({progressPercent.toFixed(0)}%)
             </p>
           </>
         )}
@@ -127,12 +122,12 @@ export default function MnistTrainScreen({
         {trainState === 'done' && summary && (
           <>
             <div className="mnist-note-card mnist-train-complete">
-              <p>🎉 학습 완료!</p>
+              <p>학습이 끝났어요.</p>
               <p>
                 {summary.sampleCount}장의 데이터로 {summary.epochs}번 학습했어요.
               </p>
               <p>
-                최종 정확도: <strong>{((summary.testAccuracy ?? summary.finalAccuracy) * 100).toFixed(1)}%</strong>
+                테스트셋 정확도: <strong>{((summary.testAccuracy ?? summary.finalAccuracy) * 100).toFixed(1)}%</strong>
               </p>
             </div>
             <button
@@ -140,7 +135,7 @@ export default function MnistTrainScreen({
               className="btn-confirm mnist-next-button"
               onClick={() => onComplete(summary)}
             >
-              재테스트하러 가기 →
+              결과 확인하기
             </button>
           </>
         )}
@@ -148,7 +143,7 @@ export default function MnistTrainScreen({
         {trainState === 'error' && (
           <>
             <div className="mnist-note-card">
-              <p>❌ {errorMessage}</p>
+              <p>{errorMessage}</p>
             </div>
             <button
               type="button"

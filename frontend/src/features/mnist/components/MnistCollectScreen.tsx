@@ -20,6 +20,7 @@ type MnistCollectScreenProps = {
   isRound2: boolean
   mode: MnistMode
   trainRuns?: MnistTrainRun[]
+  bestAccuracy?: number | null
   onCollect: (sample: MnistSample) => Promise<void> | void
   onUpdateSample: (id: string, patch: Partial<MnistSample>) => Promise<void> | void
   onDeleteSample: (id: string) => Promise<void> | void
@@ -50,6 +51,7 @@ export default function MnistCollectScreen({
   isRound2,
   mode,
   trainRuns = [],
+  bestAccuracy,
   onCollect,
   onUpdateSample,
   onDeleteSample,
@@ -91,6 +93,10 @@ export default function MnistCollectScreen({
   const bestTrainRun = trainRuns
     .filter((run) => run.testAccuracy !== null)
     .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0]
+  const bestDisplayAccuracy =
+    bestAccuracy === null || bestAccuracy === undefined
+      ? bestTrainRun?.testAccuracy
+      : Math.max(bestAccuracy, bestTrainRun?.testAccuracy ?? bestAccuracy)
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
   const allComplete = isChallenge
     ? totalCollected > 0
@@ -296,7 +302,7 @@ export default function MnistCollectScreen({
             </div>
             <div>
               <span>최고 정확도</span>
-              <strong>{bestTrainRun?.testAccuracy !== null && bestTrainRun?.testAccuracy !== undefined ? `${(bestTrainRun.testAccuracy * 100).toFixed(1)}%` : '-'}</strong>
+              <strong>{bestDisplayAccuracy !== null && bestDisplayAccuracy !== undefined ? `${(bestDisplayAccuracy * 100).toFixed(1)}%` : '-'}</strong>
             </div>
           </div>
         )}
