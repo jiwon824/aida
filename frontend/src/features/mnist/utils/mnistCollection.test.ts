@@ -25,6 +25,19 @@ describe('mnistCollection', () => {
     expect(progressSamples).toHaveLength(0)
   })
 
+  it('counts newly added second-round tutorial samples even when first-round gallery samples exist', () => {
+    const firstRoundSamples = Array.from({ length: 10 }, () => sample(7))
+    const secondRoundSamples = [sample(7), sample(7)]
+
+    const progressSamples = getMnistCollectionSamplesForProgress({
+      collected: secondRoundSamples,
+      gallerySamples: [...firstRoundSamples, ...secondRoundSamples],
+      mode: 'tutorial',
+    })
+
+    expect(progressSamples).toHaveLength(2)
+  })
+
   it('counts challenge progress from cumulative gallery samples', () => {
     const collected = [sample(1)]
     const gallerySamples = [sample(1), sample(2), sample(3)]

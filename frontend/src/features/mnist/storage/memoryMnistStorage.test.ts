@@ -12,6 +12,16 @@ function sample(label: number): MnistSample {
 }
 
 describe('memoryMnistStorage', () => {
+  it('adds a collected second-round sample to both cumulative samples and round data', async () => {
+    const storage = createMemoryMnistStorage()
+    const savedSample = await storage.addCumulativeSample(sample(5))
+    storage.addSample(2, savedSample)
+
+    expect(await storage.getSamples()).toHaveLength(1)
+    expect(storage.getRoundData(2).samples).toHaveLength(1)
+    expect(storage.getRoundData(2).samples[0]?.id).toBe(savedSample.id)
+  })
+
   it('removes a deleted sample from round collection data as well as cumulative samples', async () => {
     const storage = createMemoryMnistStorage()
     const savedSample = await storage.addCumulativeSample(sample(3))
