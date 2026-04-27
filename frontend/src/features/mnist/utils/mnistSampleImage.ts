@@ -1,11 +1,12 @@
 import type { MnistSample } from '@/features/mnist/types'
 
 const MNIST_SIZE = 28
+const UPLOAD_IMAGE_SIZE = 280
 
-function drawSampleToCanvas(sample: MnistSample) {
+function drawSampleToCanvas(sample: MnistSample, size = MNIST_SIZE) {
   const canvas = document.createElement('canvas')
-  canvas.width = MNIST_SIZE
-  canvas.height = MNIST_SIZE
+  canvas.width = size
+  canvas.height = size
 
   const context = canvas.getContext('2d')
   if (!context) {
@@ -21,12 +22,22 @@ function drawSampleToCanvas(sample: MnistSample) {
     imageData.data[i * 4 + 3] = 255
   }
 
-  context.putImageData(imageData, 0, 0)
+  const sourceCanvas = document.createElement('canvas')
+  sourceCanvas.width = MNIST_SIZE
+  sourceCanvas.height = MNIST_SIZE
+  const sourceContext = sourceCanvas.getContext('2d')
+  if (!sourceContext) {
+    throw new Error('Canvas context is not available.')
+  }
+
+  sourceContext.putImageData(imageData, 0, 0)
+  context.imageSmoothingEnabled = false
+  context.drawImage(sourceCanvas, 0, 0, size, size)
   return canvas
 }
 
 export function mnistSampleToPngBlob(sample: MnistSample): Promise<Blob> {
-  const canvas = drawSampleToCanvas(sample)
+  const canvas = drawSampleToCanvas(sample, UPLOAD_IMAGE_SIZE)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
