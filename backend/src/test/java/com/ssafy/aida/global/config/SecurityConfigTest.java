@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 @SpringBootTest(classes = {
         AidaApplication.class,
         SecurityConfigTest.TestProtectedController.class
+}, properties = {
+        "management.endpoints.web.exposure.include=health"
 })
 @AutoConfigureMockMvc
 class SecurityConfigTest {
