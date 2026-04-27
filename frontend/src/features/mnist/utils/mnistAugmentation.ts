@@ -132,10 +132,7 @@ function centerArray(data: Float32Array): Float32Array {
   return shiftArray(data, dx, dy)
 }
 
-function canvasTransform(
-  srcCanvas: HTMLCanvasElement,
-  draw: (ctx: CanvasRenderingContext2D) => void,
-): Float32Array {
+function canvasTransform(draw: (ctx: CanvasRenderingContext2D) => void): Float32Array {
   const canvas = document.createElement('canvas')
   canvas.width = MNIST_SIZE
   canvas.height = MNIST_SIZE
@@ -151,7 +148,7 @@ function canvasTransform(
 }
 
 function rotateArray(srcCanvas: HTMLCanvasElement, angle: number): Float32Array {
-  return canvasTransform(srcCanvas, (ctx) => {
+  return canvasTransform((ctx) => {
     ctx.translate(14, 14)
     ctx.rotate(angle)
     ctx.drawImage(srcCanvas, -14, -14)
@@ -159,7 +156,7 @@ function rotateArray(srcCanvas: HTMLCanvasElement, angle: number): Float32Array 
 }
 
 function resizeArray(srcCanvas: HTMLCanvasElement, size: number, offset: number): Float32Array {
-  return canvasTransform(srcCanvas, (ctx) => {
+  return canvasTransform((ctx) => {
     ctx.drawImage(srcCanvas, offset, offset, size, size)
   })
 }
