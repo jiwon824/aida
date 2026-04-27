@@ -287,6 +287,11 @@ export default function MnistPage() {
         isRound2={round === 2}
         mode={currentMode}
         trainRuns={currentMode === 'challenge' ? storage.getTrainRuns() : []}
+        bestAccuracy={
+          currentMode === 'challenge'
+            ? getHigherAccuracy(trainingState?.bestAccuracy, challengeBaselineBestAccuracy)
+            : null
+        }
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
