@@ -38,8 +38,8 @@ function countSamplesByDigit(samples: MnistSample[]) {
 
 function getBestRun(runs: MnistTrainRun[]) {
   return runs
-    .filter((run) => run.testAccuracy !== null)
-    .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0] ?? null
+    .filter((run) => run.accuracy !== null)
+    .sort((left, right) => (right.accuracy ?? 0) - (left.accuracy ?? 0))[0] ?? null
 }
 
 function getHigherAccuracy(
@@ -208,7 +208,7 @@ export default function MnistPage() {
   const retryChallenge = () => {
     const bestRun = getBestRun(storage.getTrainRuns())
     setChallengeBaselineBestAccuracy((previous) =>
-      getHigherAccuracy(previous, bestRun?.testAccuracy),
+      getHigherAccuracy(previous, bestRun?.accuracy),
     )
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
@@ -349,7 +349,6 @@ export default function MnistPage() {
           id: createTrainRunId(),
           mode: 'challenge',
           digitCounts: countSamplesByDigit(trainSamples),
-          testAccuracy: summary.testAccuracy,
         }
         storage.addTrainRun(run)
         setCurrentStage('challenge-result')
@@ -422,7 +421,7 @@ export default function MnistPage() {
             previousBestRun={previousBestRun}
             previousBestAccuracy={getHigherAccuracy(
               challengeBaselineBestAccuracy,
-              previousBestRun?.testAccuracy,
+              previousBestRun?.accuracy,
             )}
             onRetry={retryChallenge}
             onFinish={finishChallenge}

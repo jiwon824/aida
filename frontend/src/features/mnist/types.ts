@@ -143,9 +143,12 @@ export type MnistTrainSummary = {
   finalLoss: number
   /** 최종 학습 정확도 (train set 기준, 과적합으로 높게 나옴) */
   finalAccuracy: number
-  /** 미사용 샘플 인식률 (digit별 20% 분리 검증) */
+  /** 사용자 80:20 held-out 정확도 (내 글씨 검증) */
   valAccuracy: number
+  /** MNIST 공식 테스트셋 1,000장 정확도 (일반화 검증) */
   testAccuracy: number | null
+  /** valAccuracy ⨯ testAccuracy 조화 평균. 둘 다 있을 때만 산출되는 통합 점수 */
+  accuracy: number | null
   /** Whether this run updated the persisted best personal model. */
   savedAsBest?: boolean
   /** 학습 완료 시각 */

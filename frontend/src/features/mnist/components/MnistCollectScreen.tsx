@@ -104,12 +104,12 @@ export default function MnistCollectScreen({
     && mostCollectedCount / totalCollected >= IMBALANCE_RATIO
   const latestTrainRun = trainRuns.at(-1)
   const bestTrainRun = trainRuns
-    .filter((run) => run.testAccuracy !== null)
-    .sort((left, right) => (right.testAccuracy ?? 0) - (left.testAccuracy ?? 0))[0]
+    .filter((run) => run.accuracy !== null)
+    .sort((left, right) => (right.accuracy ?? 0) - (left.accuracy ?? 0))[0]
   const bestDisplayAccuracy =
     bestAccuracy === null || bestAccuracy === undefined
-      ? bestTrainRun?.testAccuracy
-      : Math.max(bestAccuracy, bestTrainRun?.testAccuracy ?? bestAccuracy)
+      ? bestTrainRun?.accuracy
+      : Math.max(bestAccuracy, bestTrainRun?.accuracy ?? bestAccuracy)
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
   const allComplete = isChallenge
     ? totalCollected > 0
@@ -310,7 +310,7 @@ export default function MnistCollectScreen({
             </div>
             <div>
               <span>최근 정확도</span>
-              <strong>{latestTrainRun?.testAccuracy !== null && latestTrainRun?.testAccuracy !== undefined ? `${(latestTrainRun.testAccuracy * 100).toFixed(1)}%` : '-'}</strong>
+              <strong>{latestTrainRun?.accuracy !== null && latestTrainRun?.accuracy !== undefined ? `${(latestTrainRun.accuracy * 100).toFixed(1)}%` : '-'}</strong>
             </div>
             <div>
               <span>최고 정확도</span>

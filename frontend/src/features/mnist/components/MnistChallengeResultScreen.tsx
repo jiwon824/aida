@@ -19,8 +19,8 @@ export default function MnistChallengeResultScreen({
   onRetry,
   onFinish,
 }: MnistChallengeResultScreenProps) {
-  const currentAccuracy = currentRun.testAccuracy
-  const previousAccuracy = previousBestAccuracy ?? previousBestRun?.testAccuracy ?? null
+  const currentAccuracy = currentRun.accuracy
+  const previousAccuracy = previousBestAccuracy ?? previousBestRun?.accuracy ?? null
   const diff =
     currentAccuracy !== null && previousAccuracy !== null
       ? currentAccuracy - previousAccuracy
