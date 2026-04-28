@@ -17,14 +17,12 @@ export type CharacterListResponse = {
 
 export type MyProfile = {
   userId: number
-  loginId: string
   nickname: string
   selectedCharacter: SelectedCharacter | null
   createdAt: string
 }
 
 export type UpdateMyProfileRequest = {
-  nickname: string
   selectedCharacterId: number | null
 }
 

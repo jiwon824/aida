@@ -22,9 +22,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const login = async (loginId: string, password: string) => {
-    const nextUser = await authApi.login(loginId, password)
+  const login = async (nickname: string, password: string) => {
+    const nextUser = await authApi.login(nickname, password)
     setUser(nextUser)
+    void refreshSession()
   }
 
   const logout = async () => {

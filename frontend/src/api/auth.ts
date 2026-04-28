@@ -1,7 +1,9 @@
+import type { SelectedCharacter } from '@/api/user'
+
 export type AuthUser = {
   userId: number
-  loginId: string
   nickname: string
+  selectedCharacter: SelectedCharacter | null
 }
 
 export type CsrfTokenInfo = {
@@ -9,16 +11,16 @@ export type CsrfTokenInfo = {
   token: string
 }
 
-export type MeResponse = {
+export type AuthMeResponse = {
   authenticated: boolean
   user: AuthUser | null
 }
 
 type SignupRequest = {
-  loginId: string
   nickname: string
   password: string
   passwordConfirm: string
+  selectedCharacterId: number
 }
 
 export { ApiError } from '@/api/client'
@@ -31,10 +33,10 @@ export function signup(requestBody: SignupRequest): Promise<AuthUser> {
   })
 }
 
-export function login(loginId: string, password: string): Promise<AuthUser> {
+export function login(nickname: string, password: string): Promise<AuthUser> {
   return request<AuthUser>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ loginId, password }),
+    body: JSON.stringify({ nickname, password }),
   })
 }
 
@@ -44,8 +46,8 @@ export function logout(): Promise<{ loggedOut: boolean }> {
   })
 }
 
-export function fetchMe(): Promise<MeResponse> {
-  return request<MeResponse>('/auth/me', {
+export function fetchMe(): Promise<AuthMeResponse> {
+  return request<AuthMeResponse>('/auth/me', {
     method: 'GET',
   })
 }
