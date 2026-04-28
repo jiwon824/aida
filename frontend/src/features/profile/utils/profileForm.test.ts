@@ -2,29 +2,21 @@ import { describe, expect, it } from 'vitest'
 
 import {
   createVisibleCharacters,
-  getNicknameValidationMessage,
   hasProfileChanges,
   normalizeSelectedCharacterId,
   resolveCharacterImageSrc,
 } from './profileForm'
 
 describe('profileForm', () => {
-  it('validates nickname length after trimming whitespace', () => {
-    expect(getNicknameValidationMessage(' a ')).toBe('닉네임은 2자 이상 20자 이하로 입력해 주세요.')
-    expect(getNicknameValidationMessage('  농장친구  ')).toBeNull()
-    expect(getNicknameValidationMessage('가'.repeat(21))).toBe('닉네임은 2자 이상 20자 이하로 입력해 주세요.')
-  })
-
   it('normalizes empty character choice to null', () => {
     expect(normalizeSelectedCharacterId(undefined)).toBeNull()
     expect(normalizeSelectedCharacterId(null)).toBeNull()
     expect(normalizeSelectedCharacterId(3)).toBe(3)
   })
 
-  it('detects profile changes using trimmed nickname and character id', () => {
-    expect(hasProfileChanges(' testuser ', 'testuser', 2, 2)).toBe(false)
-    expect(hasProfileChanges('newname', 'testuser', 2, 2)).toBe(true)
-    expect(hasProfileChanges('testuser', 'testuser', null, 2)).toBe(true)
+  it('detects profile changes using only selected character id', () => {
+    expect(hasProfileChanges(2, 2)).toBe(false)
+    expect(hasProfileChanges(null, 2)).toBe(true)
   })
 
   it('keeps absolute and root-relative character image URLs stable', () => {
@@ -57,7 +49,7 @@ describe('profileForm', () => {
       code: 'rabbit',
       name: '토끼',
       imageUrl: '/images/characters/rabbit.png',
-      description: '호기심 친구',
+      description: '민첩한 친구',
     }
 
     expect(
