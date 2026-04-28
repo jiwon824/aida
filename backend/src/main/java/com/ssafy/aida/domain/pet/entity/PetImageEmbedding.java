@@ -41,7 +41,7 @@ public class PetImageEmbedding {
     @Column(name = "vector_dim", nullable = false)
     private Integer vectorDim;
 
-    @Column(name = "embedding", nullable = false, columnDefinition = "JSONB")
+    @Column(name = "embedding", nullable = false, columnDefinition = "TEXT")
     private String embedding;
 
     @Column(name = "is_active", nullable = false)

@@ -7,7 +7,7 @@ CREATE TABLE pet_image_embeddings (
     model_name VARCHAR(50) NOT NULL,
     model_version VARCHAR(50) NOT NULL,
     vector_dim INT NOT NULL,
-    embedding JSONB NOT NULL,
+    embedding TEXT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
