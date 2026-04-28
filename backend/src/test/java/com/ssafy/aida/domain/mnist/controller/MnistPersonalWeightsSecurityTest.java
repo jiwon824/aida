@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistPersonalWeightsRequest;
 import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import jakarta.servlet.http.Cookie;
@@ -31,6 +33,9 @@ class MnistPersonalWeightsSecurityTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private CharacterRepository characterRepository;
 
     @Test
     void getPersonalWeightsReturnsUnauthorizedWithoutSession() throws Exception {
@@ -62,7 +67,7 @@ class MnistPersonalWeightsSecurityTest {
 
     @Test
     void savePersonalWeightsReturnsForbiddenWithoutCsrfToken() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-security01", "mnist-security-user1");
+        Cookie sessionCookie = signupAndLogin("unused", "mnwgt1");
         SaveMnistPersonalWeightsRequest request = new SaveMnistPersonalWeightsRequest(
                 "{\"dense_2\":{\"weights\":[0.1],\"biases\":[0.2]}}",
                 BigDecimal.valueOf(0.91)
@@ -78,14 +83,14 @@ class MnistPersonalWeightsSecurityTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
-    private Cookie signupAndLogin(String loginId, String nickname) throws Exception {
-        signup(loginId, nickname);
-        return login(loginId);
+    private Cookie signupAndLogin(String ignoredLoginId, String nickname) throws Exception {
+        signup(nickname);
+        return login(nickname);
     }
 
-    private void signup(String loginId, String nickname) throws Exception {
+    private void signup(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest request = new SignupRequest(loginId, nickname, "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest(nickname, "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -95,9 +100,9 @@ class MnistPersonalWeightsSecurityTest {
                 .andExpect(status().isCreated());
     }
 
-    private Cookie login(String loginId) throws Exception {
+    private Cookie login(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest(loginId, "test1234!");
+        LoginRequest request = new LoginRequest(nickname, "1234");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -110,5 +115,12 @@ class MnistPersonalWeightsSecurityTest {
         Cookie sessionCookie = result.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
         return sessionCookie;
+    }
+
+    private Character activeCharacter() {
+        return characterRepository.findAll().stream()
+                .filter(Character::isActive)
+                .findFirst()
+                .orElseThrow();
     }
 }

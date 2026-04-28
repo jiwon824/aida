@@ -49,7 +49,6 @@ class UserServiceTest {
         MyProfileResponse response = userService.getMyProfile(1L);
 
         assertThat(response.userId()).isEqualTo(1L);
-        assertThat(response.loginId()).isEqualTo("ssafy01");
         assertThat(response.nickname()).isEqualTo("yeaji");
         assertThat(response.selectedCharacter()).isNull();
         assertThat(response.createdAt()).isEqualTo(LocalDateTime.of(2026, 4, 23, 9, 0));
@@ -105,31 +104,6 @@ class UserServiceTest {
     }
 
     @Test
-    void validateProfileNicknameForUpdateThrowsConflictWhenNicknameBelongsToAnotherUser() {
-        given(userRepository.existsByNicknameAndIdNot("duplicate", 1L)).willReturn(true);
-
-        assertThatThrownBy(() -> userService.validateProfileNicknameForUpdate(1L, "duplicate"))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(ErrorCode.DUPLICATE_RESOURCE.getMessage())
-                .extracting("status")
-                .isEqualTo(HttpStatus.CONFLICT);
-    }
-
-    @Test
-    void validateProfileNicknameForUpdateAllowsCurrentUserNickname() {
-        given(userRepository.existsByNicknameAndIdNot("yeaji", 1L)).willReturn(false);
-
-        userService.validateProfileNicknameForUpdate(1L, "yeaji");
-    }
-
-    @Test
-    void validateProfileNicknameForUpdateAllowsNewNickname() {
-        given(userRepository.existsByNicknameAndIdNot("new-nickname", 1L)).willReturn(false);
-
-        userService.validateProfileNicknameForUpdate(1L, "new-nickname");
-    }
-
-    @Test
     void validateSelectedCharacterForUpdateAllowsNullSelectedCharacterId() {
         userService.validateSelectedCharacterForUpdate(null);
 
@@ -167,18 +141,17 @@ class UserServiceTest {
     }
 
     @Test
-    void updateMyProfileUpdatesNicknameAndClearsSelectedCharacter() {
+    void updateMyProfileKeepsNicknameAndClearsSelectedCharacter() {
         User user = user(1L, 2L);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("new-nickname", null);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(userRepository.existsByNicknameAndIdNot("new-nickname", 1L)).willReturn(false);
 
         UpdateMyProfileResponse response = userService.updateMyProfile(1L, request);
 
-        assertThat(user.getNickname()).isEqualTo("new-nickname");
+        assertThat(user.getNickname()).isEqualTo("yeaji");
         assertThat(user.getSelectedCharacterId()).isNull();
         assertThat(response.userId()).isEqualTo(1L);
-        assertThat(response.nickname()).isEqualTo("new-nickname");
+        assertThat(response.nickname()).isEqualTo("yeaji");
         assertThat(response.selectedCharacter()).isNull();
         verifyNoInteractions(characterRepository);
     }
@@ -187,16 +160,15 @@ class UserServiceTest {
     void updateMyProfileUpdatesSelectedCharacterWhenActiveCharacterExists() {
         User user = user(1L, null);
         Character character = character(2L, "rabbit", "/images/characters/rabbit.png", true);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("new-nickname", 2L);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(2L);
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(userRepository.existsByNicknameAndIdNot("new-nickname", 1L)).willReturn(false);
         given(characterRepository.findByIdAndIsActiveTrue(2L)).willReturn(Optional.of(character));
 
         UpdateMyProfileResponse response = userService.updateMyProfile(1L, request);
 
-        assertThat(user.getNickname()).isEqualTo("new-nickname");
+        assertThat(user.getNickname()).isEqualTo("yeaji");
         assertThat(user.getSelectedCharacterId()).isEqualTo(2L);
-        assertThat(response.nickname()).isEqualTo("new-nickname");
+        assertThat(response.nickname()).isEqualTo("yeaji");
         assertThat(response.selectedCharacter()).isNotNull();
         assertThat(response.selectedCharacter().characterId()).isEqualTo(2L);
         assertThat(response.selectedCharacter().name()).isEqualTo("rabbit");
@@ -205,7 +177,7 @@ class UserServiceTest {
 
     @Test
     void updateMyProfileThrowsNotFoundWhenUserDoesNotExist() {
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("new-nickname", null);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
         given(userRepository.findById(999L)).willReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.updateMyProfile(999L, request))
@@ -216,25 +188,10 @@ class UserServiceTest {
     }
 
     @Test
-    void updateMyProfileThrowsConflictWhenNicknameBelongsToAnotherUser() {
-        User user = user(1L, null);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("duplicate", null);
-        given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(userRepository.existsByNicknameAndIdNot("duplicate", 1L)).willReturn(true);
-
-        assertThatThrownBy(() -> userService.updateMyProfile(1L, request))
-                .isInstanceOf(BusinessException.class)
-                .hasMessage(ErrorCode.DUPLICATE_RESOURCE.getMessage())
-                .extracting("status")
-                .isEqualTo(HttpStatus.CONFLICT);
-    }
-
-    @Test
     void updateMyProfileThrowsNotFoundWhenSelectedCharacterIsInvalid() {
         User user = user(1L, null);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("new-nickname", 404L);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(404L);
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
-        given(userRepository.existsByNicknameAndIdNot("new-nickname", 1L)).willReturn(false);
         given(characterRepository.findByIdAndIsActiveTrue(404L)).willReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.updateMyProfile(1L, request))
@@ -245,7 +202,7 @@ class UserServiceTest {
     }
 
     private User user(Long id, Long selectedCharacterId) {
-        User user = new User("ssafy01", "yeaji", "encoded-password");
+        User user = new User("yeaji", "encoded-password");
         ReflectionTestUtils.setField(user, "id", id);
         ReflectionTestUtils.setField(user, "selectedCharacterId", selectedCharacterId);
         ReflectionTestUtils.setField(user, "createdAt", LocalDateTime.of(2026, 4, 23, 9, 0));

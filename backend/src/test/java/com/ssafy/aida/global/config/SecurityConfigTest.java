@@ -11,6 +11,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.AidaApplication;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import com.ssafy.aida.global.response.GlobalApiResponse;
 import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import jakarta.servlet.http.Cookie;
@@ -39,6 +41,9 @@ class SecurityConfigTest {
 
         @Autowired
         private ObjectMapper objectMapper;
+
+        @Autowired
+        private CharacterRepository characterRepository;
 
         @Test
         void authMePassesWithoutSession() throws Exception {
@@ -86,7 +91,7 @@ class SecurityConfigTest {
         @Test
         void protectedApiReachesControllerWithLoginSession() throws Exception {
                 CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
-                SignupRequest signupRequest = new SignupRequest("guard01", "guard-user1", "test1234!", "test1234!");
+                SignupRequest signupRequest = new SignupRequest("guard1", "1234", "1234", activeCharacter().getId());
                 mockMvc.perform(post("/api/auth/signup")
                                 .header(signupCsrfToken.headerName(), signupCsrfToken.token())
                                 .cookie(signupCsrfToken.cookie())
@@ -95,7 +100,7 @@ class SecurityConfigTest {
                                 .andExpect(status().isCreated());
 
                 CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
-                LoginRequest loginRequest = new LoginRequest("guard01", "test1234!");
+                LoginRequest loginRequest = new LoginRequest("guard1", "1234");
                 MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                                 .header(loginCsrfToken.headerName(), loginCsrfToken.token())
                                 .cookie(loginCsrfToken.cookie())
@@ -118,8 +123,7 @@ class SecurityConfigTest {
         @Test
         void protectedApiReturnsUnauthorizedAfterLogout() throws Exception {
                 CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
-                SignupRequest signupRequest = new SignupRequest("guard-logout01", "guard-logout-user1", "test1234!",
-                                "test1234!");
+                SignupRequest signupRequest = new SignupRequest("guard2", "1234", "1234", activeCharacter().getId());
                 mockMvc.perform(post("/api/auth/signup")
                                 .header(signupCsrfToken.headerName(), signupCsrfToken.token())
                                 .cookie(signupCsrfToken.cookie())
@@ -128,7 +132,7 @@ class SecurityConfigTest {
                                 .andExpect(status().isCreated());
 
                 CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
-                LoginRequest loginRequest = new LoginRequest("guard-logout01", "test1234!");
+                LoginRequest loginRequest = new LoginRequest("guard2", "1234");
                 MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                                 .header(loginCsrfToken.headerName(), loginCsrfToken.token())
                                 .cookie(loginCsrfToken.cookie())
@@ -160,5 +164,12 @@ class SecurityConfigTest {
                 GlobalApiResponse<String> userMe() {
                         return GlobalApiResponse.of(200, "ok", "user");
                 }
+        }
+
+        private Character activeCharacter() {
+                return characterRepository.findAll().stream()
+                                .filter(Character::isActive)
+                                .findFirst()
+                                .orElseThrow();
         }
 }
