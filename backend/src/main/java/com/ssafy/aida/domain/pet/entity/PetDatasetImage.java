@@ -59,6 +59,12 @@ public class PetDatasetImage {
     @Column(name = "background_tag", length = 50)
     private String backgroundTag;
 
+    @Column(name = "pair_key", length = 255)
+    private String pairKey;
+
+    @Column(name = "data_source_type", nullable = false, length = 40)
+    private String dataSourceType;
+
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 
@@ -96,6 +102,40 @@ public class PetDatasetImage {
         this.fileSize = fileSize;
         this.colorTag = colorTag;
         this.backgroundTag = backgroundTag;
+        this.pairKey = null;
+        this.dataSourceType = "R1_COCOSSD";
+        this.isActive = isActive;
+    }
+
+    public PetDatasetImage(
+            PetDataset dataset,
+            PetLabel label,
+            PetImageGroupTag groupTag,
+            String s3Bucket,
+            String s3Key,
+            String imageUrl,
+            String originalFileName,
+            String contentType,
+            Long fileSize,
+            String colorTag,
+            String backgroundTag,
+            String pairKey,
+            String dataSourceType,
+            boolean isActive
+    ) {
+        this.dataset = dataset;
+        this.label = label;
+        this.groupTag = groupTag;
+        this.s3Bucket = s3Bucket;
+        this.s3Key = s3Key;
+        this.imageUrl = imageUrl;
+        this.originalFileName = originalFileName;
+        this.contentType = contentType;
+        this.fileSize = fileSize;
+        this.colorTag = colorTag;
+        this.backgroundTag = backgroundTag;
+        this.pairKey = pairKey;
+        this.dataSourceType = dataSourceType;
         this.isActive = isActive;
     }
 
@@ -145,6 +185,14 @@ public class PetDatasetImage {
 
     public String getBackgroundTag() {
         return backgroundTag;
+    }
+
+    public String getPairKey() {
+        return pairKey;
+    }
+
+    public String getDataSourceType() {
+        return dataSourceType;
     }
 
     public boolean getIsActive() {
