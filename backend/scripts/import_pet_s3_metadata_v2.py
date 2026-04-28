@@ -477,6 +477,20 @@ def parse_object_with_rule(key: str, size: int | None, bucket: str, rule: Prefix
 
     group_tag, label, color_tag = GROUPS[group_dir]
     content_type = mimetypes.guess_type(file_name)[0] or "application/octet-stream"
+    file_stem = Path(file_name).stem
+    pair_key = f"{dataset_code}/{group_dir}/{file_stem}"
+    if rule.s3_prefix.startswith("pet/display"):
+        data_source_type = "DISPLAY"
+    elif rule.s3_prefix.startswith("pet/train1/cocossd_crop_webp"):
+        data_source_type = "R1_COCOSSD"
+    elif rule.s3_prefix.startswith("pet/train1/webp"):
+        data_source_type = "R2_TRAIN1_WEBP"
+    elif rule.s3_prefix.startswith("pet/train2/webp"):
+        data_source_type = "R2_TRAIN2_WEBP"
+    elif rule.s3_prefix.startswith("pet/test/webp"):
+        data_source_type = "TEST_WEBP"
+    else:
+        data_source_type = "R1_COCOSSD"
 
     return {
         "split": dataset_code,
@@ -488,6 +502,8 @@ def parse_object_with_rule(key: str, size: int | None, bucket: str, rule: Prefix
         "content_type": content_type,
         "file_size": size,
         "color_tag": color_tag,
+        "pair_key": pair_key,
+        "data_source_type": data_source_type,
     }
 
 
@@ -523,6 +539,8 @@ def build_sql(rows: Iterable[dict]) -> str:
                     "    file_size,",
                     "    color_tag,",
                     "    background_tag,",
+                    "    pair_key,",
+                    "    data_source_type,",
                     "    is_active,",
                     "    created_at,",
                     "    updated_at",
@@ -539,6 +557,8 @@ def build_sql(rows: Iterable[dict]) -> str:
                     f"    {sql_literal(row['file_size'])},",
                     f"    {sql_literal(row['color_tag'])},",
                     "    NULL,",
+                    f"    {sql_literal(row['pair_key'])},",
+                    f"    {sql_literal(row['data_source_type'])},",
                     "    TRUE,",
                     "    CURRENT_TIMESTAMP,",
                     "    CURRENT_TIMESTAMP",
@@ -555,6 +575,8 @@ def build_sql(rows: Iterable[dict]) -> str:
                     "    file_size = EXCLUDED.file_size,",
                     "    color_tag = EXCLUDED.color_tag,",
                     "    background_tag = EXCLUDED.background_tag,",
+                    "    pair_key = EXCLUDED.pair_key,",
+                    "    data_source_type = EXCLUDED.data_source_type,",
                     "    is_active = TRUE,",
                     "    updated_at = CURRENT_TIMESTAMP;",
                     "",
@@ -594,6 +616,8 @@ def print_summary(rows: list[dict], rules: list[PrefixRule]) -> None:
     for rule in rules:
         dataset_text = rule.dataset_code if rule.dataset_code else "derived-from-path"
         print(f"- {rule.name}: {rule.s3_prefix} ({rule.parser_mode}, {dataset_text})")
+
+    print(f"Total rows to upsert: {len(rows)}")
 
     counts = Counter((row["split"], row["group_tag"]) for row in rows)
     print("Imported object count summary:")
