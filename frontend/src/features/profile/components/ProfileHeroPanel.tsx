@@ -41,17 +41,10 @@ export default function ProfileHeroPanel({ profile, selectedCharacter }: Profile
       </div>
 
       <div className="profile-hero-copy">
-        <p className="profile-eyebrow">오늘의 학습 친구</p>
+        <p className="profile-eyebrow">내 놀이터 프로필</p>
         <h1>{profile.nickname}</h1>
-        <p>
-          캐릭터와 닉네임은 학습 화면에서 나를 나타내는 작은 표식이에요. 너무 무거운
-          프레임보다 선명한 선택 상태와 산뜻한 색감으로 정리했어요.
-        </p>
+        <p>가입할 때 정한 닉네임과 지금 함께하는 캐릭터를 여기에서 확인할 수 있어요.</p>
         <dl className="profile-facts">
-          <div>
-            <dt>아이디</dt>
-            <dd>{profile.loginId}</dd>
-          </div>
           <div>
             <dt>시작한 날</dt>
             <dd>{formatDateTime(profile.createdAt)}</dd>

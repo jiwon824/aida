@@ -4,7 +4,7 @@ import type { AuthUser } from '@/api/auth'
 export type AuthContextValue = {
   user: AuthUser | null
   loading: boolean
-  login: (loginId: string, password: string) => Promise<void>
+  login: (nickname: string, password: string) => Promise<void>
   logout: () => Promise<void>
   refreshSession: () => Promise<boolean>
 }

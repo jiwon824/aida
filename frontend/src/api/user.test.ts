@@ -25,7 +25,6 @@ describe('user api', () => {
   it('loads my profile through GET /users/me', async () => {
     const profile: MyProfile = {
       userId: 1,
-      loginId: 'student01',
       nickname: '농장친구',
       selectedCharacter: null,
       createdAt: '2026-04-20T09:00:00',
@@ -39,9 +38,8 @@ describe('user api', () => {
     })
   })
 
-  it('updates my profile through PATCH /users/me with nickname and selected character id', async () => {
+  it('updates my profile through PATCH /users/me with the selected character id only', async () => {
     const requestBody = {
-      nickname: '토끼친구',
       selectedCharacterId: 2,
     }
     const response: UpdateMyProfileResponse = {
@@ -71,7 +69,7 @@ describe('user api', () => {
           code: 'rabbit',
           name: '토끼',
           imageUrl: '/images/characters/rabbit.png',
-          description: '호기심 친구',
+          description: '민첩한 친구',
         },
       ],
     }

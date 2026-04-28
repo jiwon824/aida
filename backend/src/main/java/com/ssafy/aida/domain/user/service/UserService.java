@@ -42,10 +42,9 @@ public class UserService {
     public UpdateMyProfileResponse updateMyProfile(Long userId, UpdateMyProfileRequest request) {
         User user = getUserOrThrow(userId);
 
-        validateProfileNicknameForUpdate(userId, request.nickname());
         validateSelectedCharacterForUpdate(request.selectedCharacterId());
 
-        user.updateProfile(request.nickname(), request.selectedCharacterId());
+        user.updateProfile(request.selectedCharacterId());
 
         Long selectedCharacterId = user.getSelectedCharacterId();
         if (selectedCharacterId == null) {
@@ -57,11 +56,6 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public void validateProfileNicknameForUpdate(Long userId, String nickname) {
-        validateDuplicateNickname(nickname, userId);
-    }
-
-    @Transactional(readOnly = true)
     public void validateSelectedCharacterForUpdate(Long selectedCharacterId) {
         if (selectedCharacterId == null) {
             return;
@@ -69,12 +63,6 @@ public class UserService {
 
         characterRepository.findByIdAndIsActiveTrue(selectedCharacterId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
-    }
-
-    private void validateDuplicateNickname(String nickname, Long userId) {
-        if (userRepository.existsByNicknameAndIdNot(nickname, userId)) {
-            throw new BusinessException(ErrorCode.DUPLICATE_RESOURCE);
-        }
     }
 
     private User getUserOrThrow(Long userId) {

@@ -1,23 +1,24 @@
 package com.ssafy.aida.domain.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record SignupRequest(
         @NotBlank
-        @Size(max = 50)
-        String loginId,
-
-        @NotBlank
-        @Size(max = 50)
+        @Size(min = 2, max = 10)
         String nickname,
 
         @NotBlank
-        @Size(min = 8, max = 100)
+        @Pattern(regexp = "^[0-9]{4}$")
         String password,
 
         @NotBlank
-        @Size(min = 8, max = 100)
-        String passwordConfirm
+        @Pattern(regexp = "^[0-9]{4}$")
+        String passwordConfirm,
+
+        @NotNull
+        Long selectedCharacterId
 ) {
 }

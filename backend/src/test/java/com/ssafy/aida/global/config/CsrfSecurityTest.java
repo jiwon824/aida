@@ -11,6 +11,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,9 @@ class CsrfSecurityTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CharacterRepository characterRepository;
+
     @Test
     void csrfTokenEndpointReturnsTokenBodyAndCookie() throws Exception {
         mockMvc.perform(get("/api/auth/csrf"))
@@ -47,7 +52,7 @@ class CsrfSecurityTest {
 
     @Test
     void signupWithoutCsrfTokenReturnsForbidden() throws Exception {
-        SignupRequest request = new SignupRequest("csrf01", "csrf-user", "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest("csrf1", "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -61,7 +66,7 @@ class CsrfSecurityTest {
     @Test
     void signupWithCsrfTokenReachesSignupFlow() throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken();
-        SignupRequest request = new SignupRequest("csrf02", "csrf-user2", "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest("csrf2", "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -71,12 +76,13 @@ class CsrfSecurityTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value(201))
                 .andExpect(jsonPath("$.message").value("회원가입이 완료되었습니다."))
-                .andExpect(jsonPath("$.data.loginId").value("csrf02"));
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.nickname").value("csrf2"));
     }
 
     @Test
     void loginWithoutCsrfTokenReturnsForbidden() throws Exception {
-        LoginRequest request = new LoginRequest("unknown-csrf", "test1234!");
+        LoginRequest request = new LoginRequest("unknown", "1234");
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -90,7 +96,7 @@ class CsrfSecurityTest {
     @Test
     void logoutRequiresBothSessionAndCsrfToken() throws Exception {
         CsrfTokenContext signupCsrfToken = getCsrfToken();
-        SignupRequest signupRequest = new SignupRequest("csrf03", "csrf-user3", "test1234!", "test1234!");
+        SignupRequest signupRequest = new SignupRequest("csrf3", "1234", "1234", activeCharacter().getId());
         mockMvc.perform(post("/api/auth/signup")
                         .header(signupCsrfToken.headerName(), signupCsrfToken.token())
                         .cookie(signupCsrfToken.cookie())
@@ -99,7 +105,7 @@ class CsrfSecurityTest {
                 .andExpect(status().isCreated());
 
         CsrfTokenContext loginCsrfToken = getCsrfToken();
-        LoginRequest loginRequest = new LoginRequest("csrf03", "test1234!");
+        LoginRequest loginRequest = new LoginRequest("csrf3", "1234");
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .header(loginCsrfToken.headerName(), loginCsrfToken.token())
                         .cookie(loginCsrfToken.cookie())
@@ -150,5 +156,12 @@ class CsrfSecurityTest {
             String token,
             Cookie cookie
     ) {
+    }
+
+    private Character activeCharacter() {
+        return characterRepository.findAll().stream()
+                .filter(Character::isActive)
+                .findFirst()
+                .orElseThrow();
     }
 }

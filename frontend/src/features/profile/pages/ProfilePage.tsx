@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+
 import { ApiError } from '@/api/client'
 import {
   fetchCharacters,
@@ -7,17 +8,20 @@ import {
   type CharacterSummary,
   type MyProfile,
 } from '@/api/user'
-import { useAuth } from '@/hooks/useAuth'
 import ProfileHeroPanel from '@/features/profile/components/ProfileHeroPanel'
 import ProfileStatusPanel from '@/features/profile/components/ProfileStatusPanel'
-import { isProfilePreviewMode, previewCharacters, previewProfile } from '@/features/profile/data/profilePreview'
+import {
+  isProfilePreviewMode,
+  previewCharacters,
+  previewProfile,
+} from '@/features/profile/data/profilePreview'
 import {
   createVisibleCharacters,
-  getNicknameValidationMessage,
   hasProfileChanges,
   normalizeSelectedCharacterId,
   resolveCharacterImageSrc,
 } from '@/features/profile/utils/profileForm'
+import { useAuth } from '@/hooks/useAuth'
 
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof ApiError || error instanceof Error ? error.message : fallback
@@ -27,7 +31,6 @@ export default function ProfilePage() {
   const { refreshSession } = useAuth()
   const [profile, setProfile] = useState<MyProfile | null>(null)
   const [characters, setCharacters] = useState<CharacterSummary[]>([])
-  const [nickname, setNickname] = useState('')
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -47,12 +50,7 @@ export default function ProfilePage() {
   )
 
   const hasChanges = profile
-    ? hasProfileChanges(
-        nickname,
-        profile.nickname,
-        selectedCharacterId,
-        profile.selectedCharacter?.characterId ?? null,
-      )
+    ? hasProfileChanges(selectedCharacterId, profile.selectedCharacter?.characterId ?? null)
     : false
 
   useEffect(() => {
@@ -63,10 +61,8 @@ export default function ProfilePage() {
       setLoadError('')
       setCharacterError('')
 
-      const preview = isProfilePreviewMode()
-      if (preview) {
+      if (isProfilePreviewMode()) {
         setProfile(previewProfile)
-        setNickname(previewProfile.nickname)
         setSelectedCharacterId(previewProfile.selectedCharacter?.characterId ?? null)
         setCharacters(previewCharacters)
         setLoading(false)
@@ -83,7 +79,7 @@ export default function ProfilePage() {
       }
 
       if (profileResult.status === 'rejected') {
-        setLoadError(getErrorMessage(profileResult.reason, '프로필 정보를 불러오지 못했어요.'))
+        setLoadError(getErrorMessage(profileResult.reason, '프로필을 불러오지 못했습니다.'))
         setLoading(false)
         return
       }
@@ -94,11 +90,10 @@ export default function ProfilePage() {
         : []
 
       if (charactersResult.status === 'rejected') {
-        setCharacterError('캐릭터 목록을 잠시 불러오지 못했어요. 현재 선택 캐릭터와 닉네임 수정은 계속 사용할 수 있어요.')
+        setCharacterError('캐릭터 목록을 불러오지 못했습니다. 현재 캐릭터만 표시합니다.')
       }
 
       setProfile(nextProfile)
-      setNickname(nextProfile.nickname)
       setSelectedCharacterId(nextProfile.selectedCharacter?.characterId ?? null)
       setCharacters(nextCharacters)
       setLoading(false)
@@ -118,34 +113,26 @@ export default function ProfilePage() {
     setFormError('')
     setSuccessMessage('')
 
-    const validationMessage = getNicknameValidationMessage(nickname)
-    if (validationMessage) {
-      setFormError(validationMessage)
-      return
-    }
-
     if (!hasChanges) {
-      setSuccessMessage('바꿀 내용이 없어요. 지금 모습 그대로 저장되어 있어요.')
+      setSuccessMessage('변경된 캐릭터가 없습니다.')
       return
     }
 
     const requestBody = {
-      nickname: nickname.trim(),
       selectedCharacterId: normalizeSelectedCharacterId(selectedCharacterId),
     }
 
     setSaving(true)
+
     if (isProfilePreviewMode()) {
       const previewSelectedCharacter = visibleCharacters.find(
         (character) => character.characterId === requestBody.selectedCharacterId,
       ) ?? null
       setProfile({
         ...profile,
-        nickname: requestBody.nickname,
         selectedCharacter: previewSelectedCharacter,
       })
-      setNickname(requestBody.nickname)
-      setSuccessMessage('미리보기 모드에서 프로필 저장 흐름을 확인했어요.')
+      setSuccessMessage('미리보기에서도 캐릭터 선택이 반영되었습니다.')
       setSaving(false)
       return
     }
@@ -154,60 +141,41 @@ export default function ProfilePage() {
       const updatedProfile = await updateMyProfile(requestBody)
       const nextProfile = {
         ...profile,
-        nickname: updatedProfile.nickname,
         selectedCharacter: updatedProfile.selectedCharacter,
       }
 
       setProfile(nextProfile)
-      setNickname(nextProfile.nickname)
       setSelectedCharacterId(nextProfile.selectedCharacter?.characterId ?? null)
-      setSuccessMessage('프로필이 저장됐어요. 다음 학습부터 이 모습으로 시작해요.')
+      setSuccessMessage('프로필 캐릭터를 변경했습니다.')
       void refreshSession()
     } catch (error) {
-      setFormError(getErrorMessage(error, '프로필을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'))
+      setFormError(getErrorMessage(error, '프로필을 저장하지 못했습니다.'))
     } finally {
       setSaving(false)
     }
   }
 
   if (loading) {
-    return <ProfileStatusPanel title="프로필 준비 중" message="농장 친구 정보를 불러오고 있어요..." />
+    return <ProfileStatusPanel title="프로필 로딩 중" message="놀이터 친구 정보를 불러오고 있습니다.." />
   }
 
   if (loadError || !profile) {
-    return (
-      <ProfileStatusPanel title="프로필" message={loadError || '프로필 정보를 찾지 못했어요.'} isError />
-    )
+    return <ProfileStatusPanel title="프로필 오류" message={loadError || '프로필을 찾지 못했습니다.'} isError />
   }
 
   return (
     <section className="profile-shell modal-9slice">
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">내 농장 프로필</div>
+        <div className="lh-mid">내 프로필</div>
         <div className="lh-right" />
       </div>
 
       <ProfileHeroPanel profile={profile} selectedCharacter={selectedCharacter} />
 
       <form className="profile-form-panel" onSubmit={handleSubmit}>
-        <label className="profile-field">
-          <span>닉네임</span>
-          <input
-            id="profile-nickname"
-            name="nickname"
-            className="pixel-input profile-input"
-            type="text"
-            value={nickname}
-            minLength={2}
-            maxLength={20}
-            onChange={(event) => setNickname(event.target.value)}
-            disabled={saving}
-          />
-        </label>
-
         <fieldset className="profile-character-fieldset">
-          <legend>캐릭터 선택</legend>
+          <legend>함께할 캐릭터</legend>
           {characterError && <p className="profile-inline-note">{characterError}</p>}
           <div className="profile-character-grid">
             <button
@@ -217,8 +185,8 @@ export default function ProfilePage() {
               disabled={saving}
             >
               <span className="profile-character-empty">?</span>
-              <strong>아직 고르지 않기</strong>
-              <small>캐릭터 없이 시작</small>
+              <strong>캐릭터 없이 둘러보기</strong>
+              <small>선택 캐릭터를 비웁니다</small>
             </button>
 
             {visibleCharacters.map((character) => (
@@ -255,7 +223,7 @@ export default function ProfilePage() {
         <div className="profile-actions">
           <button className="btn-confirm profile-save" type="submit" disabled={saving || !hasChanges}>
             <span className="ui-icon ui-confirm" aria-hidden="true" />
-            {saving ? '저장 중...' : '프로필 저장'}
+            {saving ? '저장 중..' : '캐릭터 저장'}
           </button>
         </div>
       </form>
