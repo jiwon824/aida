@@ -50,6 +50,42 @@ function truncate(value, maxLength = 1800) {
   return value.length > maxLength ? `${value.slice(0, maxLength - 3)}...` : value;
 }
 
+function createDiscordEmbed({ title, description, url, color, fields }) {
+  return {
+    username: "AIDA GitLab",
+    embeds: [
+      {
+        title: truncate(title, 256),
+        description: truncate(description, 4096),
+        url,
+        color,
+        fields: fields
+          .filter((field) => field.value)
+          .map((field) => ({
+            name: truncate(field.name, 256),
+            value: truncate(field.value, 1024),
+            inline: Boolean(field.inline),
+          })),
+        footer: {
+          text: "GitLab Notification",
+        },
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+}
+
+function getMergeRequestColor(action) {
+  const colorMap = {
+    open: 3447003,
+    update: 10181046,
+    merge: 5763719,
+    close: 15158332,
+  };
+
+  return colorMap[action] || 3447003;
+}
+
 function formatMergeRequestMessage(payload) {
   const attributes = payload.object_attributes || {};
   const action = attributes.action || payload.object_kind || "update";
@@ -60,21 +96,34 @@ function formatMergeRequestMessage(payload) {
   const targetBranch = attributes.target_branch || "?";
   const url = attributes.url || payload.object_attributes?.url || payload.project?.web_url || "";
 
-  return {
-    content: truncate(
-      [
-        "🔀 **GitLab Merge Request**",
-        `Project: ${projectName}`,
-        `Action: ${action}`,
-        `Title: ${title}`,
-        `Author: ${author}`,
-        `Branch: ${sourceBranch} → ${targetBranch}`,
-        url ? `URL: ${url}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n")
-    ),
-  };
+  return createDiscordEmbed({
+    title,
+    description: url ? `[Merge Request 바로가기](${url})` : "Merge Request 링크가 제공되지 않았습니다.",
+    url,
+    color: getMergeRequestColor(action),
+    fields: [
+      {
+        name: "Project",
+        value: projectName,
+        inline: true,
+      },
+      {
+        name: "Author",
+        value: author,
+        inline: true,
+      },
+      {
+        name: "Branch",
+        value: `${sourceBranch} → ${targetBranch}`,
+        inline: false,
+      },
+      {
+        name: "Action",
+        value: action,
+        inline: true,
+      },
+    ],
+  });
 }
 
 function formatPipelineMessage(payload) {
@@ -94,21 +143,39 @@ function formatPipelineMessage(payload) {
     payload.commit?.url ||
     "";
 
-  return {
-    content: truncate(
-      [
-        "🚨 **GitLab Pipeline Failed**",
-        `Project: ${projectName}`,
-        `Branch: ${ref}`,
-        `Status: ${status}`,
-        `Triggered by: ${author}`,
-        `Commit: ${commitTitle}`,
-        url ? `URL: ${url}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n")
-    ),
-  };
+  return createDiscordEmbed({
+    title: "Pipeline Failed",
+    description: url ? `[Pipeline 확인하기](${url})` : "Pipeline 링크가 제공되지 않았습니다.",
+    url,
+    color: 15158332,
+    fields: [
+      {
+        name: "Project",
+        value: projectName,
+        inline: true,
+      },
+      {
+        name: "Branch",
+        value: ref,
+        inline: true,
+      },
+      {
+        name: "Status",
+        value: status,
+        inline: true,
+      },
+      {
+        name: "Triggered by",
+        value: author,
+        inline: true,
+      },
+      {
+        name: "Commit",
+        value: commitTitle,
+        inline: false,
+      },
+    ],
+  });
 }
 
 function getDiscordPayload(payload) {
