@@ -50,9 +50,8 @@ function truncate(value, maxLength = 1800) {
   return value.length > maxLength ? `${value.slice(0, maxLength - 3)}...` : value;
 }
 
-function createDiscordEmbed({ title, description, url, color, fields }) {
+function createDiscordEmbed({ title, description, url, color, fields, footerText, footerIconUrl }) {
   return {
-    username: "AIDA GitLab",
     embeds: [
       {
         title: truncate(title, 256),
@@ -67,12 +66,17 @@ function createDiscordEmbed({ title, description, url, color, fields }) {
             inline: Boolean(field.inline),
           })),
         footer: {
-          text: "GitLab Notification",
+          text: truncate(footerText || "GitLab Notification", 2048),
+          icon_url: footerIconUrl || undefined,
         },
         timestamp: new Date().toISOString(),
       },
     ],
   };
+}
+
+function getDisplayName(user, fallback = "Unknown user") {
+  return user?.name || user?.username || fallback;
 }
 
 function getMergeRequestColor(action) {
@@ -89,9 +93,9 @@ function getMergeRequestColor(action) {
 function formatMergeRequestMessage(payload) {
   const attributes = payload.object_attributes || {};
   const action = attributes.action || payload.object_kind || "update";
-  const projectName = payload.project?.path_with_namespace || payload.project?.name || "Unknown project";
   const title = attributes.title || "Untitled merge request";
-  const author = payload.user?.name || payload.user?.username || "Unknown user";
+  const author = getDisplayName(payload.user);
+  const authorAvatarUrl = payload.user?.avatar_url || "";
   const sourceBranch = attributes.source_branch || "?";
   const targetBranch = attributes.target_branch || "?";
   const url = attributes.url || payload.object_attributes?.url || payload.project?.web_url || "";
@@ -101,17 +105,9 @@ function formatMergeRequestMessage(payload) {
     description: url ? `[Merge Request 바로가기](${url})` : "Merge Request 링크가 제공되지 않았습니다.",
     url,
     color: getMergeRequestColor(action),
+    footerText: author,
+    footerIconUrl: authorAvatarUrl,
     fields: [
-      {
-        name: "Project",
-        value: projectName,
-        inline: true,
-      },
-      {
-        name: "Author",
-        value: author,
-        inline: true,
-      },
       {
         name: "Branch",
         value: `${sourceBranch} → ${targetBranch}`,
@@ -128,10 +124,10 @@ function formatMergeRequestMessage(payload) {
 
 function formatPipelineMessage(payload) {
   const attributes = payload.object_attributes || {};
-  const projectName = payload.project?.path_with_namespace || payload.project?.name || "Unknown project";
   const ref = attributes.ref || payload.ref || "unknown";
   const status = attributes.status || "unknown";
-  const author = payload.user?.name || payload.user?.username || "Unknown user";
+  const author = getDisplayName(payload.user);
+  const authorAvatarUrl = payload.user?.avatar_url || "";
   const commitTitle =
     payload.commit?.title ||
     payload.commit?.message?.split("\n")[0] ||
@@ -148,12 +144,9 @@ function formatPipelineMessage(payload) {
     description: url ? `[Pipeline 확인하기](${url})` : "Pipeline 링크가 제공되지 않았습니다.",
     url,
     color: 15158332,
+    footerText: author,
+    footerIconUrl: authorAvatarUrl,
     fields: [
-      {
-        name: "Project",
-        value: projectName,
-        inline: true,
-      },
       {
         name: "Branch",
         value: ref,
@@ -162,11 +155,6 @@ function formatPipelineMessage(payload) {
       {
         name: "Status",
         value: status,
-        inline: true,
-      },
-      {
-        name: "Triggered by",
-        value: author,
         inline: true,
       },
       {
