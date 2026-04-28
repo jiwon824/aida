@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 
 public record MyProfileResponse(
         Long userId,
-        String loginId,
         String nickname,
         SelectedCharacterResponse selectedCharacter,
         LocalDateTime createdAt
@@ -18,7 +17,6 @@ public record MyProfileResponse(
     public static MyProfileResponse from(User user, SelectedCharacterResponse selectedCharacter) {
         return new MyProfileResponse(
                 user.getId(),
-                user.getLoginId(),
                 user.getNickname(),
                 selectedCharacter,
                 user.getCreatedAt()

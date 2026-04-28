@@ -16,9 +16,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "login_id", nullable = false, unique = true, length = 50)
-    private String loginId;
-
     @Column(nullable = false, unique = true, length = 50)
     private String nickname;
 
@@ -40,18 +37,18 @@ public class User {
     protected User() {
     }
 
-    public User(String loginId, String nickname, String passwordHash) {
-        this.loginId = loginId;
+    public User(String nickname, String passwordHash) {
+        this(nickname, passwordHash, null);
+    }
+
+    public User(String nickname, String passwordHash, Long selectedCharacterId) {
         this.nickname = nickname;
         this.passwordHash = passwordHash;
+        this.selectedCharacterId = selectedCharacterId;
     }
 
     public Long getId() {
         return id;
-    }
-
-    public String getLoginId() {
-        return loginId;
     }
 
     public String getNickname() {
@@ -78,8 +75,7 @@ public class User {
         return lastLoginAt;
     }
 
-    public void updateProfile(String nickname, Long selectedCharacterId) {
-        this.nickname = nickname;
+    public void updateProfile(Long selectedCharacterId) {
         this.selectedCharacterId = selectedCharacterId;
     }
 
