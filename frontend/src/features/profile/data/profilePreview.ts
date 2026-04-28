@@ -6,28 +6,27 @@ export const previewCharacters: CharacterSummary[] = [
     code: 'bear',
     name: '곰',
     imageUrl: '/images/characters/bear.png',
-    description: '느긋하지만 든든한 기본 친구',
+    description: '든든하게 함께하는 친구',
   },
   {
     characterId: 2,
     code: 'rabbit',
     name: '토끼',
     imageUrl: '/images/characters/rabbit.png',
-    description: '가볍게 뛰어다니는 호기심 친구',
+    description: '빠르게 뛰어다니는 친구',
   },
   {
     characterId: 3,
     code: 'cat',
     name: '고양이',
     imageUrl: '/images/characters/cat.png',
-    description: '조용히 관찰하는 집중 친구',
+    description: '호기심 많은 친구',
   },
 ]
 
 export const previewProfile: MyProfile = {
   userId: 1,
-  loginId: 'preview01',
-  nickname: '농장친구',
+  nickname: '놀이터친구',
   selectedCharacter: {
     characterId: 2,
     name: '토끼',

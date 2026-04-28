@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import com.ssafy.aida.domain.mnist.dto.DeleteMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistTrainingStateResponse;
 import com.ssafy.aida.domain.mnist.service.MnistTrainingStateService;
@@ -39,6 +41,9 @@ class MnistTrainingStateSecurityTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CharacterRepository characterRepository;
+
     @MockBean
     private MnistTrainingStateService mnistTrainingStateService;
 
@@ -53,7 +58,7 @@ class MnistTrainingStateSecurityTest {
 
     @Test
     void getTrainingStateReturnsOkWithSessionWithoutCsrf() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-training-state00", "mnist-training-user00");
+        Cookie sessionCookie = signupAndLogin("unused", "mntrain0");
 
         given(mnistTrainingStateService.getTrainingState(anyLong()))
                 .willReturn(GetMnistTrainingStateResponse.trained(
@@ -86,7 +91,7 @@ class MnistTrainingStateSecurityTest {
 
     @Test
     void resetTrainingStateReturnsForbiddenWithoutCsrfToken() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-training-state01", "mnist-training-user01");
+        Cookie sessionCookie = signupAndLogin("unused", "mntrain1");
 
         mockMvc.perform(delete("/api/mnist/training-state")
                         .cookie(sessionCookie))
@@ -98,7 +103,7 @@ class MnistTrainingStateSecurityTest {
 
     @Test
     void resetTrainingStateReturnsOkWithSessionAndCsrf() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-training-state02", "mnist-training-user02");
+        Cookie sessionCookie = signupAndLogin("unused", "mntrain2");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
 
         given(mnistTrainingStateService.resetTrainingState(anyLong()))
@@ -113,14 +118,14 @@ class MnistTrainingStateSecurityTest {
                 .andExpect(jsonPath("$.data.deletedWeight").value(true));
     }
 
-    private Cookie signupAndLogin(String loginId, String nickname) throws Exception {
-        signup(loginId, nickname);
-        return login(loginId);
+    private Cookie signupAndLogin(String ignoredLoginId, String nickname) throws Exception {
+        signup(nickname);
+        return login(nickname);
     }
 
-    private void signup(String loginId, String nickname) throws Exception {
+    private void signup(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest request = new SignupRequest(loginId, nickname, "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest(nickname, "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -130,9 +135,9 @@ class MnistTrainingStateSecurityTest {
                 .andExpect(status().isCreated());
     }
 
-    private Cookie login(String loginId) throws Exception {
+    private Cookie login(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest(loginId, "test1234!");
+        LoginRequest request = new LoginRequest(nickname, "1234");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -145,5 +150,12 @@ class MnistTrainingStateSecurityTest {
         Cookie sessionCookie = result.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
         return sessionCookie;
+    }
+
+    private Character activeCharacter() {
+        return characterRepository.findAll().stream()
+                .filter(Character::isActive)
+                .findFirst()
+                .orElseThrow();
     }
 }

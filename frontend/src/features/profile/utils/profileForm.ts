@@ -1,29 +1,14 @@
 import type { CharacterSummary, SelectedCharacter } from '@/api/user'
 
-export function getNicknameValidationMessage(nickname: string) {
-  const trimmedNickname = nickname.trim()
-
-  if (trimmedNickname.length < 2 || trimmedNickname.length > 20) {
-    return '닉네임은 2자 이상 20자 이하로 입력해 주세요.'
-  }
-
-  return null
-}
-
 export function normalizeSelectedCharacterId(characterId: number | null | undefined) {
   return characterId ?? null
 }
 
 export function hasProfileChanges(
-  nextNickname: string,
-  currentNickname: string,
   nextCharacterId: number | null | undefined,
   currentCharacterId: number | null | undefined,
 ) {
-  return (
-    nextNickname.trim() !== currentNickname ||
-    normalizeSelectedCharacterId(nextCharacterId) !== normalizeSelectedCharacterId(currentCharacterId)
-  )
+  return normalizeSelectedCharacterId(nextCharacterId) !== normalizeSelectedCharacterId(currentCharacterId)
 }
 
 export function resolveCharacterImageSrc(imageUrl: string) {

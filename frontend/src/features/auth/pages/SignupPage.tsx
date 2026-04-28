@@ -1,17 +1,26 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+
 import { ApiError, signup } from '@/api/auth'
+import { fetchCharacters, type CharacterSummary } from '@/api/user'
+import {
+  getAuthNicknameValidationMessage,
+  getPinValidationMessage,
+} from '@/features/auth/utils/authForm'
+import {
+  createVisibleCharacters,
+  normalizeSelectedCharacterId,
+  resolveCharacterImageSrc,
+} from '@/features/profile/utils/profileForm'
 import { useAuth } from '@/hooks/useAuth'
 
 type SignupForm = {
-  loginId: string
   nickname: string
   password: string
   passwordConfirm: string
 }
 
 const initialForm: SignupForm = {
-  loginId: '',
   nickname: '',
   password: '',
   passwordConfirm: '',
@@ -21,45 +30,101 @@ export default function SignupPage() {
   const navigate = useNavigate()
   const { login } = useAuth()
   const [form, setForm] = useState(initialForm)
+  const [characters, setCharacters] = useState<CharacterSummary[]>([])
+  const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [characterError, setCharacterError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+  const visibleCharacters = useMemo(() => createVisibleCharacters(characters, null), [characters])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadCharacters() {
+      try {
+        const response = await fetchCharacters()
+        if (!cancelled) {
+          setCharacters(response.characters)
+        }
+      } catch {
+        if (!cancelled) {
+          setCharacterError('캐릭터 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.')
+        }
+      }
+    }
+
+    void loadCharacters()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target
+    setForm((previous) => ({ ...previous, [name]: value }))
   }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     setError('')
 
-    if (!form.loginId || !form.nickname || !form.password || !form.passwordConfirm) {
-      setError('모든 항목을 입력해 주세요.')
+    if (!form.nickname || !form.password || !form.passwordConfirm) {
+      setError('모든 항목을 입력해주세요.')
+      return
+    }
+
+    const nicknameMessage = getAuthNicknameValidationMessage(form.nickname)
+    if (nicknameMessage) {
+      setError(nicknameMessage)
+      return
+    }
+
+    const pinMessage = getPinValidationMessage(form.password)
+    if (pinMessage) {
+      setError(pinMessage)
       return
     }
 
     if (form.password !== form.passwordConfirm) {
-      setError('비밀번호가 일치하지 않습니다.')
+      setError('비밀번호 확인이 일치하지 않습니다.')
       return
     }
-    if (form.password.length < 8) {
-      setError('비밀번호는 8자 이상이어야 합니다.')
+
+    if (selectedCharacterId === null) {
+      setError('캐릭터를 선택해주세요.')
       return
     }
 
     setIsLoading(true)
 
     try {
-      await signup(form)
-      await login(form.loginId, form.password)
-      navigate('/home')
-    } catch (err) {
+      await signup({
+        nickname: form.nickname.trim(),
+        password: form.password,
+        passwordConfirm: form.passwordConfirm,
+        selectedCharacterId,
+      })
+
+      try {
+        await login(form.nickname.trim(), form.password)
+        navigate('/home', { replace: true })
+      } catch {
+        navigate('/login', {
+          replace: true,
+          state: {
+            signupMessage: '회원가입은 완료되었습니다. 다시 로그인해주세요.',
+          },
+        })
+      }
+    } catch (error) {
       setError(
-        err instanceof ApiError
-          ? err.message
-          : err instanceof Error
-            ? err.message
-            : '서버 오류가 발생했습니다.',
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : '회원가입을 완료하지 못했습니다.',
       )
     } finally {
       setIsLoading(false)
@@ -86,9 +151,9 @@ export default function SignupPage() {
         <input
           className="pixel-input"
           type="text"
-          name="loginId"
-          placeholder="아이디 (영문/숫자)"
-          value={form.loginId}
+          name="nickname"
+          placeholder="닉네임"
+          value={form.nickname}
           onChange={handleChange}
           autoComplete="username"
           disabled={isLoading}
@@ -96,19 +161,9 @@ export default function SignupPage() {
 
         <input
           className="pixel-input"
-          type="text"
-          name="nickname"
-          placeholder="닉네임(게임 속 이름)"
-          value={form.nickname}
-          onChange={handleChange}
-          disabled={isLoading}
-        />
-
-        <input
-          className="pixel-input"
           type="password"
           name="password"
-          placeholder="비밀번호 (8자 이상)"
+          placeholder="숫자 4자리 비밀번호"
           value={form.password}
           onChange={handleChange}
           autoComplete="new-password"
@@ -126,15 +181,44 @@ export default function SignupPage() {
           disabled={isLoading}
         />
 
+        <fieldset className="profile-character-fieldset signup-character-fieldset">
+          <legend>가입할 캐릭터를 골라주세요</legend>
+          {characterError && <p className="profile-inline-note">{characterError}</p>}
+          <div className="profile-character-grid">
+            {visibleCharacters.map((character) => (
+              <button
+                key={character.characterId}
+                type="button"
+                className={`profile-character-card ${selectedCharacterId === character.characterId ? 'selected' : ''}`}
+                onClick={() => setSelectedCharacterId(normalizeSelectedCharacterId(character.characterId))}
+                disabled={isLoading}
+              >
+                <span className="profile-character-thumb">
+                  <span aria-hidden="true">{character.name.slice(0, 1)}</span>
+                  <img
+                    src={resolveCharacterImageSrc(character.imageUrl)}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.style.display = 'none'
+                    }}
+                  />
+                </span>
+                <strong>{character.name}</strong>
+                {/* {character.description && <small>{character.description}</small>} */}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         {error && <p className="login-error">{error}</p>}
 
         <button className="btn-confirm login-submit" type="submit" disabled={isLoading}>
           <span className="ui-icon ui-confirm" aria-hidden="true" />
-          {isLoading ? '가입 중...' : '가입하기'}
+          {isLoading ? '가입 중..' : '가입하기'}
         </button>
 
         <Link to="/login" className="btn-cancel">
-          <span className="ui-icon ui-arrow-left" aria-hidden="true" /> 로그인으로 돌아가기
+          <span className="ui-icon ui-arrow-left" aria-hidden="true" /> 로그인하러 가기
         </Link>
       </form>
     </section>

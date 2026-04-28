@@ -21,7 +21,7 @@ class MnistPersonalWeightsRepositoryTest {
 
     @Test
     void findByUserIdReturnsPersistedPersonalWeights() {
-        User user = userRepository.saveAndFlush(new User("mnist-user-01", "mnist-nick-01", "encoded-password"));
+        User user = userRepository.saveAndFlush(new User("mnist-nick-01", "encoded-password"));
         MnistPersonalWeights personalWeights = mnistPersonalWeightsRepository.saveAndFlush(new MnistPersonalWeights(
                 user.getId(),
                 "{\"dense_2\":{\"weights\":[0.1,0.2],\"biases\":[0.3]}}",
@@ -47,7 +47,7 @@ class MnistPersonalWeightsRepositoryTest {
 
     @Test
     void findByUserIdReturnsEmptyWhenPersonalWeightsDoNotExist() {
-        User user = userRepository.saveAndFlush(new User("mnist-user-02", "mnist-nick-02", "encoded-password"));
+        User user = userRepository.saveAndFlush(new User("mnist-nick-02", "encoded-password"));
 
         assertThat(mnistPersonalWeightsRepository.findByUserId(user.getId()))
                 .isEmpty();
@@ -55,7 +55,7 @@ class MnistPersonalWeightsRepositoryTest {
 
     @Test
     void persistsNullableBestAccuracy() {
-        User user = userRepository.saveAndFlush(new User("mnist-user-03", "mnist-nick-03", "encoded-password"));
+        User user = userRepository.saveAndFlush(new User("mnist-nick-03", "encoded-password"));
         MnistPersonalWeights personalWeights = mnistPersonalWeightsRepository.saveAndFlush(new MnistPersonalWeights(
                 user.getId(),
                 "{\"dense_2\":{\"weights\":[0.5,0.6],\"biases\":[0.7]}}",

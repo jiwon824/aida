@@ -1,12 +1,16 @@
 package com.ssafy.aida.domain.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record LoginRequest(
         @NotBlank
-        String loginId,
+        @Size(min = 2, max = 10)
+        String nickname,
 
         @NotBlank
+        @Pattern(regexp = "^[0-9]{4}$")
         String password
 ) {
 }

@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import com.ssafy.aida.support.CsrfTestHelper.CsrfTokenContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,10 +31,14 @@ class AuthLoginIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CharacterRepository characterRepository;
+
     @Test
     void loginAfterSignupReturnsSessionCookie() throws Exception {
         CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest signupRequest = new SignupRequest("login01", "login-user1", "test1234!", "test1234!");
+        Character character = activeCharacter();
+        SignupRequest signupRequest = new SignupRequest("login1", "1234", "1234", character.getId());
         mockMvc.perform(post("/api/auth/signup")
                         .header(signupCsrfToken.headerName(), signupCsrfToken.token())
                         .cookie(signupCsrfToken.cookie())
@@ -41,7 +47,7 @@ class AuthLoginIntegrationTest {
                 .andExpect(status().isCreated());
 
         CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest loginRequest = new LoginRequest("login01", "test1234!");
+        LoginRequest loginRequest = new LoginRequest("login1", "1234");
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(loginCsrfToken.headerName(), loginCsrfToken.token())
                         .cookie(loginCsrfToken.cookie())
@@ -50,7 +56,9 @@ class AuthLoginIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("로그인이 완료되었습니다."))
-                .andExpect(jsonPath("$.data.loginId").value("login01"))
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.nickname").value("login1"))
+                .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(character.getId()))
                 .andReturn();
 
         String setCookie = result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
@@ -63,9 +71,9 @@ class AuthLoginIntegrationTest {
     }
 
     @Test
-    void loginRejectsUnknownLoginId() throws Exception {
+    void loginRejectsUnknownNickname() throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest("unknown", "test1234!");
+        LoginRequest request = new LoginRequest("unknown", "1234");
 
         mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -80,7 +88,7 @@ class AuthLoginIntegrationTest {
     @Test
     void loginRejectsWrongPassword() throws Exception {
         CsrfTokenContext signupCsrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest signupRequest = new SignupRequest("login02", "login-user2", "test1234!", "test1234!");
+        SignupRequest signupRequest = new SignupRequest("login2", "1234", "1234", activeCharacter().getId());
         mockMvc.perform(post("/api/auth/signup")
                         .header(signupCsrfToken.headerName(), signupCsrfToken.token())
                         .cookie(signupCsrfToken.cookie())
@@ -89,7 +97,7 @@ class AuthLoginIntegrationTest {
                 .andExpect(status().isCreated());
 
         CsrfTokenContext loginCsrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest loginRequest = new LoginRequest("login02", "wrong1234!");
+        LoginRequest loginRequest = new LoginRequest("login2", "4321");
 
         mockMvc.perform(post("/api/auth/login")
                         .header(loginCsrfToken.headerName(), loginCsrfToken.token())
@@ -104,7 +112,7 @@ class AuthLoginIntegrationTest {
     @Test
     void loginRejectsInvalidBody() throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest("login-invalid-body", "");
+        LoginRequest request = new LoginRequest("login3", "");
 
         mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -114,5 +122,12 @@ class AuthLoginIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    private Character activeCharacter() {
+        return characterRepository.findAll().stream()
+                .filter(Character::isActive)
+                .findFirst()
+                .orElseThrow();
     }
 }

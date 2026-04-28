@@ -62,6 +62,7 @@ export default function PetLabelingScreen({
               <img
                 src={item.path}
                 alt="라벨링 대상"
+                crossOrigin="anonymous"
                 className="pet-labeling-image"
                 onError={() => setImageFailed(true)}
               />

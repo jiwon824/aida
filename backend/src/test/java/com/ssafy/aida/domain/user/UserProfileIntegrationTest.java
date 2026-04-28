@@ -53,17 +53,20 @@ class UserProfileIntegrationTest {
     }
 
     @Test
-    void getMyProfileReturnsProfileWithNullSelectedCharacterAfterLogin() throws Exception {
-        Cookie sessionCookie = signupAndLogin("profile-null01", "profile-null-user1");
+    void getMyProfileReturnsProfileWithSelectedCharacterAfterSignupLogin() throws Exception {
+        Character character = activeCharacter();
+        Cookie sessionCookie = signupAndLogin("profile1");
 
         MvcResult result = mockMvc.perform(get("/api/users/me")
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("프로필 조회가 완료되었습니다."))
-                .andExpect(jsonPath("$.data.loginId").value("profile-null01"))
-                .andExpect(jsonPath("$.data.nickname").value("profile-null-user1"))
-                .andExpect(jsonPath("$.data.selectedCharacter").doesNotExist())
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.nickname").value("profile1"))
+                .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(character.getId()))
+                .andExpect(jsonPath("$.data.selectedCharacter.name").value(character.getName()))
+                .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value(character.getImageUrl()))
                 .andReturn();
 
         assertThat(result.getResponse().getContentAsString()).doesNotContain("passwordHash");
@@ -71,22 +74,22 @@ class UserProfileIntegrationTest {
 
     @Test
     void getMyProfileReturnsSelectedCharacterAfterLogin() throws Exception {
-        signup("profile-character01", "profile-character-user1");
+        signup("profile2");
         Character character = characterRepository.findAll().stream()
                 .filter(candidate -> candidate.isActive())
                 .findFirst()
                 .orElseThrow();
-        User user = userRepository.findByLoginId("profile-character01").orElseThrow();
+        User user = userRepository.findByNickname("profile2").orElseThrow();
         ReflectionTestUtils.setField(user, "selectedCharacterId", character.getId());
         userRepository.saveAndFlush(user);
 
-        Cookie sessionCookie = login("profile-character01");
+        Cookie sessionCookie = login("profile2");
 
         mockMvc.perform(get("/api/users/me")
                         .cookie(sessionCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.data.loginId").value("profile-character01"))
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(character.getId()))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value(character.getName()))
                 .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value(character.getImageUrl()))
@@ -96,7 +99,7 @@ class UserProfileIntegrationTest {
     @Test
     void updateMyProfileReturnsUnauthorizedWithoutSession() throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("updated-nickname", null);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
 
         mockMvc.perform(patch("/api/users/me")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -110,8 +113,8 @@ class UserProfileIntegrationTest {
 
     @Test
     void updateMyProfileReturnsForbiddenWithoutCsrfToken() throws Exception {
-        Cookie sessionCookie = signupAndLogin("profile-patch-nocsrf01", "profile-patch-nocsrf-user1");
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("updated-nickname", null);
+        Cookie sessionCookie = signupAndLogin("profile3");
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
 
         mockMvc.perform(patch("/api/users/me")
                         .cookie(sessionCookie)
@@ -122,15 +125,15 @@ class UserProfileIntegrationTest {
 
     @Test
     void updateMyProfileClearsSelectedCharacterAndGetMyProfileReflectsChange() throws Exception {
-        signup("profile-patch-clear01", "profile-patch-clear-user1");
+        signup("profile4");
         Character character = activeCharacter();
-        User user = userRepository.findByLoginId("profile-patch-clear01").orElseThrow();
+        User user = userRepository.findByNickname("profile4").orElseThrow();
         ReflectionTestUtils.setField(user, "selectedCharacterId", character.getId());
         userRepository.saveAndFlush(user);
 
-        Cookie sessionCookie = login("profile-patch-clear01");
+        Cookie sessionCookie = login("profile4");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("cleared-user1", null);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
 
         mockMvc.perform(patch("/api/users/me")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -141,24 +144,24 @@ class UserProfileIntegrationTest {
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("프로필 수정이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.userId").value(user.getId()))
-                .andExpect(jsonPath("$.data.nickname").value("cleared-user1"))
+                .andExpect(jsonPath("$.data.nickname").value("profile4"))
                 .andExpect(jsonPath("$.data.selectedCharacter").doesNotExist());
 
         mockMvc.perform(get("/api/users/me")
-                        .cookie(sessionCookie))
+                .cookie(sessionCookie))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.nickname").value("cleared-user1"))
+                .andExpect(jsonPath("$.data.nickname").value("profile4"))
                 .andExpect(jsonPath("$.data.selectedCharacter").doesNotExist())
                 .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
     }
 
     @Test
     void updateMyProfileUpdatesSelectedCharacter() throws Exception {
-        signup("profile-patch-character01", "profile-patch-character-user1");
+        signup("profile5");
         Character character = activeCharacter();
-        Cookie sessionCookie = login("profile-patch-character01");
+        Cookie sessionCookie = login("profile5");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("patched-user2", character.getId());
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(character.getId());
 
         mockMvc.perform(patch("/api/users/me")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -167,35 +170,17 @@ class UserProfileIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
-                .andExpect(jsonPath("$.data.nickname").value("patched-user2"))
+                .andExpect(jsonPath("$.data.nickname").value("profile5"))
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(character.getId()))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value(character.getName()))
                 .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value(character.getImageUrl()));
     }
 
     @Test
-    void updateMyProfileReturnsConflictWhenNicknameBelongsToAnotherUser() throws Exception {
-        signup("profile-patch-dup-source01", "dup-user");
-        Cookie sessionCookie = signupAndLogin("profile-patch-dup-target01", "profile-patch-target-user1");
-        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("dup-user", null);
-
-        mockMvc.perform(patch("/api/users/me")
-                        .header(csrfToken.headerName(), csrfToken.token())
-                        .cookie(sessionCookie, csrfToken.cookie())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.message").value("이미 존재하는 데이터입니다."))
-                .andExpect(jsonPath("$.data").doesNotExist());
-    }
-
-    @Test
     void updateMyProfileReturnsNotFoundWhenSelectedCharacterIsInvalid() throws Exception {
-        Cookie sessionCookie = signupAndLogin("profile-patch-invalid-character01", "profile-patch-invalid-character-user1");
+        Cookie sessionCookie = signupAndLogin("profile6");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("invalid-char2", 999999L);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(999999L);
 
         mockMvc.perform(patch("/api/users/me")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -209,25 +194,8 @@ class UserProfileIntegrationTest {
     }
 
     @Test
-    void updateMyProfileReturnsBadRequestWhenNicknameIsBlank() throws Exception {
-        Cookie sessionCookie = signupAndLogin("profile-patch-blank01", "profile-patch-blank-user1");
-        CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("", null);
-
-        mockMvc.perform(patch("/api/users/me")
-                        .header(csrfToken.headerName(), csrfToken.token())
-                        .cookie(sessionCookie, csrfToken.cookie())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
-                .andExpect(jsonPath("$.data").doesNotExist());
-    }
-
-    @Test
     void updateMyProfileReturnsBadRequestWhenJsonIsMalformed() throws Exception {
-        Cookie sessionCookie = signupAndLogin("profile-patch-malformed01", "profile-patch-malformed-user1");
+        Cookie sessionCookie = signupAndLogin("profile7");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
 
         mockMvc.perform(patch("/api/users/me")
@@ -236,7 +204,6 @@ class UserProfileIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "nickname": "broken",
                                   "selectedCharacterId":
                                 }
                                 """))
@@ -246,9 +213,9 @@ class UserProfileIntegrationTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
-    private Cookie signupAndLogin(String loginId, String nickname) throws Exception {
-        signup(loginId, nickname);
-        return login(loginId);
+    private Cookie signupAndLogin(String nickname) throws Exception {
+        signup(nickname);
+        return login(nickname);
     }
 
     private Character activeCharacter() {
@@ -258,9 +225,9 @@ class UserProfileIntegrationTest {
                 .orElseThrow();
     }
 
-    private void signup(String loginId, String nickname) throws Exception {
+    private void signup(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest request = new SignupRequest(loginId, nickname, "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest(nickname, "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -270,9 +237,9 @@ class UserProfileIntegrationTest {
                 .andExpect(status().isCreated());
     }
 
-    private Cookie login(String loginId) throws Exception {
+    private Cookie login(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest(loginId, "test1234!");
+        LoginRequest request = new LoginRequest(nickname, "1234");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())

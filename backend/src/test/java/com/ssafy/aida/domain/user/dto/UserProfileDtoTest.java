@@ -36,7 +36,6 @@ class UserProfileDtoTest {
         MyProfileResponse response = MyProfileResponse.from(user, selectedCharacter);
 
         assertThat(response.userId()).isEqualTo(1L);
-        assertThat(response.loginId()).isEqualTo("ssafy01");
         assertThat(response.nickname()).isEqualTo("yeaji");
         assertThat(response.createdAt()).isEqualTo(LocalDateTime.of(2026, 4, 20, 9, 0));
         assertThat(response.selectedCharacter()).isSameAs(selectedCharacter);
@@ -53,7 +52,7 @@ class UserProfileDtoTest {
 
     @Test
     void updateMyProfileResponseMapsChangedNicknameAndSelectedCharacter() {
-        User user = new User("ssafy01", "yeaji-updated", "encoded-password");
+        User user = new User("yeaji", "encoded-password");
         ReflectionTestUtils.setField(user, "id", 1L);
         SelectedCharacterResponse selectedCharacter =
                 SelectedCharacterResponse.from(3L, "bear", "/images/characters/bear.png");
@@ -61,13 +60,13 @@ class UserProfileDtoTest {
         UpdateMyProfileResponse response = UpdateMyProfileResponse.from(user, selectedCharacter);
 
         assertThat(response.userId()).isEqualTo(1L);
-        assertThat(response.nickname()).isEqualTo("yeaji-updated");
+        assertThat(response.nickname()).isEqualTo("yeaji");
         assertThat(response.selectedCharacter()).isSameAs(selectedCharacter);
     }
 
     @Test
     void updateMyProfileResponseUsesNullSelectedCharacterWhenCleared() {
-        User user = new User("ssafy01", "yeaji-updated", "encoded-password");
+        User user = new User("yeaji", "encoded-password");
         ReflectionTestUtils.setField(user, "id", 1L);
 
         UpdateMyProfileResponse response = UpdateMyProfileResponse.from(user);
@@ -87,7 +86,7 @@ class UserProfileDtoTest {
     }
 
     private User userWithTimestamps() {
-        User user = new User("ssafy01", "yeaji", "encoded-password");
+        User user = new User("yeaji", "encoded-password");
         ReflectionTestUtils.setField(user, "id", 1L);
         ReflectionTestUtils.setField(user, "createdAt", LocalDateTime.of(2026, 4, 20, 9, 0));
         return user;

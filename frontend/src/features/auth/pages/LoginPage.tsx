@@ -1,43 +1,72 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
+
 import { ApiError } from '@/api/auth'
+import { useAuth } from '@/hooks/useAuth'
+import {
+  getAuthNicknameValidationMessage,
+  getPinValidationMessage,
+  getPostSignupLoginMessage,
+} from '@/features/auth/utils/authForm'
+
+function getNextPath(state: unknown) {
+  if (
+    typeof state === 'object' &&
+    state !== null &&
+    'from' in state &&
+    typeof state.from === 'object' &&
+    state.from !== null &&
+    'pathname' in state.from &&
+    typeof state.from.pathname === 'string'
+  ) {
+    return state.from.pathname
+  }
+
+  return '/home'
+}
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
 
-  const nextPath =
-    typeof location.state === 'object' &&
-    location.state !== null &&
-    'from' in location.state &&
-    typeof location.state.from === 'object' &&
-    location.state.from !== null &&
-    'pathname' in location.state.from &&
-    typeof location.state.from.pathname === 'string'
-      ? location.state.from.pathname
-      : '/home'
+  const nextPath = getNextPath(location.state)
+  const signupMessage = getPostSignupLoginMessage(location.state)
 
-  const [loginId, setLoginId] = useState('')
+  const [nickname, setNickname] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (submitting) return
+
     setError(null)
+
+    const nicknameMessage = getAuthNicknameValidationMessage(nickname)
+    if (nicknameMessage) {
+      setError(nicknameMessage)
+      return
+    }
+
+    const pinMessage = getPinValidationMessage(password)
+    if (pinMessage) {
+      setError(pinMessage)
+      return
+    }
+
     setSubmitting(true)
+
     try {
-      await login(loginId, password)
+      await login(nickname.trim(), password)
       navigate(nextPath, { replace: true })
-    } catch (err) {
+    } catch (error) {
       const message =
-        err instanceof ApiError
-          ? err.message
-          : '로그인 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.'
+        error instanceof ApiError
+          ? error.message
+          : '로그인을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.'
       setError(message)
     } finally {
       setSubmitting(false)
@@ -48,7 +77,7 @@ export default function LoginPage() {
     <section className="modal-9slice login-layout">
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">농장 로그인</div>
+        <div className="lh-mid">로그인</div>
         <div className="lh-right" />
       </div>
 
@@ -61,33 +90,38 @@ export default function LoginPage() {
       </div>
 
       <form className="login-right" onSubmit={handleSubmit}>
+        {signupMessage && <p className="login-success">{signupMessage}</p>}
+
         <input
           className="pixel-input"
           type="text"
-          name="username"
-          placeholder="아이디 입력"
+          name="nickname"
+          placeholder="닉네임"
           autoComplete="username"
-          value={loginId}
-          onChange={(e) => setLoginId(e.target.value)}
+          value={nickname}
+          onChange={(event) => setNickname(event.target.value)}
           disabled={submitting}
         />
         <input
           className="pixel-input"
           type="password"
           name="password"
-          placeholder="비밀번호 입력"
+          placeholder="숫자 4자리 비밀번호"
           autoComplete="current-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) => setPassword(event.target.value)}
           disabled={submitting}
         />
+
         {error && <p className="login-error">{error}</p>}
+
         <button className="btn-confirm login-submit" type="submit" disabled={submitting}>
           <span className="ui-icon ui-confirm" aria-hidden="true" />
-          {submitting ? '로그인 중...' : '로그인 하기'}
+          {submitting ? '로그인 중...' : '로그인하기'}
         </button>
+
         <Link to="/signup" className="btn-cancel">
-          <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입으로 이동
+          <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입하러 가기
         </Link>
       </form>
     </section>

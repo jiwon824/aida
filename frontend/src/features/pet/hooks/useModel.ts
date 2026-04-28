@@ -5,6 +5,7 @@ import {
   initModel,
   predict,
   precomputeFeatureBundle,
+  reinitializeModel,
   resetSession,
   trainClassifier,
   type PetLabelIndex,
@@ -12,6 +13,7 @@ import {
 } from '../utils/petEngine'
 import {
   getFeatureProfile,
+  getUseSmartCrop,
   getRoundConfig,
   toTrainOptions,
   type PetRound,
@@ -60,13 +62,26 @@ export interface UseModelReturn {
   resetClassifier: () => void
 }
 
+const PET_PREFERRED_BACKEND: 'cpu' | 'webgl' = 'webgl'
+
 function clampConcurrency(value: number | undefined): number {
-  if (!value || Number.isNaN(value)) return 3
-  return Math.max(1, Math.min(4, Math.floor(value)))
+  if (!value || Number.isNaN(value)) return 1
+  return Math.max(1, Math.min(2, Math.floor(value)))
 }
 
 function toErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback
+}
+
+function isWebGLShaderCompileError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const message = error.message.toLowerCase()
+  return (
+    message.includes('failed to compile fragment shader') ||
+    message.includes('failed to link vertex and fragment shaders') ||
+    message.includes('webgl') ||
+    message.includes('shader')
+  )
 }
 
 async function runWithConcurrency<T>(
@@ -104,10 +119,14 @@ export default function useModel(): UseModelReturn {
   const precomputeCacheRef = useRef<Map<string, Promise<PrecomputedFeatureBundle>>>(
     new Map(),
   )
+  const backendRef = useRef<string>('unknown')
   const imageKeyMapRef = useRef<WeakMap<HTMLImageElement, string>>(new WeakMap())
   const imageKeySeqRef = useRef(0)
 
   const getImageIdentity = useCallback((image: HTMLImageElement): string => {
+    const sourceKey = image.dataset?.petSourceKey
+    if (sourceKey) return sourceKey
+
     const srcKey = image.currentSrc || image.src
     if (srcKey) return srcKey
 
@@ -121,8 +140,13 @@ export default function useModel(): UseModelReturn {
   }, [])
 
   const makeCacheKey = useCallback(
-    (image: HTMLImageElement, round: PetRound, augment: boolean): string =>
-      `${getImageIdentity(image)}|${round}|augment:${augment ? '1' : '0'}`,
+    (
+      image: HTMLImageElement,
+      round: PetRound,
+      augment: boolean,
+      useSmartCrop: boolean,
+    ): string =>
+      `${getImageIdentity(image)}|${round}|augment:${augment ? '1' : '0'}|smart:${useSmartCrop ? '1' : '0'}`,
     [getImageIdentity],
   )
 
@@ -131,8 +155,9 @@ export default function useModel(): UseModelReturn {
       const round = options.round ?? 'round1'
       const roundConfig = getRoundConfig(round)
       const augment = options.augment ?? roundConfig.trainingConfig.augment
+      const useSmartCrop = getUseSmartCrop(round)
       const featureProfile = getFeatureProfile(round)
-      const cacheKey = makeCacheKey(image, round, augment)
+      const cacheKey = makeCacheKey(image, round, augment, useSmartCrop)
 
       const existing = precomputeCacheRef.current.get(cacheKey)
       if (existing) {
@@ -140,7 +165,11 @@ export default function useModel(): UseModelReturn {
         return
       }
 
-      const task = precomputeFeatureBundle(image, { augment, featureProfile }).catch(
+      const task = precomputeFeatureBundle(image, {
+        augment,
+        useSmartCrop,
+        featureProfile,
+      }).catch(
         (precomputeError) => {
           precomputeCacheRef.current.delete(cacheKey)
           throw precomputeError
@@ -152,6 +181,21 @@ export default function useModel(): UseModelReturn {
     [makeCacheKey],
   )
 
+  const setBackendOrThrow = useCallback(async (target: 'cpu' | 'webgl') => {
+    const ok = await tf.setBackend(target)
+    await tf.ready()
+    const current = tf.getBackend()
+    backendRef.current = current
+    if (!ok || current !== target) {
+      throw new Error(`TensorFlow backend switch failed: requested=${target}, current=${current}, ok=${ok}`)
+    }
+  }, [])
+
+  const switchToCpuBackend = useCallback(async () => {
+    if (backendRef.current === 'cpu') return
+    await setBackendOrThrow('cpu')
+  }, [setBackendOrThrow])
+
   useEffect(() => {
     let cancelled = false
 
@@ -161,6 +205,15 @@ export default function useModel(): UseModelReturn {
         setError(null)
 
         await tf.ready()
+        if (PET_PREFERRED_BACKEND === 'cpu') {
+          await switchToCpuBackend()
+        } else {
+          try {
+            await setBackendOrThrow('webgl')
+          } catch {
+            await switchToCpuBackend()
+          }
+        }
         await initModel()
 
         if (cancelled) return
@@ -183,7 +236,7 @@ export default function useModel(): UseModelReturn {
       precomputeCacheRef.current.clear()
       void resetSession()
     }
-  }, [])
+  }, [setBackendOrThrow, switchToCpuBackend])
 
   const trainModel = useCallback(
     async (
@@ -202,6 +255,7 @@ export default function useModel(): UseModelReturn {
       const concurrency = clampConcurrency(options.concurrency)
       const sampleWeights = options.sampleWeights
       const roundConfig = getRoundConfig(round)
+      const useSmartCrop = getUseSmartCrop(round)
       const featureProfile = getFeatureProfile(round)
       const trainOptions = toTrainOptions(round)
 
@@ -209,7 +263,7 @@ export default function useModel(): UseModelReturn {
       setError(null)
       setProgress(null)
 
-      try {
+      const runTraining = async () => {
         await resetSession()
 
         const jobs = images.map((image, index) => async () => {
@@ -224,7 +278,7 @@ export default function useModel(): UseModelReturn {
 
           const label = rawLabel as PetLabelIndex
           const augment = roundConfig.trainingConfig.augment
-          const cacheKey = makeCacheKey(image, round, augment)
+          const cacheKey = makeCacheKey(image, round, augment, useSmartCrop)
           let precomputed: PrecomputedFeatureBundle | undefined
 
           const cachedTask = precomputeCacheRef.current.get(cacheKey)
@@ -239,6 +293,7 @@ export default function useModel(): UseModelReturn {
           await addLabeledSample(image, label, {
             weight: rawWeight,
             augment,
+            useSmartCrop,
             featureProfile,
             precomputed,
           })
@@ -247,7 +302,10 @@ export default function useModel(): UseModelReturn {
         const settled = await runWithConcurrency(jobs, concurrency)
         const failed = settled.filter((result) => result.status === 'rejected')
         if (failed.length > 0) {
-          throw new Error(`학습 샘플 적재 실패: ${failed.length}건`)
+          const firstReason = failed[0]?.status === 'rejected'
+            ? toErrorMessage(failed[0].reason, 'unknown error')
+            : 'unknown error'
+          throw new Error(`학습 샘플 적재 실패: ${failed.length}건 (첫 오류: ${firstReason})`)
         }
 
         await trainClassifier({
@@ -261,14 +319,26 @@ export default function useModel(): UseModelReturn {
             })
           },
         })
+      }
+
+      try {
+        await runTraining()
       } catch (trainError) {
+        if (isWebGLShaderCompileError(trainError) && backendRef.current !== 'cpu') {
+          await switchToCpuBackend()
+          await reinitializeModel()
+          precomputeCacheRef.current.clear()
+          await runTraining()
+          return
+        }
+
         setError(toErrorMessage(trainError, '학습 중 오류가 발생했습니다.'))
         throw trainError
       } finally {
         setIsLoading(false)
       }
     },
-    [makeCacheKey],
+    [makeCacheKey, switchToCpuBackend],
   )
 
   const predictImages = useCallback(
@@ -277,18 +347,30 @@ export default function useModel(): UseModelReturn {
       options: PredictImagesOptions = {},
     ): Promise<number[][]> => {
       const round = options.round ?? 'round1'
+      const useSmartCrop = getUseSmartCrop(round)
       const featureProfile = getFeatureProfile(round)
 
-      const predictions = await Promise.all(
-        images.map(async (image) => {
-          const result = await predict(image, { featureProfile })
-          return [result.catProb, result.dogProb]
-        }),
-      )
+      const runPredictLoop = async () => {
+        const predictions: number[][] = []
+        for (const image of images) {
+          const result = await predict(image, { useSmartCrop, featureProfile })
+          predictions.push([result.catProb, result.dogProb])
+          await tf.nextFrame()
+        }
+        return predictions
+      }
 
-      return predictions
+      try {
+        return await runPredictLoop()
+      } catch (predictError) {
+        if (isWebGLShaderCompileError(predictError) && backendRef.current !== 'cpu') {
+          await switchToCpuBackend()
+          return runPredictLoop()
+        }
+        throw predictError
+      }
     },
-    [],
+    [switchToCpuBackend],
   )
 
   const resetClassifier = useCallback(() => {
