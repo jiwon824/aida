@@ -21,7 +21,7 @@ class MnistUserImageRepositoryTest {
 
     @Test
     void findByIdAndUserIdAndIsDeletedFalseReturnsOwnedImage() {
-        User user = userRepository.saveAndFlush(new User("mnist-image-user-01", "mnist-image-nick-01", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-image-nick-01", "encoded"));
         MnistUserImage image = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
                 7,
@@ -51,8 +51,8 @@ class MnistUserImageRepositoryTest {
 
     @Test
     void findByIdAndUserIdAndIsDeletedFalseReturnsEmptyForDifferentUser() {
-        User owner = userRepository.saveAndFlush(new User("mnist-image-user-01a", "mnist-image-nick-01a", "encoded"));
-        User otherUser = userRepository.saveAndFlush(new User("mnist-image-user-01b", "mnist-image-nick-01b", "encoded"));
+        User owner = userRepository.saveAndFlush(new User("mnist-image-nick-01a", "encoded"));
+        User otherUser = userRepository.saveAndFlush(new User("mnist-image-nick-01b", "encoded"));
         MnistUserImage image = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 owner.getId(),
                 7,
@@ -69,7 +69,7 @@ class MnistUserImageRepositoryTest {
 
     @Test
     void findByIdAndUserIdAndIsDeletedFalseExcludesSoftDeletedImage() {
-        User user = userRepository.saveAndFlush(new User("mnist-image-user-02", "mnist-image-nick-02", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-image-nick-02", "encoded"));
         MnistUserImage image = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
                 1,
@@ -88,7 +88,7 @@ class MnistUserImageRepositoryTest {
 
     @Test
     void findByUserIdAndUploadStatusAndIsDeletedFalseReturnsOnlyActiveImages() {
-        User user = userRepository.saveAndFlush(new User("mnist-image-user-03", "mnist-image-nick-03", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-image-nick-03", "encoded"));
         MnistUserImage active = mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
                 3,
@@ -122,7 +122,7 @@ class MnistUserImageRepositoryTest {
 
     @Test
     void findByUserIdAndLabelAndUploadStatusAndIsDeletedFalseAppliesLabelFilter() {
-        User user = userRepository.saveAndFlush(new User("mnist-image-user-04", "mnist-image-nick-04", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-image-nick-04", "encoded"));
         mnistUserImageRepository.saveAndFlush(new MnistUserImage(
                 user.getId(),
                 2,

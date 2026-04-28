@@ -68,7 +68,6 @@ class UserControllerTest {
         setAuthenticatedUser(1L);
         MyProfileResponse response = new MyProfileResponse(
                 1L,
-                "ssafy01",
                 "yeaji",
                 SelectedCharacterResponse.from(2L, "rabbit", "/images/characters/rabbit.png"),
                 LocalDateTime.of(2026, 4, 23, 9, 0)
@@ -80,7 +79,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("프로필 조회가 완료되었습니다."))
                 .andExpect(jsonPath("$.data.userId").value(1))
-                .andExpect(jsonPath("$.data.loginId").value("ssafy01"))
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
                 .andExpect(jsonPath("$.data.nickname").value("yeaji"))
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(2))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value("rabbit"))
@@ -93,9 +92,9 @@ class UserControllerTest {
     @Test
     void updateMyProfileReturnsWrappedUpdatedProfileResponse() throws Exception {
         setAuthenticatedUser(1L);
-        UpdateMyProfileRequest request = new UpdateMyProfileRequest("updated-nickname", null);
+        UpdateMyProfileRequest request = new UpdateMyProfileRequest(null);
         UpdateMyProfileResponse response = UpdateMyProfileResponse.from(
-                user(1L, "updated-nickname")
+                user(1L, "yeaji")
         );
         given(userService.updateMyProfile(1L, request)).willReturn(response);
 
@@ -106,7 +105,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("프로필 수정이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.userId").value(1))
-                .andExpect(jsonPath("$.data.nickname").value("updated-nickname"))
+                .andExpect(jsonPath("$.data.nickname").value("yeaji"))
                 .andExpect(jsonPath("$.data.selectedCharacter").doesNotExist());
 
         verify(userService).updateMyProfile(1L, request);
@@ -124,7 +123,7 @@ class UserControllerTest {
 
     private com.ssafy.aida.domain.user.entity.User user(Long id, String nickname) {
         com.ssafy.aida.domain.user.entity.User user =
-                new com.ssafy.aida.domain.user.entity.User("ssafy01", nickname, "encoded-password");
+                new com.ssafy.aida.domain.user.entity.User(nickname, "encoded-password");
         org.springframework.test.util.ReflectionTestUtils.setField(user, "id", id);
         return user;
     }

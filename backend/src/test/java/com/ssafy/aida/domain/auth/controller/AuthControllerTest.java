@@ -18,6 +18,7 @@ import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
 import com.ssafy.aida.domain.auth.session.AuthSessionManager;
+import com.ssafy.aida.domain.user.dto.SelectedCharacterResponse;
 import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.exception.GlobalExceptionHandler;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,9 +57,9 @@ class AuthControllerTest {
 
     @Test
     void signupReturnsCreatedUser() throws Exception {
-        SignupRequest request = new SignupRequest("ssafy01", "예지", "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest("예지", "1234", "1234", 2L);
         given(authService.signup(any(SignupRequest.class)))
-                .willReturn(new AuthUserResponse(1L, "ssafy01", "예지"));
+                .willReturn(new AuthUserResponse(1L, "예지", selectedCharacter()));
 
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -67,13 +68,16 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.status").value(201))
                 .andExpect(jsonPath("$.message").value("회원가입이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.userId").value(1))
-                .andExpect(jsonPath("$.data.loginId").value("ssafy01"))
-                .andExpect(jsonPath("$.data.nickname").value("예지"));
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.nickname").value("예지"))
+                .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(2))
+                .andExpect(jsonPath("$.data.selectedCharacter.name").value("토끼"))
+                .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value("/images/characters/rabbit.png"));
     }
 
     @Test
     void signupReturnsConflictForDuplicateUser() throws Exception {
-        SignupRequest request = new SignupRequest("ssafy01", "예지", "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest("예지", "1234", "1234", 2L);
         given(authService.signup(any(SignupRequest.class)))
                 .willThrow(new BusinessException(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다."));
 
@@ -88,7 +92,35 @@ class AuthControllerTest {
 
     @Test
     void signupReturnsBadRequestForInvalidBody() throws Exception {
-        SignupRequest request = new SignupRequest("", "예지", "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest("", "1234", "1234", 2L);
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void signupReturnsBadRequestForNonPinPassword() throws Exception {
+        SignupRequest request = new SignupRequest("예지", "12345", "12345", 2L);
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void signupReturnsBadRequestForPasswordConfirmMismatch() throws Exception {
+        SignupRequest request = new SignupRequest("예지", "1234", "4321", 2L);
+        given(authService.signup(any(SignupRequest.class)))
+                .willThrow(new BusinessException(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."));
 
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -101,9 +133,9 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsUserInfoAndCreatesLoginSession() throws Exception {
-        LoginRequest request = new LoginRequest("ssafy01", "test1234!");
+        LoginRequest request = new LoginRequest("예지", "1234");
         given(authService.login(any(LoginRequest.class)))
-                .willReturn(new AuthUserResponse(1L, "ssafy01", "예지"));
+                .willReturn(new AuthUserResponse(1L, "예지", selectedCharacter()));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -112,19 +144,20 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("로그인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.userId").value(1))
-                .andExpect(jsonPath("$.data.loginId").value("ssafy01"))
-                .andExpect(jsonPath("$.data.nickname").value("예지"));
+                .andExpect(jsonPath("$.data.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.nickname").value("예지"))
+                .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(2));
 
         verify(authSessionManager).establishLoginSession(any(HttpServletRequest.class), eq(1L));
     }
 
     @Test
     void loginReturnsUnauthorizedForInvalidCredentials() throws Exception {
-        LoginRequest request = new LoginRequest("ssafy01", "wrong1234!");
+        LoginRequest request = new LoginRequest("예지", "4321");
         given(authService.login(any(LoginRequest.class)))
                 .willThrow(new BusinessException(
                         HttpStatus.UNAUTHORIZED,
-                        "아이디 또는 비밀번호가 올바르지 않습니다."
+                        "닉네임 또는 비밀번호가 올바르지 않습니다."
                 ));
 
         mockMvc.perform(post("/api/auth/login")
@@ -132,13 +165,13 @@ class AuthControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 올바르지 않습니다."))
+                .andExpect(jsonPath("$.message").value("닉네임 또는 비밀번호가 올바르지 않습니다."))
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
     void loginReturnsBadRequestForInvalidBody() throws Exception {
-        LoginRequest request = new LoginRequest("", "test1234!");
+        LoginRequest request = new LoginRequest("", "1234");
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -173,7 +206,7 @@ class AuthControllerTest {
         given(authSessionManager.getLoginUserId(any(HttpServletRequest.class)))
                 .willReturn(loginUserId);
         given(authService.me(loginUserId))
-                .willReturn(new AuthMeResponse(true, new AuthUserResponse(1L, "ssafy01", "예지")));
+                .willReturn(new AuthMeResponse(true, new AuthUserResponse(1L, "예지", selectedCharacter())));
 
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isOk())
@@ -181,8 +214,9 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.message").value("세션 확인이 완료되었습니다."))
                 .andExpect(jsonPath("$.data.authenticated").value(true))
                 .andExpect(jsonPath("$.data.user.userId").value(1))
-                .andExpect(jsonPath("$.data.user.loginId").value("ssafy01"))
-                .andExpect(jsonPath("$.data.user.nickname").value("예지"));
+                .andExpect(jsonPath("$.data.user.loginId").doesNotExist())
+                .andExpect(jsonPath("$.data.user.nickname").value("예지"))
+                .andExpect(jsonPath("$.data.user.selectedCharacter.characterId").value(2));
 
         verify(authSessionManager).getLoginUserId(any(HttpServletRequest.class));
         verify(authService).me(eq(loginUserId));
@@ -202,5 +236,43 @@ class AuthControllerTest {
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")));
 
         verify(authSessionManager).logout(any(HttpServletRequest.class));
+    }
+
+    @Test
+    void signupReturnsBadRequestWhenSelectedCharacterIdIsMissing() throws Exception {
+        String requestBody = """
+                {
+                  "nickname": "예지",
+                  "password": "1234",
+                  "passwordConfirm": "1234"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("잘못된 요청입니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void signupReturnsNotFoundForInvalidSelectedCharacter() throws Exception {
+        SignupRequest request = new SignupRequest("예지", "1234", "1234", 404L);
+        given(authService.signup(any(SignupRequest.class)))
+                .willThrow(new BusinessException(HttpStatus.NOT_FOUND, "대상을 찾을 수 없습니다."));
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("대상을 찾을 수 없습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    private SelectedCharacterResponse selectedCharacter() {
+        return SelectedCharacterResponse.from(2L, "토끼", "/images/characters/rabbit.png");
     }
 }

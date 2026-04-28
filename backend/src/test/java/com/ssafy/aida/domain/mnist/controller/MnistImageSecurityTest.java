@@ -16,6 +16,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
+import com.ssafy.aida.domain.character.entity.Character;
+import com.ssafy.aida.domain.character.repository.CharacterRepository;
 import com.ssafy.aida.domain.mnist.dto.DeleteMnistImageResponse;
 import com.ssafy.aida.domain.mnist.dto.GetMnistImageListResponse;
 import com.ssafy.aida.domain.mnist.dto.SaveMnistImageResponse;
@@ -42,6 +44,9 @@ class MnistImageSecurityTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CharacterRepository characterRepository;
+
     @MockBean
     private MnistImageService mnistImageService;
 
@@ -56,7 +61,7 @@ class MnistImageSecurityTest {
 
     @Test
     void getImagesReturnsOkWithSessionWithoutCsrf() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-image-security00", "mnist-image-user00");
+        Cookie sessionCookie = signupAndLogin("unused", "mnimg00");
 
         given(mnistImageService.getImages(anyLong(), eq(null), eq(null), eq(null)))
                 .willReturn(new GetMnistImageListResponse(java.util.List.of(), 0, 50, false));
@@ -89,7 +94,7 @@ class MnistImageSecurityTest {
 
     @Test
     void saveImageReturnsForbiddenWithoutCsrfToken() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-image-security01", "mnist-image-user01");
+        Cookie sessionCookie = signupAndLogin("unused", "mnimg01");
         MockMultipartFile image = new MockMultipartFile("image", "digit.png", "image/png", "png".getBytes());
 
         mockMvc.perform(multipart("/api/mnist/images")
@@ -104,7 +109,7 @@ class MnistImageSecurityTest {
 
     @Test
     void saveImageReturnsCreatedWithSessionAndCsrf() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-image-security02", "mnist-image-user02");
+        Cookie sessionCookie = signupAndLogin("unused", "mnimg02");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
         MockMultipartFile image = new MockMultipartFile("image", "digit.png", "image/png", "png".getBytes());
 
@@ -142,7 +147,7 @@ class MnistImageSecurityTest {
 
     @Test
     void deleteImageReturnsForbiddenWithoutCsrfToken() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-image-security03", "mnist-image-user03");
+        Cookie sessionCookie = signupAndLogin("unused", "mnimg03");
 
         mockMvc.perform(delete("/api/mnist/images/11")
                         .cookie(sessionCookie))
@@ -154,7 +159,7 @@ class MnistImageSecurityTest {
 
     @Test
     void deleteImageReturnsOkWithSessionAndCsrf() throws Exception {
-        Cookie sessionCookie = signupAndLogin("mnist-image-security04", "mnist-image-user04");
+        Cookie sessionCookie = signupAndLogin("unused", "mnimg04");
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
 
         given(mnistImageService.delete(anyLong(), eq(11L)))
@@ -169,14 +174,14 @@ class MnistImageSecurityTest {
                 .andExpect(jsonPath("$.data.deleted").value(true));
     }
 
-    private Cookie signupAndLogin(String loginId, String nickname) throws Exception {
-        signup(loginId, nickname);
-        return login(loginId);
+    private Cookie signupAndLogin(String ignoredLoginId, String nickname) throws Exception {
+        signup(nickname);
+        return login(nickname);
     }
 
-    private void signup(String loginId, String nickname) throws Exception {
+    private void signup(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        SignupRequest request = new SignupRequest(loginId, nickname, "test1234!", "test1234!");
+        SignupRequest request = new SignupRequest(nickname, "1234", "1234", activeCharacter().getId());
 
         mockMvc.perform(post("/api/auth/signup")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -186,9 +191,9 @@ class MnistImageSecurityTest {
                 .andExpect(status().isCreated());
     }
 
-    private Cookie login(String loginId) throws Exception {
+    private Cookie login(String nickname) throws Exception {
         CsrfTokenContext csrfToken = getCsrfToken(mockMvc, objectMapper);
-        LoginRequest request = new LoginRequest(loginId, "test1234!");
+        LoginRequest request = new LoginRequest(nickname, "1234");
 
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .header(csrfToken.headerName(), csrfToken.token())
@@ -201,5 +206,12 @@ class MnistImageSecurityTest {
         Cookie sessionCookie = result.getResponse().getCookie("AIDASESSION");
         assertThat(sessionCookie).isNotNull();
         return sessionCookie;
+    }
+
+    private Character activeCharacter() {
+        return characterRepository.findAll().stream()
+                .filter(Character::isActive)
+                .findFirst()
+                .orElseThrow();
     }
 }

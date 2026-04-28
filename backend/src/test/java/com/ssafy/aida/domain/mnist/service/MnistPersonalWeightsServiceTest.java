@@ -35,7 +35,7 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void saveOrUpdateInsertsWhenRowDoesNotExist() {
-        User user = userRepository.saveAndFlush(new User("mnist-upsert-user-01", "mnist-upsert-nick-01", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-upsert-nick-01", "encoded"));
 
         MnistPersonalWeights saved = mnistPersonalWeightsService.saveOrUpdate(
                 user.getId(),
@@ -52,7 +52,7 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void saveOrUpdateUpdatesExistingRowAndKeepsSingleRowPerUser() {
-        User user = userRepository.saveAndFlush(new User("mnist-upsert-user-02", "mnist-upsert-nick-02", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-upsert-nick-02", "encoded"));
 
         MnistPersonalWeights firstSaved = mnistPersonalWeightsService.saveOrUpdate(
                 user.getId(),
@@ -77,8 +77,8 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void saveOrUpdateKeepsRowsSeparatedForDifferentUsers() {
-        User firstUser = userRepository.saveAndFlush(new User("mnist-upsert-user-03", "mnist-upsert-nick-03", "encoded"));
-        User secondUser = userRepository.saveAndFlush(new User("mnist-upsert-user-04", "mnist-upsert-nick-04", "encoded"));
+        User firstUser = userRepository.saveAndFlush(new User("mnist-upsert-nick-03", "encoded"));
+        User secondUser = userRepository.saveAndFlush(new User("mnist-upsert-nick-04", "encoded"));
 
         MnistPersonalWeights firstSaved = mnistPersonalWeightsService.saveOrUpdate(
                 firstUser.getId(),
@@ -100,7 +100,7 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void getPersonalWeightsReturnsStoredDataWhenRowExists() {
-        User user = userRepository.saveAndFlush(new User("mnist-get-user-01", "mnist-get-nick-01", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-get-nick-01", "encoded"));
         MnistPersonalWeights saved = mnistPersonalWeightsService.saveOrUpdate(
                 user.getId(),
                 "{\"dense_2\":{\"weights\":[0.4],\"biases\":[0.5]}}",
@@ -119,7 +119,7 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void getPersonalWeightsReturnsEmptyWhenRowDoesNotExist() {
-        User user = userRepository.saveAndFlush(new User("mnist-get-user-02", "mnist-get-nick-02", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-get-nick-02", "encoded"));
 
         GetMnistPersonalWeightsResponse response = mnistPersonalWeightsService.getPersonalWeights(user.getId());
 
@@ -128,7 +128,7 @@ class MnistPersonalWeightsServiceTest {
 
     @Test
     void saveOrUpdateThrowsPayloadTooLargeWhenWeightsJsonExceedsUtf8ByteLimit() {
-        User user = userRepository.saveAndFlush(new User("mnist-limit-user-01", "mnist-limit-nick-01", "encoded"));
+        User user = userRepository.saveAndFlush(new User("mnist-limit-nick-01", "encoded"));
         String oversizedWeightsJson = "가".repeat(2_700_000);
 
         assertThatThrownBy(() -> mnistPersonalWeightsService.saveOrUpdate(
