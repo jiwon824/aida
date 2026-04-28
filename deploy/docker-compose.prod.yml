@@ -50,6 +50,17 @@ services:
       redis:
         condition: service_healthy
 
+  discord-notifier:
+    build:
+      context: ../discord-notifier
+    environment:
+      PORT: 3000
+      GITLAB_WEBHOOK_SECRET: ${GITLAB_WEBHOOK_SECRET}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL}
+    expose:
+      - "3000"
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:latest
     container_name: aida-prometheus
