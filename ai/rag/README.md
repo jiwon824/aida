@@ -1,5 +1,23 @@
 # RAG FastAPI Server
 
+## USER Preference Embedding Rebuild
+
+Spring에서 사용자 취향 카드를 저장한 뒤 특정 사용자 USER 카드만 embedding 갱신하려면 `sourceType`과 `userId`를 함께 전달한다.
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri "http://localhost:8001/internal/rag/embeddings/rebuild" `
+  -ContentType "application/json" `
+  -Body '{"scenarioCode":"RAG_FAVORITE_FOOD","sourceType":"USER_PREFERENCE","userId":1,"force":true,"limit":10}'
+```
+
+검증 규칙:
+
+- `sourceType=USER_PREFERENCE`이면 `userId`가 필수다.
+- `userId`가 있으면 `sourceType`은 반드시 `USER_PREFERENCE`여야 한다.
+- `sourceType=VILLAGER_CARD` 요청에는 `userId`를 전달하지 않는다.
+
 Spring 백엔드가 내부적으로 호출하는 RAG FastAPI 서버입니다.
 
 ## 설치

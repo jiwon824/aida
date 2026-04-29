@@ -21,6 +21,7 @@ class RagEmbeddingRepository(Protocol):
         *,
         scenario_code: str,
         source_type: str | None,
+        user_id: int | None,
         embedding_model: str,
         force: bool,
         limit: int,
@@ -48,6 +49,7 @@ class PostgresRagEmbeddingRepository:
         *,
         scenario_code: str,
         source_type: str | None,
+        user_id: int | None,
         embedding_model: str,
         force: bool,
         limit: int,
@@ -58,6 +60,7 @@ class PostgresRagEmbeddingRepository:
         params = {
             "scenario_code": scenario_code,
             "source_type": source_type,
+            "user_id": user_id,
             "embedding_model": embedding_model,
             "force": force,
             "limit": limit,
@@ -72,6 +75,7 @@ class PostgresRagEmbeddingRepository:
             WHERE k.is_active = TRUE
               AND k.scenario_code = %(scenario_code)s
               AND (%(source_type)s::text IS NULL OR k.source_type = %(source_type)s)
+              AND (%(user_id)s::bigint IS NULL OR k.user_id = %(user_id)s)
         """
 
         target_sql = """
@@ -83,6 +87,7 @@ class PostgresRagEmbeddingRepository:
             WHERE k.is_active = TRUE
               AND k.scenario_code = %(scenario_code)s
               AND (%(source_type)s::text IS NULL OR k.source_type = %(source_type)s)
+              AND (%(user_id)s::bigint IS NULL OR k.user_id = %(user_id)s)
               AND (%(force)s = TRUE OR e.id IS NULL)
             ORDER BY k.id
             LIMIT %(limit)s

@@ -10,16 +10,19 @@ class FakeRepository:
         self.skipped_count = skipped_count
         self.upserts: list[dict] = []
         self.fail_card_ids: set[int] = set()
+        self.last_user_id: int | None = None
 
     def fetch_embedding_targets(
         self,
         *,
         scenario_code: str,
         source_type: str | None,
+        user_id: int | None,
         embedding_model: str,
         force: bool,
         limit: int,
     ) -> EmbeddingTargets:
+        self.last_user_id = user_id
         return EmbeddingTargets(cards=self.cards[:limit], skipped_count=self.skipped_count)
 
     def upsert_embedding(
@@ -60,6 +63,17 @@ def command() -> RebuildEmbeddingsCommand:
     return RebuildEmbeddingsCommand(
         scenario_code="RAG_FAVORITE_FOOD",
         source_type="VILLAGER_CARD",
+        user_id=None,
+        force=True,
+        limit=100,
+    )
+
+
+def user_command() -> RebuildEmbeddingsCommand:
+    return RebuildEmbeddingsCommand(
+        scenario_code="RAG_FAVORITE_FOOD",
+        source_type="USER_PREFERENCE",
+        user_id=1,
         force=True,
         limit=100,
     )
@@ -103,6 +117,21 @@ def test_rebuild_embeddings_upserts_each_card():
             "embedding": "[0.1,0.2,0.3]",
         },
     ]
+
+
+def test_rebuild_embeddings_passes_user_id_to_repository():
+    cards = [KnowledgeCard(id=1, code="user-1", content="user content")]
+    repository = FakeRepository(cards)
+    provider = FakeProvider([0.1, 0.2, 0.3])
+    service = EmbeddingService(
+        repository=repository,
+        provider=provider,
+        embedding_dimensions=3,
+    )
+
+    service.rebuild_embeddings(user_command())
+
+    assert repository.last_user_id == 1
 
 
 def test_rebuild_embeddings_returns_zero_when_no_cards():

@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 
 from app.embeddings import (
@@ -8,10 +9,14 @@ from app.embeddings import (
 from app.repositories import RagEmbeddingRepository
 
 
+logger = logging.getLogger(__name__)
+
+
 @dataclass(frozen=True)
 class RebuildEmbeddingsCommand:
     scenario_code: str
     source_type: str | None
+    user_id: int | None
     force: bool
     limit: int
 
@@ -40,9 +45,19 @@ class EmbeddingService:
     def rebuild_embeddings(
         self, command: RebuildEmbeddingsCommand
     ) -> RebuildEmbeddingsResult:
+        logger.info(
+            "Embedding rebuild request scenarioCode=%s sourceType=%s userId=%s force=%s limit=%s",
+            command.scenario_code,
+            command.source_type,
+            command.user_id,
+            command.force,
+            command.limit,
+        )
+
         targets = self._repository.fetch_embedding_targets(
             scenario_code=command.scenario_code,
             source_type=command.source_type,
+            user_id=command.user_id,
             embedding_model=self._provider.model,
             force=command.force,
             limit=command.limit,

@@ -49,8 +49,113 @@ def test_rebuild_embeddings_endpoint_returns_summary():
     assert len(fake_service.commands) == 1
     assert fake_service.commands[0].scenario_code == "RAG_FAVORITE_FOOD"
     assert fake_service.commands[0].source_type == "VILLAGER_CARD"
+    assert fake_service.commands[0].user_id is None
     assert fake_service.commands[0].force is True
     assert fake_service.commands[0].limit == 100
+
+
+def test_rebuild_embeddings_endpoint_accepts_user_id_for_user_preference():
+    fake_service = FakeEmbeddingService()
+    app.dependency_overrides[get_embedding_service] = lambda: fake_service
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/internal/rag/embeddings/rebuild",
+            json={
+                "scenarioCode": "RAG_FAVORITE_FOOD",
+                "sourceType": "USER_PREFERENCE",
+                "userId": 1,
+                "force": True,
+                "limit": 10,
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert fake_service.commands[0].user_id == 1
+
+
+def test_rebuild_embeddings_endpoint_requires_user_id_for_user_preference():
+    app.dependency_overrides[get_embedding_service] = lambda: FakeEmbeddingService()
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/internal/rag/embeddings/rebuild",
+            json={
+                "scenarioCode": "RAG_FAVORITE_FOOD",
+                "sourceType": "USER_PREFERENCE",
+                "force": True,
+                "limit": 10,
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 422
+
+
+def test_rebuild_embeddings_endpoint_rejects_user_id_for_villager_card():
+    app.dependency_overrides[get_embedding_service] = lambda: FakeEmbeddingService()
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/internal/rag/embeddings/rebuild",
+            json={
+                "scenarioCode": "RAG_FAVORITE_FOOD",
+                "sourceType": "VILLAGER_CARD",
+                "userId": 1,
+                "force": True,
+                "limit": 10,
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 422
+
+
+def test_rebuild_embeddings_endpoint_rejects_user_id_without_source_type():
+    app.dependency_overrides[get_embedding_service] = lambda: FakeEmbeddingService()
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/internal/rag/embeddings/rebuild",
+            json={
+                "scenarioCode": "RAG_FAVORITE_FOOD",
+                "userId": 1,
+                "force": True,
+                "limit": 10,
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 422
+
+
+def test_rebuild_embeddings_endpoint_rejects_invalid_source_type():
+    app.dependency_overrides[get_embedding_service] = lambda: FakeEmbeddingService()
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/internal/rag/embeddings/rebuild",
+            json={
+                "scenarioCode": "RAG_FAVORITE_FOOD",
+                "sourceType": "USER_PREFRENCE",
+                "force": True,
+                "limit": 10,
+            },
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 422
 
 
 def test_rebuild_embeddings_endpoint_rejects_blank_scenario_code():

@@ -36,7 +36,8 @@ def rebuild_embeddings(
     result = service.rebuild_embeddings(
         RebuildEmbeddingsCommand(
             scenario_code=request.scenarioCode,
-            source_type=request.sourceType,
+            source_type=request.sourceType.value if request.sourceType else None,
+            user_id=request.userId,
             force=request.force,
             limit=request.limit,
         )
