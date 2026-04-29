@@ -60,19 +60,31 @@ def test_rag_answer_returns_embedding_search_response():
 
 
 def test_rag_answer_rejects_invalid_answer_mode():
+    fake_service = FakeRagAnswerService()
+    app.dependency_overrides[get_rag_answer_service] = lambda: fake_service
+    client = TestClient(app)
     payload = valid_request()
     payload["answerMode"] = "INVALID"
 
-    response = TestClient(app).post("/internal/rag/answer", json=payload)
+    try:
+        response = client.post("/internal/rag/answer", json=payload)
+    finally:
+        app.dependency_overrides.clear()
 
     assert response.status_code == 422
 
 
 def test_rag_answer_rejects_blank_question_with_spaces():
+    fake_service = FakeRagAnswerService()
+    app.dependency_overrides[get_rag_answer_service] = lambda: fake_service
+    client = TestClient(app)
     payload = valid_request()
     payload["question"] = "   "
 
-    response = TestClient(app).post("/internal/rag/answer", json=payload)
+    try:
+        response = client.post("/internal/rag/answer", json=payload)
+    finally:
+        app.dependency_overrides.clear()
 
     assert response.status_code == 422
 

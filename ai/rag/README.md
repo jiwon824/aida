@@ -1,10 +1,10 @@
 # RAG FastAPI Server
 
-## RAG Answer Embedding Search
+## RAG Answer
 
 `POST /internal/rag/answer`는 질문을 embedding으로 변환한 뒤 `rag_card_embeddings`에서 pgvector topK 검색을 수행한다.
 
-이 단계에서는 LLM 답변 생성은 하지 않고, pgvector가 선택한 카드의 `content`만 근거로 템플릿 답변을 반환한다.
+pgvector가 선택한 카드의 `content`만 LangChain/GMS chat model에 전달해 답변을 생성한다. LLM 호출이 실패하거나 빈 응답이 오면 선택 카드 기반 템플릿 답변으로 fallback한다.
 
 ```powershell
 Invoke-RestMethod `
@@ -18,11 +18,11 @@ Invoke-RestMethod `
 
 ```json
 {
-  "answer": "나는 이 카드 내용을 보고 이렇게 생각했어. \"내 최애 음식은 떡볶이야.\"",
+  "answer": "나미는 떡볶이를 좋아하는 것 같아.",
   "candidateCardIds": ["villager-nami", "villager-hoho", "villager-woni"],
   "selectedCardId": "villager-nami",
   "usedUserCard": false,
-  "model": "embedding-search"
+  "model": "langchain:gpt-5-mini"
 }
 ```
 
@@ -31,8 +31,11 @@ Invoke-RestMethod `
 - `POST /internal/rag/embeddings/rebuild`로 `rag_card_embeddings`를 먼저 생성해야 한다.
 - `WITHOUT_USER_CARD`는 주민 카드만 검색한다.
 - `WITH_USER_CARD`는 주민 카드와 현재 사용자 USER 카드만 검색한다.
-- 템플릿 답변은 `selectedCard.content`만 사용하고, 선택 카드를 다시 고르지 않는다.
+- LLM은 `selectedCard.content`만 사용하고, 선택 카드를 다시 고르지 않는다.
+- LLM은 학생 본인 발화가 아니라 "이 카드에 따르면 ..."처럼 가이드 관점으로 답한다.
+- LLM 답변은 최대 200자로 방어적으로 제한한다.
 - 검색 결과가 없으면 `selectedCardId`는 빈 문자열로 반환한다.
+- LLM 실패 시 `model`은 `template-fallback`으로 반환한다.
 
 ## USER Preference Embedding Rebuild
 
@@ -72,10 +75,15 @@ GMS_API_KEY=your-gms-key
 GMS_BASE_URL=https://gms.ssafy.io/gmsapi/api.openai.com/v1
 RAG_EMBEDDING_MODEL=text-embedding-3-small
 RAG_EMBEDDING_DIMENSIONS=1536
+RAG_LLM_MODEL=gpt-5-mini
+RAG_LLM_TEMPERATURE=0.0
+RAG_LLM_TIMEOUT_SECONDS=30
 RAG_DATABASE_URL=postgresql://postgres:1234@localhost:5433/aida
 ```
 
 `GMS_API_KEY`는 코드와 문서에 실제 값으로 커밋하지 않습니다.
+`RAG_LLM_MODEL`은 GMS에서 사용할 수 있는 OpenAI-compatible chat model로 설정합니다.
+`gpt-5-mini`처럼 `gpt-5`로 시작하는 모델은 GMS가 기본 temperature만 허용하므로, 코드에서 `temperature` 파라미터를 전송하지 않습니다.
 
 ## 실행
 

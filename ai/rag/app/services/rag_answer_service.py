@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 
 from app.embeddings import (
@@ -5,8 +6,12 @@ from app.embeddings import (
     to_pgvector_str,
     validate_embedding_dimensions,
 )
+from app.llm import AnswerProvider
 from app.repositories import RagSearchRepository
 from app.schemas import AnswerMode
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -42,10 +47,12 @@ class RagAnswerService:
         repository: RagSearchRepository,
         provider: EmbeddingProvider,
         embedding_dimensions: int,
+        answer_provider: AnswerProvider | None = None,
     ) -> None:
         self._repository = repository
         self._provider = provider
         self._embedding_dimensions = embedding_dimensions
+        self._answer_provider = answer_provider
 
     def answer(self, command: RagAnswerCommand) -> RagAnswerResult:
         embedding = self._provider.embed(command.question)
@@ -71,11 +78,30 @@ class RagAnswerService:
             )
 
         selected_card = cards[0]
+        answer = build_template_answer(selected_card.content)
+        model = "embedding-search"
+
+        if self._answer_provider is not None:
+            try:
+                answer = self._answer_provider.generate_answer(
+                    question=command.question,
+                    target_field_label=command.target_field_label,
+                    selected_card_content=selected_card.content,
+                )
+                model = f"langchain:{self._answer_provider.model}"
+            except Exception as exc:
+                logger.warning(
+                    "LLM answer generation failed selectedCardId=%s errorType=%s error=%s",
+                    selected_card.code,
+                    type(exc).__name__,
+                    exc,
+                )
+                model = "template-fallback"
 
         return RagAnswerResult(
-            answer=build_template_answer(selected_card.content),
+            answer=answer,
             candidate_card_ids=[card.code for card in cards],
             selected_card_id=selected_card.code,
             used_user_card=selected_card.owner_type == "USER",
-            model="embedding-search",
+            model=model,
         )

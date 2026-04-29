@@ -53,6 +53,35 @@ class FakeProvider:
         return self.vector
 
 
+class FakeAnswerProvider:
+    model = "test-llm"
+
+    def __init__(self, answer: str) -> None:
+        self.answer = answer
+        self.last_question: str | None = None
+        self.last_target_field_label: str | None = None
+        self.last_selected_card_content: str | None = None
+
+    def generate_answer(
+        self,
+        *,
+        question: str,
+        target_field_label: str,
+        selected_card_content: str,
+    ) -> str:
+        self.last_question = question
+        self.last_target_field_label = target_field_label
+        self.last_selected_card_content = selected_card_content
+        return self.answer
+
+
+class FailingAnswerProvider:
+    model = "test-llm"
+
+    def generate_answer(self, **kwargs) -> str:
+        raise RuntimeError("LLM failed")
+
+
 def command(
     *,
     answer_mode: AnswerMode = AnswerMode.WITHOUT_USER_CARD,
@@ -109,6 +138,66 @@ def test_answer_service_returns_candidates_and_selected_card():
     assert result.selected_card_id == "villager-nami"
     assert result.used_user_card is False
     assert result.model == "embedding-search"
+
+
+def test_answer_service_uses_llm_answer_without_changing_selected_card():
+    repository = FakeSearchRepository(
+        [
+            SearchResultCard(
+                code="villager-nami",
+                owner_type="VILLAGER",
+                content="내 최애 음식은 떡볶이야.",
+            ),
+            SearchResultCard(
+                code="villager-hoho",
+                owner_type="VILLAGER",
+                content="내가 제일 좋아하는 음식은 돈까스야.",
+            ),
+        ]
+    )
+    provider = FakeProvider([0.1, 0.2, 0.3])
+    answer_provider = FakeAnswerProvider("떡볶이를 좋아하는 것 같아.")
+    service = RagAnswerService(
+        repository=repository,
+        provider=provider,
+        embedding_dimensions=3,
+        answer_provider=answer_provider,
+    )
+
+    result = service.answer(command())
+
+    assert result.answer == "떡볶이를 좋아하는 것 같아."
+    assert result.candidate_card_ids == ["villager-nami", "villager-hoho"]
+    assert result.selected_card_id == "villager-nami"
+    assert result.model == "langchain:test-llm"
+    assert answer_provider.last_question == "좋아하는 음식이 뭐야?"
+    assert answer_provider.last_target_field_label == "좋아하는 음식"
+    assert answer_provider.last_selected_card_content == "내 최애 음식은 떡볶이야."
+
+
+def test_answer_service_falls_back_to_template_when_llm_fails():
+    repository = FakeSearchRepository(
+        [
+            SearchResultCard(
+                code="villager-nami",
+                owner_type="VILLAGER",
+                content="내 최애 음식은 떡볶이야.",
+            )
+        ]
+    )
+    provider = FakeProvider([0.1, 0.2, 0.3])
+    service = RagAnswerService(
+        repository=repository,
+        provider=provider,
+        embedding_dimensions=3,
+        answer_provider=FailingAnswerProvider(),
+    )
+
+    result = service.answer(command())
+
+    assert result.answer == build_template_answer("내 최애 음식은 떡볶이야.")
+    assert result.selected_card_id == "villager-nami"
+    assert result.model == "template-fallback"
 
 
 def test_answer_service_returns_empty_response_when_no_cards():

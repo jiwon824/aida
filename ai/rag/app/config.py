@@ -6,6 +6,9 @@ from pathlib import Path
 DEFAULT_GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
 DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
 DEFAULT_EMBEDDING_DIMENSIONS = 1536
+DEFAULT_LLM_MODEL = "gpt-5-mini"
+DEFAULT_LLM_TEMPERATURE = 0.0
+DEFAULT_LLM_TIMEOUT_SECONDS = 30.0
 
 
 def _repo_root() -> Path:
@@ -44,6 +47,9 @@ class Settings:
     embedding_model: str
     embedding_dimensions: int
     database_url: str | None
+    llm_model: str
+    llm_temperature: float
+    llm_timeout_seconds: float
 
 
 def get_settings() -> Settings:
@@ -57,4 +63,11 @@ def get_settings() -> Settings:
             os.getenv("RAG_EMBEDDING_DIMENSIONS", str(DEFAULT_EMBEDDING_DIMENSIONS))
         ),
         database_url=os.getenv("RAG_DATABASE_URL"),
+        llm_model=os.getenv("RAG_LLM_MODEL", DEFAULT_LLM_MODEL),
+        llm_temperature=float(
+            os.getenv("RAG_LLM_TEMPERATURE", str(DEFAULT_LLM_TEMPERATURE))
+        ),
+        llm_timeout_seconds=float(
+            os.getenv("RAG_LLM_TIMEOUT_SECONDS", str(DEFAULT_LLM_TIMEOUT_SECONDS))
+        ),
     )
