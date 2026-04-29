@@ -35,6 +35,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class PetRandomImageServiceTest {
+    private static final String DISPLAY_SOURCE_TYPE = "DISPLAY";
 
     @Mock
     private PetDatasetRepository petDatasetRepository;
@@ -64,9 +65,9 @@ class PetRandomImageServiceTest {
         List<PetDatasetImage> whiteDogs = images(dataset, PetImageGroupTag.WHITE_DOG, 11L, 10);
         given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .willReturn(Optional.of(dataset));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE))
                 .willReturn(blackCats);
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG, DISPLAY_SOURCE_TYPE))
                 .willReturn(whiteDogs);
         given(imageUrlResolver.resolve(any(PetDatasetImage.class)))
                 .willAnswer(invocation -> {
@@ -94,8 +95,8 @@ class PetRandomImageServiceTest {
                 .map(PetImageResponse::split))
                 .allMatch("train_stage1"::equals);
         verify(petDatasetRepository).findByCodeAndIsActiveTrue("train_stage1");
-        verify(petDatasetImageRepository).findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT);
-        verify(petDatasetImageRepository).findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG);
+        verify(petDatasetImageRepository).findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE);
+        verify(petDatasetImageRepository).findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG, DISPLAY_SOURCE_TYPE);
     }
 
     @Test
@@ -187,7 +188,7 @@ class PetRandomImageServiceTest {
         PetDataset dataset = trainStage1Dataset();
         given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .willReturn(Optional.of(dataset));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE))
                 .willReturn(images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 9));
 
         assertThatThrownBy(() -> petRandomImageService.getRandomImages("train_stage1"))
@@ -203,9 +204,9 @@ class PetRandomImageServiceTest {
         PetDataset dataset = trainStage1Dataset();
         given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .willReturn(Optional.of(dataset));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE))
                 .willReturn(images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 10));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG, DISPLAY_SOURCE_TYPE))
                 .willReturn(List.of(
                         image(dataset, PetImageGroupTag.WHITE_DOG, 1L),
                         image(dataset, PetImageGroupTag.WHITE_DOG, 11L),
@@ -257,16 +258,16 @@ class PetRandomImageServiceTest {
     private void givenEnoughTrainStage1Candidates(PetDataset dataset) {
         given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .willReturn(Optional.of(dataset));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE))
                 .willReturn(images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 10));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.WHITE_DOG, DISPLAY_SOURCE_TYPE))
                 .willReturn(images(dataset, PetImageGroupTag.WHITE_DOG, 11L, 10));
     }
 
     private void givenEnoughFirstGroupCandidates(PetDataset dataset) {
         given(petDatasetRepository.findByCodeAndIsActiveTrue("train_stage1"))
                 .willReturn(Optional.of(dataset));
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, PetImageGroupTag.BLACK_CAT, DISPLAY_SOURCE_TYPE))
                 .willReturn(images(dataset, PetImageGroupTag.BLACK_CAT, 1L, 10));
     }
 
@@ -275,7 +276,7 @@ class PetRandomImageServiceTest {
             PetImageGroupTag groupTag,
             List<PetDatasetImage> candidates
     ) {
-        given(petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, groupTag))
+        given(petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(dataset, groupTag, DISPLAY_SOURCE_TYPE))
                 .willReturn(candidates);
     }
 
