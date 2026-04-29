@@ -36,6 +36,10 @@ infra/     nginx 등 인프라 설정
 - 직접 push ❌ → MR(Merge Request)로만 병합
 - feat/\* → dev → master 순서로만
 
+## AI 작업 워크플로우
+
+- UI 변경이 포함된 MR은 [docs/auto-mr-workflow.md](docs/auto-mr-workflow.md) 절차를 따른다.
+
 ## Docker 실행 방식
 
 운영용과 로컬용 Compose를 분리했습니다.

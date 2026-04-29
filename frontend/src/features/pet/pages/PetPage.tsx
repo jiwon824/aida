@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom'
 import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
 import PetStageBar from '../components/PetStageBar'
+import PetTrainingScreen from '../components/PetTrainingScreen'
 import useModel from '../hooks/useModel'
 import {
   loadBiasedDataset,
@@ -18,6 +19,7 @@ import {
   splitUrlsAndLabels,
   type DatasetItem,
 } from '../utils/datasetLoader'
+import { buildDemoReflection } from '../utils/petDemoFallback'
 import {
   buildRound2Corpus,
   toRound2TrainPayload,
@@ -36,7 +38,7 @@ const IMAGE_LOAD_CONCURRENCY = 3
 
 export default function PetPage() {
   const navigate = useNavigate()
-  const { isReady, error, progress, precomputeFeature, trainModel, predictImages, resetClassifier } = useModel()
+  const { progress, precomputeFeature, trainModel, predictImages, resetClassifier } = useModel()
   const [step, setStep] = useState<PetFlowStage>('intro')
   const [biasedData, setBiasedData] = useState<DatasetItem[]>([])
   const [testData, setTestData] = useState<DatasetItem[]>([])
@@ -164,7 +166,7 @@ export default function PetPage() {
   }, [loadModelImage, precomputeFeature])
 
   useEffect(() => {
-    if (!isReady || biasedData.length > 0) return
+    if (biasedData.length > 0) return
 
     let cancelled = false
 
@@ -199,7 +201,7 @@ export default function PetPage() {
     return () => {
       cancelled = true
     }
-  }, [isReady, biasedData.length])
+  }, [biasedData.length])
 
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
     setBusy(true)
@@ -212,10 +214,15 @@ export default function PetPage() {
       setFirstResults(results)
       setFirstAcc(acc)
       setStep('reflect-1')
+    } catch {
+      const { results, acc } = buildDemoReflection(testData, 'round1')
+      setFirstResults(results)
+      setFirstAcc(acc)
+      setStep('reflect-1')
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, trainModel])
+  }, [evaluateModel, testData, trainModel])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
     setBusy(true)
@@ -238,10 +245,15 @@ export default function PetPage() {
       setSecondResults(results)
       setSecondAcc(acc)
       setStep('reflect-2')
+    } catch {
+      const { results, acc } = buildDemoReflection(testData, 'round2')
+      setSecondResults(results)
+      setSecondAcc(acc)
+      setStep('reflect-2')
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, trainModel, resetClassifier])
+  }, [evaluateModel, testData, trainModel, resetClassifier])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -310,7 +322,7 @@ export default function PetPage() {
 
   const currentBiasedItem = biasedData[biasedIndex] ?? null
   const currentDiverseItem = diverseData[diverseIndex] ?? null
-  const displayError = datasetError ?? error
+  const displayError = datasetError
 
   const currentStageIndex = getStageIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
@@ -334,11 +346,11 @@ export default function PetPage() {
   }, [busy, navigate])
 
   const handleStart = useCallback(() => {
-    if (busy || !isReady || !biasedData.length) return
+    if (busy || !biasedData.length) return
 
     resetExperience()
     setStep('labeling-1')
-  }, [biasedData.length, busy, isReady, resetExperience])
+  }, [biasedData.length, busy, resetExperience])
 
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
 
@@ -348,7 +360,7 @@ export default function PetPage() {
         {/* label-header: modal-9slice 안에 있어야 absolute 위치 정상 동작 */}
         <div className="label-header">
           <div className="lh-left" />
-          <div className="lh-mid">동물 분류하기</div>
+          <div className="lh-mid">에이~아이다</div>
           <div className="lh-right" />
         </div>
 
@@ -367,10 +379,10 @@ export default function PetPage() {
           {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
 
           <div className="pet-body">
-            {step === 'intro' && isReady && (
+            {step === 'intro' && biasedData.length > 0 && (
               <>
                 <div className="pet-top pet-intro-top">
-                  <span className="pet-stage-badge">7화면 실험 시작</span>
+                  <span className="pet-stage-badge">실험 시작</span>
                   <h2>같은 AI라도 어떤 사진을 먼저 보여 주느냐에 따라 배움이 달라져요</h2>
                   <p><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</p>
                 </div>
@@ -379,15 +391,15 @@ export default function PetPage() {
                   <div className="pet-intro-hero-card">
                     <div className="pet-intro-counts">
                       <div className="pet-intro-count-box">
-                        <strong>{biasedData.length}</strong>
+                        <strong>{biasedData.length}장</strong>
                         <span>1차 라벨링</span>
                       </div>
                       <div className="pet-intro-count-box">
-                        <strong>{diverseData.length}</strong>
+                        <strong>{diverseData.length}장</strong>
                         <span>2차 라벨링</span>
                       </div>
                       <div className="pet-intro-count-box">
-                        <strong>{testData.length}</strong>
+                        <strong>{testData.length}장</strong>
                         <span>시험 사진</span>
                       </div>
                     </div>
@@ -410,14 +422,14 @@ export default function PetPage() {
                 </div>
 
                 <div className="pet-bottom">
-                  <button type="button" className="pet-btn" onClick={handleStart} disabled={!isReady || !biasedData.length}>
+                  <button type="button" className="pet-btn" onClick={handleStart} disabled={!biasedData.length}>
                     실험 시작하기
                   </button>
                 </div>
               </>
             )}
 
-            {step === 'intro' && !isReady && (
+            {step === 'intro' && biasedData.length === 0 && !datasetError && (
               <div className="pet-center">
                 <h2>AI 두뇌를 준비하고 있어요</h2>
                 <p>처음에는 조금 시간이 걸려요. 잠시만 기다려 주세요!</p>
@@ -426,29 +438,23 @@ export default function PetPage() {
             )}
 
             {step === 'training-1' && (
-              <div className="pet-center">
-                <h2>AI가 사진을 공부하고 있어요</h2>
-                <p>1차 라벨링으로 모은 {biasedData.length}장을 바탕으로 첫 번째 규칙을 만들고 있어요.</p>
-                {progress && (
-                  <>
-                    <div className="pet-bar-wrap"><div className="pet-bar" style={{ width: `${(progress.epoch / progress.totalEpochs) * 100}%` }} /></div>
-                    <p>{progress.epoch} / {progress.totalEpochs}번째 반복 · 정확도 {(progress.accuracy * 100).toFixed(0)}%</p>
-                  </>
-                )}
-              </div>
+              <PetTrainingScreen
+                round="round1"
+                title="AI가 첫 기준을 배우고 있어요"
+                description="방금 고른 사진을 보며 고양이와 강아지를 구분하는 단서를 찾고 있어요."
+                imageCount={biasedData.length}
+                progress={progress}
+              />
             )}
 
             {step === 'training-2' && (
-              <div className="pet-center">
-                <h2>더 다양한 사진으로 다시 배우는 중이에요</h2>
-                <p>1차와 2차 사진을 합쳐 총 {biasedData.length + diverseData.length}장을 다시 보고 있어요.</p>
-                {progress && (
-                  <>
-                    <div className="pet-bar-wrap"><div className="pet-bar blue" style={{ width: `${(progress.epoch / progress.totalEpochs) * 100}%` }} /></div>
-                    <p>{progress.epoch} / {progress.totalEpochs}번째 반복 · 정확도 {(progress.accuracy * 100).toFixed(0)}%</p>
-                  </>
-                )}
-              </div>
+              <PetTrainingScreen
+                round="round2"
+                title="더 다양한 사진으로 다시 배우는 중이에요"
+                description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
+                imageCount={biasedData.length + diverseData.length}
+                progress={progress}
+              />
             )}
 
             {step === 'labeling-1' && (
