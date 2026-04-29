@@ -28,3 +28,18 @@ class RagAnswerResponse(BaseModel):
     selectedCardId: str
     usedUserCard: bool
     model: str
+
+
+class RebuildEmbeddingsRequest(BaseModel):
+    scenarioCode: NonBlankStr
+    sourceType: NonBlankStr | None = None
+    force: bool = False
+    limit: int = Field(default=100, ge=1, le=1000)
+
+
+class RebuildEmbeddingsResponse(BaseModel):
+    processedCount: int
+    createdOrUpdatedCount: int
+    skippedCount: int
+    failedCount: int
+    embeddingModel: str
