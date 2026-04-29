@@ -25,8 +25,27 @@ interface PetReflectionScreenProps {
   currentLabel: string
 }
 
-function formatPercent(value: number) {
-  return `${value.toFixed(1)}%`
+function formatAnimalLabel(label: number) {
+  return label === 0 ? '고양이' : '강아지'
+}
+
+function renderResultCard(result: PetReflectionResult, key: string) {
+  return (
+    <article key={key} className={`pet-reflection-card ${result.correct ? 'ok' : 'ng'}`}>
+      <div className="pet-reflection-card-head">
+        <span className={`pet-result-mark ${result.correct ? 'ok' : 'ng'}`} aria-label={result.correct ? '정답' : '오답'}>
+          {result.correct ? 'O' : 'X'}
+        </span>
+      </div>
+      <div className="pet-reflection-image-box">
+        <img src={result.item.path} alt="" />
+      </div>
+      <div className="pet-reflection-card-copy">
+        <span>정답 {formatAnimalLabel(result.item.label)}</span>
+        <span>AI {formatAnimalLabel(result.predicted)}</span>
+      </div>
+    </article>
+  )
 }
 
 function getInsightText(accuracy: number, hasComparison: boolean) {
@@ -125,15 +144,7 @@ export default function PetReflectionScreen({
               </div>
               <div className="pet-reflection-grid comparison">
                 {comparison.results.map((result, index) => (
-                  <article key={`${comparison.label}-${index}`} className={`pet-reflection-card ${result.correct ? 'ok' : 'ng'}`}>
-                    <img src={result.item.path} alt="" />
-                    <div className="pet-reflection-card-copy">
-                      <span>정답: {result.item.label === 0 ? '고양이' : '강아지'}</span>
-                      <span>AI 답: {result.predicted === 0 ? '고양이' : '강아지'}</span>
-                      <span className={result.correct ? 'c-good' : 'c-bad'}>{result.correct ? '판정: 정답' : '판정: 오답'}</span>
-                      <span>확신도: {formatPercent(result.confidence)}</span>
-                    </div>
-                  </article>
+                  renderResultCard(result, `${comparison.label}-${index}`)
                 ))}
               </div>
             </section>
@@ -146,15 +157,7 @@ export default function PetReflectionScreen({
             </div>
             <div className="pet-reflection-grid">
               {results.map((result, index) => (
-                <article key={`${currentLabel}-${index}`} className={`pet-reflection-card ${result.correct ? 'ok' : 'ng'}`}>
-                  <img src={result.item.path} alt="" />
-                  <div className="pet-reflection-card-copy">
-                    <span>정답: {result.item.label === 0 ? '고양이' : '강아지'}</span>
-                    <span>AI 답: {result.predicted === 0 ? '고양이' : '강아지'}</span>
-                    <span className={result.correct ? 'c-good' : 'c-bad'}>{result.correct ? '판정: 정답' : '판정: 오답'}</span>
-                    <span>확신도: {formatPercent(result.confidence)}</span>
-                  </div>
-                </article>
+                renderResultCard(result, `${currentLabel}-${index}`)
               ))}
             </div>
           </section>

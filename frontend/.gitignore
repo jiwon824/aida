@@ -23,3 +23,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local pet asset working files
+src/assets/images/pet-ui/generated/reference/
+src/assets/images/pet-ui/generated/*-preview.png
+src/assets/images/pet-ui/generated/*-raw.png
+src/assets/images/pet-ui/generated/*-source.png
+src/assets/images/pet-ui/generated/base-step-token-*.png
+src/assets/images/pet-ui/generated/pixel-frame-*.png

@@ -1,6 +1,5 @@
 import type {
   MnistEvalRecord,
-  MnistProgress,
   MnistRoundData,
   MnistSample,
   MnistStageId,
@@ -27,7 +26,6 @@ export function createMemoryMnistStorage(): MnistStorage {
   let round1: MnistRoundData = createEmptyRound()
   let round2: MnistRoundData = createEmptyRound()
   let samples: MnistSample[] = []
-  let progress: MnistProgress = { tutorialCompleted: false }
   let trainRuns: MnistTrainRun[] = []
 
   function getRound(round: 1 | 2): MnistRoundData {
@@ -109,11 +107,6 @@ export function createMemoryMnistStorage(): MnistStorage {
       deleteRoundSample(id)
     },
 
-    getProgress: () => ({ ...progress }),
-    markTutorialCompleted: () => {
-      progress = { ...progress, tutorialCompleted: true }
-    },
-
     getTrainRuns: () => [...trainRuns],
     addTrainRun: (run) => {
       trainRuns = [...trainRuns, run]
@@ -125,7 +118,6 @@ export function createMemoryMnistStorage(): MnistStorage {
       round1 = createEmptyRound()
       round2 = createEmptyRound()
       samples = []
-      progress = { tutorialCompleted: false }
       trainRuns = []
     },
   }

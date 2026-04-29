@@ -3,6 +3,8 @@ const http = require("http");
 const port = Number.parseInt(process.env.PORT || "3000", 10);
 const webhookSecret = process.env.GITLAB_WEBHOOK_SECRET;
 const discordWebhookUrl = process.env.DISCORD_WEBHOOK_URL;
+const mattermostWebhookUrl = process.env.MATTERMOST_WEBHOOK_URL;
+const webhookTimeoutMs = Number.parseInt(process.env.WEBHOOK_TIMEOUT_MS || "3000", 10);
 
 if (!webhookSecret) {
   throw new Error("GITLAB_WEBHOOK_SECRET is required");
@@ -90,6 +92,17 @@ function getMergeRequestColor(action) {
   return colorMap[action] || 3447003;
 }
 
+function formatActionLabel(action) {
+  const actionLabelMap = {
+    open: "OPEN",
+    update: "UPDATED",
+    merge: "MERGED",
+    close: "CLOSED",
+  };
+
+  return actionLabelMap[action] || String(action || "update").toUpperCase();
+}
+
 function formatMergeRequestMessage(payload) {
   const attributes = payload.object_attributes || {};
   const action = attributes.action || payload.object_kind || "update";
@@ -98,11 +111,11 @@ function formatMergeRequestMessage(payload) {
   const authorAvatarUrl = payload.user?.avatar_url || "";
   const sourceBranch = attributes.source_branch || "?";
   const targetBranch = attributes.target_branch || "?";
-  const url = attributes.url || payload.object_attributes?.url || payload.project?.web_url || "";
+  const url = attributes.url || payload.project?.web_url || "";
 
   return createDiscordEmbed({
     title,
-    description: url ? `[Merge Request 바로가기](${url})` : "Merge Request 링크가 제공되지 않았습니다.",
+    description: url ? `[Merge Request Link](${url})` : "Merge Request notification",
     url,
     color: getMergeRequestColor(action),
     footerText: author,
@@ -110,12 +123,12 @@ function formatMergeRequestMessage(payload) {
     fields: [
       {
         name: "Branch",
-        value: `${sourceBranch} → ${targetBranch}`,
+        value: `${sourceBranch} -> ${targetBranch}`,
         inline: false,
       },
       {
         name: "Action",
-        value: action,
+        value: formatActionLabel(action),
         inline: true,
       },
     ],
@@ -133,15 +146,11 @@ function formatPipelineMessage(payload) {
     payload.commit?.message?.split("\n")[0] ||
     attributes.detailed_status ||
     "No commit title";
-  const url =
-    attributes.url ||
-    payload.project?.web_url ||
-    payload.commit?.url ||
-    "";
+  const url = attributes.url || payload.project?.web_url || payload.commit?.url || "";
 
   return createDiscordEmbed({
     title: "Pipeline Failed",
-    description: url ? `[Pipeline 확인하기](${url})` : "Pipeline 링크가 제공되지 않았습니다.",
+    description: url ? `[Pipeline Link](${url})` : "Pipeline failure notification",
     url,
     color: 15158332,
     footerText: author,
@@ -166,6 +175,37 @@ function formatPipelineMessage(payload) {
   });
 }
 
+function formatMattermostMergeRequestMessage(payload) {
+  const attributes = payload.object_attributes || {};
+  const projectPath = payload.project?.path_with_namespace || "unknown";
+  const author = getDisplayName(payload.user);
+
+  return [
+    "#### GitLab Merge Request",
+    "",
+    `Project: ${projectPath}`,
+    `Action: ${formatActionLabel(attributes.action || "update")}`,
+    `Title: ${attributes.title || "Untitled merge request"}`,
+    `Author: ${author}`,
+    `Branch: ${attributes.source_branch || "?"} -> ${attributes.target_branch || "?"}`,
+    `URL: ${attributes.url || payload.project?.web_url || ""}`,
+  ].join("\n");
+}
+
+function formatMattermostPipelineMessage(payload) {
+  const attributes = payload.object_attributes || {};
+  const projectPath = payload.project?.path_with_namespace || "unknown";
+
+  return [
+    "#### GitLab Pipeline Failed",
+    "",
+    `Project: ${projectPath}`,
+    `Branch: ${attributes.ref || payload.ref || "unknown"}`,
+    `Status: ${attributes.status || "unknown"}`,
+    `URL: ${attributes.url || payload.project?.web_url || ""}`,
+  ].join("\n");
+}
+
 function getDiscordPayload(payload) {
   const objectKind = payload.object_kind;
   const attributes = payload.object_attributes || {};
@@ -188,9 +228,32 @@ function getDiscordPayload(payload) {
   return null;
 }
 
+function getMattermostMessage(payload) {
+  const objectKind = payload.object_kind;
+  const attributes = payload.object_attributes || {};
+
+  if (objectKind === "merge_request") {
+    const action = attributes.action;
+    if (action === "open" || action === "update") {
+      return formatMattermostMergeRequestMessage(payload);
+    }
+    return null;
+  }
+
+  if (objectKind === "pipeline") {
+    if (attributes.status === "failed") {
+      return formatMattermostPipelineMessage(payload);
+    }
+    return null;
+  }
+
+  return null;
+}
+
 async function sendDiscordMessage(message) {
   const response = await fetch(discordWebhookUrl, {
     method: "POST",
+    signal: AbortSignal.timeout(webhookTimeoutMs),
     headers: {
       "Content-Type": "application/json",
     },
@@ -203,9 +266,45 @@ async function sendDiscordMessage(message) {
   }
 }
 
+async function sendMattermostMessage(text) {
+  if (!mattermostWebhookUrl) {
+    return;
+  }
+
+  const response = await fetch(mattermostWebhookUrl, {
+    method: "POST",
+    signal: AbortSignal.timeout(webhookTimeoutMs),
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      text,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Mattermost webhook failed: ${response.status} ${errorText}`);
+  }
+}
+
 function sendJson(res, statusCode, body) {
   res.writeHead(statusCode, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
+}
+
+async function sendNotificationSafely(sender, message, label) {
+  if (!message) {
+    return false;
+  }
+
+  try {
+    await sender(message);
+    return true;
+  } catch (error) {
+    console.error(`${label} send failed:`, error);
+    return false;
+  }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -233,17 +332,20 @@ const server = http.createServer(async (req, res) => {
   try {
     const payload = await readJsonBody(req);
     const discordPayload = getDiscordPayload(payload);
+    const mattermostMessage = getMattermostMessage(payload);
 
-    if (!discordPayload) {
+    if (!discordPayload && !mattermostMessage) {
       sendJson(res, 200, { forwarded: false, reason: "Ignored event" });
       return;
     }
 
-    await sendDiscordMessage(discordPayload);
-    sendJson(res, 200, { forwarded: true });
+    const discordForwarded = await sendNotificationSafely(sendDiscordMessage, discordPayload, "Discord");
+    const mattermostForwarded = await sendNotificationSafely(sendMattermostMessage, mattermostMessage, "Mattermost");
+
+    sendJson(res, 200, { forwarded: discordForwarded || mattermostForwarded });
   } catch (error) {
     console.error("Webhook handling failed:", error);
-    sendJson(res, 500, { error: "Webhook processing failed" });
+    sendJson(res, 200, { forwarded: false, error: "Webhook processing failed" });
   }
 });
 
