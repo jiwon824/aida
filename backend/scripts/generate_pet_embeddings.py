@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 from typing import Iterable, Sequence
+import hashlib
 
 DEFAULT_SOURCE_TYPES = (
     "R1_COCOSSD",
@@ -37,6 +38,12 @@ ROUND_BY_SOURCE_TYPE = {
 
 _S3_CLIENT = None
 _MOBILENET_MODEL = None
+
+try:
+    from PIL import Image
+    _BILINEAR = Image.Resampling.BILINEAR
+except Exception:  # noqa: BLE001
+    _BILINEAR = 2
 
 
 @dataclass(frozen=True)
@@ -74,7 +81,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model-name", default="mobilenet_v2", help="Model name for embedding rows.")
     parser.add_argument("--model-version", default="2.1.1", help="Model version for embedding rows.")
     parser.add_argument("--preprocess-profile", default="default_224", help="Preprocess profile value.")
-    parser.add_argument("--augment-type", default="none", help="Augment type value.")
+    parser.add_argument("--augment-type", default=None, help="(Deprecated) single augment type value.")
+    parser.add_argument(
+        "--augment-types",
+        nargs="+",
+        default=None,
+        help="Augment types to generate per image. e.g. none flip_lr rotate_p15 rotate_m15",
+    )
     parser.add_argument("--vector-dim", type=int, default=1280, help="Expected embedding dimension.")
     return parser.parse_args()
 
@@ -146,6 +159,24 @@ def validate_source_types(source_types: Sequence[str]) -> None:
         raise SystemExit(f"Unsupported source types: {unsupported}")
 
 
+def resolve_augment_types(args: argparse.Namespace) -> list[str]:
+    if args.augment_types:
+        values = [value.strip() for value in args.augment_types if value.strip()]
+    elif args.augment_type:
+        values = [args.augment_type.strip()]
+    else:
+        values = ["none"]
+    if not values:
+        raise SystemExit("At least one augment type is required.")
+    deduped: list[str] = []
+    seen = set()
+    for value in values:
+        if value not in seen:
+            deduped.append(value)
+            seen.add(value)
+    return deduped
+
+
 def fetch_candidates(cur, source_types: Sequence[str], limit: int | None, offset: int, batch_size: int) -> list[CandidateImage]:
     query = """
         SELECT id, s3_bucket, s3_key, data_source_type, pair_key
@@ -200,15 +231,35 @@ def _get_mobilenet_model():
     return _MOBILENET_MODEL
 
 
+def _apply_augmentation(image, augment_type: str):
+    try:
+        from PIL import ImageOps
+    except ImportError as exc:
+        raise SystemExit("pillow is required. Install with: pip install pillow") from exc
+
+    if augment_type == "none":
+        return image
+    if augment_type == "flip_lr":
+        return ImageOps.mirror(image)
+    if augment_type == "rotate_p15":
+        return image.rotate(15, resample=_BILINEAR, expand=False)
+    if augment_type == "rotate_m15":
+        return image.rotate(-15, resample=_BILINEAR, expand=False)
+    raise ValueError(f"Unsupported augment_type: {augment_type}")
+
+
 def build_embedding_vector(
     candidate: CandidateImage,
     vector_dim: int,
     use_mock: bool,
+    augment_type: str = "none",
     s3_client=None,
     model=None,
 ) -> list[float]:
     if use_mock:
-        rng = random.Random(candidate.image_id)
+        seed_input = f"{candidate.image_id}:{augment_type}".encode("utf-8")
+        seed = int.from_bytes(hashlib.sha256(seed_input).digest()[:8], "big")
+        rng = random.Random(seed)
         return [rng.uniform(-1.0, 1.0) for _ in range(vector_dim)]
 
     try:
@@ -230,7 +281,8 @@ def build_embedding_vector(
 
     with Image.open(BytesIO(image_bytes)) as img:
         rgb = img.convert("RGB")
-        resized = rgb.resize((224, 224), Image.Resampling.BILINEAR)
+        rgb = _apply_augmentation(rgb, augment_type)
+        resized = rgb.resize((224, 224), _BILINEAR)
         array = np.asarray(resized, dtype=np.float32)
 
     batch = np.expand_dims(array, axis=0)
@@ -298,6 +350,7 @@ def upsert_embedding_row(
 def main() -> None:
     args = parse_args()
     validate_source_types(args.source_types)
+    augment_types = resolve_augment_types(args)
 
     env_values = load_env_file(Path(args.env_file))
     apply_env_values(env_values)
@@ -331,38 +384,40 @@ def main() -> None:
                 print(f"[batch] fetched={len(candidates)} offset={offset}")
 
                 for candidate in candidates:
-                    try:
-                        embedding = build_embedding_vector(
-                            candidate,
-                            args.vector_dim,
-                            args.mock_embedding,
-                            s3_client=s3_client,
-                            model=model,
-                        )
-                        if not args.dry_run:
-                            upsert_embedding_row(
-                                cur,
+                    for augment_type in augment_types:
+                        try:
+                            embedding = build_embedding_vector(
                                 candidate,
-                                embedding,
-                                args.model_name,
-                                args.model_version,
-                                args.preprocess_profile,
-                                args.augment_type,
+                                args.vector_dim,
+                                args.mock_embedding,
+                                augment_type=augment_type,
+                                s3_client=s3_client,
+                                model=model,
                             )
-                        success += 1
-                    except Exception as exc:  # noqa: BLE001
-                        failed += 1
-                        print(
-                            f"[error] image_id={candidate.image_id} source={candidate.data_source_type} key={candidate.s3_key} reason={exc}",
-                            file=sys.stderr,
-                        )
-                    finally:
-                        processed = success + failed
-                        if processed > 0 and processed % 100 == 0:
-                            elapsed_now = time.time() - started
+                            if not args.dry_run:
+                                upsert_embedding_row(
+                                    cur,
+                                    candidate,
+                                    embedding,
+                                    args.model_name,
+                                    args.model_version,
+                                    args.preprocess_profile,
+                                    augment_type,
+                                )
+                            success += 1
+                        except Exception as exc:  # noqa: BLE001
+                            failed += 1
                             print(
-                                f"[progress] processed={processed} success={success} failed={failed} elapsed_sec={elapsed_now:.2f}"
+                                f"[error] image_id={candidate.image_id} source={candidate.data_source_type} key={candidate.s3_key} augment_type={augment_type} reason={exc}",
+                                file=sys.stderr,
                             )
+                        finally:
+                            processed = success + failed
+                            if processed > 0 and processed % 100 == 0:
+                                elapsed_now = time.time() - started
+                                print(
+                                    f"[progress] processed={processed} success={success} failed={failed} elapsed_sec={elapsed_now:.2f}"
+                                )
 
                 if args.dry_run:
                     conn.rollback()
@@ -377,6 +432,7 @@ def main() -> None:
     print("\n=== Embedding Job Summary ===")
     print(f"source_types={','.join(args.source_types)}")
     print(f"dry_run={args.dry_run} mock_embedding={args.mock_embedding}")
+    print(f"augment_types={','.join(augment_types)}")
     print(f"processed={scanned} success={success} failed={failed}")
     print(f"vector_dim={args.vector_dim}")
     print(f"elapsed_sec={elapsed:.2f}")
