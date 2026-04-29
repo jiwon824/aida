@@ -1,6 +1,5 @@
 import type {
   MnistEvalRecord,
-  MnistProgress,
   MnistRoundData,
   MnistSample,
   MnistStageId,
@@ -24,9 +23,6 @@ export type MnistStorage = {
   addCumulativeSample: (sample: MnistSample) => Promise<MnistSample>
   updateSample: (id: string, sample: Partial<MnistSample>) => Promise<void>
   deleteSample: (id: string) => Promise<void>
-
-  getProgress: () => MnistProgress
-  markTutorialCompleted: () => void
 
   getTrainRuns: () => MnistTrainRun[]
   addTrainRun: (run: MnistTrainRun) => void

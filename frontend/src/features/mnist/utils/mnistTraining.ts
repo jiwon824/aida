@@ -3,49 +3,97 @@
  *
  * AI팀 mnistEngine.ts 참고.
  * Conv 레이어는 동결하고 Dense Head만 사용자 데이터로 재학습한다.
+ *
+ * 학습 데이터: 사용자 80% (stratified)
+ * 평가: 사용자 20% held-out (valAccuracy) + MNIST 공식 1,000장 (testAccuracy)
+ * 통합 점수: 두 정확도의 조화 평균 (F1 스타일)
  */
 
-import * as tf from '@tensorflow/tfjs'
+import * as tf from "@tensorflow/tfjs";
 
-import { fetchMnistPersonalWeights, saveMnistPersonalWeights } from '@/api/mnist'
-import { MNIST_TRAIN_EPOCHS } from '@/features/mnist/constants'
-import type { MnistSample, MnistTrainSummary } from '@/features/mnist/types'
+import {
+  fetchMnistPersonalWeights,
+  saveMnistPersonalWeights,
+} from "@/api/mnist";
+import { MNIST_TRAIN_EPOCHS } from "@/features/mnist/constants";
+import type { MnistSample, MnistTrainSummary } from "@/features/mnist/types";
 
-import { augmentSamples } from './mnistAugmentation'
-import { evaluateMnistTestAccuracy, getMnistDenseWeights, loadMnistModel, resetMnistDenseWeights, setMnistDenseWeights, type MnistDenseWeights } from './mnistModel'
+import { augmentSamples } from "./mnistAugmentation";
+import {
+  evaluateMnistTestAccuracy,
+  getMnistDenseWeights,
+  loadMnistModel,
+  resetMnistDenseWeights,
+  setMnistDenseWeights,
+  type MnistDenseWeights,
+} from "./mnistModel";
 
-type TrainProgressCallback = (epoch: number, loss: number, accuracy: number) => void
+type TrainProgressCallback = (
+  epoch: number,
+  loss: number,
+  accuracy: number,
+) => void;
 
 function shouldSavePersonalWeights(
   currentAccuracy: number | null,
   previousBestAccuracy: number | null,
 ) {
   if (currentAccuracy === null) {
-    return previousBestAccuracy === null
+    return previousBestAccuracy === null;
   }
 
-  return previousBestAccuracy === null || currentAccuracy > previousBestAccuracy
+  return (
+    previousBestAccuracy === null || currentAccuracy > previousBestAccuracy
+  );
 }
 
-/** digit별 20%를 val로 분리 (층화 추출) */
+/** 모든 수집 샘플을 학습에 사용 (test 호환용 export 유지) */
 export function getMnistTrainingSamples(samples: MnistSample[]) {
-  return samples
+  return samples;
 }
 
-function samplesToTensors(samples: MnistSample[]): { xs: tf.Tensor4D; ys: tf.Tensor2D } {
-  const xsData = new Float32Array(samples.length * 28 * 28)
-  const labels: number[] = []
+/** digit별 80:20으로 stratified 분할. 각 숫자 1장 미만이면 train에 우선 배정 */
+export function stratifiedSplit(samples: MnistSample[]): {
+  trainSamples: MnistSample[];
+  valSamples: MnistSample[];
+} {
+  const trainSamples: MnistSample[] = [];
+  const valSamples: MnistSample[] = [];
+
+  for (let digit = 0; digit < 10; digit += 1) {
+    const digitSamples = samples.filter((s) => s.label === digit);
+    const splitIdx = Math.max(1, Math.floor(digitSamples.length * 0.8));
+    trainSamples.push(...digitSamples.slice(0, splitIdx));
+    valSamples.push(...digitSamples.slice(splitIdx));
+  }
+
+  return { trainSamples, valSamples };
+}
+
+/** F1 스타일 조화 평균. 한쪽이라도 null/0이면 null */
+function harmonicMean(a: number | null, b: number | null): number | null {
+  if (a === null || b === null) return null;
+  if (a <= 0 || b <= 0) return null;
+  return (2 * a * b) / (a + b);
+}
+
+function samplesToTensors(samples: MnistSample[]): {
+  xs: tf.Tensor4D;
+  ys: tf.Tensor2D;
+} {
+  const xsData = new Float32Array(samples.length * 28 * 28);
+  const labels: number[] = [];
 
   for (let i = 0; i < samples.length; i++) {
-    const sample = samples[i]
-    xsData.set(sample.imageData, i * 28 * 28)
-    labels.push(sample.label)
+    const sample = samples[i];
+    xsData.set(sample.imageData, i * 28 * 28);
+    labels.push(sample.label);
   }
 
   return {
     xs: tf.tensor4d(xsData, [samples.length, 28, 28, 1]),
     ys: tf.oneHot(labels, 10).toFloat() as tf.Tensor2D,
-  }
+  };
 }
 
 /**
@@ -57,34 +105,34 @@ export async function trainDenseHead(
   onProgress?: TrainProgressCallback,
 ): Promise<MnistTrainSummary> {
   if (samples.length === 0) {
-    throw new Error('학습 샘플이 없습니다')
+    throw new Error("학습 샘플이 없습니다");
   }
 
-  const model = await loadMnistModel()
-  resetMnistDenseWeights(model)
+  const model = await loadMnistModel();
+  resetMnistDenseWeights(model);
 
   // Conv/MaxPooling 동결, Dense만 학습
   for (const layer of model.layers) {
-    if (layer.name.startsWith('conv') || layer.name.startsWith('max_pooling')) {
-      layer.trainable = false
+    if (layer.name.startsWith("conv") || layer.name.startsWith("max_pooling")) {
+      layer.trainable = false;
     } else {
-      layer.trainable = true
+      layer.trainable = true;
     }
   }
 
   model.compile({
-    optimizer: tf.train.adam(0.001),
-    loss: 'categoricalCrossentropy',
-    metrics: ['accuracy'],
-  })
+    optimizer: tf.train.adam(0.0005),
+    loss: "categoricalCrossentropy",
+    metrics: ["accuracy"],
+  });
 
-  const trainSamples = getMnistTrainingSamples(samples)
-  const augmented = augmentSamples(trainSamples)
+  const { trainSamples, valSamples } = stratifiedSplit(samples);
+  const augmented = augmentSamples(trainSamples);
 
-  const { xs, ys } = samplesToTensors(augmented)
+  const { xs, ys } = samplesToTensors(augmented);
 
-  let finalLoss = 0
-  let finalAccuracy = 0
+  let finalLoss = 0;
+  let finalAccuracy = 0;
 
   try {
     await model.fit(xs, ys, {
@@ -92,59 +140,91 @@ export async function trainDenseHead(
       batchSize: 16,
       callbacks: {
         onEpochEnd: async (epoch, logs) => {
-          const loss = logs?.loss ?? 0
-          const accuracy = logs?.acc ?? 0
-          finalLoss = loss
-          finalAccuracy = accuracy
-          onProgress?.(epoch + 1, loss, accuracy)
+          const loss = logs?.loss ?? 0;
+          const accuracy = logs?.acc ?? 0;
+          finalLoss = loss;
+          finalAccuracy = accuracy;
+          onProgress?.(epoch + 1, loss, accuracy);
         },
       },
-    })
+    });
   } finally {
-    xs.dispose()
-    ys.dispose()
+    xs.dispose();
+    ys.dispose();
   }
 
-  // 학습에 사용하지 않은 샘플로 실제 인식률 측정
-  let testAccuracy: number | null = null
+  // 사용자 80:20 held-out으로 "내 글씨 정확도" 측정
+  let valAccuracy = 0;
+  if (valSamples.length > 0) {
+    const { xs: valXs, ys: valYs } = samplesToTensors(valSamples);
+    try {
+      const evalResult = model.evaluate(valXs, valYs) as tf.Tensor[];
+      valAccuracy = (await evalResult[1].data())[0] ?? 0;
+      evalResult.forEach((t) => t.dispose());
+    } finally {
+      valXs.dispose();
+      valYs.dispose();
+    }
+  }
+
+  // MNIST 공식 1,000장으로 일반화 정확도 측정
+  let testAccuracy: number | null = null;
   try {
-    testAccuracy = await evaluateMnistTestAccuracy(model)
+    testAccuracy = await evaluateMnistTestAccuracy(model);
   } catch {
-    testAccuracy = null
+    testAccuracy = null;
   }
 
-  const accuracyForSave = testAccuracy ?? finalAccuracy ?? null
-  let savedAsBest = false
+  // 150장 미만이면 val 표본이 너무 작아 조화 평균이 불안정 → MNIST 점수만 사용
+  // 150장 이상이면 사용자 80:20 + MNIST의 조화 평균 사용
+  const HARMONIC_MIN_SAMPLES = 150;
+  const accuracy =
+    samples.length >= HARMONIC_MIN_SAMPLES
+      ? harmonicMean(
+          valSamples.length > 0 ? valAccuracy : null,
+          testAccuracy,
+        )
+      : testAccuracy;
+
+  console.log("Total:", samples.length, "harmonicMean input:", {
+    valAccuracy,
+    testAccuracy,
+    accuracy,
+  }); // ← 가드 위로
+
+  const accuracyForSave = accuracy ?? testAccuracy ?? finalAccuracy ?? null;
+  let savedAsBest = false;
 
   const summary = {
     sampleCount: trainSamples.length,
     epochs: MNIST_TRAIN_EPOCHS,
     finalLoss,
     finalAccuracy,
-    valAccuracy: testAccuracy ?? finalAccuracy,
+    valAccuracy,
     testAccuracy,
+    accuracy,
     trainedAt: Date.now(),
-  }
+  };
 
   try {
-    const existingPersonalWeights = await fetchMnistPersonalWeights()
-    const previousBestAccuracy = existingPersonalWeights.bestAccuracy
+    const existingPersonalWeights = await fetchMnistPersonalWeights();
+    const previousBestAccuracy = existingPersonalWeights.bestAccuracy;
 
     if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
       await saveMnistPersonalWeights({
         weightsJson: JSON.stringify(getMnistDenseWeights(model)),
         bestAccuracy: accuracyForSave,
-      })
-      savedAsBest = true
+      });
+      savedAsBest = true;
     } else if (existingPersonalWeights.weightsJson) {
       await setMnistDenseWeights(
         JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
         model,
-      )
+      );
     }
   } catch {
     // Training should remain usable when the backend is unavailable in local development.
   }
 
-  return { ...summary, savedAsBest }
+  return { ...summary, savedAsBest };
 }
