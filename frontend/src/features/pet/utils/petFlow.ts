@@ -14,13 +14,13 @@ export interface PetFlowStep {
 }
 
 export const PET_FLOW_STEPS: PetFlowStep[] = [
-  { id: 'intro', shortLabel: '시작', fullLabel: '오늘 실험에서 무엇을 할지 안내를 보는 단계' },
-  { id: 'labeling-1', shortLabel: '1차 라벨링', fullLabel: '편향된 사진을 직접 분류하는 단계' },
-  { id: 'training-1', shortLabel: '1차 학습', fullLabel: '1차 라벨링 결과로 AI를 학습시키는 단계' },
-  { id: 'reflect-1', shortLabel: '1차 결과', fullLabel: '첫 시험 결과와 편향을 확인하는 단계' },
-  { id: 'labeling-2', shortLabel: '2차 라벨링', fullLabel: '더 다양한 사진을 추가로 분류하는 단계' },
-  { id: 'training-2', shortLabel: '2차 학습', fullLabel: '전체 데이터로 다시 학습시키는 단계' },
-  { id: 'reflect-2', shortLabel: '최종 반영', fullLabel: '두 번의 시험 결과를 비교하는 단계' },
+  { id: 'intro', shortLabel: '시작', fullLabel: '사진을 고르고 AI 결과를 비교해요.' },
+  { id: 'labeling-1', shortLabel: '1차 라벨링', fullLabel: '첫 사진 묶음을 직접 골라요.' },
+  { id: 'training-1', shortLabel: '1차 학습', fullLabel: 'AI가 첫 기준을 배우고 있어요.' },
+  { id: 'reflect-1', shortLabel: '1차 결과', fullLabel: '어떤 사진에서 흔들렸는지 봐요.' },
+  { id: 'labeling-2', shortLabel: '2차 라벨링', fullLabel: '더 다양한 사진을 추가해요.' },
+  { id: 'training-2', shortLabel: '2차 학습', fullLabel: 'AI가 더 넓은 기준을 다시 배워요.' },
+  { id: 'reflect-2', shortLabel: '최종 반영', fullLabel: '두 결과를 나란히 비교해요.' },
 ]
 
 export function getStageIndex(stage: PetFlowStage): number {
@@ -31,13 +31,13 @@ export function getStageIndex(stage: PetFlowStage): number {
 export function getStageStatusText(stage: PetFlowStage): string {
   switch (stage) {
     case 'training-1':
-      return '1차 라벨을 바탕으로 AI가 첫 학습을 진행 중이에요.'
+      return '1차: 첫 사진 묶음으로 기준을 만드는 중이에요.'
     case 'training-2':
-      return '2차 라벨까지 합쳐서 AI가 다시 배우는 중이에요.'
+      return '새 사진까지 합쳐서 다시 배우는 중이에요.'
     case 'reflect-1':
-      return '첫 시험 결과를 보고 무엇을 잘못 배웠는지 살펴봐요.'
+      return '첫 시험에서 흔들린 사진을 확인해요.'
     case 'reflect-2':
-      return '최종 시험 결과를 비교하며 얼마나 나아졌는지 확인해요.'
+      return '최종: 1차와 2차 결과를 비교해요.'
     default:
       return PET_FLOW_STEPS[getStageIndex(stage)].fullLabel
   }
