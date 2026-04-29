@@ -32,6 +32,25 @@ cd ai/rag
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
+## Docker 실행
+
+RAG 서버는 MNIST용 `ai/Dockerfile`이 아니라 `ai/rag/Dockerfile`을 사용합니다.
+
+이미지 빌드:
+
+```bash
+cd ai/rag
+docker build -t aida-rag .
+```
+
+컨테이너 실행:
+
+```bash
+docker run --rm -p 8001:8001 --env-file ../../.env aida-rag
+```
+
+Docker 컨테이너에서 PostgreSQL에 접근할 때는 `RAG_DATABASE_URL`의 host가 컨테이너 기준으로 접근 가능해야 합니다. Docker Compose 안에서는 보통 `postgres`, 로컬 PC의 DB로 붙을 때는 `host.docker.internal`을 사용합니다.
+
 ## 테스트
 
 ```bash
