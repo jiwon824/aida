@@ -40,6 +40,15 @@ def test_rag_answer_rejects_invalid_answer_mode():
     assert response.status_code == 422
 
 
+def test_rag_answer_rejects_blank_question_with_spaces():
+    payload = valid_request()
+    payload["question"] = "   "
+
+    response = client.post("/internal/rag/answer", json=payload)
+
+    assert response.status_code == 422
+
+
 def test_rag_answer_uses_default_top_k():
     payload = valid_request()
     payload.pop("topK")

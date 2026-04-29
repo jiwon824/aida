@@ -1,6 +1,10 @@
 from enum import Enum
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+
+
+NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class AnswerMode(str, Enum):
@@ -9,10 +13,10 @@ class AnswerMode(str, Enum):
 
 
 class RagAnswerRequest(BaseModel):
-    question: str = Field(..., min_length=1)
-    scenarioCode: str = Field(..., min_length=1)
-    targetFieldKey: str = Field(..., min_length=1)
-    targetFieldLabel: str = Field(..., min_length=1)
+    question: NonBlankStr
+    scenarioCode: NonBlankStr
+    targetFieldKey: NonBlankStr
+    targetFieldLabel: NonBlankStr
     answerMode: AnswerMode
     userId: int = Field(..., ge=1)
     topK: int = Field(default=3, ge=1, le=10)
