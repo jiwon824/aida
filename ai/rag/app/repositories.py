@@ -15,6 +15,12 @@ class EmbeddingTargets:
     skipped_count: int
 
 
+@dataclass(frozen=True)
+class SearchResultCard:
+    code: str
+    owner_type: str
+
+
 class RagEmbeddingRepository(Protocol):
     def fetch_embedding_targets(
         self,
@@ -35,6 +41,20 @@ class RagEmbeddingRepository(Protocol):
         embedding_model: str,
         embedding: str,
     ) -> None:
+        ...
+
+
+class RagSearchRepository(Protocol):
+    def search_cards(
+        self,
+        *,
+        scenario_code: str,
+        answer_mode: str,
+        user_id: int,
+        embedding_model: str,
+        question_embedding: str,
+        top_k: int,
+    ) -> list[SearchResultCard]:
         ...
 
 
@@ -154,3 +174,74 @@ class PostgresRagEmbeddingRepository:
                         "embedding": embedding,
                     },
                 )
+
+
+class PostgresRagSearchRepository:
+    def __init__(self, database_url: str) -> None:
+        if not database_url:
+            raise ValueError("RAG_DATABASE_URL is required")
+        self._database_url = database_url
+
+    def search_cards(
+        self,
+        *,
+        scenario_code: str,
+        answer_mode: str,
+        user_id: int,
+        embedding_model: str,
+        question_embedding: str,
+        top_k: int,
+    ) -> list[SearchResultCard]:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        sql = """
+            SELECT
+                k.code,
+                k.owner_type
+            FROM rag_card_embeddings e
+            JOIN rag_knowledge_cards k
+              ON k.id = e.card_id
+            WHERE k.is_active = TRUE
+              AND k.scenario_code = %(scenario_code)s
+              AND e.embedding_model = %(embedding_model)s
+              AND (
+                (
+                  %(answer_mode)s::text = 'WITHOUT_USER_CARD'
+                  AND k.owner_type = 'VILLAGER'
+                )
+                OR
+                (
+                  %(answer_mode)s::text = 'WITH_USER_CARD'
+                  AND (
+                    k.owner_type = 'VILLAGER'
+                    OR (k.owner_type = 'USER' AND k.user_id = %(user_id)s::bigint)
+                  )
+                )
+              )
+            ORDER BY e.embedding <=> %(question_embedding)s::vector
+            LIMIT %(top_k)s
+        """
+
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "scenario_code": scenario_code,
+                        "answer_mode": answer_mode,
+                        "user_id": user_id,
+                        "embedding_model": embedding_model,
+                        "question_embedding": question_embedding,
+                        "top_k": top_k,
+                    },
+                )
+                rows = cursor.fetchall()
+
+        return [
+            SearchResultCard(
+                code=str(row["code"]),
+                owner_type=str(row["owner_type"]),
+            )
+            for row in rows
+        ]

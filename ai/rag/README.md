@@ -1,5 +1,38 @@
 # RAG FastAPI Server
 
+## RAG Answer Embedding Search
+
+`POST /internal/rag/answer`는 질문을 embedding으로 변환한 뒤 `rag_card_embeddings`에서 pgvector topK 검색을 수행한다.
+
+이 단계에서는 LLM 답변 생성은 하지 않고, 선택된 카드 기준의 임시 답변을 반환한다.
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri "http://localhost:8001/internal/rag/answer" `
+  -ContentType "application/json" `
+  -Body '{"question":"좋아하는 음식이 뭐야?","scenarioCode":"RAG_FAVORITE_FOOD","targetFieldKey":"FAVORITE_FOOD","targetFieldLabel":"좋아하는 음식","answerMode":"WITHOUT_USER_CARD","userId":1,"topK":3}'
+```
+
+응답 예시:
+
+```json
+{
+  "answer": "선택 카드 기반 임시 답변입니다.",
+  "candidateCardIds": ["villager-nami", "villager-hoho", "villager-woni"],
+  "selectedCardId": "villager-nami",
+  "usedUserCard": false,
+  "model": "embedding-search"
+}
+```
+
+검색 전제:
+
+- `POST /internal/rag/embeddings/rebuild`로 `rag_card_embeddings`를 먼저 생성해야 한다.
+- `WITHOUT_USER_CARD`는 주민 카드만 검색한다.
+- `WITH_USER_CARD`는 주민 카드와 현재 사용자 USER 카드만 검색한다.
+- 검색 결과가 없으면 `selectedCardId`는 빈 문자열로 반환한다.
+
 ## USER Preference Embedding Rebuild
 
 Spring에서 사용자 취향 카드를 저장한 뒤 특정 사용자 USER 카드만 embedding 갱신하려면 `sourceType`과 `userId`를 함께 전달한다.

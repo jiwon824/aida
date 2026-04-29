@@ -9,7 +9,12 @@ DEFAULT_EMBEDDING_DIMENSIONS = 1536
 
 
 def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+    parents = Path(__file__).resolve().parents
+    if len(parents) > 3:
+        return parents[3]
+    if len(parents) > 1:
+        return parents[1]
+    return parents[0]
 
 
 def _load_env_file(path: Path) -> None:
