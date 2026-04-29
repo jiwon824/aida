@@ -37,6 +37,7 @@ def answer_rag_question(
         RagAnswerCommand(
             question=request.question,
             scenario_code=request.scenarioCode,
+            target_field_label=request.targetFieldLabel,
             answer_mode=request.answerMode,
             user_id=request.userId,
             top_k=request.topK,

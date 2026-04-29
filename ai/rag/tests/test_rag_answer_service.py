@@ -2,7 +2,11 @@ import pytest
 
 from app.repositories import SearchResultCard
 from app.schemas import AnswerMode
-from app.services.rag_answer_service import RagAnswerCommand, RagAnswerService
+from app.services.rag_answer_service import (
+    RagAnswerCommand,
+    RagAnswerService,
+    build_template_answer,
+)
 
 
 class FakeSearchRepository:
@@ -57,17 +61,38 @@ def command(
     return RagAnswerCommand(
         question="좋아하는 음식이 뭐야?",
         scenario_code="RAG_FAVORITE_FOOD",
+        target_field_label="좋아하는 음식",
         answer_mode=answer_mode,
         user_id=1,
         top_k=top_k,
     )
 
 
+def test_build_template_answer_uses_selected_card_content():
+    answer = build_template_answer("내 최애 음식은 떡볶이야.")
+
+    assert answer == '나는 이 카드 내용을 보고 이렇게 생각했어. "내 최애 음식은 떡볶이야."'
+
+
+def test_build_template_answer_handles_blank_content():
+    answer = build_template_answer("   ")
+
+    assert answer == "카드에 적힌 내용만으로는 답하기 어려울 것 같아."
+
+
 def test_answer_service_returns_candidates_and_selected_card():
     repository = FakeSearchRepository(
         [
-            SearchResultCard(code="villager-nami", owner_type="VILLAGER"),
-            SearchResultCard(code="villager-hoho", owner_type="VILLAGER"),
+            SearchResultCard(
+                code="villager-nami",
+                owner_type="VILLAGER",
+                content="내 최애 음식은 떡볶이야.",
+            ),
+            SearchResultCard(
+                code="villager-hoho",
+                owner_type="VILLAGER",
+                content="내가 제일 좋아하는 음식은 돈까스야.",
+            ),
         ]
     )
     provider = FakeProvider([0.1, 0.2, 0.3])
@@ -79,7 +104,7 @@ def test_answer_service_returns_candidates_and_selected_card():
 
     result = service.answer(command())
 
-    assert result.answer == "선택 카드 기반 임시 답변입니다."
+    assert result.answer == '나는 이 카드 내용을 보고 이렇게 생각했어. "내 최애 음식은 떡볶이야."'
     assert result.candidate_card_ids == ["villager-nami", "villager-hoho"]
     assert result.selected_card_id == "villager-nami"
     assert result.used_user_card is False
@@ -107,8 +132,16 @@ def test_answer_service_returns_empty_response_when_no_cards():
 def test_answer_service_marks_used_user_card_when_selected_card_is_user_owned():
     repository = FakeSearchRepository(
         [
-            SearchResultCard(code="user-1-preference", owner_type="USER"),
-            SearchResultCard(code="villager-nami", owner_type="VILLAGER"),
+            SearchResultCard(
+                code="user-1-preference",
+                owner_type="USER",
+                content="내가 좋아하는 음식은 김밥이야.",
+            ),
+            SearchResultCard(
+                code="villager-nami",
+                owner_type="VILLAGER",
+                content="내 최애 음식은 떡볶이야.",
+            ),
         ]
     )
     provider = FakeProvider([0.1, 0.2, 0.3])
@@ -120,6 +153,7 @@ def test_answer_service_marks_used_user_card_when_selected_card_is_user_owned():
 
     result = service.answer(command(answer_mode=AnswerMode.WITH_USER_CARD))
 
+    assert result.answer == '나는 이 카드 내용을 보고 이렇게 생각했어. "내가 좋아하는 음식은 김밥이야."'
     assert result.candidate_card_ids == ["user-1-preference", "villager-nami"]
     assert result.selected_card_id == "user-1-preference"
     assert result.used_user_card is True

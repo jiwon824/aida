@@ -4,7 +4,7 @@
 
 `POST /internal/rag/answer`는 질문을 embedding으로 변환한 뒤 `rag_card_embeddings`에서 pgvector topK 검색을 수행한다.
 
-이 단계에서는 LLM 답변 생성은 하지 않고, 선택된 카드 기준의 임시 답변을 반환한다.
+이 단계에서는 LLM 답변 생성은 하지 않고, pgvector가 선택한 카드의 `content`만 근거로 템플릿 답변을 반환한다.
 
 ```powershell
 Invoke-RestMethod `
@@ -18,7 +18,7 @@ Invoke-RestMethod `
 
 ```json
 {
-  "answer": "선택 카드 기반 임시 답변입니다.",
+  "answer": "나는 이 카드 내용을 보고 이렇게 생각했어. \"내 최애 음식은 떡볶이야.\"",
   "candidateCardIds": ["villager-nami", "villager-hoho", "villager-woni"],
   "selectedCardId": "villager-nami",
   "usedUserCard": false,
@@ -31,6 +31,7 @@ Invoke-RestMethod `
 - `POST /internal/rag/embeddings/rebuild`로 `rag_card_embeddings`를 먼저 생성해야 한다.
 - `WITHOUT_USER_CARD`는 주민 카드만 검색한다.
 - `WITH_USER_CARD`는 주민 카드와 현재 사용자 USER 카드만 검색한다.
+- 템플릿 답변은 `selectedCard.content`만 사용하고, 선택 카드를 다시 고르지 않는다.
 - 검색 결과가 없으면 `selectedCardId`는 빈 문자열로 반환한다.
 
 ## USER Preference Embedding Rebuild

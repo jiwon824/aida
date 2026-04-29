@@ -19,6 +19,7 @@ class EmbeddingTargets:
 class SearchResultCard:
     code: str
     owner_type: str
+    content: str
 
 
 class RagEmbeddingRepository(Protocol):
@@ -198,7 +199,8 @@ class PostgresRagSearchRepository:
         sql = """
             SELECT
                 k.code,
-                k.owner_type
+                k.owner_type,
+                k.content
             FROM rag_card_embeddings e
             JOIN rag_knowledge_cards k
               ON k.id = e.card_id
@@ -242,6 +244,7 @@ class PostgresRagSearchRepository:
             SearchResultCard(
                 code=str(row["code"]),
                 owner_type=str(row["owner_type"]),
+                content=str(row["content"]),
             )
             for row in rows
         ]
