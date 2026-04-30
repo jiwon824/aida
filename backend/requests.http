@@ -1,0 +1,24 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+### 1. CSRF 토큰 받기
+GET http://localhost:8080/api/auth/csrf
+
+client.global.set("csrfToken", response.body.data.token);
+client.log("CSRF token: " + response.body.data.token);
+
+
+### 2. 로그인
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
+
+{
+  "nickname": "초코",
+  "password": "1234"
+}
+
+
+### 3. 진행 상태 조회
+GET http://localhost:8080/api/learning-scenarios/progress
