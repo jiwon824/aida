@@ -8,6 +8,7 @@
  */
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { startPetSession } from '@/api/pet'
 import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
 import PetStageBar from '../components/PetStageBar'
@@ -172,9 +173,10 @@ export default function PetPage() {
 
     const loadDatasets = async () => {
       try {
+        const session = await startPetSession('default')
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(),
-          loadDiverseDataset(),
+          loadBiasedDataset(session.sessionId),
+          loadDiverseDataset(session.sessionId),
         ])
 
         if (cancelled) return

@@ -44,6 +44,15 @@ export interface PredictResult {
   dogProb: number
 }
 
+export interface ServerTrainSample {
+  embedding: number[]
+  label: 'CAT' | 'DOG'
+}
+
+export interface ServerTestSample {
+  embedding: number[]
+}
+
 export interface EngineStats {
   total: number
   byLabel: { cat: number; dog: number }
@@ -492,7 +501,6 @@ export async function addLabeledSample(
 export async function trainClassifier(
   options: TrainOptions = {},
 ): Promise<{ ok: true; epochs: number; finalAcc: number }> {
-  ensureFeatureModelReady()
   const stats = getStats()
   if (!stats.isTrainable) {
     throw new Error('Need at least one cat and one dog sample.')
@@ -583,6 +591,54 @@ export async function predict(
   })
 
   const inputTensor = tf.tensor2d([feature])
+  const outputTensor = classifier.predict(inputTensor) as tf.Tensor
+
+  try {
+    const probabilities = Array.from(await outputTensor.data())
+    const catProb = probabilities[0] ?? 0
+    const dogProb = probabilities[1] ?? 0
+    return {
+      ok: true,
+      label: dogProb > catProb ? 'dog' : 'cat',
+      catProb,
+      dogProb,
+    }
+  } finally {
+    inputTensor.dispose()
+    outputTensor.dispose()
+  }
+}
+
+export function addEmbeddingSample(
+  embedding: number[],
+  label: PetLabelIndex,
+  weight = 1,
+): { ok: true } & EngineStats {
+  if (!Array.isArray(embedding) || embedding.length === 0) {
+    throw new Error('embedding must be a non-empty numeric array.')
+  }
+  if (label !== 0 && label !== 1) {
+    throw new Error('label must be 0(cat) or 1(dog)')
+  }
+  const repeatCount = Math.max(1, Math.floor(weight))
+  for (let i = 0; i < repeatCount; i += 1) {
+    featureVectors.push(embedding)
+    labels.push(label)
+  }
+  return { ok: true, ...getStats() }
+}
+
+export async function predictFromEmbedding(
+  embedding: number[],
+): Promise<PredictResult> {
+  if (!classifier) {
+    throw new Error('Classifier is not trained yet.')
+  }
+  if (!Array.isArray(embedding) || embedding.length === 0) {
+    throw new Error('embedding must be a non-empty numeric array.')
+  }
+
+  const inputTensor = tf.tensor2d([embedding])
   const outputTensor = classifier.predict(inputTensor) as tf.Tensor
 
   try {

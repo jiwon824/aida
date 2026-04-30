@@ -1,12 +1,15 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import * as tf from '@tensorflow/tfjs'
 import {
+  addEmbeddingSample,
   addLabeledSample,
-  initModel,
   predict,
+  predictFromEmbedding,
   precomputeFeatureBundle,
   reinitializeModel,
   resetSession,
+  type ServerTestSample,
+  type ServerTrainSample,
   trainClassifier,
   type PetLabelIndex,
   type PrecomputedFeatureBundle,
@@ -58,6 +61,13 @@ export interface UseModelReturn {
   predictImages: (
     images: HTMLImageElement[],
     options?: PredictImagesOptions,
+  ) => Promise<number[][]>
+  trainFromEmbeddings: (
+    samples: ServerTrainSample[],
+    options?: TrainModelOptions,
+  ) => Promise<void>
+  predictFromEmbeddings: (
+    samples: ServerTestSample[],
   ) => Promise<number[][]>
   resetClassifier: () => void
 }
@@ -214,8 +224,6 @@ export default function useModel(): UseModelReturn {
             await switchToCpuBackend()
           }
         }
-        await initModel()
-
         if (cancelled) return
         setIsReady(true)
       } catch (initError) {
@@ -373,6 +381,59 @@ export default function useModel(): UseModelReturn {
     [switchToCpuBackend],
   )
 
+  const trainFromEmbeddings = useCallback(
+    async (
+      samples: ServerTrainSample[],
+      options: TrainModelOptions = {},
+    ) => {
+      if (samples.length === 0) {
+        throw new Error('학습 샘플이 비어 있습니다.')
+      }
+
+      const trainOptions = toTrainOptions(options.round ?? 'round1')
+      setIsLoading(true)
+      setError(null)
+      setProgress(null)
+
+      try {
+        await resetSession()
+        for (const sample of samples) {
+          const label = sample.label === 'DOG' ? 1 : 0
+          addEmbeddingSample(sample.embedding, label as PetLabelIndex)
+        }
+        await trainClassifier({
+          ...trainOptions,
+          onEpoch: ({ epoch, totalEpochs, acc }) => {
+            setProgress({
+              epoch,
+              totalEpochs,
+              accuracy: acc,
+              loss: 0,
+            })
+          },
+        })
+      } catch (error) {
+        setError(toErrorMessage(error, '임베딩 학습 중 오류가 발생했습니다.'))
+        throw error
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [],
+  )
+
+  const predictFromEmbeddings = useCallback(
+    async (samples: ServerTestSample[]): Promise<number[][]> => {
+      const predictions: number[][] = []
+      for (const sample of samples) {
+        const result = await predictFromEmbedding(sample.embedding)
+        predictions.push([result.catProb, result.dogProb])
+      }
+      return predictions
+    },
+    [],
+  )
+
   const resetClassifier = useCallback(() => {
     setProgress(null)
     setError(null)
@@ -390,6 +451,8 @@ export default function useModel(): UseModelReturn {
     precomputeFeature,
     trainModel,
     predictImages,
+    trainFromEmbeddings,
+    predictFromEmbeddings,
     resetClassifier,
   }
 }
