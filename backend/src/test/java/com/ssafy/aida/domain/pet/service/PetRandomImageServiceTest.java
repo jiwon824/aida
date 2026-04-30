@@ -45,6 +45,8 @@ class PetRandomImageServiceTest {
 
     @Mock
     private PetImageUrlResolver imageUrlResolver;
+    @Mock
+    private PetSessionTokenCodec petSessionTokenCodec;
 
     private PetRandomImageService petRandomImageService;
 
@@ -54,7 +56,8 @@ class PetRandomImageServiceTest {
                 petDatasetRepository,
                 petDatasetImageRepository,
                 new PetSplitSamplingPolicy(),
-                imageUrlResolver
+                imageUrlResolver,
+                petSessionTokenCodec
         );
     }
 

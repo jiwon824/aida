@@ -1,6 +1,7 @@
 import { request } from '@/api/client'
 
 export interface DatasetItem {
+  id: number
   path: string
   label: number
   note?: string
@@ -73,18 +74,17 @@ function toDatasetItems(groups: PetApiGroup[]): DatasetItem[] {
       }
     }),
   )
-
   return flatImages
-    .sort((left, right) => {
-      if (left.id !== right.id) return left.id - right.id
-      return left.path.localeCompare(right.path)
-    })
-    .map(({ path, label, note }) => ({ path, label, note }))
 }
 
-async function fetchSplitImages(split: PetApiSplit): Promise<DatasetItem[]> {
+async function fetchSplitImages(split: PetApiSplit, sessionId: string): Promise<DatasetItem[]> {
+  if (!sessionId || sessionId.trim().length === 0) {
+    throw new Error(`sessionId is required to load pet split (${split}).`)
+  }
+
   try {
-    const data = await request<PetRandomImagesData>(`/pet/splits/${split}/images/random`)
+    const encodedSessionId = encodeURIComponent(sessionId)
+    const data = await request<PetRandomImagesData>(`/pet/splits/${split}/images/random?sessionId=${encodedSessionId}`)
     return toDatasetItems(data.groups)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'unknown error'
@@ -92,10 +92,10 @@ async function fetchSplitImages(split: PetApiSplit): Promise<DatasetItem[]> {
   }
 }
 
-export async function loadBiasedDataset(): Promise<BiasedManifest> {
+export async function loadBiasedDataset(sessionId: string): Promise<BiasedManifest> {
   const [train, test] = await Promise.all([
-    fetchSplitImages('train_stage1'),
-    fetchSplitImages('test'),
+    fetchSplitImages('train_stage1', sessionId),
+    fetchSplitImages('test', sessionId),
   ])
 
   return {
@@ -107,8 +107,8 @@ export async function loadBiasedDataset(): Promise<BiasedManifest> {
   }
 }
 
-export async function loadDiverseDataset(): Promise<DiverseManifest> {
-  const additionalTrain = await fetchSplitImages('train_stage2')
+export async function loadDiverseDataset(sessionId: string): Promise<DiverseManifest> {
+  const additionalTrain = await fetchSplitImages('train_stage2', sessionId)
 
   return {
     description: 'API-based diverse/additional_train pet dataset',

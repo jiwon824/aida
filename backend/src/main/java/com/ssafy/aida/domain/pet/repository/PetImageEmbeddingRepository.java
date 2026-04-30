@@ -24,4 +24,9 @@ public interface PetImageEmbeddingRepository extends JpaRepository<PetImageEmbed
             String augmentType,
             String modelVersion
     );
+
+    List<PetImageEmbedding> findByImageIdInAndAugmentTypeInAndIsActiveTrue(
+            Collection<Long> imageIds,
+            Collection<String> augmentTypes
+    );
 }
