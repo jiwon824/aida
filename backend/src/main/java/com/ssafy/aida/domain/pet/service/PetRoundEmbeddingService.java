@@ -1,8 +1,5 @@
 package com.ssafy.aida.domain.pet.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.pet.dto.PetRoundEmbeddingRequest;
 import com.ssafy.aida.domain.pet.dto.PetRoundEmbeddingResponse;
 import com.ssafy.aida.domain.pet.entity.PetDatasetImage;
@@ -40,24 +37,21 @@ public class PetRoundEmbeddingService {
             "rotate_m15"
     );
 
-    private static final TypeReference<List<Double>> EMBEDDING_LIST_TYPE = new TypeReference<>() {
-    };
-
     private final PetSessionTokenCodec petSessionTokenCodec;
     private final PetDatasetImageRepository petDatasetImageRepository;
     private final PetImageEmbeddingRepository petImageEmbeddingRepository;
-    private final ObjectMapper objectMapper;
+    private final PetEmbeddingParser petEmbeddingParser;
 
     public PetRoundEmbeddingService(
             PetSessionTokenCodec petSessionTokenCodec,
             PetDatasetImageRepository petDatasetImageRepository,
             PetImageEmbeddingRepository petImageEmbeddingRepository,
-            ObjectMapper objectMapper
+            PetEmbeddingParser petEmbeddingParser
     ) {
         this.petSessionTokenCodec = petSessionTokenCodec;
         this.petDatasetImageRepository = petDatasetImageRepository;
         this.petImageEmbeddingRepository = petImageEmbeddingRepository;
-        this.objectMapper = objectMapper;
+        this.petEmbeddingParser = petEmbeddingParser;
     }
 
     @Transactional(readOnly = true)
@@ -195,16 +189,8 @@ public class PetRoundEmbeddingService {
                 label,
                 embedding.getAugmentType(),
                 embedding.getVectorDim(),
-                parseEmbedding(embedding.getEmbedding())
+                petEmbeddingParser.parse(embedding.getEmbedding())
         );
-    }
-
-    private List<Double> parseEmbedding(String embeddingJson) {
-        try {
-            return objectMapper.readValue(embeddingJson, EMBEDDING_LIST_TYPE);
-        } catch (JsonProcessingException exception) {
-            throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to parse embedding JSON.");
-        }
     }
 
     private String normalizeLabel(String label) {

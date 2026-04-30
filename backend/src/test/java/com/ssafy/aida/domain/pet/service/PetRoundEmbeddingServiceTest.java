@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.pet.dto.PetRoundEmbeddingRequest;
 import com.ssafy.aida.domain.pet.dto.PetRoundEmbeddingResponse;
 import com.ssafy.aida.domain.pet.entity.PetDataset;
@@ -35,6 +34,8 @@ class PetRoundEmbeddingServiceTest {
     private PetDatasetImageRepository petDatasetImageRepository;
     @Mock
     private PetImageEmbeddingRepository petImageEmbeddingRepository;
+    @Mock
+    private PetEmbeddingParser petEmbeddingParser;
 
     private PetRoundEmbeddingService service;
 
@@ -44,8 +45,9 @@ class PetRoundEmbeddingServiceTest {
                 petSessionTokenCodec,
                 petDatasetImageRepository,
                 petImageEmbeddingRepository,
-                new ObjectMapper()
+                petEmbeddingParser
         );
+        given(petEmbeddingParser.parse("[0.1,0.2]")).willReturn(List.of(0.1, 0.2));
     }
 
     @Test
