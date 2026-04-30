@@ -21,6 +21,7 @@ public class PetTestEmbeddingService {
     private static final String ROUND1_TEST = "round1_test";
     private static final String ROUND2_TEST = "round2_test";
     private static final String AUGMENT_NONE = "none";
+    private static final String SOURCE_TEST_WEBP = "TEST_WEBP";
 
     private final PetSessionTokenCodec petSessionTokenCodec;
     private final PetDatasetImageRepository petDatasetImageRepository;
@@ -58,17 +59,45 @@ public class PetTestEmbeddingService {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Session test ids are empty.");
         }
 
-        Map<Long, PetDatasetImage> imageById = new HashMap<>();
+        Map<Long, PetDatasetImage> displayImageById = new HashMap<>();
         for (PetDatasetImage image : petDatasetImageRepository.findByIdInAndIsActiveTrue(testIds)) {
-            imageById.put(image.getId(), image);
+            displayImageById.put(image.getId(), image);
         }
-        if (imageById.size() != testIds.size()) {
-            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Some test images are missing or inactive.");
+        if (displayImageById.size() != testIds.size()) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Some test display images are missing or inactive.");
+        }
+
+        List<String> pairKeys = testIds.stream()
+                .map(id -> displayImageById.get(id).getPairKey())
+                .toList();
+        if (pairKeys.stream().anyMatch(key -> key == null || key.isBlank())) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Display test image pair_key is missing.");
+        }
+
+        Map<String, List<PetDatasetImage>> testWebpByPairKey = new HashMap<>();
+        for (PetDatasetImage image : petDatasetImageRepository.findByPairKeyInAndDataSourceTypeInAndIsActiveTrue(
+                pairKeys,
+                List.of(SOURCE_TEST_WEBP)
+        )) {
+            testWebpByPairKey.computeIfAbsent(image.getPairKey(), ignored -> new ArrayList<>()).add(image);
+        }
+
+        List<Long> testWebpImageIds = new ArrayList<>();
+        Map<Long, PetDatasetImage> testWebpImageById = new HashMap<>();
+        for (Long displayId : testIds) {
+            String pairKey = displayImageById.get(displayId).getPairKey();
+            List<PetDatasetImage> mapped = testWebpByPairKey.get(pairKey);
+            if (mapped == null || mapped.isEmpty()) {
+                throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "TEST_WEBP mapping missing for pair_key: " + pairKey);
+            }
+            PetDatasetImage target = mapped.get(0);
+            testWebpImageIds.add(target.getId());
+            testWebpImageById.put(target.getId(), target);
         }
 
         Map<Long, PetImageEmbedding> embeddingByImageId = new HashMap<>();
         for (PetImageEmbedding embedding : petImageEmbeddingRepository.findByImageIdInAndAugmentTypeInAndIsActiveTrue(
-                testIds,
+                testWebpImageIds,
                 List.of(AUGMENT_NONE)
         )) {
             Long imageId = embedding.getImage().getId();
@@ -79,8 +108,10 @@ public class PetTestEmbeddingService {
         }
 
         List<PetTestEmbeddingResponse.TestSample> samples = new ArrayList<>();
-        for (Long imageId : testIds) {
-            PetDatasetImage image = imageById.get(imageId);
+        for (Long displayId : testIds) {
+            String pairKey = displayImageById.get(displayId).getPairKey();
+            PetDatasetImage image = testWebpByPairKey.get(pairKey).get(0);
+            Long imageId = image.getId();
             PetImageEmbedding embedding = embeddingByImageId.get(imageId);
             if (embedding == null) {
                 throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Test embedding missing for image: " + imageId);
@@ -114,4 +145,3 @@ public class PetTestEmbeddingService {
         return request.fixedTestSetId();
     }
 }
-
