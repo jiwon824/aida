@@ -34,6 +34,42 @@ type TrainProgressCallback = (
   accuracy: number,
 ) => void;
 
+// 세션 동안 한 번만 fetch하도록 캐시
+let cachedMnistTrainSamples: MnistSample[] | null = null;
+
+/**
+ * MNIST 공식 학습셋에서 미리 추출한 2,000장(숫자별 200장)을 로드한다.
+ * 튜토리얼 학습 시 사용자 데이터와 합쳐 일반화 성능을 보강한다.
+ * 파일 로드 실패 시 빈 배열을 반환해 사용자 데이터만으로 학습이 계속 동작하도록 한다.
+ */
+async function loadMnistTrainingSamples(): Promise<MnistSample[]> {
+  if (cachedMnistTrainSamples) return cachedMnistTrainSamples;
+
+  try {
+    const response = await fetch("/models/mnist-model/train_data_2k.json");
+    if (!response.ok) {
+      console.warn(
+        "MNIST 학습셋 로드 실패: HTTP " + response.status + ". 사용자 데이터만 학습합니다.",
+      );
+      return [];
+    }
+    const { xs, ys } = (await response.json()) as {
+      xs: number[][];
+      ys: number[];
+    };
+    const now = Date.now();
+    cachedMnistTrainSamples = xs.map((row, i) => ({
+      imageData: Float32Array.from(row, (v) => v / 255),
+      label: ys[i],
+      collectedAt: now,
+    }));
+    return cachedMnistTrainSamples;
+  } catch (error) {
+    console.warn("MNIST 학습셋 로드 실패:", error);
+    return [];
+  }
+}
+
 function shouldSavePersonalWeights(
   currentAccuracy: number | null,
   previousBestAccuracy: number | null,
@@ -129,7 +165,21 @@ export async function trainDenseHead(
   const { trainSamples, valSamples } = stratifiedSplit(samples);
   const augmented = augmentSamples(trainSamples);
 
-  const { xs, ys } = samplesToTensors(augmented);
+  // 사용자 데이터(augmented) + MNIST 공식 학습셋 2,000장으로 학습
+  // 적은 사용자 원본(예: 30장)으로도 안정적인 일반화 정확도를 확보하기 위함
+  const externalSamples = await loadMnistTrainingSamples();
+  const combined = externalSamples.length > 0
+    ? [...augmented, ...externalSamples]
+    : augmented;
+
+  console.log("[MNIST 학습 데이터 구성]", {
+    userOriginal: trainSamples.length,
+    userAugmented: augmented.length,
+    mnistExternal: externalSamples.length,
+    totalForTraining: combined.length,
+  });
+
+  const { xs, ys } = samplesToTensors(combined);
 
   let finalLoss = 0;
   let finalAccuracy = 0;
