@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 
 @Service
 public class PetRandomImageService {
+    private static final String DISPLAY_SOURCE_TYPE = "DISPLAY";
 
     private final PetDatasetRepository petDatasetRepository;
     private final PetDatasetImageRepository petDatasetImageRepository;
@@ -95,7 +96,11 @@ public class PetRandomImageService {
             PetImageGroupTag groupTag,
             Set<Long> selectedImageIds
     ) {
-        return petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, groupTag).stream()
+        return petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(
+                        dataset,
+                        groupTag,
+                        DISPLAY_SOURCE_TYPE
+                ).stream()
                 .filter(image -> !selectedImageIds.contains(image.getId()))
                 .toList();
     }

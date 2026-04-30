@@ -37,8 +37,7 @@ export default function PetStageBar({
       </div>
 
       <div className="pet-stage-track-wrap">
-        <div className="pet-stage-track-head">
-          <span className="pet-stage-track-label">실험 진행</span>
+        <div className="pet-stage-track-head" aria-live="polite">
           <p className="pet-stage-status">{statusText}</p>
         </div>
 
@@ -48,7 +47,9 @@ export default function PetStageBar({
 
             return (
               <div key={step.id} className={`pet-stage-item ${stateClass}`}>
-                <span className="pet-stage-dot">{index + 1}</span>
+                <span className="pet-stage-dot" aria-label={`${index + 1}단계`}>
+                  {index + 1}
+                </span>
                 <span className="pet-stage-text">{step.shortLabel}</span>
               </div>
             )

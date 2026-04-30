@@ -9,9 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PetDatasetImageRepository extends JpaRepository<PetDatasetImage, Long> {
 
-    List<PetDatasetImage> findByDatasetAndGroupTagAndIsActiveTrue(
+    List<PetDatasetImage> findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(
             PetDataset dataset,
-            PetImageGroupTag groupTag
+            PetImageGroupTag groupTag,
+            String dataSourceType
     );
 
     List<PetDatasetImage> findByDatasetAndLabelAndIsActiveTrue(

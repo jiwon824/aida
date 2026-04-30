@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
 
@@ -25,11 +25,8 @@ export default function PetLabelingScreen({
 }: PetLabelingScreenProps) {
   const displayIndex = total === 0 ? 0 : Math.min(currentIndex + 1, total)
   const progress = total === 0 ? 0 : (displayIndex / total) * 100
-  const [imageFailed, setImageFailed] = useState(false)
-
-  useEffect(() => {
-    setImageFailed(false)
-  }, [item?.path])
+  const [failedImagePath, setFailedImagePath] = useState<string | null>(null)
+  const imageFailed = item?.path ? failedImagePath === item.path : false
 
   return (
     <>
@@ -47,8 +44,8 @@ export default function PetLabelingScreen({
           disabled={disabled || !item}
           aria-label="강아지로 라벨링"
         >
+          <span className="pet-pick-animal dog" aria-hidden="true" />
           <span className="pet-pick-side-label">강아지</span>
-          <span className="pet-pick-side-arrow">←</span>
         </button>
 
         <div key={item?.path ?? 'empty'} className="pet-labeling-card">
@@ -64,7 +61,7 @@ export default function PetLabelingScreen({
                 alt="라벨링 대상"
                 crossOrigin="anonymous"
                 className="pet-labeling-image"
-                onError={() => setImageFailed(true)}
+                onError={() => setFailedImagePath(item.path)}
               />
             ) : (
               <div className="pet-labeling-empty">
@@ -90,8 +87,8 @@ export default function PetLabelingScreen({
           disabled={disabled || !item}
           aria-label="고양이로 라벨링"
         >
+          <span className="pet-pick-animal cat" aria-hidden="true" />
           <span className="pet-pick-side-label">고양이</span>
-          <span className="pet-pick-side-arrow">→</span>
         </button>
       </div>
     </>
