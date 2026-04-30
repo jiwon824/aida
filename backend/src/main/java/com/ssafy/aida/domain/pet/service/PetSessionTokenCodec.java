@@ -7,8 +7,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -57,6 +59,55 @@ public class PetSessionTokenCodec {
         return payloadB64 + "." + signatureB64;
     }
 
+    public DecodedSession decodeAndVerify(String token) {
+        if (token == null || token.isBlank()) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "sessionId is required.");
+        }
+        String[] parts = token.split("\\.");
+        if (parts.length != 2) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Invalid session token format.");
+        }
+
+        String payloadJson;
+        try {
+            payloadJson = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Invalid session token payload.");
+        }
+
+        byte[] expected = sign(payloadJson);
+        byte[] actual;
+        try {
+            actual = Base64.getUrlDecoder().decode(parts[1]);
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Invalid session token signature.");
+        }
+        if (!Arrays.equals(expected, actual)) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Session token signature mismatch.");
+        }
+
+        SessionPayload payload;
+        try {
+            payload = objectMapper.readValue(payloadJson, SessionPayload.class);
+        } catch (JsonProcessingException exception) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Invalid session token payload json.");
+        }
+
+        if (payload.exp() < Instant.now().getEpochSecond()) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "Session token expired.");
+        }
+
+        return new DecodedSession(
+                payload.sid(),
+                payload.s1o(),
+                payload.s2o(),
+                payload.ts(),
+                payload.tsi(),
+                payload.iat(),
+                payload.exp()
+        );
+    }
+
     private String toJson(SessionPayload payload) {
         try {
             return objectMapper.writeValueAsString(payload);
@@ -85,6 +136,22 @@ public class PetSessionTokenCodec {
             long iat,
             long exp
     ) {
+    }
+
+    public record DecodedSession(
+            String sid,
+            List<Long> stage1Order,
+            List<Long> stage2Order,
+            List<Long> testIds,
+            String fixedTestSetId,
+            long issuedAt,
+            long expiresAt
+    ) {
+        public DecodedSession {
+            Objects.requireNonNull(stage1Order, "stage1Order must not be null");
+            Objects.requireNonNull(stage2Order, "stage2Order must not be null");
+            Objects.requireNonNull(testIds, "testIds must not be null");
+        }
     }
 }
 
