@@ -39,7 +39,7 @@ class LearningScenarioServiceTest {
         assertThat(response.nextScenarioCode()).isEqualTo("PET");
         assertThat(response.scenarios())
                 .extracting(item -> item.scenarioCode() + ":" + item.completed())
-                .containsExactly("MNIST:true", "PET:false", "RAG:false");
+                .containsExactly("PET:false", "MNIST:true", "RAG:false");
     }
 
     @Test
