@@ -65,36 +65,207 @@ public class PetRoundEmbeddingService {
         validateNoDuplicateDisplayIds(labeledItems);
 
         PetSessionTokenCodec.DecodedSession session = petSessionTokenCodec.decodeAndVerify(sessionId);
-        Set<Long> allowedDisplayIds = round.equals(ROUND1)
-                ? new HashSet<>(session.stage1Order())
-                : new HashSet<>(session.stage2Order());
+        if (ROUND1.equals(round)) {
+            return buildRound1Response(session, labeledItems);
+        }
+        return buildRound2Response(session, labeledItems);
+    }
+
+    private PetRoundEmbeddingResponse buildRound1Response(
+            PetSessionTokenCodec.DecodedSession session,
+            List<PetRoundEmbeddingRequest.LabeledItem> labeledItems
+    ) {
+        Set<Long> allowedDisplayIds = new HashSet<>(session.stage1Order());
         validateDisplayIdsBelongToSession(labeledItems, allowedDisplayIds);
 
         List<Long> displayIds = labeledItems.stream()
                 .map(PetRoundEmbeddingRequest.LabeledItem::displayImageId)
                 .toList();
+        Map<Long, PetDatasetImage> displayImageById = getDisplayImageMap(displayIds);
+
+        List<String> pairKeys = getPairKeys(displayIds, displayImageById);
+        Map<String, List<PetDatasetImage>> sourceImagesByPairKey = getSourceImagesByPairKey(
+                pairKeys,
+                List.of(SOURCE_R1_COCOSSD)
+        );
+        Set<Long> sourceImageIds = collectSourceImageIds(sourceImagesByPairKey);
+        Map<Long, Map<String, PetImageEmbedding>> embeddingByImageIdAndAugment = buildEmbeddingMap(sourceImageIds);
+
+        List<PetRoundEmbeddingResponse.TrainSample> samples = new ArrayList<>();
+        for (PetRoundEmbeddingRequest.LabeledItem item : labeledItems) {
+            PetDatasetImage displayImage = displayImageById.get(item.displayImageId());
+            String normalizedLabel = normalizeLabel(item.label());
+            appendSamplesForDisplay(
+                    samples,
+                    displayImage,
+                    normalizedLabel,
+                    sourceImagesByPairKey,
+                    embeddingByImageIdAndAugment,
+                    List.of(SOURCE_R1_COCOSSD)
+            );
+        }
+
+        return new PetRoundEmbeddingResponse(
+                ROUND1,
+                samples,
+                new PetRoundEmbeddingResponse.Stats(
+                        sourceImageIds.size(),
+                        samples.size(),
+                        false,
+                        null,
+                        null
+                )
+        );
+    }
+
+    private PetRoundEmbeddingResponse buildRound2Response(
+            PetSessionTokenCodec.DecodedSession session,
+            List<PetRoundEmbeddingRequest.LabeledItem> labeledItems
+    ) {
+        Set<Long> allowedStage2DisplayIds = new HashSet<>(session.stage2Order());
+        validateDisplayIdsBelongToSession(labeledItems, allowedStage2DisplayIds);
+
+        List<Long> round1DisplayIds = session.stage1Order();
+        List<Long> round2DisplayIds = labeledItems.stream()
+                .map(PetRoundEmbeddingRequest.LabeledItem::displayImageId)
+                .toList();
+
+        List<Long> allDisplayIds = new ArrayList<>(round1DisplayIds.size() + round2DisplayIds.size());
+        allDisplayIds.addAll(round1DisplayIds);
+        allDisplayIds.addAll(round2DisplayIds);
+
+        Map<Long, PetDatasetImage> displayImageById = getDisplayImageMap(allDisplayIds);
+        List<String> allPairKeys = getPairKeys(allDisplayIds, displayImageById);
+        Map<String, List<PetDatasetImage>> sourceImagesByPairKey = getSourceImagesByPairKey(
+                allPairKeys,
+                List.of(SOURCE_R2_TRAIN1_WEBP, SOURCE_R2_TRAIN2_WEBP)
+        );
+        Set<Long> sourceImageIds = collectSourceImageIds(sourceImagesByPairKey);
+        Map<Long, Map<String, PetImageEmbedding>> embeddingByImageIdAndAugment = buildEmbeddingMap(sourceImageIds);
+
+        Map<Long, String> round2LabelByDisplayId = labeledItems.stream()
+                .collect(Collectors.toMap(
+                        PetRoundEmbeddingRequest.LabeledItem::displayImageId,
+                        item -> normalizeLabel(item.label())
+                ));
+
+        List<PetRoundEmbeddingResponse.TrainSample> samples = new ArrayList<>();
+        int round1ContributionCount = 0;
+        int round2ContributionCount = 0;
+
+        for (Long displayId : round1DisplayIds) {
+            PetDatasetImage displayImage = requireDisplayImage(displayImageById, displayId);
+            int beforeSize = samples.size();
+            appendSamplesForDisplay(
+                    samples,
+                    displayImage,
+                    fallbackRound1Label(displayImage),
+                    sourceImagesByPairKey,
+                    embeddingByImageIdAndAugment,
+                    List.of(SOURCE_R2_TRAIN1_WEBP)
+            );
+            round1ContributionCount += samples.size() - beforeSize;
+        }
+
+        for (Long displayId : round2DisplayIds) {
+            PetDatasetImage displayImage = requireDisplayImage(displayImageById, displayId);
+            int beforeSize = samples.size();
+            appendSamplesForDisplay(
+                    samples,
+                    displayImage,
+                    round2LabelByDisplayId.get(displayId),
+                    sourceImagesByPairKey,
+                    embeddingByImageIdAndAugment,
+                    List.of(SOURCE_R2_TRAIN1_WEBP, SOURCE_R2_TRAIN2_WEBP)
+            );
+            round2ContributionCount += samples.size() - beforeSize;
+        }
+
+        return new PetRoundEmbeddingResponse(
+                ROUND2,
+                samples,
+                new PetRoundEmbeddingResponse.Stats(
+                        sourceImageIds.size(),
+                        samples.size(),
+                        false,
+                        round1ContributionCount,
+                        round2ContributionCount
+                )
+        );
+    }
+
+    private void appendSamplesForDisplay(
+            List<PetRoundEmbeddingResponse.TrainSample> samples,
+            PetDatasetImage displayImage,
+            String normalizedLabel,
+            Map<String, List<PetDatasetImage>> sourceImagesByPairKey,
+            Map<Long, Map<String, PetImageEmbedding>> embeddingByImageIdAndAugment,
+            List<String> allowedSourceTypesInOrder
+    ) {
+        List<PetDatasetImage> sourceImages = sourceImagesByPairKey.get(displayImage.getPairKey());
+        if (sourceImages == null || sourceImages.isEmpty()) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "No source images found for pair_key: " + displayImage.getPairKey());
+        }
+
+        for (String sourceType : allowedSourceTypesInOrder) {
+            for (PetDatasetImage sourceImage : sourceImages) {
+                if (!sourceType.equals(sourceImage.getDataSourceType())) {
+                    continue;
+                }
+                Map<String, PetImageEmbedding> byAugment = embeddingByImageIdAndAugment.get(sourceImage.getId());
+                if (byAugment == null) {
+                    throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Embedding not found for source image: " + sourceImage.getId());
+                }
+                for (String augment : AUGMENT_ORDER) {
+                    PetImageEmbedding embedding = byAugment.get(augment);
+                    if (embedding == null) {
+                        throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Missing augment embedding: " + augment + " for source image: " + sourceImage.getId());
+                    }
+                    samples.add(toTrainSample(
+                            sourceImage.getId(),
+                            displayImage.getId(),
+                            displayImage.getPairKey(),
+                            normalizedLabel,
+                            embedding
+                    ));
+                }
+            }
+        }
+    }
+
+    private Map<Long, PetDatasetImage> getDisplayImageMap(List<Long> displayIds) {
         Map<Long, PetDatasetImage> displayImageById = petDatasetImageRepository.findByIdInAndIsActiveTrue(displayIds).stream()
                 .collect(Collectors.toMap(PetDatasetImage::getId, image -> image));
-        if (displayImageById.size() != displayIds.size()) {
+        if (displayImageById.size() != new HashSet<>(displayIds).size()) {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Some display images are missing or inactive.");
         }
+        return displayImageById;
+    }
 
-        List<String> pairKeys = displayIds.stream()
-                .map(id -> displayImageById.get(id).getPairKey())
-                .toList();
-        if (pairKeys.stream().anyMatch(key -> key == null || key.isBlank())) {
-            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Display image pair_key is missing.");
+    private List<String> getPairKeys(List<Long> displayIds, Map<Long, PetDatasetImage> displayImageById) {
+        List<String> pairKeys = new ArrayList<>(displayIds.size());
+        for (Long displayId : displayIds) {
+            PetDatasetImage displayImage = requireDisplayImage(displayImageById, displayId);
+            String pairKey = displayImage.getPairKey();
+            if (pairKey == null || pairKey.isBlank()) {
+                throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Display image pair_key is missing.");
+            }
+            pairKeys.add(pairKey);
         }
+        return pairKeys;
+    }
 
-        List<String> sourceTypes = round.equals(ROUND1)
-                ? List.of(SOURCE_R1_COCOSSD)
-                : List.of(SOURCE_R2_TRAIN1_WEBP, SOURCE_R2_TRAIN2_WEBP);
-
-        Map<String, List<PetDatasetImage>> sourceImagesByPairKey = petDatasetImageRepository
+    private Map<String, List<PetDatasetImage>> getSourceImagesByPairKey(
+            List<String> pairKeys,
+            List<String> sourceTypes
+    ) {
+        return petDatasetImageRepository
                 .findByPairKeyInAndDataSourceTypeInAndIsActiveTrue(pairKeys, sourceTypes)
                 .stream()
                 .collect(Collectors.groupingBy(PetDatasetImage::getPairKey));
+    }
 
+    private Set<Long> collectSourceImageIds(Map<String, List<PetDatasetImage>> sourceImagesByPairKey) {
         Set<Long> sourceImageIds = sourceImagesByPairKey.values().stream()
                 .flatMap(Collection::stream)
                 .map(PetDatasetImage::getId)
@@ -102,61 +273,15 @@ public class PetRoundEmbeddingService {
         if (sourceImageIds.isEmpty()) {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "No source images matched for requested display images.");
         }
+        return sourceImageIds;
+    }
 
-        Map<Long, Map<String, PetImageEmbedding>> embeddingByImageIdAndAugment = buildEmbeddingMap(sourceImageIds);
-
-        List<PetRoundEmbeddingResponse.TrainSample> samples = new ArrayList<>();
-        List<PetRoundEmbeddingResponse.TrainSample> round2OnlySamples = new ArrayList<>();
-
-        for (PetRoundEmbeddingRequest.LabeledItem item : labeledItems) {
-            PetDatasetImage displayImage = displayImageById.get(item.displayImageId());
-            List<PetDatasetImage> sourceImages = sourceImagesByPairKey.get(displayImage.getPairKey());
-            if (sourceImages == null || sourceImages.isEmpty()) {
-                throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "No source images found for pair_key: " + displayImage.getPairKey());
-            }
-
-            String normalizedLabel = normalizeLabel(item.label());
-            for (PetDatasetImage sourceImage : sourceImages) {
-                Map<String, PetImageEmbedding> byAugment = embeddingByImageIdAndAugment.get(sourceImage.getId());
-                if (byAugment == null) {
-                    throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Embedding not found for source image: " + sourceImage.getId());
-                }
-
-                for (String augment : AUGMENT_ORDER) {
-                    PetImageEmbedding embedding = byAugment.get(augment);
-                    if (embedding == null) {
-                        throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Missing augment embedding: " + augment + " for source image: " + sourceImage.getId());
-                    }
-                    PetRoundEmbeddingResponse.TrainSample sample = toTrainSample(
-                            sourceImage.getId(),
-                            item.displayImageId(),
-                            displayImage.getPairKey(),
-                            normalizedLabel,
-                            embedding
-                    );
-                    samples.add(sample);
-                    if (round.equals(ROUND2) && isRound2SourceType(sourceImage.getDataSourceType())) {
-                        round2OnlySamples.add(sample);
-                    }
-                }
-            }
+    private PetDatasetImage requireDisplayImage(Map<Long, PetDatasetImage> displayImageById, Long displayId) {
+        PetDatasetImage displayImage = displayImageById.get(displayId);
+        if (displayImage == null) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Some display images are missing or inactive.");
         }
-
-        boolean duplicated = false;
-        if (round.equals(ROUND2) && !round2OnlySamples.isEmpty()) {
-            samples.addAll(round2OnlySamples);
-            duplicated = true;
-        }
-
-        return new PetRoundEmbeddingResponse(
-                round,
-                samples,
-                new PetRoundEmbeddingResponse.Stats(
-                        sourceImageIds.size(),
-                        samples.size(),
-                        duplicated
-                )
-        );
+        return displayImage;
     }
 
     private Map<Long, Map<String, PetImageEmbedding>> buildEmbeddingMap(Set<Long> sourceImageIds) {
@@ -243,7 +368,7 @@ public class PetRoundEmbeddingService {
         }
     }
 
-    private boolean isRound2SourceType(String dataSourceType) {
-        return SOURCE_R2_TRAIN1_WEBP.equals(dataSourceType) || SOURCE_R2_TRAIN2_WEBP.equals(dataSourceType);
+    private String fallbackRound1Label(PetDatasetImage displayImage) {
+        return displayImage.getLabel().name();
     }
 }

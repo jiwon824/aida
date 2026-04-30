@@ -21,8 +21,9 @@ public record PetRoundEmbeddingResponse(
     public record Stats(
             int rawImageCount,
             int finalSampleCount,
-            boolean round2DuplicationApplied
+            boolean round2DuplicationApplied,
+            Integer round1ContributionCount,
+            Integer round2ContributionCount
     ) {
     }
 }
-
