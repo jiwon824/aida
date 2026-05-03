@@ -60,6 +60,17 @@
 
 .select-layout .label-header {
   top: 20px;
+  height: 72px;
+}
+
+.select-layout .lh-left,
+.select-layout .lh-right {
+  width: 24px;
+}
+
+.select-layout .lh-mid {
+  padding: 0 34px;
+  font-size: 38px;
 }
 
 .home-mode-options {
