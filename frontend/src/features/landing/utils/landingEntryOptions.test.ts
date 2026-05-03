@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { LANDING_ENTRY_OPTIONS } from './landingEntryOptions'
 
 describe('LANDING_ENTRY_OPTIONS', () => {
-  it('shows a first-start action and a returning-user action', () => {
+  it('shows village-friendly entry actions', () => {
     expect(LANDING_ENTRY_OPTIONS.map((option) => option.label)).toEqual([
-      '처음 시작하기',
-      '내 마을로 들어가기',
+      '새 주민 되기',
+      '이미 주민이에요',
     ])
   })
 

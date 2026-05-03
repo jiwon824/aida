@@ -1,0 +1,136 @@
+.landing-layout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(860px, 92vw);
+  min-height: min(600px, 84dvh);
+  padding: 28px;
+}
+
+.app-navbar:has(+ .app-main .landing-layout) {
+  display: none;
+}
+
+.app-main:has(.landing-layout) {
+  min-height: 100dvh;
+  padding: clamp(16px, 3vw, 36px);
+}
+
+.landing-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4dvh, 44px);
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 1.48;
+  padding: clamp(64px, 9vw, 104px) clamp(54px, 8vw, 96px);
+  background-image: url('../../../assets/images/common/panel-wood-notice-large.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.landing-copy {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+}
+
+.landing-title {
+  margin: 0;
+  color: #4a2a0a;
+  font-size: clamp(44px, 7vw, 76px);
+  line-height: 1;
+  text-shadow: 4px 4px 0 #f2cb67;
+}
+
+.landing-lead {
+  margin: 0;
+  color: #6b4218;
+  font-size: clamp(18px, 2.8vw, 30px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.landing-actions {
+  display: grid;
+  gap: 14px;
+  width: min(380px, 82%);
+}
+
+.landing-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(58px, 8vw, 78px);
+  padding: 12px 24px;
+  color: #fff;
+  font-size: clamp(24px, 4.2vw, 38px);
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: 3px 3px 0 #2d6f12;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.landing-cta-primary {
+  background-image: url('../../../assets/images/common/button/button-green-default.png');
+}
+
+.landing-cta-primary:active {
+  background-image: url('../../../assets/images/common/button/button-green-pressed.png');
+  transform: translateY(4px);
+}
+
+.landing-cta-secondary {
+  color: #5b3510;
+  text-shadow: 2px 2px 0 #f2cb67;
+  background-image: url('../../../assets/images/common/button/button-cream-default.png');
+}
+
+.landing-cta-secondary:active {
+  background-image: url('../../../assets/images/common/button/button-cream-pressed.png');
+  transform: translateY(4px);
+}
+
+.landing-guide {
+  position: absolute;
+  right: clamp(-8px, 3vw, 32px);
+  bottom: clamp(8px, 3dvh, 32px);
+  width: 150px;
+  height: 190px;
+  background-image: url('../../../assets/sprites/guide-child-sheet.png');
+  background-repeat: no-repeat;
+  background-position: -806px -872px;
+  background-size: 1390px 1024px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .landing-layout {
+    width: 100%;
+    min-height: 88dvh;
+    padding: 0;
+  }
+
+  .landing-board {
+    padding: 58px 34px 54px;
+  }
+
+  .landing-actions {
+    width: 88%;
+  }
+
+  .landing-guide {
+    display: none;
+  }
+}
