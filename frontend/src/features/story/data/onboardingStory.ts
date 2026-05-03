@@ -1,5 +1,7 @@
 import type { StoryScene } from '../types'
 
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character'
+
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
       "id": "onboarding-s001",
@@ -1126,4 +1128,16 @@ export function getOnboardingStoryScene(sceneId: string) {
 
 export function getNextOnboardingStorySceneId(sceneId: string) {
   return getOnboardingStoryScene(sceneId).nextSceneId ?? null
+}
+
+export function getPreviousOnboardingStorySceneId(sceneId: string) {
+  return ONBOARDING_STORY_SCENES.find((scene) => scene.nextSceneId === sceneId)?.id ?? null
+}
+
+export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
+  if (sceneId === 'onboarding-s031') return 'nickname'
+  if (sceneId === 'onboarding-s035') return 'password'
+  if (sceneId === 'onboarding-s036') return 'character'
+
+  return null
 }

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   ONBOARDING_STORY_SCENES,
   getInitialOnboardingStoryScene,
+  getOnboardingRegistrationStep,
   getNextOnboardingStorySceneId,
+  getPreviousOnboardingStorySceneId,
 } from './onboardingStory'
 
 describe('onboardingStory', () => {
@@ -31,5 +33,14 @@ describe('onboardingStory', () => {
   it('links the onboarding scenes linearly through the intro script', () => {
     expect(getNextOnboardingStorySceneId('onboarding-s001')).toBe('onboarding-s002')
     expect(getNextOnboardingStorySceneId('onboarding-s060')).toBeNull()
+    expect(getPreviousOnboardingStorySceneId('onboarding-s002')).toBe('onboarding-s001')
+    expect(getPreviousOnboardingStorySceneId('onboarding-s001')).toBeNull()
+  })
+
+  it('maps story registration beats to signup input steps', () => {
+    expect(getOnboardingRegistrationStep('onboarding-s031')).toBe('nickname')
+    expect(getOnboardingRegistrationStep('onboarding-s035')).toBe('password')
+    expect(getOnboardingRegistrationStep('onboarding-s036')).toBe('character')
+    expect(getOnboardingRegistrationStep('onboarding-s030')).toBeNull()
   })
 })

@@ -11,7 +11,7 @@ export async function resolveStoryCompletionDestination(
   completeScenario: CompleteScenario,
   fetchProgress: FetchProgress,
 ) {
-  if (entryMode === 'onboarding') return '/signup'
+  if (entryMode === 'onboarding') return '/story'
 
   try {
     await completeScenario(scenarioCode)

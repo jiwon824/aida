@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { resolveStoryCompletionDestination } from './storyCompletionDestination'
 
 describe('resolveStoryCompletionDestination', () => {
-  it('sends onboarding users to signup without saving completion', async () => {
+  it('sends onboarding users to the next story entry without saving completion', async () => {
     const completeScenario = vi.fn()
     const fetchProgress = vi.fn()
 
     await expect(
       resolveStoryCompletionDestination('onboarding', 'PET', completeScenario, fetchProgress),
-    ).resolves.toBe('/signup')
+    ).resolves.toBe('/story')
     expect(completeScenario).not.toHaveBeenCalled()
     expect(fetchProgress).not.toHaveBeenCalled()
   })
