@@ -2,36 +2,21 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { ApiError } from '@/api/auth'
-import { useAuth } from '@/hooks/useAuth'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
   getPostSignupLoginMessage,
 } from '@/features/auth/utils/authForm'
-
-function getNextPath(state: unknown) {
-  if (
-    typeof state === 'object' &&
-    state !== null &&
-    'from' in state &&
-    typeof state.from === 'object' &&
-    state.from !== null &&
-    'pathname' in state.from &&
-    typeof state.from.pathname === 'string'
-  ) {
-    return state.from.pathname
-  }
-
-  return '/home'
-}
+import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login } = useAuth()
+  const { login, loginAsDevUser } = useAuth()
 
-  const nextPath = getNextPath(location.state)
   const signupMessage = getPostSignupLoginMessage(location.state)
 
   const [nickname, setNickname] = useState('')
@@ -61,16 +46,23 @@ export default function LoginPage() {
 
     try {
       await login(nickname.trim(), password)
+      const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
       navigate(nextPath, { replace: true })
     } catch (error) {
       const message =
         error instanceof ApiError
           ? error.message
-          : '로그인을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.'
+          : '로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.'
       setError(message)
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const handleDevLogin = async () => {
+    loginAsDevUser()
+    const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
+    navigate(nextPath, { replace: true })
   }
 
   return (
@@ -83,9 +75,9 @@ export default function LoginPage() {
 
       <div className="login-left">
         <h2>
-          AI 농장에
+          AI 학습 여정을
           <br />
-          오신 것을 환영해요!
+          다시 이어서 시작해요.
         </h2>
       </div>
 
@@ -117,11 +109,15 @@ export default function LoginPage() {
 
         <button className="btn-confirm login-submit" type="submit" disabled={submitting}>
           <span className="ui-icon ui-confirm" aria-hidden="true" />
-          {submitting ? '로그인 중...' : '로그인하기'}
+          {submitting ? '로그인 중...' : '로그인'}
+        </button>
+
+        <button className="btn-confirm amber login-submit" type="button" onClick={handleDevLogin}>
+          임시 로그인
         </button>
 
         <Link to="/signup" className="btn-cancel">
-          <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입하러 가기
+          <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입
         </Link>
       </form>
     </section>

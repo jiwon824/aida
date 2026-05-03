@@ -1,0 +1,119 @@
+.ai-guide-bubble {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 3px solid #8b6332;
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.9);
+  color: #3c1e08;
+}
+
+.ai-guide-bubble.mission {
+  border-color: #4f8d3a;
+  background: #f1f9df;
+}
+
+.ai-guide-bubble.hint {
+  border-color: #d98a2b;
+  background: #fff4d6;
+}
+
+.ai-guide-bubble.success {
+  border-color: #3f7d2a;
+  background: #e7f5d3;
+}
+
+.ai-guide-bubble.warning {
+  border-color: #c44b4b;
+  background: #fbe5e5;
+}
+
+.ai-guide-avatar {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #6f4d29;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #dff0e7 0%, #f8d97f 100%);
+  box-shadow: inset 0 -8px 0 rgba(60, 30, 8, 0.12);
+}
+
+.ai-guide-avatar span {
+  color: #4a2a0a;
+  font-size: 20px;
+}
+
+.ai-guide-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ai-guide-kicker {
+  width: fit-content;
+  padding: 2px 7px;
+  border: 2px solid rgba(139, 99, 50, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #8f4f16;
+  font-size: 11px;
+}
+
+.ai-guide-copy strong {
+  color: #4a2a0a;
+  font-size: 16px;
+}
+
+.ai-guide-copy p {
+  margin: 0;
+  color: #5d4024;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ai-guide-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-guide-panel-body {
+  min-width: 0;
+}
+
+.ai-mission-feedback {
+  padding: 10px 12px;
+  border: 3px solid #d98a2b;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #4a2a0a;
+}
+
+.ai-mission-feedback.success {
+  border-color: #3f7d2a;
+  background: #e7f5d3;
+}
+
+.ai-mission-feedback.warning {
+  border-color: #c44b4b;
+  background: #fbe5e5;
+}
+
+.ai-mission-feedback strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.ai-mission-feedback p {
+  margin: 0;
+  color: #5d4024;
+  font-size: 14px;
+  line-height: 1.45;
+}

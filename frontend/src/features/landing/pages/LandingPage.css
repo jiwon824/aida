@@ -1,0 +1,284 @@
+.landing-layout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(820px, 92vw);
+  min-height: min(560px, 84dvh);
+  padding: 28px;
+}
+
+.app-navbar:has(+ .app-main .landing-layout) {
+  display: none;
+}
+
+#root:has(.landing-layout)::before {
+  background: rgba(0, 0, 0, 0);
+  animation: landing-backdrop-fade 420ms ease-out forwards;
+}
+
+.app-main:has(.landing-layout) {
+  min-height: 100dvh;
+  padding: clamp(16px, 3vw, 36px);
+}
+
+.landing-stage {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin-inline: auto;
+}
+
+.landing-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4dvh, 42px);
+  width: 100%;
+  max-width: 700px;
+  aspect-ratio: 1.51;
+  padding: clamp(96px, 12vw, 128px) clamp(64px, 8vw, 88px) clamp(54px, 7vw, 76px);
+  background-image: url('../../../assets/images/common/panel-wood-notice-large.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  animation: landing-board-push-in 980ms cubic-bezier(0.16, 0.88, 0.24, 1.08) 160ms both;
+}
+
+.landing-sign {
+  position: absolute;
+  top: clamp(-54px, -6vw, -38px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(390px, 64%);
+  aspect-ratio: 2.78;
+  transform: translateX(-50%);
+  background-image: url('../../../assets/images/common/panel-wood-sign-wide.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.landing-copy {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  animation: landing-content-pop 240ms ease-out 1020ms both;
+}
+
+.landing-title {
+  margin: 0;
+  color: #4a2a0a;
+  font-size: clamp(40px, 5.4vw, 58px);
+  line-height: 1;
+  text-shadow: 3px 3px 0 #f2cb67;
+}
+
+.landing-lead {
+  margin: 0;
+  color: #6b4218;
+  font-size: clamp(24px, 3.2vw, 34px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.landing-actions {
+  display: grid;
+  gap: 18px;
+  width: min(360px, 76%);
+  animation: landing-content-pop 240ms ease-out 1100ms both;
+}
+
+.landing-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(70px, 9vw, 88px);
+  padding: 12px 28px 16px;
+  color: #fff;
+  font-size: clamp(24px, 3.8vw, 34px);
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: 3px 3px 0 #2d6f12;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+.landing-cta-primary {
+  background-image: url('../../../assets/images/common/button/button-green-default.png');
+}
+
+.landing-cta-primary:active {
+  background-image: url('../../../assets/images/common/button/button-green-pressed.png');
+  transform: translateY(4px);
+}
+
+.landing-cta-secondary {
+  color: #5b3510;
+  text-shadow: 2px 2px 0 #f2cb67;
+  background-image: url('../../../assets/images/common/button/button-cream-default.png');
+}
+
+.landing-cta-secondary:active {
+  background-image: url('../../../assets/images/common/button/button-cream-pressed.png');
+  transform: translateY(4px);
+}
+
+.landing-guide {
+  position: absolute;
+  left: clamp(-88px, -5vw, -62px);
+  bottom: clamp(-6px, 0.8dvh, 8px);
+  z-index: 2;
+  width: clamp(104px, 15vw, 136px);
+  aspect-ratio: 170 / 236;
+  background-image: url('../../../assets/sprites/common/guide-child-idle.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.landing-guide-push {
+  left: clamp(-196px, -13vw, -146px);
+  bottom: clamp(-10px, 0.4dvh, 4px);
+  width: clamp(132px, 18vw, 168px);
+  aspect-ratio: 346 / 337;
+  background-image: url('../../../assets/sprites/common/guide-child-push.png');
+  animation: landing-guide-push-in 1120ms cubic-bezier(0.16, 0.88, 0.24, 1.06) both,
+    landing-guide-hide 1ms linear 1140ms forwards;
+}
+
+.landing-guide-idle {
+  opacity: 0;
+  animation: landing-guide-idle-show 180ms ease-out 1140ms forwards;
+}
+
+@keyframes landing-backdrop-fade {
+  to {
+    background: rgba(0, 0, 0, 0.58);
+  }
+}
+
+@keyframes landing-board-push-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-280px) scale(0.98);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateX(-8px) scale(1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes landing-guide-push-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-320px);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes landing-guide-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes landing-guide-idle-show {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-content-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root:has(.landing-layout)::before,
+  .landing-board,
+  .landing-copy,
+  .landing-actions,
+  .landing-guide-push,
+  .landing-guide-idle {
+    animation: none;
+  }
+
+  #root:has(.landing-layout)::before {
+    background: rgba(0, 0, 0, 0.58);
+  }
+
+  .landing-guide-push {
+    display: none;
+  }
+
+  .landing-guide-idle {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .landing-layout {
+    width: 100%;
+    min-height: 88dvh;
+    padding: 0;
+  }
+
+  .landing-board {
+    padding: 82px 34px 48px;
+  }
+
+  .landing-sign {
+    top: -30px;
+    width: min(320px, 72%);
+  }
+
+  .landing-actions {
+    width: 88%;
+  }
+
+  .landing-guide {
+    display: none;
+  }
+}
