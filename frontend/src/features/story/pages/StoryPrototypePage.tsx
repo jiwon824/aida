@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 import StoryChoice from '../components/StoryChoice'
 import StoryDialogue from '../components/StoryDialogue'
@@ -8,6 +9,8 @@ import StoryMiniGameShell from '../components/StoryMiniGameShell'
 import StorySceneFrame from '../components/StorySceneFrame'
 import { CH01_SCENES, getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
 import { getStoryCompletionAction, type StoryEntryMode } from '../utils/storyCompletionAction'
+import { resolveStoryScenario } from '../utils/storyScenario'
+import type { LearningScenarioCode } from '../utils/storyProgress'
 
 import './story.css'
 
@@ -19,11 +22,39 @@ export default function StoryPrototypePage({
   entryMode = 'authenticated',
 }: StoryPrototypePageProps) {
   const navigate = useNavigate()
+  const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>('PET')
+  const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated')
   const [sceneId, setSceneId] = useState(getInitialStoryScene().id)
   const [lastFeedback, setLastFeedback] = useState('')
   const scene = getStoryScene(sceneId)
   const currentIndex = CH01_SCENES.findIndex((item) => item.id === scene.id) + 1
   const completionAction = getStoryCompletionAction(entryMode)
+
+  useEffect(() => {
+    let alive = true
+
+    setLoadingScenario(entryMode === 'authenticated')
+    void resolveStoryScenario(entryMode, fetchLearningScenarioProgress)
+      .then((state) => {
+        if (!alive) return
+
+        if (state.redirectTo) {
+          navigate(state.redirectTo, { replace: true })
+          return
+        }
+
+        if (state.scenarioCode) {
+          setScenarioCode(state.scenarioCode)
+        }
+      })
+      .finally(() => {
+        if (alive) setLoadingScenario(false)
+      })
+
+    return () => {
+      alive = false
+    }
+  }, [entryMode, navigate])
 
   const goNext = () => {
     const nextSceneId = getNextSceneId(scene.id)
@@ -41,7 +72,15 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      <StoryMiniGameShell progressLabel={`CH01 ${currentIndex}/${CH01_SCENES.length}`}>
+      <StoryMiniGameShell progressLabel={`${scenarioCode} ${currentIndex}/${CH01_SCENES.length}`}>
+        {loadingScenario ? (
+          <section className="story-scene-frame dialogue">
+            <div className="story-scene-head">
+              <span>이야기</span>
+              <h1>이야기를 준비하고 있어요</h1>
+            </div>
+          </section>
+        ) : (
         <StorySceneFrame scene={scene}>
           <StoryDialogue scene={scene} />
           {lastFeedback && scene.kind === 'result' ? (
@@ -72,6 +111,7 @@ export default function StoryPrototypePage({
             </div>
           )}
         </StorySceneFrame>
+        )}
       </StoryMiniGameShell>
     </main>
   )
