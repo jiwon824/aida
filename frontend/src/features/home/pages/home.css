@@ -68,8 +68,10 @@
 .module-card {
   min-height: 360px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 28px;
   padding: 28px;
   border: 7px solid #8b6332;
   border-radius: 8px;
@@ -93,10 +95,26 @@
   outline-offset: 6px;
 }
 
+.module-card-icon {
+  width: 172px;
+  height: 104px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid #6f4d29;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #fff8e8 0%, #f2dba0 100%);
+  color: #8f4f16;
+  font-size: 36px;
+  line-height: 1;
+  box-shadow: inset 0 -12px 0 rgba(60, 30, 8, 0.12);
+}
+
 .module-card h3 {
   margin: 0;
   color: #3c1e08;
-  font-size: 64px;
+  font-size: 56px;
   line-height: 1.05;
   text-align: center;
   text-shadow: 3px 3px 0 #f0c36d;
@@ -116,9 +134,16 @@
 
   .module-card {
     min-height: 220px;
+    gap: 16px;
+  }
+
+  .module-card-icon {
+    width: 128px;
+    height: 72px;
+    font-size: 26px;
   }
 
   .module-card h3 {
-    font-size: 42px;
+    font-size: 34px;
   }
 }

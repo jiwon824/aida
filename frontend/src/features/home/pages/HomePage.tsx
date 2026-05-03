@@ -8,16 +8,17 @@ export default function HomePage() {
     <section className="modal-9slice select-layout">
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">무엇을 해볼까?</div>
+        <div className="lh-mid">어떻게 시작할까?</div>
         <div className="lh-right" />
       </div>
 
-      <div className="home-mode-options" aria-label="학습 모드 선택">
+      <div className="home-mode-options" aria-label="학습 시작 방법 선택">
         {HOME_MODE_OPTIONS.map((mode) => (
           <ModuleCard
             key={mode.id}
             to={mode.to}
             title={mode.title}
+            iconLabel={mode.iconLabel}
           />
         ))}
       </div>
