@@ -1,33 +1,45 @@
+import AiGuideBubble from '@/components/guide/AiGuideBubble'
 import ModuleCard from '@/features/home/components/ModuleCard'
+import { HOME_MODE_GROUPS } from '@/features/home/utils/homeModes'
+
+import './home.css'
 
 export default function HomePage() {
   return (
     <section className="modal-9slice select-layout">
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">무엇을 학습시켜 볼까요?</div>
+        <div className="lh-mid">학습 모드 선택</div>
         <div className="lh-right" />
       </div>
 
-      <div className="select-cards-container">
-        <ModuleCard
-          to="/mnist"
-          icon="✏️"
-          title="숫자 맞추기"
-          description={'직접 숫자를 그려서\nAI에게 가르쳐 봅니다.'}
-        />
-        <ModuleCard
-          to="/pet"
-          icon="🐶"
-          title="동물 분류하기"
-          description={'동물 사진을 보여주고\n어떤 동물인지 맞추게 합니다.'}
-        />
-        <ModuleCard
-          to="/rag"
-          icon="📚"
-          title="도서관 사서"
-          description={'지식 카드를 모아서\nAI에게 질문해 봅니다.'}
-        />
+      <div className="home-mode-groups">
+        {HOME_MODE_GROUPS.map((group) => (
+          <section className={`home-mode-group ${group.id}`} key={group.id}>
+            <div className="home-mode-copy">
+              <div>
+                <span>{group.description}</span>
+                <h2>{group.title}</h2>
+              </div>
+              <AiGuideBubble
+                tone={group.id === 'story' ? 'mission' : 'hint'}
+                message={group.guideMessage}
+              />
+            </div>
+            <div className="select-cards-container">
+              {group.modes.map((mode) => (
+                <ModuleCard
+                  key={mode.id}
+                  to={mode.to}
+                  icon={mode.icon}
+                  title={mode.title}
+                  description={mode.description}
+                  ctaLabel={mode.ctaLabel}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </section>
   )
