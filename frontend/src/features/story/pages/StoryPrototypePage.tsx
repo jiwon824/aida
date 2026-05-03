@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/learningScenarios'
@@ -31,7 +31,7 @@ export default function StoryPrototypePage({
   const scene = getStoryScene(sceneId)
   const currentIndex = CH01_SCENES.findIndex((item) => item.id === scene.id) + 1
 
-  useEffect(() => {
+  const loadScenario = useCallback(() => {
     let alive = true
 
     setLoadingScenario(entryMode === 'authenticated')
@@ -57,6 +57,8 @@ export default function StoryPrototypePage({
     }
   }, [entryMode, navigate])
 
+  useEffect(() => loadScenario(), [loadScenario])
+
   const goNext = () => {
     const nextSceneId = getNextSceneId(scene.id)
     if (nextSceneId) setSceneId(nextSceneId)
@@ -81,6 +83,15 @@ export default function StoryPrototypePage({
       completeLearningScenario,
       fetchLearningScenarioProgress,
     )
+
+    if (entryMode === 'authenticated' && destination === '/story') {
+      setSceneId(getInitialStoryScene().id)
+      setLastFeedback('')
+      setSavingCompletion(false)
+      loadScenario()
+      return
+    }
+
     navigate(destination, { replace: entryMode === 'authenticated' })
   }
 
