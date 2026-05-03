@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
+import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 import StoryChoice from '../components/StoryChoice'
 import StoryDialogue from '../components/StoryDialogue'
 import StoryMiniGameShell from '../components/StoryMiniGameShell'
 import StorySceneFrame from '../components/StorySceneFrame'
 import { CH01_SCENES, getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
-import { getStoryCompletionAction, type StoryEntryMode } from '../utils/storyCompletionAction'
+import { type StoryEntryMode } from '../utils/storyCompletionAction'
+import { resolveStoryCompletionDestination } from '../utils/storyCompletionDestination'
 import { resolveStoryScenario } from '../utils/storyScenario'
 import type { LearningScenarioCode } from '../utils/storyProgress'
 
@@ -24,11 +25,11 @@ export default function StoryPrototypePage({
   const navigate = useNavigate()
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>('PET')
   const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated')
+  const [savingCompletion, setSavingCompletion] = useState(false)
   const [sceneId, setSceneId] = useState(getInitialStoryScene().id)
   const [lastFeedback, setLastFeedback] = useState('')
   const scene = getStoryScene(sceneId)
   const currentIndex = CH01_SCENES.findIndex((item) => item.id === scene.id) + 1
-  const completionAction = getStoryCompletionAction(entryMode)
 
   useEffect(() => {
     let alive = true
@@ -70,6 +71,19 @@ export default function StoryPrototypePage({
     setSceneId(nextSceneId)
   }
 
+  const finishStory = async () => {
+    if (savingCompletion) return
+
+    setSavingCompletion(true)
+    const destination = await resolveStoryCompletionDestination(
+      entryMode,
+      scenarioCode,
+      completeLearningScenario,
+      fetchLearningScenarioProgress,
+    )
+    navigate(destination, { replace: entryMode === 'authenticated' })
+  }
+
   return (
     <main className="story-page">
       <StoryMiniGameShell progressLabel={`${scenarioCode} ${currentIndex}/${CH01_SCENES.length}`}>
@@ -103,9 +117,10 @@ export default function StoryPrototypePage({
                 <button
                   className="btn-confirm amber"
                   type="button"
-                  onClick={() => navigate(completionAction.to)}
+                  onClick={finishStory}
+                  disabled={savingCompletion}
                 >
-                  {completionAction.label}
+                  {entryMode === 'onboarding' ? '마을 이름 만들기' : '이야기 마치기'}
                 </button>
               )}
             </div>
