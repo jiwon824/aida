@@ -225,13 +225,14 @@
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
+  margin-right: clamp(-12px, -1vw, -6px);
 }
 
 .story-text-action {
   padding: 4px 2px;
-  color: #3c5f9f;
+  color: #6b3f1d;
   font-family: inherit;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: clamp(14px, 1.4vw, 18px);
   line-height: 1;
   background: transparent;
   border: 0;
@@ -244,7 +245,7 @@
 }
 
 .story-text-action:hover {
-  color: #244c8f;
+  color: #9a5a24;
   transform: translateX(2px);
 }
 

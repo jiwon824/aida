@@ -121,7 +121,7 @@ export default function StoryPrototypePage({
                 <div className="story-actions">
                   {scene.nextSceneId ? (
                     <button className="story-text-action" type="button" onClick={goNext}>
-                      다음으로
+                      다음
                     </button>
                   ) : (
                     <button
