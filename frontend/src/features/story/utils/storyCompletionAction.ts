@@ -8,8 +8,8 @@ export type StoryCompletionAction = {
 export function getStoryCompletionAction(entryMode: StoryEntryMode): StoryCompletionAction {
   if (entryMode === 'onboarding') {
     return {
-      label: '마을 이름 만들기',
-      to: '/signup',
+      label: '다음 이야기로',
+      to: '/story',
     }
   }
 

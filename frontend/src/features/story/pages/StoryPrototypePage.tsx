@@ -1,14 +1,33 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { ApiError, signup } from '@/api/auth'
 import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/learningScenarios'
+import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
+import { isLocalDevAuthHost } from '@/features/auth/utils/devAuth'
+import {
+  getAuthNicknameValidationMessage,
+  getPinValidationMessage,
+} from '@/features/auth/utils/authForm'
+import {
+  createVisibleCharacters,
+  normalizeSelectedCharacterId,
+  resolveCharacterImageSrc,
+} from '@/features/profile/utils/profileForm'
+import { useAuth } from '@/hooks/useAuth'
 import StoryChoice from '../components/StoryChoice'
 import StoryDialogue from '../components/StoryDialogue'
 import StoryDialoguePanel from '../components/StoryDialoguePanel'
 import StoryMiniGameShell from '../components/StoryMiniGameShell'
 import StorySceneFrame from '../components/StorySceneFrame'
-import { getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
+import {
+  getInitialOnboardingStoryScene,
+  getOnboardingRegistrationStep,
+  getNextOnboardingStorySceneId,
+  getOnboardingStoryScene,
+  getPreviousOnboardingStorySceneId,
+} from '../data/onboardingStory'
 import { type StoryEntryMode } from '../utils/storyCompletionAction'
 import { resolveStoryCompletionDestination } from '../utils/storyCompletionDestination'
 import { resolveStoryScenario } from '../utils/storyScenario'
@@ -20,16 +39,44 @@ type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode
 }
 
+type StoryRegistrationForm = {
+  nickname: string
+  password: string
+  passwordConfirm: string
+  selectedCharacterId: number | null
+}
+
+const initialRegistrationForm: StoryRegistrationForm = {
+  nickname: '',
+  password: '',
+  passwordConfirm: '',
+  selectedCharacterId: null,
+}
+
+const canBypassRegistration =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  isLocalDevAuthHost(window.location.hostname)
+
 export default function StoryPrototypePage({
   entryMode = 'authenticated',
 }: StoryPrototypePageProps) {
   const navigate = useNavigate()
+  const { login, loginAsDevUser } = useAuth()
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>('PET')
   const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated')
   const [savingCompletion, setSavingCompletion] = useState(false)
-  const [sceneId, setSceneId] = useState(getInitialStoryScene().id)
+  const [sceneId, setSceneId] = useState(getInitialOnboardingStoryScene().id)
   const [lastFeedback, setLastFeedback] = useState('')
-  const scene = getStoryScene(sceneId)
+  const [registrationForm, setRegistrationForm] = useState(initialRegistrationForm)
+  const [registrationError, setRegistrationError] = useState('')
+  const [characters, setCharacters] = useState<CharacterSummary[]>([])
+  const [characterError, setCharacterError] = useState('')
+  const scene = getOnboardingStoryScene(sceneId)
+  const registrationStep = entryMode === 'onboarding' ? getOnboardingRegistrationStep(scene.id) : null
+  const visibleCharacters = useMemo(() => createVisibleCharacters(characters, null), [characters])
+  const showDialoguePanel = scene.kind !== 'stage'
+  const showPlaceholder = scene.placeholder || scene.kind === 'ui' || scene.kind === 'interaction'
 
   const loadScenario = useCallback(() => {
     let alive = true
@@ -59,23 +106,109 @@ export default function StoryPrototypePage({
 
   useEffect(() => loadScenario(), [loadScenario])
 
+  useEffect(() => {
+    if (entryMode !== 'onboarding') return undefined
+
+    let cancelled = false
+
+    async function loadCharacters() {
+      try {
+        const response = await fetchCharacters()
+        if (!cancelled) {
+          setCharacters(response.characters)
+        }
+      } catch {
+        if (!cancelled) {
+          setCharacterError('캐릭터 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')
+        }
+      }
+    }
+
+    void loadCharacters()
+
+    return () => {
+      cancelled = true
+    }
+  }, [entryMode])
+
   const goNext = () => {
-    const nextSceneId = getNextSceneId(scene.id)
+    const nextSceneId = getNextOnboardingStorySceneId(scene.id)
     if (nextSceneId) setSceneId(nextSceneId)
   }
 
   const goBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1)
+    const previousSceneId = getPreviousOnboardingStorySceneId(scene.id)
+    if (previousSceneId) {
+      setSceneId(previousSceneId)
       return
     }
 
     navigate('/', { replace: true })
   }
 
+  const updateRegistrationField = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target
+    setRegistrationForm((previous) => ({ ...previous, [name]: value }))
+  }
+
+  const selectCharacter = (characterId: number) => {
+    setRegistrationForm((previous) => ({
+      ...previous,
+      selectedCharacterId: normalizeSelectedCharacterId(characterId),
+    }))
+    setRegistrationError('')
+  }
+
+  const continueNicknameStep = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setRegistrationError('')
+
+    const nicknameMessage = getAuthNicknameValidationMessage(registrationForm.nickname)
+    if (nicknameMessage) {
+      setRegistrationError(nicknameMessage)
+      return
+    }
+
+    goNext()
+  }
+
+  const continuePasswordStep = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setRegistrationError('')
+
+    const pinMessage = getPinValidationMessage(registrationForm.password)
+    if (pinMessage) {
+      setRegistrationError(pinMessage)
+      return
+    }
+
+    if (registrationForm.password !== registrationForm.passwordConfirm) {
+      setRegistrationError('마을 암호가 서로 달라요.')
+      return
+    }
+
+    goNext()
+  }
+
+  const continueCharacterStep = () => {
+    setRegistrationError('')
+
+    if (registrationForm.selectedCharacterId === null) {
+      setRegistrationError('마을에서 사용할 캐릭터를 선택해 주세요.')
+      return
+    }
+
+    goNext()
+  }
+
+  const bypassRegistrationStep = () => {
+    setRegistrationError('')
+    goNext()
+  }
+
   const selectChoice = (choiceId: string) => {
     const choice = scene.choices?.find((item) => item.id === choiceId)
-    const nextSceneId = getNextSceneId(scene.id, choiceId)
+    const nextSceneId = choice?.nextSceneId ?? null
     if (!nextSceneId) return
 
     setLastFeedback(choice?.feedback ?? '')
@@ -86,6 +219,49 @@ export default function StoryPrototypePage({
     if (savingCompletion) return
 
     setSavingCompletion(true)
+
+    if (entryMode === 'onboarding') {
+      setRegistrationError('')
+
+      const hasIncompleteRegistration =
+        !registrationForm.nickname.trim() ||
+        !registrationForm.password ||
+        registrationForm.password !== registrationForm.passwordConfirm ||
+        registrationForm.selectedCharacterId === null
+
+      if (canBypassRegistration && hasIncompleteRegistration) {
+        loginAsDevUser()
+        navigate('/story', { replace: true })
+        return
+      }
+
+      try {
+        if (registrationForm.selectedCharacterId === null) {
+          throw new Error('마을에서 사용할 캐릭터를 선택해 주세요.')
+        }
+
+        await signup({
+          nickname: registrationForm.nickname.trim(),
+          password: registrationForm.password,
+          passwordConfirm: registrationForm.passwordConfirm,
+          selectedCharacterId: registrationForm.selectedCharacterId,
+        })
+        await login(registrationForm.nickname.trim(), registrationForm.password)
+        navigate('/story', { replace: true })
+      } catch (error) {
+        setRegistrationError(
+          error instanceof ApiError
+            ? error.message
+            : error instanceof Error
+              ? error.message
+              : '마을 등록을 완료하지 못했어요.',
+        )
+        setSavingCompletion(false)
+      }
+
+      return
+    }
+
     const destination = await resolveStoryCompletionDestination(
       entryMode,
       scenarioCode,
@@ -94,7 +270,7 @@ export default function StoryPrototypePage({
     )
 
     if (entryMode === 'authenticated' && destination === '/story') {
-      setSceneId(getInitialStoryScene().id)
+      setSceneId(getInitialOnboardingStoryScene().id)
       setLastFeedback('')
       setSavingCompletion(false)
       loadScenario()
@@ -102,6 +278,123 @@ export default function StoryPrototypePage({
     }
 
     navigate(destination, { replace: entryMode === 'authenticated' })
+  }
+
+  const renderRegistrationStep = () => {
+    if (registrationStep === 'nickname') {
+      return (
+        <form className="story-registration-form" onSubmit={continueNicknameStep}>
+          <strong>마을에서 부를 이름을 알려주세요.</strong>
+          <input
+            className="story-registration-input"
+            type="text"
+            name="nickname"
+            value={registrationForm.nickname}
+            onChange={updateRegistrationField}
+            autoComplete="username"
+            placeholder="닉네임"
+          />
+          {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="submit">
+              다음
+            </button>
+          </div>
+        </form>
+      )
+    }
+
+    if (registrationStep === 'password') {
+      return (
+        <form className="story-registration-form" onSubmit={continuePasswordStep}>
+          <strong>마을 안에서만 쓸 4자리 암호를 정해요.</strong>
+          <input
+            className="story-registration-input"
+            type="password"
+            name="password"
+            value={registrationForm.password}
+            onChange={updateRegistrationField}
+            autoComplete="new-password"
+            inputMode="numeric"
+            maxLength={4}
+            placeholder="4자리 암호"
+          />
+          <input
+            className="story-registration-input"
+            type="password"
+            name="passwordConfirm"
+            value={registrationForm.passwordConfirm}
+            onChange={updateRegistrationField}
+            autoComplete="new-password"
+            inputMode="numeric"
+            maxLength={4}
+            placeholder="암호 확인"
+          />
+          {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="submit">
+              다음
+            </button>
+          </div>
+        </form>
+      )
+    }
+
+    if (registrationStep === 'character') {
+      return (
+        <div className="story-registration-form">
+          <strong>마을에서 함께할 캐릭터를 골라주세요.</strong>
+          {characterError ? <p className="story-registration-error">{characterError}</p> : null}
+          <div className="story-character-grid">
+            {visibleCharacters.map((character) => (
+              <button
+                key={character.characterId}
+                type="button"
+                className={`story-character-card ${
+                  registrationForm.selectedCharacterId === character.characterId ? 'selected' : ''
+                }`}
+                onClick={() => selectCharacter(character.characterId)}
+              >
+                <span className="story-character-thumb">
+                  <span aria-hidden="true">{character.name.slice(0, 1)}</span>
+                  <img
+                    src={resolveCharacterImageSrc(character.imageUrl)}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.style.display = 'none'
+                    }}
+                  />
+                </span>
+                <strong>{character.name}</strong>
+              </button>
+            ))}
+          </div>
+          {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="button" onClick={continueCharacterStep}>
+              다음
+            </button>
+          </div>
+        </div>
+      )
+    }
+
+    return null
   }
 
   return (
@@ -120,34 +413,58 @@ export default function StoryPrototypePage({
           </section>
         ) : (
           <StorySceneFrame scene={scene}>
-            <StoryDialoguePanel>
-              <StoryDialogue scene={scene} />
-              {lastFeedback && scene.kind === 'result' ? (
-                <AiMissionFeedback tone="hint" label="선택 결과">
-                  {lastFeedback}
-                </AiMissionFeedback>
-              ) : null}
-              {scene.choices ? (
-                <StoryChoice choices={scene.choices} onSelect={selectChoice} />
-              ) : (
-                <div className="story-actions">
-                  {scene.nextSceneId ? (
-                    <button className="story-text-action" type="button" onClick={goNext}>
-                      다음
-                    </button>
-                  ) : (
-                    <button
-                      className="story-text-action"
-                      type="button"
-                      onClick={finishStory}
-                      disabled={savingCompletion}
-                    >
-                      {entryMode === 'onboarding' ? '마을 이름 만들기' : '이야기 마치기'}
-                    </button>
-                  )}
-                </div>
-              )}
-            </StoryDialoguePanel>
+            {showDialoguePanel ? (
+              <StoryDialoguePanel>
+                {registrationStep ? (
+                  renderRegistrationStep()
+                ) : showPlaceholder ? (
+                  <div className="story-placeholder">
+                    <strong>{scene.title}</strong>
+                    <p>{scene.body}</p>
+                    <span>이 구간은 이후 실제 UI 또는 미니게임으로 연결됩니다.</span>
+                  </div>
+                ) : (
+                  <StoryDialogue scene={scene} />
+                )}
+                {lastFeedback && scene.kind === 'result' ? (
+                  <AiMissionFeedback tone="hint" label="선택 결과">
+                    {lastFeedback}
+                  </AiMissionFeedback>
+                ) : null}
+                {registrationStep ? null : scene.choices ? (
+                  <StoryChoice choices={scene.choices} onSelect={selectChoice} />
+                ) : (
+                  <div className="story-actions">
+                    {scene.nextSceneId ? (
+                      <button className="story-text-action" type="button" onClick={goNext}>
+                        다음
+                      </button>
+                    ) : (
+                      <button
+                        className="story-text-action"
+                        type="button"
+                        onClick={finishStory}
+                        disabled={savingCompletion}
+                      >
+                        {entryMode === 'onboarding' ? '다음 이야기로' : '이야기 마치기'}
+                      </button>
+                    )}
+                  </div>
+                )}
+                {registrationError && !registrationStep ? (
+                  <p className="story-registration-error">{registrationError}</p>
+                ) : null}
+              </StoryDialoguePanel>
+            ) : (
+              <button
+                aria-label="다음 장면으로 이동"
+                className="story-scene-advance"
+                type="button"
+                onClick={scene.nextSceneId ? goNext : finishStory}
+              >
+                <span className="story-scene-advance-label">다음</span>
+              </button>
+            )}
           </StorySceneFrame>
         )}
       </StoryMiniGameShell>

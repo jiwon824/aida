@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { getStoryCompletionAction } from './storyCompletionAction'
 
 describe('getStoryCompletionAction', () => {
-  it('sends onboarding users to signup after the story', () => {
+  it('sends onboarding users to the next story entry after registration', () => {
     expect(getStoryCompletionAction('onboarding')).toEqual({
-      label: '마을 이름 만들기',
-      to: '/signup',
+      label: '다음 이야기로',
+      to: '/story',
     })
   })
 
