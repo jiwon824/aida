@@ -7,15 +7,23 @@ import StoryDialogue from '../components/StoryDialogue'
 import StoryMiniGameShell from '../components/StoryMiniGameShell'
 import StorySceneFrame from '../components/StorySceneFrame'
 import { CH01_SCENES, getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
+import { getStoryCompletionAction, type StoryEntryMode } from '../utils/storyCompletionAction'
 
 import './story.css'
 
-export default function StoryPrototypePage() {
+type StoryPrototypePageProps = {
+  entryMode?: StoryEntryMode
+}
+
+export default function StoryPrototypePage({
+  entryMode = 'authenticated',
+}: StoryPrototypePageProps) {
   const navigate = useNavigate()
   const [sceneId, setSceneId] = useState(getInitialStoryScene().id)
   const [lastFeedback, setLastFeedback] = useState('')
   const scene = getStoryScene(sceneId)
   const currentIndex = CH01_SCENES.findIndex((item) => item.id === scene.id) + 1
+  const completionAction = getStoryCompletionAction(entryMode)
 
   const goNext = () => {
     const nextSceneId = getNextSceneId(scene.id)
@@ -37,7 +45,7 @@ export default function StoryPrototypePage() {
         <StorySceneFrame scene={scene}>
           <StoryDialogue scene={scene} />
           {lastFeedback && scene.kind === 'result' ? (
-            <AiMissionFeedback tone="hint" label="선택 피드백">
+            <AiMissionFeedback tone="hint" label="선택 결과">
               {lastFeedback}
             </AiMissionFeedback>
           ) : null}
@@ -45,16 +53,20 @@ export default function StoryPrototypePage() {
             <StoryChoice choices={scene.choices} onSelect={selectChoice} />
           ) : (
             <div className="story-actions">
-              <button className="btn-cancel" type="button" onClick={() => navigate('/home')}>
-                홈으로
+              <button className="btn-cancel" type="button" onClick={() => navigate('/')}>
+                처음으로
               </button>
               {scene.nextSceneId ? (
                 <button className="btn-confirm blue" type="button" onClick={goNext}>
                   다음
                 </button>
               ) : (
-                <button className="btn-confirm amber" type="button" onClick={() => navigate('/pet')}>
-                  고급 실험으로
+                <button
+                  className="btn-confirm amber"
+                  type="button"
+                  onClick={() => navigate(completionAction.to)}
+                >
+                  {completionAction.label}
                 </button>
               )}
             </div>
