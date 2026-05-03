@@ -7,6 +7,38 @@
   display: none;
 }
 
+#root:has(.select-layout) .app-navbar {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  left: auto;
+  padding: 0;
+}
+
+#root:has(.select-layout) .app-navbar-brand {
+  display: none;
+}
+
+#root:has(.select-layout) .app-navbar-actions {
+  gap: 6px;
+}
+
+#root:has(.select-layout) .app-navbar-user {
+  padding: 6px 10px;
+  border-width: 2px;
+  border-radius: 6px;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+#root:has(.select-layout) .app-navbar-logout {
+  padding: 6px 9px;
+  border-width: 2px;
+  border-radius: 6px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
 .app-main:has(.select-layout) {
   align-items: stretch;
   justify-content: stretch;
