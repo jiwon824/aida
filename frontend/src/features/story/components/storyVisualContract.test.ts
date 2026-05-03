@@ -12,11 +12,17 @@ function cssBlock(selector: string) {
 }
 
 describe('story visual contract', () => {
-  it('keeps the story scene full bleed without a decorative frame border', () => {
+  it('keeps the story scene full bleed while drawing the frame as an overlay', () => {
     const frameBlock = cssBlock('.story-scene-frame')
+    const frameOverlayBlock = cssBlock('.story-scene-frame::after')
 
     expect(frameBlock).not.toContain('border-image')
-    expect(storyCss).not.toContain('pixel-frame.png')
+    expect(frameBlock).toContain('padding: 0')
+    expect(frameOverlayBlock).toContain(
+      "border-image: url('@/assets/images/common/story-scene-frame-overlay.png') 90 round",
+    )
+    expect(frameOverlayBlock).toContain('position: absolute')
+    expect(frameOverlayBlock).toContain('inset: -8px')
   })
 
   it('lets onboarding story use the full app viewport like pet mode', () => {
