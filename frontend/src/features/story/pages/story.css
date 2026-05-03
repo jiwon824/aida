@@ -287,10 +287,6 @@
   font-size: clamp(15px, 1.5vw, 18px);
 }
 
-.story-registration-form > .story-text-action {
-  justify-self: end;
-}
-
 .story-registration-input {
   width: min(420px, 100%);
   padding: 10px 12px;
@@ -311,6 +307,28 @@
   color: #9f3524;
   font-size: clamp(12px, 1.2vw, 15px);
   line-height: 1.45;
+}
+
+.story-registration-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.story-registration-dev-action {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: rgba(107, 63, 29, 0.68);
+  font-family: inherit;
+  font-size: clamp(11px, 1.1vw, 13px);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.story-registration-dev-action:hover {
+  color: #9a5a24;
 }
 
 .story-character-grid {

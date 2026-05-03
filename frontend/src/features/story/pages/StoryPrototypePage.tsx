@@ -5,6 +5,7 @@ import { ApiError, signup } from '@/api/auth'
 import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
+import { isLocalDevAuthHost } from '@/features/auth/utils/devAuth'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
@@ -52,11 +53,16 @@ const initialRegistrationForm: StoryRegistrationForm = {
   selectedCharacterId: null,
 }
 
+const canBypassRegistration =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  isLocalDevAuthHost(window.location.hostname)
+
 export default function StoryPrototypePage({
   entryMode = 'authenticated',
 }: StoryPrototypePageProps) {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, loginAsDevUser } = useAuth()
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>('PET')
   const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated')
   const [savingCompletion, setSavingCompletion] = useState(false)
@@ -195,6 +201,11 @@ export default function StoryPrototypePage({
     goNext()
   }
 
+  const bypassRegistrationStep = () => {
+    setRegistrationError('')
+    goNext()
+  }
+
   const selectChoice = (choiceId: string) => {
     const choice = scene.choices?.find((item) => item.id === choiceId)
     const nextSceneId = choice?.nextSceneId ?? null
@@ -211,6 +222,18 @@ export default function StoryPrototypePage({
 
     if (entryMode === 'onboarding') {
       setRegistrationError('')
+
+      const hasIncompleteRegistration =
+        !registrationForm.nickname.trim() ||
+        !registrationForm.password ||
+        registrationForm.password !== registrationForm.passwordConfirm ||
+        registrationForm.selectedCharacterId === null
+
+      if (canBypassRegistration && hasIncompleteRegistration) {
+        loginAsDevUser()
+        navigate('/story', { replace: true })
+        return
+      }
 
       try {
         if (registrationForm.selectedCharacterId === null) {
@@ -272,9 +295,16 @@ export default function StoryPrototypePage({
             placeholder="닉네임"
           />
           {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
-          <button className="story-text-action" type="submit">
-            다음
-          </button>
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="submit">
+              다음
+            </button>
+          </div>
         </form>
       )
     }
@@ -306,9 +336,16 @@ export default function StoryPrototypePage({
             placeholder="암호 확인"
           />
           {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
-          <button className="story-text-action" type="submit">
-            다음
-          </button>
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="submit">
+              다음
+            </button>
+          </div>
         </form>
       )
     }
@@ -343,9 +380,16 @@ export default function StoryPrototypePage({
             ))}
           </div>
           {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
-          <button className="story-text-action" type="button" onClick={continueCharacterStep}>
-            다음
-          </button>
+          <div className="story-registration-actions">
+            {canBypassRegistration ? (
+              <button className="story-registration-dev-action" type="button" onClick={bypassRegistrationStep}>
+                개발용 건너뛰기
+              </button>
+            ) : null}
+            <button className="story-text-action" type="button" onClick={continueCharacterStep}>
+              다음
+            </button>
+          </div>
         </div>
       )
     }
