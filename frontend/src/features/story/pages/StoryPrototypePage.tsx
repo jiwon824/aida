@@ -5,9 +5,10 @@ import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/l
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 import StoryChoice from '../components/StoryChoice'
 import StoryDialogue from '../components/StoryDialogue'
+import StoryDialoguePanel from '../components/StoryDialoguePanel'
 import StoryMiniGameShell from '../components/StoryMiniGameShell'
 import StorySceneFrame from '../components/StorySceneFrame'
-import { CH01_SCENES, getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
+import { getInitialStoryScene, getNextSceneId, getStoryScene } from '../data/ch01Story'
 import { type StoryEntryMode } from '../utils/storyCompletionAction'
 import { resolveStoryCompletionDestination } from '../utils/storyCompletionDestination'
 import { resolveStoryScenario } from '../utils/storyScenario'
@@ -29,7 +30,6 @@ export default function StoryPrototypePage({
   const [sceneId, setSceneId] = useState(getInitialStoryScene().id)
   const [lastFeedback, setLastFeedback] = useState('')
   const scene = getStoryScene(sceneId)
-  const currentIndex = CH01_SCENES.findIndex((item) => item.id === scene.id) + 1
 
   const loadScenario = useCallback(() => {
     let alive = true
@@ -97,46 +97,46 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      <StoryMiniGameShell progressLabel={`${scenarioCode} ${currentIndex}/${CH01_SCENES.length}`}>
+      <StoryMiniGameShell>
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
-            <div className="story-scene-head">
-              <span>이야기</span>
-              <h1>이야기를 준비하고 있어요</h1>
+            <div className="story-scene-content">
+              <StoryDialoguePanel>
+                <p className="story-dialogue-text">이야기를 준비하고 있어요.</p>
+              </StoryDialoguePanel>
             </div>
           </section>
         ) : (
-        <StorySceneFrame scene={scene}>
-          <StoryDialogue scene={scene} />
-          {lastFeedback && scene.kind === 'result' ? (
-            <AiMissionFeedback tone="hint" label="선택 결과">
-              {lastFeedback}
-            </AiMissionFeedback>
-          ) : null}
-          {scene.choices ? (
-            <StoryChoice choices={scene.choices} onSelect={selectChoice} />
-          ) : (
-            <div className="story-actions">
-              <button className="btn-cancel" type="button" onClick={() => navigate('/')}>
-                처음으로
-              </button>
-              {scene.nextSceneId ? (
-                <button className="btn-confirm blue" type="button" onClick={goNext}>
-                  다음
-                </button>
+          <StorySceneFrame scene={scene}>
+            <StoryDialoguePanel>
+              <StoryDialogue scene={scene} />
+              {lastFeedback && scene.kind === 'result' ? (
+                <AiMissionFeedback tone="hint" label="선택 결과">
+                  {lastFeedback}
+                </AiMissionFeedback>
+              ) : null}
+              {scene.choices ? (
+                <StoryChoice choices={scene.choices} onSelect={selectChoice} />
               ) : (
-                <button
-                  className="btn-confirm amber"
-                  type="button"
-                  onClick={finishStory}
-                  disabled={savingCompletion}
-                >
-                  {entryMode === 'onboarding' ? '마을 이름 만들기' : '이야기 마치기'}
-                </button>
+                <div className="story-actions">
+                  {scene.nextSceneId ? (
+                    <button className="story-text-action" type="button" onClick={goNext}>
+                      다음으로
+                    </button>
+                  ) : (
+                    <button
+                      className="story-text-action"
+                      type="button"
+                      onClick={finishStory}
+                      disabled={savingCompletion}
+                    >
+                      {entryMode === 'onboarding' ? '마을 이름 만들기' : '이야기 마치기'}
+                    </button>
+                  )}
+                </div>
               )}
-            </div>
-          )}
-        </StorySceneFrame>
+            </StoryDialoguePanel>
+          </StorySceneFrame>
         )}
       </StoryMiniGameShell>
     </main>

@@ -1,74 +1,68 @@
+#root:has(.story-page) .app-navbar {
+  display: none;
+}
+
+#root:has(.story-page) {
+  background: #0f151c;
+  background-image: none;
+}
+
+#root:has(.story-page)::before {
+  display: none;
+}
+
+.app-main:has(.story-page) {
+  align-items: stretch;
+  justify-content: stretch;
+  min-height: 100dvh;
+  padding: 0;
+}
+
 .story-page {
   width: 100%;
-  min-height: calc(100dvh - 88px);
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+  padding: 0;
+  background: transparent;
 }
 
 .story-mini-game-shell {
-  width: min(1080px, 96%);
-  min-height: min(650px, calc(100dvh - 118px));
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
   position: relative;
   display: flex;
 }
 
 .story-progress-pill {
-  position: absolute;
-  top: 14px;
-  right: 18px;
-  z-index: 2;
-  padding: 7px 12px;
-  border: 3px solid #8b6332;
-  border-radius: 999px;
-  background: #fff2d0;
-  color: #4a2a0a;
-  font-size: 14px;
+  display: none;
 }
 
 .story-scene-frame {
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(310px, 0.72fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 18px;
-  padding: 28px;
-  border: 24px solid transparent;
-  border-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAc0lEQVR4nGP8//8/g6SoGgMDA8N/BkzA+Pz1LQZGCRFVsIIzk3wxVJjkbQYrZJQQUQUruHLyHoYiHXMlsEIWZME7zz7B2SpSfHA2ExZ3YACiFKFYh2wFMmB8dWUVg55DNU7fXTrQyghWBAIgheiKQApADAC4qCXMif4x7wAAAABJRU5ErkJggg==') 3 fill round;
-  background-color: #e8d5b0;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  min-height: 0;
+  position: relative;
+  display: block;
+  padding: 0;
+  background-color: #7dac64;
+  overflow: hidden;
 }
 
-.story-scene-head {
-  grid-column: 1 / -1;
-  color: #4a2a0a;
-}
-
-.story-scene-head span {
-  display: inline-flex;
-  padding: 5px 10px;
-  border: 2px solid #6b8e3a;
-  border-radius: 999px;
-  background: #edf8d6;
-  color: #315b20;
-  font-size: 13px;
-}
-
-.story-scene-head h1 {
-  margin: 8px 0 0;
-  font-size: 34px;
-  text-shadow: 2px 2px 0 #f0c36d;
+.story-scene-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #b7d7e8 0%, #dff0e7 52%, #8fbd68 53%, #6b9d4d 100%);
 }
 
 .story-scene-visual {
-  min-height: 320px;
   position: relative;
-  overflow: hidden;
-  border: 4px solid #8b6332;
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, #b7d7e8 0%, #dff0e7 52%, #8fbd68 53%, #6b9d4d 100%);
-  box-shadow: inset 0 0 0 5px rgba(255, 250, 239, 0.46);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .story-data-card,
@@ -111,10 +105,50 @@
   box-shadow: inset 0 -14px 0 rgba(60, 30, 8, 0.13);
 }
 
+.story-scene-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: block;
+}
+
+.story-scene-dialogue-panel {
+  display: grid;
+  gap: 10px;
+  min-height: clamp(96px, 15dvh, 132px);
+  padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
+  border-top: 5px solid #8b6332;
+  background: rgba(255, 250, 239, 0.96);
+  image-rendering: pixelated;
+  overflow: auto;
+  box-shadow: 0 -8px 0 rgba(74, 42, 10, 0.12);
+}
+
 .story-dialogue {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+}
+
+.story-dialogue-speaker {
+  width: fit-content;
+  padding: 3px 10px;
+  border: 2px solid rgba(139, 99, 50, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #8f4f16;
+  font-size: clamp(13px, 1.3vw, 16px);
+}
+
+.story-dialogue-text {
+  margin: 0;
+  color: #4a2a0a;
+  font-size: clamp(17px, 1.9vw, 23px);
+  line-height: 1.38;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .story-mission-note {
@@ -139,7 +173,7 @@
 
 .story-choice-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -147,7 +181,8 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 14px;
+  min-height: 96px;
+  padding: 16px 18px;
   border: 4px solid #a67c52;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.78);
@@ -164,12 +199,12 @@
 }
 
 .story-choice-card strong {
-  font-size: 18px;
+  font-size: clamp(18px, 2vw, 22px);
 }
 
 .story-choice-card span {
   color: #5d4024;
-  font-size: 14px;
+  font-size: clamp(14px, 1.5vw, 16px);
   line-height: 1.45;
 }
 
@@ -180,12 +215,59 @@
   gap: 10px;
 }
 
+.story-text-action {
+  padding: 4px 2px;
+  color: #3c5f9f;
+  font-family: inherit;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.story-text-action::after {
+  content: ' >';
+}
+
+.story-text-action:hover {
+  color: #244c8f;
+  transform: translateX(2px);
+}
+
+.story-text-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 @media (max-width: 920px) {
-  .story-scene-frame {
-    grid-template-columns: 1fr;
+  .story-mini-game-shell {
+    width: 100%;
+    height: 100dvh;
+    min-height: auto;
   }
 
   .story-scene-visual {
-    min-height: 240px;
+    min-height: 0;
+  }
+
+  .story-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .story-page {
+    padding: 0;
+  }
+
+  .story-scene-dialogue-panel {
+    min-height: clamp(112px, 20dvh, 144px);
+    padding: 12px 16px;
+  }
+
+  .story-dialogue-text {
+    font-size: clamp(16px, 4.2vw, 20px);
   }
 }

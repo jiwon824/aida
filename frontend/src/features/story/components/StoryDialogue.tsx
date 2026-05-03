@@ -1,4 +1,3 @@
-import AiGuideBubble from '@/components/guide/AiGuideBubble'
 import type { StoryScene } from '../types'
 
 type StoryDialogueProps = {
@@ -8,14 +7,11 @@ type StoryDialogueProps = {
 export default function StoryDialogue({ scene }: StoryDialogueProps) {
   return (
     <div className="story-dialogue">
-      <AiGuideBubble
-        tone={scene.kind === 'mission' ? 'mission' : 'neutral'}
-        title={`${scene.speaker}의 말`}
-        message={scene.body}
-      />
+      {scene.speaker ? <strong className="story-dialogue-speaker">{scene.speaker}</strong> : null}
+      <p className="story-dialogue-text">{scene.body}</p>
       {scene.mission ? (
         <div className="story-mission-note">
-          <strong>이번 미션</strong>
+          <strong>이번 장면에서 해볼 일</strong>
           <p>{scene.mission}</p>
         </div>
       ) : null}
