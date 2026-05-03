@@ -64,6 +64,15 @@ export default function StoryPrototypePage({
     if (nextSceneId) setSceneId(nextSceneId)
   }
 
+  const goBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1)
+      return
+    }
+
+    navigate('/', { replace: true })
+  }
+
   const selectChoice = (choiceId: string) => {
     const choice = scene.choices?.find((item) => item.id === choiceId)
     const nextSceneId = getNextSceneId(scene.id, choiceId)
@@ -98,6 +107,9 @@ export default function StoryPrototypePage({
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <button className="story-back-action" type="button" onClick={goBack}>
+          {'< 이야기'}
+        </button>
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
             <div className="story-scene-content">

@@ -29,4 +29,12 @@ describe('story visual contract', () => {
     expect(cssBlock('#root:has(.story-page) .app-navbar')).toContain('display: none')
     expect(cssBlock('.app-main:has(.story-page)')).toContain('padding: 0')
   })
+
+  it('keeps the back action as a quiet scene overlay', () => {
+    const backActionBlock = cssBlock('.story-back-action')
+
+    expect(backActionBlock).toContain('position: absolute')
+    expect(backActionBlock).toContain('z-index: 3')
+    expect(backActionBlock).toContain('border: 0')
+  })
 })
