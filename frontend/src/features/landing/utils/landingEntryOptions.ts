@@ -8,13 +8,13 @@ export type LandingEntryOption = {
 export const LANDING_ENTRY_OPTIONS: LandingEntryOption[] = [
   {
     id: 'start',
-    label: '처음 시작하기',
+    label: '새 주민 되기',
     to: '/story/onboarding',
     tone: 'primary',
   },
   {
     id: 'return',
-    label: '내 마을로 들어가기',
+    label: '이미 주민이에요',
     to: '/login',
     tone: 'secondary',
   },
