@@ -1,137 +1,92 @@
+#root:has(.select-layout) {
+  background-image: none;
+  background-color: #925f4c;
+}
+
+#root:has(.select-layout)::before {
+  display: none;
+}
+
+.app-main:has(.select-layout) {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
 .select-layout {
-  width: min(1120px, 96%);
-  min-height: min(680px, calc(100dvh - 120px));
-  padding: 46px 28px 28px;
-  flex-direction: column;
-  gap: 18px;
-  align-items: center;
-}
-
-.home-mode-groups {
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(310px, 0.92fr) minmax(0, 1.4fr);
-  gap: 18px;
-  flex: 1;
-  min-height: 0;
-}
-
-.home-mode-group {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border: 3px solid rgba(139, 99, 50, 0.72);
-  border-radius: 8px;
-  background: rgba(255, 248, 236, 0.72);
-  box-shadow: inset 0 0 0 3px rgba(255, 252, 244, 0.46);
-}
-
-.home-mode-group.story {
-  background:
-    linear-gradient(180deg, rgba(233, 245, 213, 0.84) 0%, rgba(255, 248, 236, 0.82) 100%);
-}
-
-.home-mode-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.home-mode-copy span {
-  display: block;
-  color: #8f4f16;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.home-mode-copy h2 {
-  margin: 2px 0 0;
-  color: #4a2a0a;
-  font-size: 28px;
-}
-
-.select-cards-container {
-  display: flex;
-  gap: 14px;
-  width: 100%;
-  justify-content: flex-start;
-  flex: 1;
-  flex-wrap: wrap;
-}
-
-.module-card {
-  width: min(100%, 210px);
-  min-height: 214px;
-  background: rgba(255, 255, 255, 0.75);
-  border: 6px solid #a67c52;
-  border-radius: 8px;
-  display: flex;
+  max-width: none;
+  min-height: 100%;
+  padding: 54px 64px 48px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 18px 14px;
-  cursor: pointer;
-  transition: all 0.15s;
-  color: inherit;
-  text-decoration: none;
+  background-color: #925f4c;
+  box-sizing: border-box;
+  box-shadow: none;
 }
 
-.home-mode-group.story .module-card {
-  width: 100%;
-  min-height: 268px;
+.home-mode-options {
+  width: min(1420px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: 52px;
+}
+
+.module-card {
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  border: 7px solid #8b6332;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 244, 0.96) 0%, rgba(255, 236, 180, 0.94) 100%);
+  color: #3c1e08;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.45), 0 10px 0 rgba(91, 61, 25, 0.25);
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
 }
 
 .module-card:hover {
   transform: translateY(-6px);
-  border-color: #d35400;
-  background: #fff5d7;
-  box-shadow: 0 10px 0 rgba(107, 62, 21, 0.3);
+  border-color: #4f8d3a;
+  background:
+    linear-gradient(180deg, rgba(248, 255, 231, 0.98) 0%, rgba(220, 239, 176, 0.94) 100%);
 }
 
-.module-card .icon {
-  min-width: 76px;
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid #8b6332;
-  border-radius: 6px;
-  background: #fff2d0;
-  color: #8f4f16;
-  font-size: 24px;
-  line-height: 1;
+.module-card:focus-visible {
+  outline: 5px solid #2f78c4;
+  outline-offset: 6px;
 }
 
 .module-card h3 {
-  font-size: 23px;
-  color: #4a2a0a;
-  margin: 12px 0 0;
+  margin: 0;
+  color: #3c1e08;
+  font-size: 64px;
+  line-height: 1.05;
   text-align: center;
+  text-shadow: 3px 3px 0 #f0c36d;
 }
 
-.module-card p {
-  font-size: 16px;
-  color: #6b3e15;
-  text-align: center;
-  margin: 8px 0 0;
-  line-height: 1.4;
-  white-space: pre-line;
-}
+@media (max-width: 760px) {
+  .select-layout {
+    width: calc(100vw - 24px);
+    min-height: calc(100dvh - 92px);
+    padding: 44px 18px 22px;
+  }
 
-.module-card-cta {
-  margin-top: auto;
-  padding: 8px 12px;
-  border: 2px solid #6b8e3a;
-  border-radius: 6px;
-  color: #315b20;
-  background: #edf8d6;
-  font-size: 14px;
-}
-
-@media (max-width: 920px) {
-  .home-mode-groups {
+  .home-mode-options {
     grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .module-card {
+    min-height: 220px;
+  }
+
+  .module-card h3 {
+    font-size: 42px;
   }
 }
