@@ -2,36 +2,21 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { ApiError } from '@/api/auth'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
   getPostSignupLoginMessage,
 } from '@/features/auth/utils/authForm'
+import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
 import { useAuth } from '@/hooks/useAuth'
-
-function getNextPath(state: unknown) {
-  if (
-    typeof state === 'object' &&
-    state !== null &&
-    'from' in state &&
-    typeof state.from === 'object' &&
-    state.from !== null &&
-    'pathname' in state.from &&
-    typeof state.from.pathname === 'string'
-  ) {
-    return state.from.pathname
-  }
-
-  return '/home'
-}
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login, loginAsDevUser } = useAuth()
 
-  const nextPath = getNextPath(location.state)
   const signupMessage = getPostSignupLoginMessage(location.state)
 
   const [nickname, setNickname] = useState('')
@@ -61,6 +46,7 @@ export default function LoginPage() {
 
     try {
       await login(nickname.trim(), password)
+      const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
       navigate(nextPath, { replace: true })
     } catch (error) {
       const message =
@@ -73,8 +59,9 @@ export default function LoginPage() {
     }
   }
 
-  const handleDevLogin = () => {
+  const handleDevLogin = async () => {
     loginAsDevUser()
+    const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
     navigate(nextPath, { replace: true })
   }
 
