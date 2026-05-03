@@ -49,13 +49,17 @@
   width: 100%;
   max-width: none;
   min-height: 100%;
-  padding: 54px 64px 48px;
+  padding: 110px 64px 48px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background-color: #925f4c;
   box-sizing: border-box;
   box-shadow: none;
+}
+
+.select-layout .label-header {
+  top: 20px;
 }
 
 .home-mode-options {
@@ -124,7 +128,11 @@
   .select-layout {
     width: calc(100vw - 24px);
     min-height: calc(100dvh - 92px);
-    padding: 44px 18px 22px;
+    padding: 88px 18px 22px;
+  }
+
+  .select-layout .label-header {
+    top: 14px;
   }
 
   .home-mode-options {
