@@ -21,6 +21,7 @@ function App() {
           <Route element={<Layout />}>
             {/* 인증 불필요 */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/story/onboarding" element={<StoryPrototypePage entryMode="onboarding" />} />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />

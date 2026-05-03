@@ -153,6 +153,13 @@ body {
   color: #c8822a;
 }
 
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
 .landing-cta {
   min-width: 260px;
   font-size: 26px;

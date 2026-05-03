@@ -1,4 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
+
+import { LANDING_ENTRY_OPTIONS } from '@/features/landing/utils/landingEntryOptions'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function LandingPage() {
@@ -22,19 +24,22 @@ export default function LandingPage() {
       </div>
 
       <div className="landing-intro">
-        <h1 className="landing-title">AI도 틀려요!</h1>
-        <p className="landing-lead">
-          AI는 만능 컴퓨터가 아니에요.
-          <br />
-          어떻게 가르치고 어떻게 묻느냐에 따라 답이 달라지는 <strong>도구</strong>예요.
-          <br />
-          직접 체험하며 AI의 속을 들여다봐요.
-        </p>
+        <h1 className="landing-title">AI를 이야기로 배우는 마을</h1>
+        <p className="landing-lead">처음 왔다면 이야기부터 시작해요.</p>
       </div>
 
-      <Link to="/login" className="btn-confirm amber landing-cta">
-        <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 지금 시작하기
-      </Link>
+      <div className="landing-actions">
+        {LANDING_ENTRY_OPTIONS.map((option) => (
+          <Link
+            key={option.id}
+            to={option.to}
+            className={`btn-confirm landing-cta ${option.tone === 'secondary' ? 'amber' : ''}`}
+          >
+            <span className="ui-icon ui-arrow-right" aria-hidden="true" />
+            {option.label}
+          </Link>
+        ))}
+      </div>
     </section>
   )
 }
