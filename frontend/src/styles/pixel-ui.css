@@ -120,3 +120,27 @@
   color: #d35400;
   border-color: #d35400;
 }
+
+/* Sunnyside UI icons use small inline pixel assets. */
+.ui-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.ui-confirm {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAALCAYAAABLcGxfAAAAl0lEQVQokWP8//8/Q8oJPwZc4HDK9/9IUoxMOFVCFd+8spvBdg4nGDMwMPyHa5hjsQlDMUgRzPbDU79CrAA5SV3HFW6t7RxORphiuGaoYobzTAwsIMUokrgUQwETuiBOxefBShGeRjcJm2IQgRJKMEW4FIMZatou4OBiMPyHYgM2xcg2MEIl8SoGC0CDFcZHiVUMGxkYGAD5WEmLd9dhBgAAAABJRU5ErkJggg==') no-repeat center;
+  background-size: contain;
+}
+
+.ui-arrow-right {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAMCAYAAAC0qUeeAAAAo0lEQVQokWP8//8/AzqQFFWDCTLCpJ6/vsXAhE0hSGLF9u0gLopJTDAFMAyTsDdRxtQgIaL6/8DpO/9xAZAcSI2EiCpEMSEA04DhZnwArPjgmbs4lYDkZs1bA2azgAgQZ9Y8hIKl08oxFMIVYzMNZggI7Fs9FxTOjIxgX6KFp1NoMpwNUgiLHJjJ8JhC1oisEMwARbekqBpcJSj2sEU3AwMDAwAByYTWAmIOFwAAAABJRU5ErkJggg==') no-repeat center;
+  background-size: contain;
+}
+
+.ui-arrow-left {
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAMCAYAAAC0qUeeAAAAn0lEQVQokWP8//8/g6SoGgMS+A8inr++xciABpjQ+P9XbN8OUggy4D+6YhZ0hfYmynABZA1gmyREVEH4/4HTd/7jAiA5kBqCCmEApA7dzXgBWPGseWsYDp65i1MdTA7uQZAGBoYQuAejszoxNLGAfAnytVNoMlwDLsAICg1Y0IE0wMC+1XPR9TAie5ARmwIkjGIy3AZYJCAng+evbzEAAPSsfL0j0pGKAAAAAElFTkSuQmCC') no-repeat center;
+  background-size: contain;
+}
