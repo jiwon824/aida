@@ -10,6 +10,7 @@ import MnistPage from '@/features/mnist/pages/MnistPage'
 import PetPage from '@/features/pet/pages/PetPage'
 import ProfilePage from '@/features/profile/pages/ProfilePage'
 import RagPage from '@/features/rag/pages/RagPage'
+import StoryPrototypePage from '@/features/story/pages/StoryPrototypePage'
 import { AuthProvider } from '@/hooks/AuthProvider'
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />
+              <Route path="/story" element={<StoryPrototypePage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPage />} />
               <Route path="/pet" element={<PetPage />} />
