@@ -15,10 +15,13 @@ export default function LandingPage() {
   return (
     <section className="landing-layout" aria-labelledby="landing-title">
       <div className="landing-board">
-        <div className="landing-copy">
+        <div className="landing-sign">
           <h1 id="landing-title" className="landing-title">
-            에이아이다
+            아이다
           </h1>
+        </div>
+
+        <div className="landing-copy">
           <p className="landing-lead">AI를 이야기로 배우는 마을</p>
         </div>
 
