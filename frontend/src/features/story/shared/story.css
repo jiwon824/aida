@@ -157,14 +157,22 @@
   bottom: 0;
   display: grid;
   gap: 10px;
-  min-height: clamp(96px, 15dvh, 132px);
+  height: clamp(144px, 20dvh, 176px);
   padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
   border-top: 5px solid #8b6332;
   background: rgba(255, 250, 239, 0.96);
   image-rendering: pixelated;
-  overflow: auto;
+  overflow: visible;
   box-shadow: 0 -8px 0 rgba(74, 42, 10, 0.12);
   pointer-events: auto;
+}
+
+.story-scene-dialogue-panel.can-advance {
+  cursor: pointer;
+}
+
+.story-scene-dialogue-panel.registration {
+  height: clamp(228px, 32dvh, 300px);
 }
 
 .story-scene-advance {
@@ -233,6 +241,57 @@
   overflow-wrap: anywhere;
 }
 
+.story-character-dialogue.left {
+  padding-left: clamp(124px, 18vw, 224px);
+}
+
+.story-character-dialogue.right {
+  padding-right: clamp(124px, 18vw, 224px);
+}
+
+.story-character-portrait {
+  position: absolute;
+  bottom: calc(100% - 64px);
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+}
+
+.story-character-dialogue.left .story-character-portrait {
+  left: clamp(-8px, 2vw, 24px);
+}
+
+.story-character-dialogue.right .story-character-portrait {
+  right: clamp(-8px, 2vw, 24px);
+}
+
+.story-character-portrait img {
+  display: block;
+  max-width: min(230px, 100%);
+  max-height: clamp(180px, 34dvh, 320px);
+  image-rendering: pixelated;
+}
+
+.story-character-portrait span {
+  display: grid;
+  place-items: center;
+  width: clamp(132px, 16vw, 210px);
+  aspect-ratio: 1;
+  border: 4px solid #7b5428;
+  border-radius: 18px 18px 8px 8px;
+  background: linear-gradient(#fff7e7, #f3d69f);
+  color: #8f4f16;
+  font-size: clamp(48px, 7vw, 86px);
+  box-shadow: 0 6px 0 rgba(74, 42, 10, 0.22);
+}
+
+.story-character-dialogue-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-right: clamp(72px, 10vw, 132px);
+}
+
 .story-mission-note {
   padding: 12px;
   border: 3px dashed #8b6332;
@@ -279,6 +338,8 @@
 .story-registration-form {
   display: grid;
   gap: 10px;
+  height: 100%;
+  min-height: 0;
   color: #4a2a0a;
 }
 
@@ -311,6 +372,7 @@
 
 .story-registration-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
@@ -337,6 +399,10 @@
   gap: 8px;
   max-height: min(28dvh, 180px);
   overflow: auto;
+}
+
+.story-scene-dialogue-panel.registration .story-character-grid {
+  max-height: min(16dvh, 128px);
 }
 
 .story-character-card {
@@ -419,23 +485,32 @@
 }
 
 .story-actions {
+  position: absolute;
+  right: clamp(20px, 4vw, 52px);
+  bottom: clamp(12px, 1.5vw, 18px);
+  width: clamp(92px, 11vw, 148px);
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  margin-right: clamp(-12px, -1vw, -6px);
 }
 
 .story-text-action {
-  padding: 4px 2px;
+  padding: 4px 0;
   color: #6b3f1d;
   font-family: inherit;
   font-size: clamp(14px, 1.4vw, 18px);
   line-height: 1;
+  white-space: nowrap;
   background: transparent;
   border: 0;
   cursor: pointer;
   text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.story-actions .story-text-action {
+  width: 100%;
+  text-align: right;
 }
 
 .story-text-action::after {
@@ -466,6 +541,31 @@
 
   .story-choice-grid {
     grid-template-columns: 1fr;
+  }
+
+  .story-character-dialogue.left,
+  .story-character-dialogue.right {
+    padding-left: clamp(88px, 25vw, 132px);
+    padding-right: 0;
+  }
+
+  .story-character-portrait {
+    bottom: calc(100% - 24px);
+  }
+
+  .story-character-dialogue.left .story-character-portrait,
+  .story-character-dialogue.right .story-character-portrait {
+    left: clamp(-8px, 1vw, 8px);
+    right: auto;
+  }
+
+  .story-character-portrait img {
+    max-height: 178px;
+  }
+
+  .story-character-portrait span {
+    width: clamp(96px, 23vw, 132px);
+    font-size: clamp(36px, 10vw, 52px);
   }
 }
 

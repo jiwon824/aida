@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ApiError, signup } from '@/api/auth'
@@ -18,6 +25,10 @@ import type { StoryScene } from '../types'
 import RagStoryEvidenceCard from '../rag/components/RagStoryEvidenceCard'
 import RagStoryVisual from '../rag/components/RagStoryVisual'
 import StoryChoice from '../shared/components/StoryChoice'
+import {
+  StoryCharacterDialogueLeft,
+  StoryCharacterDialogueRight,
+} from '../shared/components/StoryCharacterDialogue'
 import StoryDialogue from '../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../shared/components/StoryDialoguePanel'
 import StoryMiniGameShell from '../shared/components/StoryMiniGameShell'
@@ -35,6 +46,8 @@ import {
   getSceneForScenario,
 } from '../utils/storySceneRegistry'
 import { resolveStoryScenario } from '../utils/storyScenario'
+import { shouldAdvanceStoryFromKeyboard } from '../utils/storyAdvanceInput'
+import { resolveStoryCharacterPortrait } from '../utils/storyCharacterPortrait'
 import type { LearningScenarioCode } from '../utils/storyProgress'
 
 import '../shared/story.css'
@@ -120,6 +133,14 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     resolvedScene.placeholder || resolvedScene.kind === 'ui' || resolvedScene.kind === 'interaction'
   const isRagScenario = scenarioCode === 'RAG'
   const isRagEnding = isRagScenario && ragPhase === 'ending'
+  const showDialoguePanel = scene.kind !== 'stage'
+  const showPlaceholder = scene.placeholder || scene.kind === 'ui' || scene.kind === 'interaction'
+  const speakingCharacter = scene.characters?.find((character) => character.speaking) ?? scene.characters?.[0]
+  const canAdvanceDialogue = !registrationStep && !scene.choices && !showPlaceholder
+  const speakingCharacterName = speakingCharacter?.name || scene.speaker
+  const speakingCharacterImageSrc = speakingCharacterName
+    ? resolveStoryCharacterPortrait(speakingCharacterName)
+    : undefined
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -130,7 +151,9 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
 
     let alive = true
 
-    setLoadingScenario(entryMode === 'authenticated')
+    queueMicrotask(() => {
+      if (alive) setLoadingScenario(entryMode === 'authenticated')
+    })
     void resolveStoryScenario(entryMode, fetchLearningScenarioProgress)
       .then((state) => {
         if (!alive) return
@@ -153,7 +176,10 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     }
   }, [entryMode, navigate, requestedScenarioCode])
 
-  useEffect(() => loadScenario(), [loadScenario])
+  useEffect(() => {
+    const cleanup = loadScenario()
+    return cleanup
+  }, [loadScenario])
 
   useEffect(() => {
     const nextSceneId = getInitialSceneIdForScenario(requestedScenarioCode ?? scenarioCode, ragPhase)
@@ -365,6 +391,93 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     }
 
     navigate(destination, { replace: entryMode === 'authenticated' })
+  }
+
+  const advanceStory = () => {
+    if (scene.nextSceneId) {
+      goNext()
+      return
+    }
+
+    void finishStory()
+  }
+
+  useEffect(() => {
+    if (!canAdvanceDialogue) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target.tagName : null
+      if (!shouldAdvanceStoryFromKeyboard({ code: event.code, targetTagName: target })) return
+
+      event.preventDefault()
+      advanceStory()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  })
+
+  const advanceLabel = scene.nextSceneId
+    ? '다음'
+    : entryMode === 'onboarding'
+      ? '다음 이야기로'
+      : '이야기 마치기'
+  const advanceDisabled = !scene.nextSceneId && savingCompletion
+
+  const renderDialogueFeedback = () =>
+    lastFeedback && scene.kind === 'result' ? (
+      <AiMissionFeedback tone="hint" label="선택 결과">
+        {lastFeedback}
+      </AiMissionFeedback>
+    ) : null
+
+  const renderSceneDialogue = () => {
+    if (speakingCharacter?.position === 'left') {
+      return (
+        <StoryCharacterDialogueLeft
+          characterName={speakingCharacterName}
+          characterImageSrc={speakingCharacterImageSrc}
+          advanceDisabled={advanceDisabled}
+          advanceLabel={advanceLabel}
+          canAdvance={canAdvanceDialogue}
+          onAdvance={advanceStory}
+        >
+          <StoryDialogue scene={scene} showSpeaker={false} />
+          {renderDialogueFeedback()}
+        </StoryCharacterDialogueLeft>
+      )
+    }
+
+    if (speakingCharacter?.position === 'right') {
+      return (
+        <StoryCharacterDialogueRight
+          characterName={speakingCharacterName}
+          characterImageSrc={speakingCharacterImageSrc}
+          advanceDisabled={advanceDisabled}
+          advanceLabel={advanceLabel}
+          canAdvance={canAdvanceDialogue}
+          onAdvance={advanceStory}
+        >
+          <StoryDialogue scene={scene} showSpeaker={false} />
+          {renderDialogueFeedback()}
+        </StoryCharacterDialogueRight>
+      )
+    }
+
+    return (
+      <StoryDialoguePanel
+        advanceDisabled={advanceDisabled}
+        advanceLabel={advanceLabel}
+        canAdvance={canAdvanceDialogue}
+        onAdvance={advanceStory}
+      >
+        <StoryDialogue scene={scene} />
+        {renderDialogueFeedback()}
+      </StoryDialoguePanel>
+    )
   }
 
   const renderRegistrationStep = () => {
@@ -584,6 +697,39 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
                   <p className="story-registration-error">{registrationError}</p>
                 ) : null}
               </StoryDialoguePanel>
+              registrationStep || showPlaceholder || scene.choices ? (
+                <StoryDialoguePanel
+                  advanceDisabled={advanceDisabled}
+                  advanceLabel={registrationStep || scene.choices ? undefined : advanceLabel}
+                  className={registrationStep ? 'registration' : undefined}
+                  onAdvance={advanceStory}
+                >
+                  {registrationStep ? (
+                    renderRegistrationStep()
+                  ) : showPlaceholder ? (
+                    <div className="story-placeholder">
+                      <strong>{scene.title}</strong>
+                      <p>{scene.body}</p>
+                      <span>이 구간은 이후 실제 UI 또는 미니게임으로 연결됩니다.</span>
+                    </div>
+                  ) : (
+                    <StoryDialogue scene={scene} />
+                  )}
+                  {lastFeedback && scene.kind === 'result' ? (
+                    <AiMissionFeedback tone="hint" label="선택 결과">
+                      {lastFeedback}
+                    </AiMissionFeedback>
+                  ) : null}
+                  {registrationStep ? null : scene.choices ? (
+                    <StoryChoice choices={scene.choices} onSelect={selectChoice} />
+                  ) : null}
+                  {registrationError && !registrationStep ? (
+                    <p className="story-registration-error">{registrationError}</p>
+                  ) : null}
+                </StoryDialoguePanel>
+              ) : (
+                renderSceneDialogue()
+              )
             ) : (
               <button
                 aria-label="다음 장면으로 이동"
