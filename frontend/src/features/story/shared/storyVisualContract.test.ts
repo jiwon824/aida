@@ -76,4 +76,10 @@ describe('story visual contract', () => {
     expect(dialoguePanelBlock).toContain('height: clamp(144px, 20dvh, 176px)')
     expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
   })
+
+  it('keeps the speaker label aligned consistently for left and right characters', () => {
+    const rightSpeakerBlock = cssBlock('.story-character-dialogue.right .story-dialogue-speaker')
+
+    expect(rightSpeakerBlock).not.toContain('justify-self: end')
+  })
 })
