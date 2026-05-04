@@ -20,6 +20,30 @@ rag     S191-S259  마을사무소, 호호, 자료 카드
 ending  S260-S276  마을 광장, 마무리
 ```
 
+## 라우트와 런타임 데이터 파일명
+
+파트 이름은 route, data, components, CSS, assets, docs에서 같은 이름을 씁니다.
+
+```txt
+/story/onboarding  src/features/story/data/onboardingStory.ts
+/story/pet         src/features/story/data/petStory.ts
+/story/mnist       src/features/story/data/mnistStory.ts
+/story/rag         src/features/story/data/ragStory.ts
+/story/ending      src/features/story/data/endingStory.ts
+```
+
+```ts
+export const PET_STORY_SCENES = []
+export const MNIST_STORY_SCENES = []
+export const RAG_STORY_SCENES = []
+export const ENDING_STORY_SCENES = []
+```
+
+- `onboardingStory.ts`는 기존 온보딩/입주 흐름을 유지합니다.
+- 파트별 파일은 자기 파트의 장면만 export합니다.
+- 공통 selector/router 연결은 한 명이 담당하고, 파트 담당자는 자기 data 파일을 만듭니다.
+- `parts/*-scenes.json` 전체를 런타임 코드에서 직접 import하지 않습니다.
+
 ## 화면 구조
 
 ```txt
