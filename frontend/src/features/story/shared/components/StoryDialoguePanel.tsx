@@ -1,6 +1,7 @@
 type StoryDialoguePanelProps = {
   children: React.ReactNode
   canAdvance?: boolean
+  className?: string
   advanceDisabled?: boolean
   advanceLabel?: string
   onAdvance?: () => void
@@ -10,6 +11,7 @@ export default function StoryDialoguePanel({
   advanceDisabled = false,
   advanceLabel,
   children,
+  className,
   canAdvance = false,
   onAdvance,
 }: StoryDialoguePanelProps) {
@@ -24,7 +26,7 @@ export default function StoryDialoguePanel({
 
   return (
     <div
-      className={`story-scene-dialogue-panel${canAdvance ? ' can-advance' : ''}`}
+      className={`story-scene-dialogue-panel${className ? ` ${className}` : ''}${canAdvance ? ' can-advance' : ''}`}
       onClick={handleClick}
     >
       {children}

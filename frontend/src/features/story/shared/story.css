@@ -171,6 +171,10 @@
   cursor: pointer;
 }
 
+.story-scene-dialogue-panel.registration {
+  height: clamp(228px, 32dvh, 300px);
+}
+
 .story-scene-advance {
   position: absolute;
   inset: 0;
@@ -334,6 +338,8 @@
 .story-registration-form {
   display: grid;
   gap: 10px;
+  height: 100%;
+  min-height: 0;
   color: #4a2a0a;
 }
 
@@ -366,6 +372,7 @@
 
 .story-registration-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
@@ -392,6 +399,10 @@
   gap: 8px;
   max-height: min(28dvh, 180px);
   overflow: auto;
+}
+
+.story-scene-dialogue-panel.registration .story-character-grid {
+  max-height: min(16dvh, 128px);
 }
 
 .story-character-card {

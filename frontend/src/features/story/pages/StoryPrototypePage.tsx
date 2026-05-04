@@ -534,6 +534,7 @@ export default function StoryPrototypePage({
                 <StoryDialoguePanel
                   advanceDisabled={advanceDisabled}
                   advanceLabel={registrationStep || scene.choices ? undefined : advanceLabel}
+                  className={registrationStep ? 'registration' : undefined}
                   onAdvance={advanceStory}
                 >
                   {registrationStep ? (

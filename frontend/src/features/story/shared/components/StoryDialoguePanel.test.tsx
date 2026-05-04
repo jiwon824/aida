@@ -4,6 +4,16 @@ import { describe, expect, it } from 'vitest'
 import StoryDialoguePanel from './StoryDialoguePanel'
 
 describe('StoryDialoguePanel', () => {
+  it('allows a scoped panel class for non-dialogue content', () => {
+    const html = renderToStaticMarkup(
+      <StoryDialoguePanel className="registration">
+        <p>registration</p>
+      </StoryDialoguePanel>,
+    )
+
+    expect(html).toContain('story-scene-dialogue-panel registration')
+  })
+
   it('renders the detachable dialogue panel shell', () => {
     const html = renderToStaticMarkup(
       <StoryDialoguePanel>
