@@ -26,10 +26,10 @@ ending  S260-S276  마을 광장, 마무리
 
 ```txt
 /story/onboarding  src/features/story/data/onboardingStory.ts
-/story/pet         src/features/story/data/petStory.ts
-/story/mnist       src/features/story/data/mnistStory.ts
-/story/rag         src/features/story/data/ragStory.ts
-/story/ending      src/features/story/data/endingStory.ts
+/story/pet         src/features/story/pet/petStory.ts
+/story/mnist       src/features/story/mnist/mnistStory.ts
+/story/rag         src/features/story/rag/ragStory.ts
+/story/ending      src/features/story/ending/endingStory.ts
 ```
 
 ```ts
