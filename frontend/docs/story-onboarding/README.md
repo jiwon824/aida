@@ -7,10 +7,11 @@ This folder keeps source reference files for the story onboarding layout work.
 - `reference/aida-town-full-script-v2.1.md`: canonical full story script for scenario, dialogue, and review alignment.
 - `reference/aida_final_script_scenes_v2.json`: full scene script data exported for the AIDA story flow.
 - `reference/aida_dialogue_payload_chunks.json`: chunked dialogue payload. Join the string chunks before parsing.
+- `parts/*-scenes.json`: part-level reference copies split from the full scene JSON.
 
 ## Usage
 
-Treat these files as reference material, not runtime data. When implementing story screens, extract only the needed scene fields into `src/features/story/data/` and keep the runtime data small, typed, and easy to review.
+Treat these files as reference material, not runtime data. When implementing story screens, extract only the needed scene fields into `src/features/story/data/` and keep the runtime data small, typed, and easy to review. See `../story-publishing-guide.md` for the part ranges and publishing rules.
 
 Do not copy archived wireframe files here unless a later task needs a specific artifact.
 

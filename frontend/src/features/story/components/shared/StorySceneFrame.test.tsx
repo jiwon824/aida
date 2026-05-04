@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import type { StoryScene } from '../types'
+import type { StoryScene } from '../../types'
 import StorySceneFrame from './StorySceneFrame'
 
 const scene: StoryScene = {
