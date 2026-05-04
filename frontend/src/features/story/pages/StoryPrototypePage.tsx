@@ -5,7 +5,6 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
-  type MouseEvent,
 } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -337,27 +336,12 @@ export default function StoryPrototypePage({
     }
   })
 
-  const stopAndAdvanceStory = (event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation()
-    advanceStory()
-  }
-
-  const renderAdvanceAction = () => (
-    <div className="story-actions">
-      <button
-        className="story-text-action"
-        type="button"
-        onClick={stopAndAdvanceStory}
-        disabled={!scene.nextSceneId && savingCompletion}
-      >
-        {scene.nextSceneId
-          ? '다음'
-          : entryMode === 'onboarding'
-            ? '다음 이야기로'
-            : '이야기 마치기'}
-      </button>
-    </div>
-  )
+  const advanceLabel = scene.nextSceneId
+    ? '다음'
+    : entryMode === 'onboarding'
+      ? '다음 이야기로'
+      : '이야기 마치기'
+  const advanceDisabled = !scene.nextSceneId && savingCompletion
 
   const renderDialogueFeedback = () =>
     lastFeedback && scene.kind === 'result' ? (
@@ -372,12 +356,13 @@ export default function StoryPrototypePage({
         <StoryCharacterDialogueLeft
           characterName={speakingCharacterName}
           characterImageSrc={speakingCharacterImageSrc}
+          advanceDisabled={advanceDisabled}
+          advanceLabel={advanceLabel}
           canAdvance={canAdvanceDialogue}
           onAdvance={advanceStory}
         >
           <StoryDialogue scene={scene} showSpeaker={false} />
           {renderDialogueFeedback()}
-          {renderAdvanceAction()}
         </StoryCharacterDialogueLeft>
       )
     }
@@ -387,21 +372,26 @@ export default function StoryPrototypePage({
         <StoryCharacterDialogueRight
           characterName={speakingCharacterName}
           characterImageSrc={speakingCharacterImageSrc}
+          advanceDisabled={advanceDisabled}
+          advanceLabel={advanceLabel}
           canAdvance={canAdvanceDialogue}
           onAdvance={advanceStory}
         >
           <StoryDialogue scene={scene} showSpeaker={false} />
           {renderDialogueFeedback()}
-          {renderAdvanceAction()}
         </StoryCharacterDialogueRight>
       )
     }
 
     return (
-      <StoryDialoguePanel canAdvance={canAdvanceDialogue} onAdvance={advanceStory}>
+      <StoryDialoguePanel
+        advanceDisabled={advanceDisabled}
+        advanceLabel={advanceLabel}
+        canAdvance={canAdvanceDialogue}
+        onAdvance={advanceStory}
+      >
         <StoryDialogue scene={scene} />
         {renderDialogueFeedback()}
-        {renderAdvanceAction()}
       </StoryDialoguePanel>
     )
   }
@@ -541,7 +531,11 @@ export default function StoryPrototypePage({
           <StorySceneFrame scene={scene}>
             {showDialoguePanel ? (
               registrationStep || showPlaceholder || scene.choices ? (
-                <StoryDialoguePanel>
+                <StoryDialoguePanel
+                  advanceDisabled={advanceDisabled}
+                  advanceLabel={registrationStep || scene.choices ? undefined : advanceLabel}
+                  onAdvance={advanceStory}
+                >
                   {registrationStep ? (
                     renderRegistrationStep()
                   ) : showPlaceholder ? (
@@ -560,24 +554,7 @@ export default function StoryPrototypePage({
                   ) : null}
                   {registrationStep ? null : scene.choices ? (
                     <StoryChoice choices={scene.choices} onSelect={selectChoice} />
-                  ) : (
-                    <div className="story-actions">
-                      {scene.nextSceneId ? (
-                        <button className="story-text-action" type="button" onClick={stopAndAdvanceStory}>
-                          다음
-                        </button>
-                      ) : (
-                        <button
-                          className="story-text-action"
-                          type="button"
-                          onClick={stopAndAdvanceStory}
-                          disabled={savingCompletion}
-                        >
-                          {entryMode === 'onboarding' ? '다음 이야기로' : '이야기 마치기'}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  ) : null}
                   {registrationError && !registrationStep ? (
                     <p className="story-registration-error">{registrationError}</p>
                   ) : null}
