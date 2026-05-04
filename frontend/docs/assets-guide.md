@@ -2,6 +2,8 @@
 
 에셋은 찾기 쉬운 위치에 두고, 파일명은 소문자 `kebab-case`로 통일합니다.
 
+스토리 UI 작업 위치와 충돌 방지 규칙은 [Story Workspace Guide](./story-workspace-guide.md)를 따릅니다.
+
 ## 위치 규칙
 
 ```txt

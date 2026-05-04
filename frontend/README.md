@@ -31,6 +31,8 @@ pnpm preview
 src/
 ├── api/                # 서버 API 호출
 ├── assets/             # 폰트, 이미지, 스프라이트
+│   ├── images/         # common/story/advanced 이미지
+│   └── sprites/        # common/characters/story/advanced 스프라이트
 ├── components/         # 공통 컴포넌트
 ├── hooks/              # 공통 훅
 ├── features/
@@ -39,10 +41,21 @@ src/
 │   ├── home/           # 모듈 선택 화면 (/home)
 │   ├── mnist/          # MNIST 손글씨 학습
 │   ├── pet/            # 이미지 분류 학습
-│   └── rag/            # RAG 체험
+│   ├── rag/            # RAG 체험
+│   └── story/          # intro/pet/mnist/rag/ending 스토리 UI
 ├── App.tsx
 ├── index.css
 └── main.tsx
+```
+
+```
+docs/
+├── assets-guide.md
+├── story-workspace-guide.md
+├── story-publishing-guide.md
+└── story-onboarding/
+    ├── reference/       # 원본 대본/JSON
+    └── parts/           # 파트별 작업 참고 JSON
 ```
 
 ## 학습 모듈
@@ -52,3 +65,11 @@ src/
 | MNIST | 손글씨 숫자 인식 + 개인화 학습    | 브라우저 (TensorFlow.js) |
 | Pet   | 고양이/강아지 분류 + 편향 체험    | 브라우저 (TensorFlow.js) |
 | RAG   | 도서관 사서 체험 + 근거 기반 답변 | 서버 (FastAPI + OpenAI)  |
+
+# Story 작업 문서
+
+- 스토리 UI 작업 구조: `docs/story-workspace-guide.md`
+- 스토리 대사/퍼블리싱 기준: `docs/story-publishing-guide.md`
+- 에셋 위치와 파일명 규칙: `docs/assets-guide.md`
+
+스토리 작업은 `intro`, `pet`, `mnist`, `rag`, `ending` 파트별 폴더와 CSS 파일에서 진행합니다. 공통 컴포넌트나 `story.css`를 수정할 때는 팀에 먼저 공유합니다.
