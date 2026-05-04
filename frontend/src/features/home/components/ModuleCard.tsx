@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 type ModuleCardProps = {
   to: string
   title: string
-  description: string
   iconSrc: string
   tone?: 'featured' | 'default'
 }
@@ -11,7 +10,6 @@ type ModuleCardProps = {
 export default function ModuleCard({
   to,
   title,
-  description,
   iconSrc,
   tone = 'default',
 }: ModuleCardProps) {
@@ -22,7 +20,6 @@ export default function ModuleCard({
       </span>
       <span className="module-card-copy">
         <h3>{title}</h3>
-        <span>{description}</span>
       </span>
     </Link>
   )

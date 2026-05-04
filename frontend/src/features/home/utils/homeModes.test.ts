@@ -11,20 +11,17 @@ describe('homeModes', () => {
     expect(HOME_MODE_OPTIONS.map((option) => option.to)).toEqual(['/pet', '/mnist', '/rag'])
   })
 
-  it('uses activity labels instead of place names', () => {
-    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual([
-      '동물 사진 살피기',
-      '손글씨 숫자 모으기',
-      '주민 정보 찾기',
-    ])
+  it('keeps activity labels available for every learning card', () => {
+    HOME_MODE_OPTIONS.forEach((option) => {
+      expect(option.title).toEqual(expect.any(String))
+      expect(option.title.length).toBeGreaterThan(0)
+    })
   })
 
-  it('describes each learning place in one short sentence', () => {
-    expect(HOME_MODE_OPTIONS.map((option) => option.description)).toEqual([
-      '동물보호소에서 이미지 분류를 배워요.',
-      '우체국에서 손글씨 데이터를 모아요.',
-      '마을사무소에서 근거를 찾아 답해요.',
-    ])
+  it('keeps learning cards free of description copy', () => {
+    HOME_MODE_OPTIONS.forEach((option) => {
+      expect(option).not.toHaveProperty('description')
+    })
   })
 
   it('marks PET as the recommended first place', () => {

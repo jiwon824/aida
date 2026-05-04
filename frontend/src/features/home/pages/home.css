@@ -215,15 +215,6 @@
   word-break: keep-all;
 }
 
-.module-card-copy span {
-  max-width: 270px;
-  color: #5d4b36;
-  font-family: system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.45;
-  word-break: keep-all;
-}
-
 @media (min-width: 1120px) {
   .home-mode-options {
     width: min(1240px, 100%);
@@ -335,8 +326,4 @@
     font-size: 23px;
   }
 
-  .module-card-copy span {
-    font-size: 13px;
-    line-height: 1.36;
-  }
 }
