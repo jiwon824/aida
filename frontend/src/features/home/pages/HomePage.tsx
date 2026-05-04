@@ -5,7 +5,7 @@ import './home.css'
 
 export default function HomePage() {
   return (
-    <section className="modal-9slice select-layout">
+    <section className="select-layout">
       <div className="label-header">
         <div className="lh-left" />
         <div className="lh-mid">어디로 가볼까?</div>

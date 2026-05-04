@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { isDevAuthUser } from '@/features/auth/utils/devAuth'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function NavBar() {
@@ -7,6 +8,7 @@ export default function NavBar() {
   const { user, logout } = useAuth()
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const userMenuRef = useRef<HTMLDivElement>(null)
+  const residentLabel = user ? (isDevAuthUser(user) ? '임시 주민' : `${user.nickname} 주민`) : ''
 
   useEffect(() => {
     if (!isUserMenuOpen) return
@@ -45,7 +47,7 @@ export default function NavBar() {
             aria-label="사용자 메뉴 열기"
             onClick={() => setIsUserMenuOpen((open) => !open)}
           >
-            {user.nickname} 주민
+            {residentLabel}
           </button>
           {isUserMenuOpen && (
             <div className="app-navbar-menu" role="menu">
