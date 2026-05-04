@@ -4,8 +4,8 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-color: #1a2733;
-  background-size: cover;
+  background-color: #4a7c3a;
+  background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
   pointer-events: none;
