@@ -20,7 +20,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-image: url('./assets/images/background-farm.png');
+  background-image: url('./assets/images/common/background-farm.png');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -178,7 +178,7 @@ body {
 .deco-bird {
   width: 48px;
   height: 48px;
-  background: url('./assets/sprites/bird-strip4.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/bird-strip4.png') no-repeat 0 0;
   background-size: 192px 48px;
   animation: deco-bird-walk 0.7s steps(4) infinite, deco-bird-float 3s ease-in-out infinite;
 }
@@ -195,7 +195,7 @@ body {
   height: 80px;
   bottom: 28px;
   left: 42px;
-  background: url('./assets/sprites/sheep-strip4.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/sheep-strip4.png') no-repeat 0 0;
   background-size: 320px 80px;
   animation: deco-sheep-walk 1.2s steps(4) infinite;
 }
@@ -206,7 +206,7 @@ body {
   height: 64px;
   bottom: 28px;
   right: 48px;
-  background: url('./assets/sprites/cat-sheet.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/cat-sheet.png') no-repeat 0 0;
   background-size: 256px 512px;
   animation: deco-cat-walk 1.6s steps(4) infinite;
 }
@@ -660,7 +660,7 @@ body {
   height: calc(100dvh - 8px);
   min-height: 0;
   border: var(--pet-frame-border) solid transparent;
-  border-image: url('./assets/images/pixel-frame.png') 120 round;
+  border-image: url('./assets/images/common/pixel-frame.png') 120 round;
   padding: 0;
   flex-direction: column;
   gap: 0;
