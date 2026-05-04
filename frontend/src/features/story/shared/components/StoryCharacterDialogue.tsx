@@ -4,6 +4,8 @@ type StoryCharacterDialogueProps = {
   characterName: string
   characterImageSrc?: string
   children: React.ReactNode
+  advanceDisabled?: boolean
+  advanceLabel?: string
   canAdvance?: boolean
   onAdvance?: () => void
 }
@@ -16,12 +18,19 @@ function StoryCharacterDialogueBase({
   characterName,
   characterImageSrc,
   children,
+  advanceDisabled,
+  advanceLabel,
   canAdvance,
   onAdvance,
   position,
 }: StoryCharacterDialogueBaseProps) {
   return (
-    <StoryDialoguePanel canAdvance={canAdvance} onAdvance={onAdvance}>
+    <StoryDialoguePanel
+      advanceDisabled={advanceDisabled}
+      advanceLabel={advanceLabel}
+      canAdvance={canAdvance}
+      onAdvance={onAdvance}
+    >
       <div className={`story-character-dialogue ${position}`}>
         <div className="story-character-portrait" aria-hidden="true">
           {characterImageSrc ? <img src={characterImageSrc} alt="" /> : <span>{characterName.slice(0, 1)}</span>}

@@ -41,4 +41,15 @@ describe('StoryCharacterDialogue', () => {
     expect(html).toContain('src="/assets/cappy-idle.png"')
     expect(html).not.toContain('<span>카</span>')
   })
+
+  it('forwards the fixed advance action to the dialogue panel', () => {
+    const html = renderToStaticMarkup(
+      <StoryCharacterDialogueLeft characterName="카피" advanceLabel="다음">
+        <p>대사</p>
+      </StoryCharacterDialogueLeft>,
+    )
+
+    expect(html).toContain('story-actions')
+    expect(html).toContain('다음')
+  })
 })

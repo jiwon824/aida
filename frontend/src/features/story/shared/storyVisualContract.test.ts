@@ -60,13 +60,42 @@ describe('story visual contract', () => {
   it('keeps the next action anchored in the dialogue panel', () => {
     const actionsBlock = cssBlock('.story-actions')
     const textActionBlock = cssBlock('.story-text-action')
+    const anchoredTextActionBlock = cssBlock('.story-actions .story-text-action')
 
     expect(actionsBlock).toContain('position: absolute')
     expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
     expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
     expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
     expect(textActionBlock).toContain('white-space: nowrap')
-    expect(textActionBlock).toContain('width: 100%')
-    expect(textActionBlock).toContain('text-align: right')
+    expect(textActionBlock).not.toContain('width: 100%')
+    expect(textActionBlock).not.toContain('text-align: right')
+    expect(anchoredTextActionBlock).toContain('width: 100%')
+    expect(anchoredTextActionBlock).toContain('text-align: right')
+  })
+
+  it('keeps dialogue panel height stable for one-line and two-line dialogue', () => {
+    const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+
+    expect(dialoguePanelBlock).toContain('height: clamp(144px, 20dvh, 176px)')
+    expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
+  })
+
+  it('gives registration forms enough panel space to keep actions visible', () => {
+    const registrationPanelBlock = cssBlock('.story-scene-dialogue-panel.registration')
+    const registrationFormBlock = cssBlock('.story-registration-form')
+    const registrationActionsBlock = cssBlock('.story-registration-actions')
+    const registrationCharacterGridBlock = cssBlock('.story-scene-dialogue-panel.registration .story-character-grid')
+
+    expect(registrationPanelBlock).toContain('height: clamp(228px, 32dvh, 300px)')
+    expect(registrationFormBlock).toContain('height: 100%')
+    expect(registrationFormBlock).toContain('min-height: 0')
+    expect(registrationActionsBlock).toContain('flex-shrink: 0')
+    expect(registrationCharacterGridBlock).toContain('max-height: min(16dvh, 128px)')
+  })
+
+  it('keeps the speaker label aligned consistently for left and right characters', () => {
+    const rightSpeakerBlock = cssBlock('.story-character-dialogue.right .story-dialogue-speaker')
+
+    expect(rightSpeakerBlock).not.toContain('justify-self: end')
   })
 })

@@ -157,7 +157,7 @@
   bottom: 0;
   display: grid;
   gap: 10px;
-  min-height: clamp(96px, 15dvh, 132px);
+  height: clamp(144px, 20dvh, 176px);
   padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
   border-top: 5px solid #8b6332;
   background: rgba(255, 250, 239, 0.96);
@@ -169,6 +169,10 @@
 
 .story-scene-dialogue-panel.can-advance {
   cursor: pointer;
+}
+
+.story-scene-dialogue-panel.registration {
+  height: clamp(228px, 32dvh, 300px);
 }
 
 .story-scene-advance {
@@ -288,10 +292,6 @@
   padding-right: clamp(72px, 10vw, 132px);
 }
 
-.story-character-dialogue.right .story-dialogue-speaker {
-  justify-self: end;
-}
-
 .story-mission-note {
   padding: 12px;
   border: 3px dashed #8b6332;
@@ -338,6 +338,8 @@
 .story-registration-form {
   display: grid;
   gap: 10px;
+  height: 100%;
+  min-height: 0;
   color: #4a2a0a;
 }
 
@@ -370,6 +372,7 @@
 
 .story-registration-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
@@ -396,6 +399,10 @@
   gap: 8px;
   max-height: min(28dvh, 180px);
   overflow: auto;
+}
+
+.story-scene-dialogue-panel.registration .story-character-grid {
+  max-height: min(16dvh, 128px);
 }
 
 .story-character-card {
@@ -489,18 +496,21 @@
 }
 
 .story-text-action {
-  width: 100%;
   padding: 4px 0;
   color: #6b3f1d;
   font-family: inherit;
   font-size: clamp(14px, 1.4vw, 18px);
   line-height: 1;
   white-space: nowrap;
-  text-align: right;
   background: transparent;
   border: 0;
   cursor: pointer;
   text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.story-actions .story-text-action {
+  width: 100%;
+  text-align: right;
 }
 
 .story-text-action::after {
