@@ -16,11 +16,11 @@ import {
   resolveCharacterImageSrc,
 } from '@/features/profile/utils/profileForm'
 import { useAuth } from '@/hooks/useAuth'
-import StoryChoice from '../components/StoryChoice'
-import StoryDialogue from '../components/StoryDialogue'
-import StoryDialoguePanel from '../components/StoryDialoguePanel'
-import StoryMiniGameShell from '../components/StoryMiniGameShell'
-import StorySceneFrame from '../components/StorySceneFrame'
+import StoryChoice from '../components/shared/StoryChoice'
+import StoryDialogue from '../components/shared/StoryDialogue'
+import StoryDialoguePanel from '../components/shared/StoryDialoguePanel'
+import StoryMiniGameShell from '../components/shared/StoryMiniGameShell'
+import StorySceneFrame from '../components/shared/StorySceneFrame'
 import {
   getInitialOnboardingStoryScene,
   getOnboardingRegistrationStep,
@@ -34,6 +34,11 @@ import { resolveStoryScenario } from '../utils/storyScenario'
 import type { LearningScenarioCode } from '../utils/storyProgress'
 
 import './story.css'
+import './story-intro.css'
+import './story-pet.css'
+import './story-mnist.css'
+import './story-rag.css'
+import './story-ending.css'
 
 type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode

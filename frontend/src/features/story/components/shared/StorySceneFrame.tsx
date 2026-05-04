@@ -1,4 +1,4 @@
-import type { StoryScene } from '../types'
+import type { StoryScene } from '../../types'
 
 type StorySceneFrameProps = {
   scene: StoryScene

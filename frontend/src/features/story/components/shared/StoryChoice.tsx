@@ -1,4 +1,4 @@
-import type { StoryChoice as StoryChoiceType } from '../types'
+import type { StoryChoice as StoryChoiceType } from '../../types'
 
 type StoryChoiceProps = {
   choices: StoryChoiceType[]
