@@ -25,30 +25,26 @@
 }
 
 #root:has(.select-layout) .app-navbar-user {
-  padding: 7px 11px;
-  border-width: 3px;
-  border-radius: 6px;
+  min-width: 154px;
+  min-height: 64px;
+  padding: 10px 24px 14px;
   font-size: 15px;
-  background: #fff5d8;
-  box-shadow: 0 3px 0 rgba(90, 58, 10, 0.28);
 }
 
 #root:has(.select-layout) .app-navbar-menu {
   top: calc(100% + 6px);
-  min-width: 112px;
-  padding: 6px;
-  background: #fff5d8;
-  border-width: 3px;
+  min-width: 154px;
+  padding: 0;
+  background: transparent;
+  border: 0;
   border-radius: 6px;
-  box-shadow: 0 4px 0 rgba(90, 58, 10, 0.24);
+  box-shadow: none;
 }
 
 #root:has(.select-layout) .app-navbar-logout {
-  padding: 6px 9px;
-  border-width: 2px;
-  border-radius: 6px;
+  min-height: 64px;
+  padding: 10px 22px 14px;
   font-size: 13px;
-  box-shadow: none;
 }
 
 .app-main:has(.select-layout) {
@@ -77,17 +73,25 @@
 .select-layout .label-header {
   position: static;
   transform: none;
-  height: 72px;
+  min-width: 430px;
+  height: 122px;
+  padding: 8px 58px 18px;
+  background-image: url('../../../assets/images/common/panel-wood-sign-wide.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
 .select-layout .lh-left,
 .select-layout .lh-right {
-  width: 24px;
+  display: none;
 }
 
 .select-layout .lh-mid {
-  padding: 0 34px;
-  font-size: 38px;
+  padding: 0;
+  background: transparent;
+  font-size: 34px;
 }
 
 .home-mode-options {
@@ -104,25 +108,28 @@
   align-items: center;
   justify-content: center;
   gap: 28px;
-  padding: 32px 24px;
-  border: 7px solid #7b5128;
-  border-radius: 8px;
-  background: #fff7df;
+  padding: 48px 36px 42px;
+  border: 0;
+  border-radius: 0;
+  background-image: url('../../../assets/images/common/panel-card-frame.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
   color: #3c1e08;
   text-decoration: none;
-  box-shadow: inset 0 0 0 5px #f6d89f, 0 10px 0 rgba(91, 61, 25, 0.25);
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  box-shadow: none;
+  image-rendering: pixelated;
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
 }
 
 .module-card.featured {
-  border-color: #7b5128;
-  background: #fff7df;
+  background-image: url('../../../assets/images/common/panel-card-frame.png');
 }
 
 .module-card:hover {
   transform: translateY(-6px);
-  border-color: #4f8d3a;
-  background: #f8f0c8;
+  filter: brightness(1.04);
+  box-shadow: none;
 }
 
 .module-card:focus-visible {
@@ -183,7 +190,7 @@
     justify-items: start;
     column-gap: 22px;
     row-gap: 8px;
-    padding: 20px 24px;
+    padding: 28px 34px;
   }
 
   .module-card-visual {
@@ -212,7 +219,13 @@
   }
 
   .select-layout .label-header {
-    height: 58px;
+    min-width: 320px;
+    height: 94px;
+    padding: 6px 42px 14px;
+  }
+
+  .select-layout .lh-mid {
+    font-size: 26px;
   }
 
   .home-mode-options {
@@ -222,7 +235,7 @@
   .module-card {
     min-height: 220px;
     gap: 16px;
-    padding: 22px 18px;
+    padding: 32px 28px;
   }
 
   .module-card-visual {
