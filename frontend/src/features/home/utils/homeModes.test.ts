@@ -11,15 +11,19 @@ describe('homeModes', () => {
     expect(HOME_MODE_OPTIONS.map((option) => option.to)).toEqual(['/pet', '/mnist', '/rag'])
   })
 
-  it('uses the same place names as the story map', () => {
-    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual(['동물보호소', '우체국', '마을사무소'])
+  it('uses activity labels instead of place names', () => {
+    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual([
+      '동물 사진 살피기',
+      '손글씨 숫자 모으기',
+      '주민 정보 찾기',
+    ])
   })
 
   it('marks PET as the recommended first place', () => {
     expect(HOME_MODE_OPTIONS.find((option) => option.id === 'pet')?.tone).toBe('featured')
   })
 
-  it('keeps home choices focused on a single place label', () => {
+  it('keeps home choices focused on a single activity label', () => {
     HOME_MODE_OPTIONS.forEach((option) => {
       expect(option).not.toHaveProperty('eyebrow')
       expect(option).not.toHaveProperty('description')
