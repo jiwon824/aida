@@ -43,6 +43,12 @@ src/
 │   ├── pet/            # 이미지 분류 학습
 │   ├── rag/            # RAG 체험
 │   └── story/          # intro/pet/mnist/rag/ending 스토리 UI
+│       ├── shared/     # 공통 프레임, 대화창, 공통 CSS
+│       ├── intro/      # intro 전용 UI/CSS
+│       ├── pet/        # pet 전용 UI/CSS
+│       ├── mnist/      # mnist 전용 UI/CSS
+│       ├── rag/        # rag 전용 UI/CSS
+│       └── ending/     # ending 전용 UI/CSS
 ├── App.tsx
 ├── index.css
 └── main.tsx

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-const storyCss = readFileSync('src/features/story/pages/story.css', 'utf8')
+const storyCss = readFileSync('src/features/story/shared/story.css', 'utf8')
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
