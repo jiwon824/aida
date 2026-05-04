@@ -74,20 +74,20 @@
 }
 
 .home-mode-options {
-  width: min(1420px, 100%);
+  width: min(1260px, 100%);
   display: grid;
-  grid-template-columns: repeat(2, minmax(260px, 1fr));
-  gap: 52px;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 28px;
 }
 
 .module-card {
-  min-height: 360px;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 28px;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 28px 24px 30px;
   border: 7px solid #8b6332;
   border-radius: 8px;
   background:
@@ -96,6 +96,12 @@
   text-decoration: none;
   box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.45), 0 10px 0 rgba(91, 61, 25, 0.25);
   transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.module-card.featured {
+  border-color: #4f8d3a;
+  background:
+    linear-gradient(180deg, rgba(248, 255, 231, 0.98) 0%, rgba(225, 243, 184, 0.95) 100%);
 }
 
 .module-card:hover {
@@ -111,8 +117,8 @@
 }
 
 .module-card-icon {
-  width: 172px;
-  height: 104px;
+  width: 150px;
+  height: 92px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -126,13 +132,91 @@
   box-shadow: inset 0 -12px 0 rgba(60, 30, 8, 0.12);
 }
 
+.module-card-eyebrow {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 3px solid #8b6332;
+  border-radius: 6px;
+  background: #fff8e8;
+  color: #6f4d29;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.module-card.featured .module-card-eyebrow {
+  border-color: #4f8d3a;
+  color: #315f24;
+}
+
 .module-card h3 {
   margin: 0;
   color: #3c1e08;
-  font-size: 56px;
+  font-size: 42px;
   line-height: 1.05;
   text-align: center;
   text-shadow: 3px 3px 0 #f0c36d;
+}
+
+.module-card p {
+  max-width: 260px;
+  margin: 0;
+  color: #5b3212;
+  font-size: 24px;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@media (max-width: 1040px) {
+  .select-layout {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .home-mode-options {
+    grid-template-columns: 1fr;
+    width: min(560px, 100%);
+    gap: 18px;
+  }
+
+  .module-card {
+    min-height: 188px;
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    grid-template-areas:
+      "icon eyebrow"
+      "icon title"
+      "icon description";
+    align-items: center;
+    justify-items: start;
+    column-gap: 22px;
+    row-gap: 8px;
+    padding: 20px 24px;
+  }
+
+  .module-card-icon {
+    grid-area: icon;
+    width: 112px;
+    height: 82px;
+    font-size: 26px;
+  }
+
+  .module-card-eyebrow {
+    grid-area: eyebrow;
+  }
+
+  .module-card h3 {
+    grid-area: title;
+    text-align: left;
+  }
+
+  .module-card p {
+    grid-area: description;
+    text-align: left;
+  }
 }
 
 @media (max-width: 760px) {
@@ -147,13 +231,13 @@
   }
 
   .home-mode-options {
-    grid-template-columns: 1fr;
     gap: 18px;
   }
 
   .module-card {
     min-height: 220px;
     gap: 16px;
+    padding: 22px 18px;
   }
 
   .module-card-icon {
@@ -164,5 +248,9 @@
 
   .module-card h3 {
     font-size: 34px;
+  }
+
+  .module-card p {
+    font-size: 18px;
   }
 }
