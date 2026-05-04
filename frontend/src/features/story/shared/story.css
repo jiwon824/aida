@@ -157,7 +157,7 @@
   bottom: 0;
   display: grid;
   gap: 10px;
-  min-height: clamp(96px, 15dvh, 132px);
+  height: clamp(144px, 20dvh, 176px);
   padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
   border-top: 5px solid #8b6332;
   background: rgba(255, 250, 239, 0.96);

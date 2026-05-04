@@ -69,4 +69,11 @@ describe('story visual contract', () => {
     expect(textActionBlock).toContain('width: 100%')
     expect(textActionBlock).toContain('text-align: right')
   })
+
+  it('keeps dialogue panel height stable for one-line and two-line dialogue', () => {
+    const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+
+    expect(dialoguePanelBlock).toContain('height: clamp(144px, 20dvh, 176px)')
+    expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
+  })
 })
