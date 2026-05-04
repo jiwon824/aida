@@ -16,11 +16,11 @@ import {
   resolveCharacterImageSrc,
 } from '@/features/profile/utils/profileForm'
 import { useAuth } from '@/hooks/useAuth'
-import StoryChoice from '../components/shared/StoryChoice'
-import StoryDialogue from '../components/shared/StoryDialogue'
-import StoryDialoguePanel from '../components/shared/StoryDialoguePanel'
-import StoryMiniGameShell from '../components/shared/StoryMiniGameShell'
-import StorySceneFrame from '../components/shared/StorySceneFrame'
+import StoryChoice from '../shared/components/StoryChoice'
+import StoryDialogue from '../shared/components/StoryDialogue'
+import StoryDialoguePanel from '../shared/components/StoryDialoguePanel'
+import StoryMiniGameShell from '../shared/components/StoryMiniGameShell'
+import StorySceneFrame from '../shared/components/StorySceneFrame'
 import {
   getInitialOnboardingStoryScene,
   getOnboardingRegistrationStep,
@@ -33,12 +33,12 @@ import { resolveStoryCompletionDestination } from '../utils/storyCompletionDesti
 import { resolveStoryScenario } from '../utils/storyScenario'
 import type { LearningScenarioCode } from '../utils/storyProgress'
 
-import './story.css'
-import './story-intro.css'
-import './story-pet.css'
-import './story-mnist.css'
-import './story-rag.css'
-import './story-ending.css'
+import '../shared/story.css'
+import '../intro/story-intro.css'
+import '../pet/story-pet.css'
+import '../mnist/story-mnist.css'
+import '../rag/story-rag.css'
+import '../ending/story-ending.css'
 
 type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode

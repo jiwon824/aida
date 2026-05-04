@@ -35,6 +35,12 @@ src/
 │   ├── pet/                # 이미지 분류 (고양이/강아지)
 │   ├── rag/                # RAG 도서관 사서 체험
 │   └── story/              # intro/pet/mnist/rag/ending 스토리 UI
+│       ├── shared/         # 공통 프레임, 대화창, 공통 CSS
+│       ├── intro/          # intro 전용 UI/CSS
+│       ├── pet/            # pet 전용 UI/CSS
+│       ├── mnist/          # mnist 전용 UI/CSS
+│       ├── rag/            # rag 전용 UI/CSS
+│       └── ending/         # ending 전용 UI/CSS
 ├── App.tsx                 # 라우터 설정
 ├── index.css               # Tailwind import + 전역 스타일
 └── main.tsx                # 엔트리포인트
@@ -129,5 +135,5 @@ fe-chore/작업명   # 설정, 빌드 관련
 - 스토리 UI 작업 구조는 `docs/story-workspace-guide.md`를 따른다.
 - 스토리 대사 입력과 퍼블리싱 기준은 `docs/story-publishing-guide.md`를 따른다.
 - 에셋 위치와 파일명은 `docs/assets-guide.md`를 따른다.
-- `features/story/components/shared`와 `features/story/pages/story.css`는 공통 영역이므로 수정 전 팀에 공유한다.
-- 파트별 작업은 `intro`, `pet`, `mnist`, `rag`, `ending` 전용 컴포넌트 폴더와 CSS 파일에서 진행한다.
+- `features/story/shared`는 공통 영역이므로 수정 전 팀에 공유한다.
+- 파트별 작업은 `features/story/intro`, `features/story/pet`, `features/story/mnist`, `features/story/rag`, `features/story/ending` 안에서 진행한다.
