@@ -60,14 +60,17 @@ describe('story visual contract', () => {
   it('keeps the next action anchored in the dialogue panel', () => {
     const actionsBlock = cssBlock('.story-actions')
     const textActionBlock = cssBlock('.story-text-action')
+    const anchoredTextActionBlock = cssBlock('.story-actions .story-text-action')
 
     expect(actionsBlock).toContain('position: absolute')
     expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
     expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
     expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
     expect(textActionBlock).toContain('white-space: nowrap')
-    expect(textActionBlock).toContain('width: 100%')
-    expect(textActionBlock).toContain('text-align: right')
+    expect(textActionBlock).not.toContain('width: 100%')
+    expect(textActionBlock).not.toContain('text-align: right')
+    expect(anchoredTextActionBlock).toContain('width: 100%')
+    expect(anchoredTextActionBlock).toContain('text-align: right')
   })
 
   it('keeps dialogue panel height stable for one-line and two-line dialogue', () => {

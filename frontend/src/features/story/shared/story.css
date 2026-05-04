@@ -485,18 +485,21 @@
 }
 
 .story-text-action {
-  width: 100%;
   padding: 4px 0;
   color: #6b3f1d;
   font-family: inherit;
   font-size: clamp(14px, 1.4vw, 18px);
   line-height: 1;
   white-space: nowrap;
-  text-align: right;
   background: transparent;
   border: 0;
   cursor: pointer;
   text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.story-actions .story-text-action {
+  width: 100%;
+  text-align: right;
 }
 
 .story-text-action::after {
