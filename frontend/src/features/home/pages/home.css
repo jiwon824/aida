@@ -81,13 +81,13 @@
 }
 
 .module-card {
-  min-height: 340px;
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 28px 24px 30px;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px 24px;
   border: 7px solid #8b6332;
   border-radius: 8px;
   background:
@@ -116,39 +116,23 @@
   outline-offset: 6px;
 }
 
+.module-card-visual {
+  width: 230px;
+  height: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
 .module-card-icon {
-  width: 150px;
-  height: 92px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 5px solid #6f4d29;
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, #fff8e8 0%, #f2dba0 100%);
-  color: #8f4f16;
-  font-size: 36px;
-  line-height: 1;
-  box-shadow: inset 0 -12px 0 rgba(60, 30, 8, 0.12);
-}
-
-.module-card-eyebrow {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 12px;
-  border: 3px solid #8b6332;
-  border-radius: 6px;
-  background: #fff8e8;
-  color: #6f4d29;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.module-card.featured .module-card-eyebrow {
-  border-color: #4f8d3a;
-  color: #315f24;
+  width: 270px;
+  height: 270px;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
 }
 
 .module-card h3 {
@@ -158,16 +142,6 @@
   line-height: 1.05;
   text-align: center;
   text-shadow: 3px 3px 0 #f0c36d;
-}
-
-.module-card p {
-  max-width: 260px;
-  margin: 0;
-  color: #5b3212;
-  font-size: 24px;
-  line-height: 1.25;
-  text-align: center;
-  word-break: keep-all;
 }
 
 @media (max-width: 1040px) {
@@ -183,13 +157,11 @@
   }
 
   .module-card {
-    min-height: 188px;
+    min-height: 164px;
     display: grid;
-    grid-template-columns: 112px 1fr;
+    grid-template-columns: 130px 1fr;
     grid-template-areas:
-      "icon eyebrow"
-      "icon title"
-      "icon description";
+      "icon title";
     align-items: center;
     justify-items: start;
     column-gap: 22px;
@@ -197,24 +169,19 @@
     padding: 20px 24px;
   }
 
-  .module-card-icon {
+  .module-card-visual {
     grid-area: icon;
-    width: 112px;
-    height: 82px;
-    font-size: 26px;
+    width: 130px;
+    height: 112px;
   }
 
-  .module-card-eyebrow {
-    grid-area: eyebrow;
+  .module-card-icon {
+    width: 180px;
+    height: 180px;
   }
 
   .module-card h3 {
     grid-area: title;
-    text-align: left;
-  }
-
-  .module-card p {
-    grid-area: description;
     text-align: left;
   }
 }
@@ -240,17 +207,18 @@
     padding: 22px 18px;
   }
 
+  .module-card-visual {
+    width: 112px;
+    height: 96px;
+  }
+
   .module-card-icon {
-    width: 128px;
-    height: 72px;
-    font-size: 26px;
+    width: 162px;
+    height: 162px;
   }
 
   .module-card h3 {
     font-size: 34px;
   }
 
-  .module-card p {
-    font-size: 18px;
-  }
 }
