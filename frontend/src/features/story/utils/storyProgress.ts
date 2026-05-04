@@ -26,7 +26,7 @@ export function getStoryLauncherState(progress: LearningScenarioProgress): Story
     return {
       status: 'completed',
       scenarioCode: null,
-      primaryPath: '/pet',
+      primaryPath: '/home',
     }
   }
 

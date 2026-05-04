@@ -25,7 +25,7 @@ export async function resolveStoryScenario(
     if (launcherState.status === 'completed') {
       return {
         scenarioCode: null,
-        redirectTo: '/pet',
+        redirectTo: '/home',
       }
     }
 

@@ -10,10 +10,10 @@ describe('getStoryCompletionAction', () => {
     })
   })
 
-  it('sends authenticated users to advanced mode after the story', () => {
+  it('sends authenticated users home after the story', () => {
     expect(getStoryCompletionAction('authenticated')).toEqual({
       label: '직접 실험하기',
-      to: '/pet',
+      to: '/home',
     })
   })
 })

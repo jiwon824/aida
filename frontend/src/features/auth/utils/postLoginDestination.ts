@@ -28,7 +28,7 @@ export async function resolvePostLoginDestination(
 
   try {
     const launcherState = getStoryLauncherState(await fetchProgress())
-    return launcherState.status === 'completed' ? '/pet' : '/story'
+    return launcherState.status === 'completed' ? '/home' : '/story'
   } catch {
     return '/story'
   }
