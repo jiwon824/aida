@@ -12,43 +12,47 @@
   display: block;
 }
 
-.pet-intro-color-dot {
+.pet-intro-actor {
   position: absolute;
-  border-radius: 50%;
-  opacity: 0.95;
+  border-radius: 0;
+  opacity: 1;
   pointer-events: none;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: clamp(14px, 1.2vw, 18px);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
   width: clamp(150px, 12vw, 200px);
   height: clamp(150px, 12vw, 200px);
+  overflow: visible;
 }
 
-.pet-intro-color-dot.white {
-  left: 23%;
+.pet-intro-actor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pet-intro-actor.actor-player {
+  left: 25%;
   top: 40%;
-  background: #ffffff;
-  color: #222222;
-  text-shadow: none;
+  background: transparent;
 }
 
-.pet-intro-color-dot.blue {
+.pet-intro-actor.actor-ai {
   left: 14%;
   top: 33%;
-  background: #0f4dd9;
+  background: transparent;
 }
 
-.pet-intro-color-dot.red {
-  left: 43%;
-  top: 49%;
-  background: #f0171f;
+.pet-intro-actor.actor-nami {
+  left: 40%;
+  top: 22%;
+  transform: scale(1.2); 
+  background: transparent;
 }
 
-.pet-intro-color-dot.black {
-  left: 67%;
-  top: 47%;
-  background: #000000;
+.pet-intro-actor.actor-bot {
+  left: 63%;
+  top: 30%;
+  transform: scale(1.5); 
+  background: transparent;
 }

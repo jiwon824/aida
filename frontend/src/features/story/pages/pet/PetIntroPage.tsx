@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
-import { StoryCharacterDialogueLeft } from "@/features/story/shared/components/StoryCharacterDialogue";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.png";
-import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty.png";
+import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
+import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.png";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
+import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
 
 
 import "@/features/story/shared/story.css";
@@ -80,31 +82,53 @@ export default function PetIntroPage() {
               src={shelterBackground}
               alt=""
             />
-            <div className="pet-intro-color-dot white" aria-label="나미 위치">
-              플레이어
+            <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
+              <img src={tempUserSrc} alt="플레이어" />
             </div>
-            <div className="pet-intro-color-dot blue" aria-label="동보 위치">
-              아이
+            <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
+              <img src={aiIdleSrc} alt="아이" />
             </div>
-            <div className="pet-intro-color-dot red" aria-label="아이 위치">
-              나미
+            <div className="pet-intro-actor actor-nami" aria-label="나미 위치">
+              <img src={namiDifficultySrc} alt="나미" />
             </div>
-            <div className="pet-intro-color-dot black" aria-label="플레이어 위치">
-              플레이어
+            <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
+              <img src={shelterBotSrc} alt="AI" />
             </div>
           </div>
 
           <div className="story-scene-content">
-            <StoryCharacterDialogueLeft
-              characterName={narrator}
-              characterImageSrc={speakerPortrait}
-              canAdvance
-              onAdvance={goNext}
-              advanceDisabled={isLast}
-              advanceLabel={isLast ? "완료" : "다음"}
-            >
-              <p className="story-dialogue-text">{scene.subtitle}</p>
-            </StoryCharacterDialogueLeft>
+            {scene.speaker === null ? (
+              <StoryDialoguePanel
+                canAdvance
+                onAdvance={goNext}
+                advanceDisabled={isLast}
+                advanceLabel={isLast ? "완료" : "다음"}
+              >
+                <p className="story-dialogue-text">{scene.subtitle}</p>
+              </StoryDialoguePanel>
+            ) : scene.speaker === "플레이어" ? (
+              <StoryCharacterDialogueRight
+                characterName={narrator}
+                characterImageSrc={speakerPortrait}
+                canAdvance
+                onAdvance={goNext}
+                advanceDisabled={isLast}
+                advanceLabel={isLast ? "완료" : "다음"}
+              >
+                <p className="story-dialogue-text">{scene.subtitle}</p>
+              </StoryCharacterDialogueRight>
+            ) : (
+              <StoryCharacterDialogueLeft
+                characterName={narrator}
+                characterImageSrc={speakerPortrait}
+                canAdvance
+                onAdvance={goNext}
+                advanceDisabled={isLast}
+                advanceLabel={isLast ? "완료" : "다음"}
+              >
+                <p className="story-dialogue-text">{scene.subtitle}</p>
+              </StoryCharacterDialogueLeft>
+            )}
           </div>
         </section>
       </StoryMiniGameShell>
