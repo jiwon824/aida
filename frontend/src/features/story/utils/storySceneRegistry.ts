@@ -1,0 +1,48 @@
+import {
+  getInitialRagStoryScene,
+  getNextRagStorySceneId,
+  getPreviousRagStorySceneId,
+  getRagStoryScene,
+} from '../data/ragStory'
+import {
+  getInitialOnboardingStoryScene,
+  getNextOnboardingStorySceneId,
+  getPreviousOnboardingStorySceneId,
+  getOnboardingStoryScene,
+} from '../data/onboardingStory'
+import type { StoryScene } from '../types'
+import type { LearningScenarioCode } from './storyProgress'
+
+type RagPhase = 'intro' | 'ending'
+
+export function getInitialSceneIdForScenario(scenarioCode: LearningScenarioCode, ragPhase: RagPhase = 'intro') {
+  if (scenarioCode === 'RAG') {
+    return getInitialRagStoryScene(ragPhase).id
+  }
+
+  return getInitialOnboardingStoryScene().id
+}
+
+export function getSceneForScenario(scenarioCode: LearningScenarioCode, sceneId: string): StoryScene {
+  if (scenarioCode === 'RAG') {
+    return getRagStoryScene(sceneId)
+  }
+
+  return getOnboardingStoryScene(sceneId)
+}
+
+export function getNextSceneIdForScenario(scenarioCode: LearningScenarioCode, sceneId: string) {
+  if (scenarioCode === 'RAG') {
+    return getNextRagStorySceneId(sceneId)
+  }
+
+  return getNextOnboardingStorySceneId(sceneId)
+}
+
+export function getPreviousSceneIdForScenario(scenarioCode: LearningScenarioCode, sceneId: string) {
+  if (scenarioCode === 'RAG') {
+    return getPreviousRagStorySceneId(sceneId)
+  }
+
+  return getPreviousOnboardingStorySceneId(sceneId)
+}

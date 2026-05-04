@@ -1,0 +1,55 @@
+import type { StoryScene } from '../../types'
+
+function getSceneNumber(scene: StoryScene) {
+  if (!scene.sourceId?.startsWith('S')) return null
+  return Number(scene.sourceId.slice(1))
+}
+
+export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
+  const sceneNumber = getSceneNumber(scene)
+  const phase =
+    scene.id === 'rag-handoff'
+      ? 'handoff'
+      : sceneNumber && sceneNumber >= 245
+        ? 'ending'
+        : sceneNumber && sceneNumber >= 209
+          ? 'delivery'
+          : sceneNumber && sceneNumber >= 196
+            ? 'guess'
+            : 'intro'
+
+  return (
+    <div className={`rag-story-visual rag-story-visual-${phase}`}>
+      <div className="rag-story-wall" />
+      <div className="rag-story-floor" />
+      <div className="rag-story-desk" />
+      <div className="rag-story-ledger">
+        <strong>주민등록 책</strong>
+      </div>
+      <div className="rag-story-ai">
+        <span>사무소 AI</span>
+      </div>
+      <div className="rag-story-character rag-story-hoho">
+        <strong>호호</strong>
+      </div>
+      {phase === 'delivery' || phase === 'handoff' || phase === 'ending' ? (
+        <div className="rag-story-character rag-story-cappy">
+          <strong>카피</strong>
+        </div>
+      ) : null}
+      {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
+      {phase === 'handoff' ? (
+        <div className="rag-story-card-row" aria-hidden="true">
+          <div className="rag-story-card resident">주민 카드</div>
+          <div className="rag-story-card rumor">소문 카드</div>
+          <div className="rag-story-card blank">빈 카드</div>
+        </div>
+      ) : null}
+      {phase === 'ending' ? (
+        <div className="rag-story-evidence-glow" aria-hidden="true">
+          근거 보기
+        </div>
+      ) : null}
+    </div>
+  )
+}
