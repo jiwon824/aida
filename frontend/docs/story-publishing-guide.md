@@ -57,7 +57,7 @@ export const ENDING_STORY_SCENES = []
 - 배경과 캐릭터는 대화창 뒤에 둡니다.
 - 대화창이 보일 때는 화면 하단 20-25%를 비워둡니다.
 - 입력, 선택, 미니게임은 각 파트 컴포넌트에 둡니다.
-- 공통 프레임과 대화창은 `components/shared`를 사용합니다.
+- 공통 프레임과 대화창은 `shared/components`를 사용합니다.
 
 ## 대사 데이터 입력 기준
 
@@ -93,17 +93,17 @@ result       선택 결과와 피드백
 ## 파트별 작업 위치
 
 ```txt
-components/intro      intro 전용 UI
-components/pet        pet 전용 UI
-components/mnist      mnist 전용 UI
-components/rag        rag 전용 UI
-components/ending     ending 전용 UI
+intro/components
+pet/components
+mnist/components
+rag/components
+ending/components
 
-pages/story-intro.css
-pages/story-pet.css
-pages/story-mnist.css
-pages/story-rag.css
-pages/story-ending.css
+intro/story-intro.css
+pet/story-pet.css
+mnist/story-mnist.css
+rag/story-rag.css
+ending/story-ending.css
 ```
 
 ## 에셋 위치

@@ -7,23 +7,23 @@
 ## 폴더 기준
 
 ```txt
-src/features/story/components/shared  모든 스토리가 같이 쓰는 공통 UI
-src/features/story/components/intro   입주, 등록, 미션 안내
-src/features/story/components/pet     나미, 동물보호소, 사진 분류 체험
-src/features/story/components/mnist   워니, 우체국, 숫자 카드 체험
-src/features/story/components/rag     호호, 마을사무소, 자료 카드 체험
-src/features/story/components/ending  마무리
+src/features/story/shared             모든 스토리가 같이 쓰는 공통 UI
+src/features/story/intro              입주, 등록, 미션 안내
+src/features/story/pet                나미, 동물보호소, 사진 분류 체험
+src/features/story/mnist              워니, 우체국, 숫자 카드 체험
+src/features/story/rag                호호, 마을사무소, 자료 카드 체험
+src/features/story/ending             마무리
 ```
 
 ## CSS 기준
 
 ```txt
-src/features/story/pages/story.css          공통 shell, 전체 화면, 공통 버튼
-src/features/story/pages/story-intro.css    intro 전용
-src/features/story/pages/story-pet.css      pet 전용
-src/features/story/pages/story-mnist.css    mnist 전용
-src/features/story/pages/story-rag.css      rag 전용
-src/features/story/pages/story-ending.css   ending 전용
+src/features/story/shared/story.css         공통 shell, 전체 화면, 공통 버튼
+src/features/story/intro/story-intro.css    intro 전용
+src/features/story/pet/story-pet.css        pet 전용
+src/features/story/mnist/story-mnist.css    mnist 전용
+src/features/story/rag/story-rag.css        rag 전용
+src/features/story/ending/story-ending.css  ending 전용
 ```
 
 ## 공통에 두는 것
