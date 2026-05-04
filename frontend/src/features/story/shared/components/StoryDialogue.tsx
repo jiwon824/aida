@@ -2,12 +2,13 @@ import type { StoryScene } from '../../types'
 
 type StoryDialogueProps = {
   scene: StoryScene
+  showSpeaker?: boolean
 }
 
-export default function StoryDialogue({ scene }: StoryDialogueProps) {
+export default function StoryDialogue({ scene, showSpeaker = true }: StoryDialogueProps) {
   return (
     <div className="story-dialogue">
-      {scene.speaker ? <strong className="story-dialogue-speaker">{scene.speaker}</strong> : null}
+      {showSpeaker && scene.speaker ? <strong className="story-dialogue-speaker">{scene.speaker}</strong> : null}
       <p className="story-dialogue-text">{scene.body}</p>
       {scene.mission ? (
         <div className="story-mission-note">

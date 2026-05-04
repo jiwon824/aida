@@ -6,7 +6,7 @@ const storyCss = readFileSync('src/features/story/shared/story.css', 'utf8')
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = storyCss.match(new RegExp(`${escaped}\\s*\\{(?<body>[^}]*)\\}`))
+  const match = storyCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
 
   return match?.groups?.body ?? ''
 }
@@ -36,5 +36,37 @@ describe('story visual contract', () => {
     expect(backActionBlock).toContain('position: absolute')
     expect(backActionBlock).toContain('z-index: 3')
     expect(backActionBlock).toContain('border: 0')
+  })
+
+  it('lets character portraits rise above the dialogue panel without clipping', () => {
+    const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+    const characterDialogueBlock = cssBlock('.story-character-dialogue')
+    const portraitBlock = cssBlock('.story-character-portrait')
+    const portraitImageBlock = cssBlock('.story-character-portrait img')
+    const dialogueBodyBlock = cssBlock('.story-character-dialogue-body')
+
+    expect(dialoguePanelBlock).toContain('overflow: visible')
+    expect(characterDialogueBlock).not.toContain('position: relative')
+    expect(characterDialogueBlock).not.toContain('grid-template-columns')
+    expect(characterDialogueBlock).not.toContain('min-height')
+    expect(portraitBlock).toContain('position: absolute')
+    expect(portraitBlock).toContain('bottom: calc(100% - 64px)')
+    expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
+    expect(dialogueBodyBlock).toContain('gap: 12px')
+    expect(dialogueBodyBlock).not.toContain('max-height')
+    expect(dialogueBodyBlock).not.toContain('overflow')
+  })
+
+  it('keeps the next action anchored in the dialogue panel', () => {
+    const actionsBlock = cssBlock('.story-actions')
+    const textActionBlock = cssBlock('.story-text-action')
+
+    expect(actionsBlock).toContain('position: absolute')
+    expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
+    expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
+    expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
+    expect(textActionBlock).toContain('white-space: nowrap')
+    expect(textActionBlock).toContain('width: 100%')
+    expect(textActionBlock).toContain('text-align: right')
   })
 })
