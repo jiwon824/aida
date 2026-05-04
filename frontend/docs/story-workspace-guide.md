@@ -2,6 +2,8 @@
 
 스토리 UI는 시나리오 파트별로 작업 파일을 나눠 충돌을 줄입니다.
 
+대사 데이터 입력과 화면 퍼블리싱 기준은 [Story Publishing Guide](./story-publishing-guide.md)를 따릅니다.
+
 ## 폴더 기준
 
 ```txt
