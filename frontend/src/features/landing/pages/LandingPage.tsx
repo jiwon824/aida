@@ -1,15 +1,37 @@
-import { Link, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
+import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
 import { LANDING_ENTRY_OPTIONS } from '@/features/landing/utils/landingEntryOptions'
 import { useAuth } from '@/hooks/useAuth'
 
 import './LandingPage.css'
 
 export default function LandingPage() {
+  const navigate = useNavigate()
   const { user, loading } = useAuth()
 
+  useEffect(() => {
+    if (loading || !user) {
+      return
+    }
+
+    let cancelled = false
+
+    void resolvePostLoginDestination(undefined, fetchLearningScenarioProgress).then((nextPath) => {
+      if (!cancelled) {
+        navigate(nextPath, { replace: true })
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [loading, navigate, user])
+
   if (!loading && user) {
-    return <Navigate to="/home" replace />
+    return <section className="app-main">로그인 상태를 확인하고 있어요...</section>
   }
 
   return (
