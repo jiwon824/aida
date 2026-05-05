@@ -51,6 +51,11 @@ const INTRO_SCENES: IntroScene[] = [
     speaker: "플레이어",
     subtitle: "응, 좋아!",
   },
+  {
+    id: "S066",
+    speaker: "플레이어",
+    subtitle: "지금 동보AI는 어떤 상태야?",
+  },
 ];
 
 export default function PetIntroPage() {
