@@ -4,11 +4,10 @@ import { describe, expect, it } from 'vitest'
 import MnistSceneBackground from './MnistSceneBackground'
 
 describe('MnistSceneBackground', () => {
-  it('renders the post office background with the MNIST AI character assets', () => {
+  it('renders the post office background without persistent robot character assets', () => {
     const html = renderToStaticMarkup(<MnistSceneBackground />)
 
     expect(html).toContain('story-mnist-background')
-    expect(html).toContain('story-mnist-post-office-bot idle')
-    expect(html).toContain('story-mnist-post-office-bot wink')
+    expect(html).not.toContain('story-mnist-post-office-bot')
   })
 })

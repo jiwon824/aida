@@ -21,35 +21,6 @@
     rgb(18 14 10 / 24%);
 }
 
-.story-mnist-post-office-bot {
-  position: absolute;
-  right: clamp(36px, 7vw, 112px);
-  bottom: calc(clamp(144px, 20dvh, 176px) + clamp(20px, 4vmin, 48px));
-  z-index: 1;
-  width: clamp(104px, 12vw, 168px);
-  height: auto;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 10px 0 rgb(0 0 0 / 18%)) drop-shadow(0 18px 22px rgb(0 0 0 / 28%));
-}
-
-.story-mnist-post-office-bot.wink {
-  opacity: 0;
-  animation: story-mnist-bot-wink 5s steps(1, end) infinite;
-}
-
-@keyframes story-mnist-bot-wink {
-  0%,
-  86%,
-  100% {
-    opacity: 0;
-  }
-
-  90%,
-  96% {
-    opacity: 1;
-  }
-}
-
 .story-mnist-interaction-layer {
   position: absolute;
   top: clamp(40px, 6vmin, 72px);
@@ -80,10 +51,4 @@
     height: 100%;
   }
 
-  .story-mnist-post-office-bot {
-    right: 18px;
-    bottom: calc(clamp(112px, 20dvh, 144px) + 12px);
-    width: clamp(72px, 18vw, 112px);
-    opacity: 0.72;
-  }
 }
