@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/rag")
 public class RagUserCardController {
 
-    private static final String GET_USER_CARD_SUCCESS_MESSAGE = "사용자 취향 카드 조회가 완료되었습니다.";
-    private static final String SAVE_USER_CARD_SUCCESS_MESSAGE = "사용자 취향 카드가 저장되었습니다.";
+    private static final String GET_USER_CARD_SUCCESS_MESSAGE = "RAG 주민 카드 조회가 완료되었습니다.";
+    private static final String SAVE_USER_CARD_SUCCESS_MESSAGE = "RAG 주민 카드가 저장되었습니다.";
 
     private final RagUserCardService ragUserCardService;
 

@@ -25,7 +25,7 @@ public class RagUserPreferenceCard {
     @Column(name = "favorite_food", nullable = false, length = 50)
     private String favoriteFood;
 
-    @Column(name = "yesterday_food", nullable = false, length = 50)
+    @Column(name = "yesterday_food", length = 50)
     private String yesterdayFood;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
