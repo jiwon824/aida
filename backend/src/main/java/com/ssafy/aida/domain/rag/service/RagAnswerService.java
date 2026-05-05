@@ -15,6 +15,7 @@ import com.ssafy.aida.domain.rag.entity.RagVillagerCard;
 import com.ssafy.aida.domain.rag.repository.RagKnowledgeCardRepository;
 import com.ssafy.aida.domain.rag.repository.RagUserPreferenceCardRepository;
 import com.ssafy.aida.domain.rag.repository.RagVillagerCardRepository;
+import com.ssafy.aida.domain.user.repository.UserRepository;
 import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.exception.ErrorCode;
 import java.util.ArrayList;
@@ -35,14 +36,23 @@ public class RagAnswerService {
     private static final String SOURCE_TYPE_USER_PREFERENCE = "USER_PREFERENCE";
     private static final String SOURCE_TYPE_VILLAGER_CARD = "VILLAGER_CARD";
 
-    private static final String USER_CARD_TITLE = "내 취향 카드";
-    private static final String USER_CARD_OWNER_NAME = "나";
+    private static final String CARD_TYPE_RESIDENT = "RESIDENT_CARD";
+    private static final String CARD_TYPE_VILLAGER = "VILLAGER_CARD";
+    private static final String CARD_TYPE_KNOWLEDGE = "KNOWLEDGE_CARD";
+
+    private static final String USER_CARD_TITLE = "주민 카드";
 
     private static final String SCENARIO_CODE_FAVORITE_FOOD = "RAG_FAVORITE_FOOD";
     private static final String TARGET_FIELD_KEY_FAVORITE_FOOD = "FAVORITE_FOOD";
     private static final String TARGET_FIELD_LABEL_FAVORITE_FOOD = "좋아하는 음식";
 
-    private static final String LABEL_FAVORITE_COLOR = "좋아하는 색깔";
+    private static final String KEY_NICKNAME = "nickname";
+    private static final String KEY_FAVORITE_COLOR = "favoriteColor";
+    private static final String KEY_FAVORITE_FOOD = "favoriteFood";
+    private static final String KEY_YESTERDAY_FOOD = "yesterdayFood";
+
+    private static final String LABEL_NICKNAME = "닉네임";
+    private static final String LABEL_FAVORITE_COLOR = "좋아하는 색";
     private static final String LABEL_FAVORITE_FOOD = "좋아하는 음식";
     private static final String LABEL_YESTERDAY_FOOD = "어제 먹은 음식";
 
@@ -52,17 +62,20 @@ public class RagAnswerService {
     private final RagKnowledgeCardRepository ragKnowledgeCardRepository;
     private final RagVillagerCardRepository ragVillagerCardRepository;
     private final RagUserPreferenceCardRepository ragUserPreferenceCardRepository;
+    private final UserRepository userRepository;
 
     public RagAnswerService(
             RagFastApiClient ragFastApiClient,
             RagKnowledgeCardRepository ragKnowledgeCardRepository,
             RagVillagerCardRepository ragVillagerCardRepository,
-            RagUserPreferenceCardRepository ragUserPreferenceCardRepository
+            RagUserPreferenceCardRepository ragUserPreferenceCardRepository,
+            UserRepository userRepository
     ) {
         this.ragFastApiClient = ragFastApiClient;
         this.ragKnowledgeCardRepository = ragKnowledgeCardRepository;
         this.ragVillagerCardRepository = ragVillagerCardRepository;
         this.ragUserPreferenceCardRepository = ragUserPreferenceCardRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -74,7 +87,7 @@ public class RagAnswerService {
             throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND);
         }
 
-        FastApiRagAnswerRequest fastApiRequest = new FastApiRagAnswerRequest(
+        FastApiRagAnswerResponse fastApiResponse = ragFastApiClient.generateAnswer(new FastApiRagAnswerRequest(
                 request.question(),
                 SCENARIO_CODE_FAVORITE_FOOD,
                 TARGET_FIELD_KEY_FAVORITE_FOOD,
@@ -82,9 +95,20 @@ public class RagAnswerService {
                 answerMode,
                 userId,
                 DEFAULT_TOP_K
-        );
+        ));
 
-        FastApiRagAnswerResponse fastApiResponse = ragFastApiClient.generateAnswer(fastApiRequest);
+        if (answerMode == AnswerMode.WITH_USER_CARD) {
+            RagInputCardDto selectedCard = loadUserSelectedCard(userId);
+            return new GenerateRagAnswerResponse(
+                    answerMode,
+                    buildResidentBookAnswer(selectedCard),
+                    List.of(),
+                    selectedCard,
+                    buildRetrievedSources(selectedCard),
+                    true,
+                    buildSelectableTexts(selectedCard)
+            );
+        }
 
         if (fastApiResponse.candidateCardIds() == null || fastApiResponse.candidateCardIds().isEmpty()) {
             throw new BusinessException(ErrorCode.RESOURCE_NOT_FOUND);
@@ -97,27 +121,36 @@ public class RagAnswerService {
 
         RagInputCardDto selectedCard = cardByCode.get(fastApiResponse.selectedCardId());
         if (selectedCard == null) {
-            throw new BusinessException(HttpStatus.BAD_GATEWAY, "RAG 답변을 생성하지 못했습니다.");
+            throw new BusinessException(HttpStatus.BAD_GATEWAY, "RAG answer generation failed.");
         }
-
-        List<RagRetrievedSource> retrievedSources = buildRetrievedSources(selectedCard);
-        List<String> selectableTexts = buildSelectableTexts(selectedCard);
 
         return new GenerateRagAnswerResponse(
                 answerMode,
                 fastApiResponse.answer(),
                 candidateCards,
                 selectedCard,
-                retrievedSources,
+                buildRetrievedSources(selectedCard),
                 fastApiResponse.usedUserCard(),
-                selectableTexts
+                buildSelectableTexts(selectedCard)
         );
+    }
+
+    private RagInputCardDto loadUserSelectedCard(Long userId) {
+        RagKnowledgeCard userKnowledgeCard = ragKnowledgeCardRepository
+                .findByScenarioCodeAndSourceTypeAndUserId(
+                        SCENARIO_CODE_FAVORITE_FOOD,
+                        SOURCE_TYPE_USER_PREFERENCE,
+                        userId
+                )
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
+
+        return toInputCardDto(userKnowledgeCard, Map.of(), userId);
     }
 
     private List<RagKnowledgeCard> loadKnowledgeCards(List<String> codes) {
         List<RagKnowledgeCard> cards = ragKnowledgeCardRepository.findByCodeIn(codes);
         if (cards.size() != new LinkedHashSet<>(codes).size()) {
-            throw new BusinessException(HttpStatus.BAD_GATEWAY, "RAG 답변을 생성하지 못했습니다.");
+            throw new BusinessException(HttpStatus.BAD_GATEWAY, "RAG answer generation failed.");
         }
         return cards;
     }
@@ -149,6 +182,7 @@ public class RagAnswerService {
             RagVillagerCard villager = villagersById.get(card.getSourceId());
             return new RagInputCardDto(
                     card.getCode(),
+                    CARD_TYPE_VILLAGER,
                     OWNER_TYPE_VILLAGER,
                     card.getOwnerName(),
                     card.getTitle(),
@@ -158,19 +192,22 @@ public class RagAnswerService {
         }
 
         if (SOURCE_TYPE_USER_PREFERENCE.equals(card.getSourceType())) {
+            String nickname = getNickname(userId);
             Optional<RagUserPreferenceCard> userCard = ragUserPreferenceCardRepository.findByUserId(userId);
             return new RagInputCardDto(
                     card.getCode(),
+                    CARD_TYPE_RESIDENT,
                     OWNER_TYPE_USER,
-                    USER_CARD_OWNER_NAME,
+                    nickname,
                     USER_CARD_TITLE,
                     card.getContent(),
-                    userCard.map(this::toUserItems).orElse(List.of())
+                    userCard.map(preferenceCard -> toUserItems(nickname, preferenceCard)).orElse(List.of())
             );
         }
 
         return new RagInputCardDto(
                 card.getCode(),
+                CARD_TYPE_KNOWLEDGE,
                 card.getOwnerType(),
                 card.getOwnerName(),
                 card.getTitle(),
@@ -181,17 +218,17 @@ public class RagAnswerService {
 
     private List<RagInputCardItem> toVillagerItems(RagVillagerCard villager) {
         return List.of(
-                new RagInputCardItem(LABEL_FAVORITE_COLOR, villager.getFavoriteColor()),
-                new RagInputCardItem(LABEL_FAVORITE_FOOD, villager.getFavoriteFood()),
-                new RagInputCardItem(LABEL_YESTERDAY_FOOD, villager.getYesterdayFood())
+                new RagInputCardItem(KEY_FAVORITE_COLOR, LABEL_FAVORITE_COLOR, villager.getFavoriteColor()),
+                new RagInputCardItem(KEY_FAVORITE_FOOD, LABEL_FAVORITE_FOOD, villager.getFavoriteFood()),
+                new RagInputCardItem(KEY_YESTERDAY_FOOD, LABEL_YESTERDAY_FOOD, villager.getYesterdayFood())
         );
     }
 
-    private List<RagInputCardItem> toUserItems(RagUserPreferenceCard card) {
+    private List<RagInputCardItem> toUserItems(String nickname, RagUserPreferenceCard card) {
         return List.of(
-                new RagInputCardItem(LABEL_FAVORITE_COLOR, card.getFavoriteColor()),
-                new RagInputCardItem(LABEL_FAVORITE_FOOD, card.getFavoriteFood()),
-                new RagInputCardItem(LABEL_YESTERDAY_FOOD, card.getYesterdayFood())
+                new RagInputCardItem(KEY_NICKNAME, LABEL_NICKNAME, nickname),
+                new RagInputCardItem(KEY_FAVORITE_COLOR, LABEL_FAVORITE_COLOR, card.getFavoriteColor()),
+                new RagInputCardItem(KEY_FAVORITE_FOOD, LABEL_FAVORITE_FOOD, card.getFavoriteFood())
         );
     }
 
@@ -207,15 +244,21 @@ public class RagAnswerService {
     }
 
     private List<RagRetrievedSource> buildRetrievedSources(RagInputCardDto selectedCard) {
+        if (OWNER_TYPE_USER.equals(selectedCard.ownerType())) {
+            return selectedCard.items().stream()
+                    .map(item -> new RagRetrievedSource(selectedCard.cardId(), item.key(), item.label(), item.value()))
+                    .toList();
+        }
+
         return selectedCard.items().stream()
-                .filter(item -> TARGET_FIELD_LABEL_FAVORITE_FOOD.equals(item.label()))
-                .map(item -> new RagRetrievedSource(selectedCard.cardId(), item.label(), item.value()))
+                .filter(item -> KEY_FAVORITE_FOOD.equals(item.key()))
+                .map(item -> new RagRetrievedSource(selectedCard.cardId(), item.key(), item.label(), item.value()))
                 .toList();
     }
 
     private List<String> buildSelectableTexts(RagInputCardDto selectedCard) {
         String targetValue = selectedCard.items().stream()
-                .filter(item -> TARGET_FIELD_LABEL_FAVORITE_FOOD.equals(item.label()))
+                .filter(item -> KEY_FAVORITE_FOOD.equals(item.key()))
                 .map(RagInputCardItem::value)
                 .findFirst()
                 .orElse(null);
@@ -228,5 +271,32 @@ public class RagAnswerService {
             texts.add(targetValue);
         }
         return texts;
+    }
+
+    private String buildResidentBookAnswer(RagInputCardDto card) {
+        String nickname = getItemValue(card, KEY_NICKNAME);
+        String favoriteColor = getItemValue(card, KEY_FAVORITE_COLOR);
+        String favoriteFood = getItemValue(card, KEY_FAVORITE_FOOD);
+
+        return String.format(
+                "주민등록 책에서 찾았어요. 당신은 %s님이시고, 좋아하는 색은 %s, 좋아하는 음식은 %s예요.",
+                nickname,
+                favoriteColor,
+                favoriteFood
+        );
+    }
+
+    private String getItemValue(RagInputCardDto card, String key) {
+        return card.items().stream()
+                .filter(item -> key.equals(item.key()))
+                .map(RagInputCardItem::value)
+                .findFirst()
+                .orElse("");
+    }
+
+    private String getNickname(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND))
+                .getNickname();
     }
 }
