@@ -184,8 +184,8 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
       </div>
 
       <aside className="mnist-story-guide">
-        <div className="mnist-story-speaker">{content.speaker}</div>
-        <div>
+        <div className="mnist-story-bubble">
+          <span className="mnist-story-speaker">{content.speaker}</span>
           <h2>{content.title}</h2>
           <p>{content.body}</p>
         </div>

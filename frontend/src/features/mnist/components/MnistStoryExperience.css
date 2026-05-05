@@ -9,20 +9,16 @@
   color: #252019;
 }
 
-.mnist-story-workspace,
-.mnist-story-guide {
-  border: 3px solid #3d2d20;
-  border-radius: 8px;
-  background: rgba(255, 248, 230, 0.94);
-  box-shadow: 0 8px 0 rgba(61, 45, 32, 0.2);
-}
-
 .mnist-story-workspace {
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 18px;
   padding: 22px;
+  border: 3px solid #3d2d20;
+  border-radius: 8px;
+  background: rgba(255, 248, 230, 0.94);
+  box-shadow: 0 8px 0 rgba(61, 45, 32, 0.2);
 }
 
 .mnist-story-target {
@@ -140,31 +136,66 @@
 .mnist-story-guide {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: 18px;
-  padding: 22px;
+  padding: 8px 4px;
+}
+
+.mnist-story-bubble {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 22px 24px;
+  border: 3px solid #2f2924;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 6px 0 rgba(61, 45, 32, 0.18);
+}
+
+.mnist-story-bubble::before,
+.mnist-story-bubble::after {
+  content: '';
+  position: absolute;
+  top: 38px;
+  width: 0;
+  height: 0;
+}
+
+.mnist-story-bubble::before {
+  left: -18px;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-right: 18px solid #2f2924;
+}
+
+.mnist-story-bubble::after {
+  left: -14px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 14px solid #ffffff;
 }
 
 .mnist-story-speaker {
   width: fit-content;
-  padding: 6px 12px;
+  padding: 4px 14px;
   border-radius: 999px;
   background: #4a7c3a;
   color: #ffffff;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 900;
+  letter-spacing: 0.02em;
 }
 
-.mnist-story-guide h2 {
+.mnist-story-bubble h2 {
   margin: 0;
-  font-size: 2rem;
+  font-size: 1.7rem;
   line-height: 1.2;
 }
 
-.mnist-story-guide p {
+.mnist-story-bubble p {
   margin: 0;
   color: #4f463d;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -209,7 +240,25 @@
     padding: 16px;
   }
 
-  .mnist-story-guide h2 {
-    font-size: 1.55rem;
+  .mnist-story-bubble h2 {
+    font-size: 1.45rem;
+  }
+
+  .mnist-story-bubble::before {
+    top: -18px;
+    left: 36px;
+    border-top: none;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 18px solid #2f2924;
+  }
+
+  .mnist-story-bubble::after {
+    top: -14px;
+    left: 40px;
+    border-top: none;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 14px solid #ffffff;
   }
 }
