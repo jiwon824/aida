@@ -160,7 +160,6 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
               onTouchEnd={endStroke}
             />
             <div className={`mnist-story-pad-placeholder${hasDrawing ? ' hidden' : ''}`}>
-              <span>여기에 크게 써요</span>
               <strong>{state.targetDigit}</strong>
             </div>
           </div>

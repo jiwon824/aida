@@ -11,5 +11,6 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad')
     expect(html).toContain('mnist-story-action')
     expect(html).not.toContain('mnist-story-mission')
+    expect(html).not.toContain('여기에 크게 써요')
   })
 })
