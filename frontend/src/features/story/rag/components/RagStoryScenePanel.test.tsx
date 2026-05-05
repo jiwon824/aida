@@ -29,7 +29,7 @@ function renderPanel(scene: StoryScene, options?: Partial<React.ComponentProps<t
 }
 
 describe('RagStoryScenePanel', () => {
-  it('renders the player dialogue on the left character panel', () => {
+  it('renders the player dialogue on the right character panel', () => {
     const html = renderPanel({
       id: 'rag-s199',
       chapter: 'Ch.03',
@@ -40,12 +40,12 @@ describe('RagStoryScenePanel', () => {
       nextSceneId: 'rag-s200',
     })
 
-    expect(html).toContain('story-character-dialogue left')
+    expect(html).toContain('story-character-dialogue right')
     expect(html).toContain('temp_user')
     expect(html).not.toContain('story-dialogue-speaker">  플레이어  </strong>')
   })
 
-  it('renders mapped non-player dialogue on the right character panel', () => {
+  it('renders mapped non-player dialogue on the left character panel', () => {
     const html = renderPanel({
       id: 'rag-s192',
       chapter: 'Ch.03',
@@ -56,7 +56,7 @@ describe('RagStoryScenePanel', () => {
       nextSceneId: 'rag-s193',
     })
 
-    expect(html).toContain('story-character-dialogue right')
+    expect(html).toContain('story-character-dialogue left')
     expect(html).toContain('hoho-idle-1')
   })
 

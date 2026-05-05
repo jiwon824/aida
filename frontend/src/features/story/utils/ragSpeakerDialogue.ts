@@ -16,27 +16,27 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
   플레이어: {
     characterName: '플레이어',
     characterImageSrc: tempUserSrc,
-    position: 'left',
+    position: 'right',
   },
   아이: {
     characterName: '아이',
     characterImageSrc: aiIdleSrc,
-    position: 'right',
+    position: 'left',
   },
   호호: {
     characterName: '호호',
     characterImageSrc: hohoIdleSrc,
-    position: 'right',
+    position: 'left',
   },
   '사무소 AI': {
     characterName: '사무소 AI',
     characterImageSrc: communityCenterBotSrc,
-    position: 'right',
+    position: 'left',
   },
   카피: {
     characterName: '카피',
     characterImageSrc: cappyIdleSrc,
-    position: 'right',
+    position: 'left',
   },
 }
 
