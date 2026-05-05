@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceStepContent,
   getNextMnistStoryExperienceStep,
@@ -30,5 +31,21 @@ describe('mnistStoryExperience', () => {
       title: 'AI가 5로 봤어요',
       speaker: '우체국 AI',
     })
+  })
+
+  it('fills three digit cards before moving to the retest prompt', () => {
+    const collecting = {
+      ...createInitialMnistStoryExperienceState(),
+      step: 'collect-cards' as const,
+    }
+
+    const first = advanceMnistStoryExperienceState(collecting)
+    const second = advanceMnistStoryExperienceState(first)
+    const third = advanceMnistStoryExperienceState(second)
+    const next = advanceMnistStoryExperienceState(third)
+
+    expect([first.collectedCount, second.collectedCount, third.collectedCount]).toEqual([1, 2, 3])
+    expect(third.step).toBe('collect-cards')
+    expect(next.step).toBe('retest-draw')
   })
 })

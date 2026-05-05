@@ -47,6 +47,22 @@ export function getNextMnistStoryExperienceStep(
   return NEXT_STEP[step]
 }
 
+export function advanceMnistStoryExperienceState(
+  state: MnistStoryExperienceState,
+): MnistStoryExperienceState {
+  if (state.step === 'collect-cards' && state.collectedCount < state.requiredCount) {
+    return {
+      ...state,
+      collectedCount: state.collectedCount + 1,
+    }
+  }
+
+  return {
+    ...state,
+    step: getNextMnistStoryExperienceStep(state.step),
+  }
+}
+
 export function getMnistStoryExperienceStepContent(
   step: MnistStoryExperienceStep,
 ): MnistStoryExperienceStepContent {
