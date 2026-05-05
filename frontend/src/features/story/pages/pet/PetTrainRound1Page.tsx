@@ -38,7 +38,6 @@ const TRAIN_ROUND1_SCENES: TrainRound1Scene[] = [
   { id: "S076", speaker: "플레이어", subtitle: "그렇게 나눠주면 동보 AI가 배울 수 있어?" },
   { id: "S077", speaker: "아이", subtitle: "응. 우리가 알려준 사진과 이름표를 보고 배우는 거야." },
   { id: "S077", speaker: "아이", subtitle: "시작해볼까?" },
-  { id: "S078", speaker: "동보 AI", subtitle: "학습 완료! 이제 동물을 알아볼게요." },
 ];
 
 export default function PetTrainRound1Page() {

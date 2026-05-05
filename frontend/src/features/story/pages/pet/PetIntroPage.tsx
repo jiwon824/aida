@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
+import PetTrainRound1Page from "@/features/story/pages/pet/PetTrainRound1Page";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
@@ -53,6 +54,7 @@ const INTRO_SCENES: IntroScene[] = [
 ];
 
 export default function PetIntroPage() {
+  const [phase, setPhase] = useState<"intro" | "train1-guide">("intro");
   const [index, setIndex] = useState(0);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
@@ -65,9 +67,16 @@ export default function PetIntroPage() {
   }, [scene.speaker]);
 
   const goNext = () => {
-    if (isLast) return;
+    if (isLast) {
+      setPhase("train1-guide");
+      return;
+    }
     setIndex((prev) => prev + 1);
   };
+
+  if (phase === "train1-guide") {
+    return <PetTrainRound1Page />;
+  }
 
   return (
     <main className="story-page">
@@ -101,8 +110,8 @@ export default function PetIntroPage() {
               <StoryDialoguePanel
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryDialoguePanel>
@@ -112,8 +121,8 @@ export default function PetIntroPage() {
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryCharacterDialogueRight>
@@ -123,8 +132,8 @@ export default function PetIntroPage() {
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryCharacterDialogueLeft>
