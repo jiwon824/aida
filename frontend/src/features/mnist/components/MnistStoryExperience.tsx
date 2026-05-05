@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
   type MnistStoryExperienceStep,
@@ -32,6 +34,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   const isDrawingRef = useRef(false)
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
+  const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
@@ -124,7 +127,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   }
 
   return (
-    <section className="mnist-story-experience" aria-label="우체국 숫자 카드 체험">
+    <section className="mnist-story-experience" aria-label="우체국 숫자 우표 체험">
       <div className="mnist-story-workspace">
         {showTarget ? (
           <div className="mnist-story-target">
@@ -170,13 +173,13 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
         ) : null}
 
         {showCards ? (
-          <div className="mnist-story-card-row" aria-label="모은 숫자 카드">
+          <div className="mnist-story-card-row" aria-label="모은 편지 우표">
             {cardSlots.map((filled, index) => (
               <div
                 key={index}
                 className={`mnist-story-card-slot${filled ? ' filled' : ''}`}
               >
-                {filled ? `${state.targetDigit} 카드` : `${index + 1}`}
+                {getMnistStoryExperienceRewardSlotLabel(filled, index, state.targetDigit)}
               </div>
             ))}
           </div>
@@ -188,6 +191,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
           <span>미션</span>
           <h2>{content.missionTitle}</h2>
           <p>{content.missionHint}</p>
+          {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
         </div>
         <button
           className="mnist-story-action"
@@ -196,7 +200,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
           onClick={advance}
         >
           {isCardCollectionStep(state.step) && state.collectedCount < state.requiredCount
-            ? `${state.targetDigit} 카드 저장하기`
+            ? `${state.targetDigit}번 우표 붙이기`
             : content.actionLabel}
         </button>
         {requiresDrawing(state.step) ? (

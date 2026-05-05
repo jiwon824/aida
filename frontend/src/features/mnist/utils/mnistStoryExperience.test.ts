@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
@@ -71,5 +73,29 @@ describe('mnistStoryExperience', () => {
     expect([first.collectedCount, second.collectedCount, third.collectedCount]).toEqual([1, 2, 3])
     expect(third.step).toBe('collect-cards')
     expect(next.step).toBe('retest-draw')
+  })
+
+  it('frames collection as post office stamp rewards', () => {
+    expect(getMnistStoryExperienceStepContent('collect-cards')).toMatchObject({
+      missionTitle: '3번 편지 우표 만들기',
+      missionHint: '우체국 AI가 배울 수 있게 3을 세 번 써요',
+      actionLabel: '우표 붙이기',
+    })
+  })
+
+  it('labels reward slots as empty stamp spaces or collected digit stamps', () => {
+    expect(getMnistStoryExperienceRewardSlotLabel(false, 0, 3)).toBe('빈 우표칸 1')
+    expect(getMnistStoryExperienceRewardSlotLabel(true, 1, 3)).toBe('3번 우표')
+  })
+
+  it('shows collection progress only while gathering stamps', () => {
+    expect(
+      getMnistStoryExperienceProgressLabel({
+        ...createInitialMnistStoryExperienceState(),
+        step: 'collect-cards',
+        collectedCount: 2,
+      }),
+    ).toBe('우표 2/3')
+    expect(getMnistStoryExperienceProgressLabel(createInitialMnistStoryExperienceState())).toBeNull()
   })
 })

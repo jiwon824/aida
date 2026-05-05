@@ -81,9 +81,9 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'collect-cards':
       return {
-        missionTitle: '3 카드 만들기',
-        missionHint: '조금씩 다르게 3장을 써요',
-        actionLabel: '카드 저장하기',
+        missionTitle: '3번 편지 우표 만들기',
+        missionHint: '우체국 AI가 배울 수 있게 3을 세 번 써요',
+        actionLabel: '우표 붙이기',
       }
     case 'retest-draw':
       return {
@@ -113,4 +113,19 @@ export function getMnistStoryExperienceVerdict(
   if (step === 'baseline-result') return STORY_BASELINE_MISREAD_DIGIT
   if (step === 'retest-result') return targetDigit
   return null
+}
+
+export function getMnistStoryExperienceRewardSlotLabel(
+  filled: boolean,
+  index: number,
+  targetDigit: number,
+) {
+  return filled ? `${targetDigit}번 우표` : `빈 우표칸 ${index + 1}`
+}
+
+export function getMnistStoryExperienceProgressLabel(
+  state: MnistStoryExperienceState,
+) {
+  if (state.step !== 'collect-cards') return null
+  return `우표 ${state.collectedCount}/${state.requiredCount}`
 }
