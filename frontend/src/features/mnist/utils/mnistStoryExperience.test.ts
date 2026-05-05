@@ -76,7 +76,7 @@ describe('mnistStoryExperience', () => {
     expect(getMnistStoryExperienceVerdict('complete', 3)).toBeNull()
   })
 
-  it('fills three digit cards before moving to the retest prompt', () => {
+  it('moves to the retest prompt as soon as the third digit card is saved', () => {
     const collecting = {
       ...createInitialMnistStoryExperienceState(),
       step: 'collect-cards' as const,
@@ -85,11 +85,9 @@ describe('mnistStoryExperience', () => {
     const first = advanceMnistStoryExperienceState(collecting)
     const second = advanceMnistStoryExperienceState(first)
     const third = advanceMnistStoryExperienceState(second)
-    const next = advanceMnistStoryExperienceState(third)
 
     expect([first.collectedCount, second.collectedCount, third.collectedCount]).toEqual([1, 2, 3])
-    expect(third.step).toBe('collect-cards')
-    expect(next.step).toBe('retest-draw')
+    expect(third.step).toBe('retest-draw')
   })
 
   it('frames collection as digit example cards for the AI to learn from', () => {
@@ -100,8 +98,8 @@ describe('mnistStoryExperience', () => {
     })
   })
 
-  it('keeps card slot labels compact for the collection strip', () => {
-    expect(getMnistStoryExperienceRewardSlotLabel(false, 0, 3)).toBe('1')
+  it('marks empty card slots as unknown until the target digit card is saved', () => {
+    expect(getMnistStoryExperienceRewardSlotLabel(false, 0, 3)).toBe('?')
     expect(getMnistStoryExperienceRewardSlotLabel(true, 1, 3)).toBe('3')
   })
 

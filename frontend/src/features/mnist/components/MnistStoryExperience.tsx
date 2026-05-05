@@ -122,12 +122,14 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
     }
 
     const nextState = advanceMnistStoryExperienceState(state)
+
+    if (nextState.step === 'complete' && onComplete) {
+      onComplete()
+      return
+    }
+
     setState(nextState)
     clearCanvas()
-
-    if (nextState.step === 'complete') {
-      onComplete?.()
-    }
   }
 
   return (

@@ -51,9 +51,12 @@ export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
 ): MnistStoryExperienceState {
   if (state.step === 'collect-cards' && state.collectedCount < state.requiredCount) {
+    const nextCollectedCount = state.collectedCount + 1
+
     return {
       ...state,
-      collectedCount: state.collectedCount + 1,
+      step: nextCollectedCount >= state.requiredCount ? 'retest-draw' : state.step,
+      collectedCount: nextCollectedCount,
     }
   }
 
@@ -117,10 +120,10 @@ export function getMnistStoryExperienceVerdict(
 
 export function getMnistStoryExperienceRewardSlotLabel(
   filled: boolean,
-  index: number,
+  _index: number,
   targetDigit: number,
 ) {
-  return filled ? `${targetDigit}` : `${index + 1}`
+  return filled ? `${targetDigit}` : '?'
 }
 
 export function getMnistStoryExperienceProgressLabel(
