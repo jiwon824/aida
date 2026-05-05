@@ -1,4 +1,4 @@
-import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside.png'
+import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
 import cappyDeliveryLeftSrc from '@/assets/sprites/story/rag/cappy-delivery-left.png'
 import hohoHoldingBookIdleSrc from '@/assets/sprites/story/rag/hoho_holding_book_idle.png'

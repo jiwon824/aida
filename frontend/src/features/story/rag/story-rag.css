@@ -54,7 +54,7 @@
 
 .rag-story-ai {
   position: absolute;
-  right: 14%;
+  right: 25%;
   bottom: 28%;
   width: 15%;
   aspect-ratio: 1;
@@ -82,8 +82,8 @@
 
 .rag-story-hoho {
   position: absolute;
-  left: 7%;
-  bottom: 20%;
+  left: 25%;
+  bottom: 25%;
   width: 14%;
   aspect-ratio: 0.9;
 }
@@ -97,7 +97,7 @@
 
 .rag-story-cappy {
   position: absolute;
-  right: 33%;
+  right: 40%;
   bottom: 18%;
   width: 14%;
   aspect-ratio: 0.9;
