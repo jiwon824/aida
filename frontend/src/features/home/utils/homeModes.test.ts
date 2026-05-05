@@ -11,11 +11,12 @@ describe('homeModes', () => {
     expect(HOME_MODE_OPTIONS.map((option) => option.to)).toEqual(['/pet', '/mnist', '/rag'])
   })
 
-  it('keeps activity labels available for every learning card', () => {
-    HOME_MODE_OPTIONS.forEach((option) => {
-      expect(option.title).toEqual(expect.any(String))
-      expect(option.title.length).toBeGreaterThan(0)
-    })
+  it('uses place names for learning card titles', () => {
+    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual([
+      '동물 보호소',
+      '우체국',
+      '마을사무소',
+    ])
   })
 
   it('keeps learning cards free of description copy', () => {
