@@ -5,6 +5,12 @@ import {
   getRagStoryScene,
 } from '../data/ragStory'
 import {
+  getInitialMnistStoryScene,
+  getMnistStoryScene,
+  getNextMnistStorySceneId,
+  getPreviousMnistStorySceneId,
+} from '../mnist/mnistStory'
+import {
   getInitialOnboardingStoryScene,
   getNextOnboardingStorySceneId,
   getPreviousOnboardingStorySceneId,

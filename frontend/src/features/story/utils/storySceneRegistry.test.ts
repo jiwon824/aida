@@ -14,4 +14,8 @@ describe('storySceneRegistry', () => {
   it('keeps onboarding users on the onboarding script', () => {
     expect(getInitialSceneIdForScenario('PET')).toBe('onboarding-s001')
   })
+
+  it('starts MNIST from the story-frame interaction scene', () => {
+    expect(getInitialSceneIdForScenario('MNIST')).toBe('mnist-interaction')
+  })
 })

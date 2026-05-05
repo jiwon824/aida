@@ -10,3 +10,28 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
+
+.story-mnist-interaction-layer {
+  position: absolute;
+  inset: clamp(40px, 6vmin, 72px) clamp(28px, 5vw, 72px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience {
+  width: min(860px, 100%);
+  height: min(560px, 100%);
+}
+
+@media (max-width: 820px) {
+  .story-mnist-interaction-layer {
+    inset: clamp(42px, 8vmin, 64px) 16px 16px;
+  }
+
+  .story-mnist-interaction-layer .mnist-story-experience {
+    width: min(520px, 100%);
+    height: 100%;
+  }
+}

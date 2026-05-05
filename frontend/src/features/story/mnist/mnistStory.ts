@@ -107,6 +107,17 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
         speaking: true,
       },
     ],
+    nextSceneId: 'mnist-interaction',
+  },
+  {
+    id: 'mnist-interaction',
+    sourceId: 'S160',
+    chapter: 'Ch.02',
+    section: '인터랙션 미니게임 - 우체국 AI 숫자 카드 만들기',
+    kind: 'interaction',
+    title: '우체국 AI 숫자 카드 만들기',
+    speaker: '',
+    body: '화면에 나오는 숫자를 보고 손글씨로 써주세요.',
   },
 ]
 
@@ -126,4 +137,8 @@ export function getNextMnistStorySceneId(sceneId: string) {
 
 export function getPreviousMnistStorySceneId(sceneId: string) {
   return MNIST_STORY_SCENES.find((scene) => scene.nextSceneId === sceneId)?.id ?? null
+}
+
+export function isMnistStoryInteractionScene(sceneId: string) {
+  return sceneId === 'mnist-interaction'
 }
