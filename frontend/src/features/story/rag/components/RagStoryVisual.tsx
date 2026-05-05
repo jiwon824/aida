@@ -1,4 +1,5 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside.png'
+import cappyDeliveryLeftSrc from '@/assets/sprites/story/rag/cappy-delivery-left.png'
 import hohoHoldingBookIdleSrc from '@/assets/sprites/story/rag/hoho_holding_book_idle.png'
 import type { StoryScene } from '../../types'
 
@@ -37,8 +38,8 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         <img className="rag-story-hoho-image" src={hohoHoldingBookIdleSrc} alt="" />
       </div>
       {phase === 'delivery' || phase === 'handoff' || phase === 'ending' ? (
-        <div className="rag-story-character rag-story-cappy">
-          <strong>카피</strong>
+        <div className="rag-story-cappy" aria-hidden="true">
+          <img className="rag-story-cappy-image" src={cappyDeliveryLeftSrc} alt="" />
         </div>
       ) : null}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}

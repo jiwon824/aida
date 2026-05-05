@@ -28,4 +28,22 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('rag-story-ledger')
     expect(html).not.toContain('주민등록 책')
   })
+
+  it('renders the cappy delivery sprite instead of the rounded rectangle cappy box', () => {
+    const html = renderVisual({
+      id: 'rag-s209',
+      sourceId: 'S209',
+      chapter: 'Ch.03',
+      kind: 'narration',
+      title: 'delivery',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s210',
+    })
+
+    expect(html).toContain('rag-story-cappy')
+    expect(html).toContain('rag-story-cappy-image')
+    expect(html).toContain('cappy-delivery-left.png')
+    expect(html).not.toContain('rag-story-character rag-story-cappy')
+  })
 })
