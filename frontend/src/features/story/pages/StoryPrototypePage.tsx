@@ -136,6 +136,11 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
   const isRagScenario = scenarioCode === 'RAG'
   const isMnistScenario = scenarioCode === 'MNIST'
   const isRagEnding = isRagScenario && ragPhase === 'ending'
+  const sceneVisual = isRagScenario ? (
+    <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario ? (
+    <MnistSceneBackground />
+  ) : undefined
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -654,16 +659,7 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
             </div>
           </section>
         ) : (
-          <StorySceneFrame
-            scene={resolvedScene}
-            visual={
-              isRagScenario
-                ? <RagStoryVisual scene={resolvedScene} />
-                : scenarioCode === 'MNIST'
-                  ? <MnistSceneBackground />
-                  : undefined
-            }
-          >
+          <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
             {showDialoguePanel ? (
               isMnistScenario && isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
