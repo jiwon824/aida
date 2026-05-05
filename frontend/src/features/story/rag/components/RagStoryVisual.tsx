@@ -1,3 +1,4 @@
+import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside.png'
 import type { StoryScene } from '../../types'
 
 function getSceneNumber(scene: StoryScene) {
@@ -20,6 +21,11 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
+      <div
+        className="rag-story-background"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${communityCenterInsideBgSrc})` }}
+      />
       <div className="rag-story-wall" />
       <div className="rag-story-floor" />
       <div className="rag-story-desk" />
