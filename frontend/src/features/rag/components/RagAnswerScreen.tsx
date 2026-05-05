@@ -1,7 +1,7 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { RagAnswerStatus } from '../types'
+import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
 
@@ -46,9 +46,9 @@ export default function RagAnswerScreen({
         </RagSceneLayer>
       )}
       dialogue={(
-        <RagDialoguePanel speaker="AI" action={renderAnswerAction()}>
+        <RagCharacterDialoguePanel speaker="ai" action={renderAnswerAction()}>
           <p>{statusText}</p>
-        </RagDialoguePanel>
+        </RagCharacterDialoguePanel>
       )}
     >
       <section className={`rag-answer-panel status-${answerStatus}`} aria-live="polite">

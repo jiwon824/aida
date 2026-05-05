@@ -6,8 +6,10 @@ import RagCardSelectScreen from '../components/RagCardSelectScreen'
 import RagEvidenceScreen from '../components/RagEvidenceScreen'
 import RagIntroScreen from '../components/RagIntroScreen'
 import RagRegistrationCompleteScreen from '../components/RagRegistrationCompleteScreen'
+import RagResidentStoryScreen from '../components/RagResidentStoryScreen'
 import RagSelectionFeedbackScreen from '../components/RagSelectionFeedbackScreen'
 import { MOCK_RESIDENT_PROFILE } from '../data/mockResidentProfile'
+import { RAG_RESIDENT_STORY_SCENES } from '../data/ragResidentStoryScenes'
 import { useRagMission } from '../hooks/useRagMission'
 import './rag.css'
 
@@ -23,6 +25,7 @@ export default function RagPage() {
     confirmSelectedCard,
     selectResidentCardAndAsk,
     retryAsk,
+    goNextResidentStoryScene,
     goEvidence,
     goRegistrationComplete,
     resetSelection,
@@ -79,6 +82,24 @@ export default function RagPage() {
           onRetry={resetSelection}
         />
       )
+
+    case 'resident-story': {
+      const scene = RAG_RESIDENT_STORY_SCENES[state.residentStorySceneIndex]
+
+      if (!scene) {
+        return null
+      }
+
+      return (
+        <RagResidentStoryScreen
+          scene={scene}
+          profile={MOCK_RESIDENT_PROFILE}
+          isAnswerReady={state.answerStatus === 'success' && state.evidence !== null}
+          onNext={goNextResidentStoryScene}
+          onGoEvidence={goEvidence}
+        />
+      )
+    }
 
     case 'answer':
       return (

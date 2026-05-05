@@ -1,7 +1,7 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { RagEvidence } from '../types'
+import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
 
@@ -34,8 +34,8 @@ export default function RagEvidenceScreen({
           </RagSceneLayer>
         )}
         dialogue={(
-          <RagDialoguePanel
-            speaker="AI"
+          <RagCharacterDialoguePanel
+            speaker="ai"
             action={(
               <button type="button" className="rag-action-button" onClick={onResetSelection}>
                 자료 다시 선택하기
@@ -43,7 +43,7 @@ export default function RagEvidenceScreen({
             )}
           >
             <p>자료를 다시 선택해줘.</p>
-          </RagDialoguePanel>
+          </RagCharacterDialoguePanel>
         )}
       >
         <section className="rag-evidence-panel empty">
@@ -75,8 +75,8 @@ export default function RagEvidenceScreen({
         </RagSceneLayer>
       )}
       dialogue={(
-        <RagDialoguePanel
-          speaker="AI"
+        <RagCharacterDialoguePanel
+          speaker="ai"
           action={(
             <button type="button" className="rag-action-button" onClick={onGoRegistrationComplete}>
               주민 등록하기
@@ -84,7 +84,7 @@ export default function RagEvidenceScreen({
           )}
         >
           <p>내 답변은 주민 카드의 표시된 정보에서 찾았어.</p>
-        </RagDialoguePanel>
+        </RagCharacterDialoguePanel>
       )}
     >
       <section className="rag-evidence-panel">

@@ -25,7 +25,7 @@ describe('RagCardSelectScreen', () => {
     expect(html).toContain('자료 카드 목록')
     expect(html).toContain('disabled=""')
     expect(html).toContain('story-character-dialogue left')
-    expect(html).toContain('사무소 AI')
+    expect(html).toContain('호호')
     expect(html).toContain('사무소 AI가 참고할 자료가 세 장 있어요.')
     expect(html).toContain('rag-card-select-dialogue')
     expect(html).toContain('rag-source-card type-resident disabled')

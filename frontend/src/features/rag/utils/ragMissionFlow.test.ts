@@ -7,9 +7,11 @@ import {
   canEnterEvidence,
   confirmSelectedRagSourceCard,
   createInitialRagMissionState,
+  goToNextResidentStoryScene,
   goToCardSelect,
   goToEvidence,
   goToRegistrationComplete,
+  isResidentStoryComplete,
   resetRagMissionSelection,
   retryRagAnswer,
   selectRagSourceCard,
@@ -35,6 +37,7 @@ describe('ragMissionFlow', () => {
     expect(state.step).toBe('intro')
     expect(state.selectedCard).toBeNull()
     expect(state.feedbackType).toBeNull()
+    expect(state.residentStorySceneIndex).toBe(0)
     expect(state.answerStatus).toBe('idle')
     expect(state.answer).toBe('')
     expect(state.evidence).toBeNull()
@@ -52,18 +55,20 @@ describe('ragMissionFlow', () => {
     expect(next.step).toBe('card-select')
     expect(next.selectedCard).toBeNull()
     expect(next.feedbackType).toBeNull()
+    expect(next.residentStorySceneIndex).toBe(0)
     expect(next.answerStatus).toBe('idle')
     expect(next.answer).toBe('')
     expect(next.evidence).toBeNull()
   })
 
-  it('starts answer loading when the resident card is confirmed', () => {
+  it('starts the resident-card story when the resident card is confirmed', () => {
     const selected = selectRagSourceCard(createInitialRagMissionState(), 'resident')
     const next = confirmSelectedRagSourceCard(selected)
 
-    expect(next.step).toBe('answer')
+    expect(next.step).toBe('resident-story')
     expect(next.selectedCard).toBe('resident')
     expect(next.answerStatus).toBe('loading')
+    expect(next.residentStorySceneIndex).toBe(0)
     expect(next.feedbackType).toBeNull()
   })
 
@@ -124,6 +129,55 @@ describe('ragMissionFlow', () => {
     expect(retrying.errorMessage).toBe('')
   })
 
+  it('moves through resident-card story scenes one step at a time', () => {
+    const story = confirmSelectedRagSourceCard(
+      selectRagSourceCard(createInitialRagMissionState(), 'resident'),
+    )
+    const next = goToNextResidentStoryScene(story)
+
+    expect(next).not.toBe(story)
+    expect(next.step).toBe('resident-story')
+    expect(next.residentStorySceneIndex).toBe(1)
+    expect(isResidentStoryComplete(next)).toBe(false)
+  })
+
+  it('does not enter evidence until resident-card story reaches the final scene', () => {
+    const story = applyRagAnswerSuccess(
+      confirmSelectedRagSourceCard(
+        selectRagSourceCard(createInitialRagMissionState(), 'resident'),
+      ),
+      {
+        answer: '주민등록 책에서 찾았어요.',
+        evidence,
+      },
+    )
+
+    expect(story.step).toBe('resident-story')
+    expect(canEnterEvidence(story)).toBe(false)
+    expect(goToEvidence(story)).toBe(story)
+  })
+
+  it('enters evidence after the final resident-card story scene', () => {
+    let story = applyRagAnswerSuccess(
+      confirmSelectedRagSourceCard(
+        selectRagSourceCard(createInitialRagMissionState(), 'resident'),
+      ),
+      {
+        answer: '주민등록 책에서 찾았어요.',
+        evidence,
+      },
+    )
+
+    for (let i = 0; i < 8; i += 1) {
+      story = goToNextResidentStoryScene(story)
+    }
+
+    expect(story.residentStorySceneIndex).toBe(8)
+    expect(isResidentStoryComplete(story)).toBe(true)
+    expect(canEnterEvidence(story)).toBe(true)
+    expect(goToEvidence(story).step).toBe('evidence')
+  })
+
   it('blocks evidence entry until a successful answer has evidence', () => {
     const initial = createInitialRagMissionState()
 
@@ -165,6 +219,7 @@ describe('ragMissionFlow', () => {
     expect(reset.step).toBe('card-select')
     expect(reset.selectedCard).toBeNull()
     expect(reset.feedbackType).toBeNull()
+    expect(reset.residentStorySceneIndex).toBe(0)
     expect(reset.answerStatus).toBe('idle')
     expect(reset.answer).toBe('')
     expect(reset.evidence).toBeNull()

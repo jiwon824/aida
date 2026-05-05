@@ -418,7 +418,51 @@
   align-items: stretch;
 }
 
-.rag-card-select-dialogue.story-character-dialogue.left {
+.rag-character-dialogue-panel {
+  align-items: center;
+}
+
+.rag-character-dialogue-panel .story-character-dialogue.left,
+.rag-character-dialogue-panel .story-character-dialogue.right {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100%;
+}
+
+.rag-character-dialogue-panel .story-character-dialogue-body {
+  align-content: center;
+}
+
+.rag-character-dialogue-content {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rag-character-dialogue-text {
+  color: #4a2a0a;
+  font-size: clamp(17px, 1.9vw, 23px);
+  line-height: 1.42;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.rag-character-dialogue-text p,
+.rag-character-dialogue-panel .story-character-dialogue-body p {
+  margin: 0;
+}
+
+.rag-character-dialogue-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.rag-card-select-dialogue .story-character-dialogue.left {
   padding-left: clamp(152px, 21vw, 284px);
 }
 
@@ -484,6 +528,56 @@
   cursor: not-allowed;
   opacity: 0.55;
   transform: none;
+}
+
+.rag-resident-story-board {
+  display: grid;
+  place-items: center;
+  width: min(760px, 48vw);
+  min-height: min(520px, 58dvh);
+  margin: clamp(-18px, -2dvh, -8px) auto 0;
+}
+
+.rag-resident-story-registration-scene {
+  position: relative;
+  width: min(760px, 100%);
+  aspect-ratio: 1.45 / 1;
+  pointer-events: none;
+}
+
+.rag-resident-story-registration-scene img {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.rag-resident-story-book {
+  left: 50%;
+  top: 10%;
+  z-index: 1;
+  width: 74%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 9px 0 rgba(60, 30, 8, 0.14));
+}
+
+.rag-resident-story-card-item {
+  left: 19%;
+  top: 20%;
+  z-index: 2;
+  width: 26%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 6px 0 rgba(60, 30, 8, 0.14));
+}
+
+.rag-resident-story-hoho-writing {
+  left: 50%;
+  bottom: -2%;
+  z-index: 3;
+  width: 54%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 8px 0 rgba(60, 30, 8, 0.16));
 }
 
 .rag-action-row {
@@ -681,7 +775,7 @@
     grid-column: 1;
   }
 
-  .rag-card-select-dialogue.story-character-dialogue.left {
+  .rag-card-select-dialogue .story-character-dialogue.left {
     padding-left: clamp(108px, 30vw, 160px);
   }
 

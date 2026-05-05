@@ -63,6 +63,7 @@ describe('useRagMission', () => {
     expect(hook.state.step).toBe('intro')
     expect(hook.state.answerStatus).toBe('idle')
     expect(hook.state.selectedCard).toBeNull()
+    expect(hook.state.residentStorySceneIndex).toBe(0)
   })
 
   it('moves from intro to card selection', () => {
@@ -105,7 +106,7 @@ describe('useRagMission', () => {
     expect(hook.state.feedbackType).toBe('empty')
   })
 
-  it('asks with the resident card and applies the successful mock answer', async () => {
+  it('starts the resident-card story and applies the successful mock answer', async () => {
     const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
     let hook = renderUseRagMission({ askRagMission })
 
@@ -113,8 +114,9 @@ describe('useRagMission', () => {
     hook = renderUseRagMission({ askRagMission })
 
     expect(askRagMission).toHaveBeenCalledTimes(1)
-    expect(hook.state.step).toBe('answer')
+    expect(hook.state.step).toBe('resident-story')
     expect(hook.state.selectedCard).toBe('resident')
+    expect(hook.state.residentStorySceneIndex).toBe(0)
     expect(hook.state.answerStatus).toBe('success')
     expect(hook.state.answer).toBe(MOCK_RAG_MISSION_RESPONSE.answer)
     expect(hook.state.evidence).toEqual(MOCK_RAG_MISSION_RESPONSE.evidence)
@@ -176,12 +178,25 @@ describe('useRagMission', () => {
     expect(hook.state.answerStatus).toBe('success')
   })
 
-  it('moves through evidence, registration complete, and reset states', async () => {
+  it('moves through resident-card story, evidence, registration complete, and reset states', async () => {
     const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
     let hook = renderUseRagMission({ askRagMission })
 
     await hook.selectResidentCardAndAsk()
     hook = renderUseRagMission({ askRagMission })
+
+    hook.goEvidence()
+    hook = renderUseRagMission({ askRagMission })
+
+    expect(hook.state.step).toBe('resident-story')
+
+    for (let i = 0; i < 8; i += 1) {
+      hook.goNextResidentStoryScene()
+      hook = renderUseRagMission({ askRagMission })
+    }
+
+    expect(hook.state.residentStorySceneIndex).toBe(8)
+
     hook.goEvidence()
     hook = renderUseRagMission({ askRagMission })
 

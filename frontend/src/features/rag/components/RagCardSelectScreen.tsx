@@ -1,4 +1,3 @@
-import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
 
@@ -28,8 +27,8 @@ export default function RagCardSelectScreen({
 }: RagCardSelectScreenProps) {
   const confirmLabel = '이 자료로 확인하기'
   const isConfirmDisabled = !isSelectionEnabled || !selectedCard || isSubmitting
-  const dialogueCharacterName = isSelectionEnabled ? '호호' : '사무소 AI'
-  const dialogueCharacterImageSrc = isSelectionEnabled ? hohoIdleSrc : officeAiSrc
+  const dialogueCharacterName = '호호'
+  const dialogueCharacterImageSrc = hohoIdleSrc
   const dialogueText = isSelectionEnabled
     ? '정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?'
     : '사무소 AI가 참고할 자료가 세 장 있어요.'
@@ -61,7 +60,7 @@ export default function RagCardSelectScreen({
         <StoryCharacterDialogueLeft
           characterName={dialogueCharacterName}
           characterImageSrc={dialogueCharacterImageSrc}
-          panelClassName="rag-card-select-dialogue"
+          panelClassName="rag-character-dialogue-panel rag-card-select-dialogue"
         >
           <p className="story-dialogue-text">{dialogueText}</p>
         </StoryCharacterDialogueLeft>
