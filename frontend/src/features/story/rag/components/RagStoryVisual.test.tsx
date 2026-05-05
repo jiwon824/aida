@@ -21,10 +21,11 @@ describe('RagStoryVisual', () => {
       nextSceneId: 'rag-s192',
     })
 
-    expect(html).toContain('rag-story-ledger')
     expect(html).toContain('rag-story-hoho')
     expect(html).toContain('rag-story-hoho-image')
     expect(html).toContain('hoho_holding_book_idle.png')
     expect(html).not.toContain('rag-story-character rag-story-hoho')
+    expect(html).not.toContain('rag-story-ledger')
+    expect(html).not.toContain('주민등록 책')
   })
 })

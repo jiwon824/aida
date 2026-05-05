@@ -30,9 +30,6 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       <div className="rag-story-wall" />
       <div className="rag-story-floor" />
       <div className="rag-story-desk" />
-      <div className="rag-story-ledger" aria-hidden="true">
-        <strong>주민등록 책</strong>
-      </div>
       <div className="rag-story-ai">
         <span>사무소 AI</span>
       </div>
