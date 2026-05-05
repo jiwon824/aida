@@ -161,6 +161,13 @@
   font-size: clamp(15px, 1.5vw, 18px);
 }
 
+.rag-story-evidence-card-body {
+  max-height: min(18dvh, 180px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
 .rag-story-evidence-card dl {
   display: grid;
   gap: 10px;

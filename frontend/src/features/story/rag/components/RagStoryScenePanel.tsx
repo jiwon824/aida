@@ -43,6 +43,9 @@ export default function RagStoryScenePanel({
   const advanceDisabled = !scene.nextSceneId && savingCompletion
   const ragSpeakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker)
   const showAdvanceAction = !scene.choices && !isRagStoryHandoffScene(scene.id) && !showPlaceholder
+  const sceneNumber = scene.sourceId ? Number(scene.sourceId.slice(1)) : Number.NaN
+  const showEvidenceCard = isEnding && !Number.isNaN(sceneNumber) && sceneNumber >= 248
+  const panelClassName = showEvidenceCard ? 'story-scene-dialogue-panel-expanded' : undefined
 
   const renderPlaceholder = () => {
     if (scene.id === 'rag-s219') {
@@ -95,10 +98,7 @@ export default function RagStoryScenePanel({
   }
 
   const renderEvidenceCard = () => {
-    if (!isEnding || !scene.sourceId) return null
-
-    const sceneNumber = Number(scene.sourceId.slice(1))
-    if (Number.isNaN(sceneNumber) || sceneNumber < 248) return null
+    if (!showEvidenceCard) return null
 
     return <RagStoryEvidenceCard profile={storyProfile} />
   }
@@ -124,6 +124,7 @@ export default function RagStoryScenePanel({
       advanceDisabled,
       advanceLabel: showAdvanceAction ? advanceLabel : undefined,
       canAdvance: canAdvanceDialogue,
+      panelClassName,
       onAdvance,
     }
 
@@ -149,6 +150,7 @@ export default function RagStoryScenePanel({
       advanceDisabled={advanceDisabled}
       advanceLabel={showAdvanceAction ? advanceLabel : undefined}
       canAdvance={canAdvanceDialogue}
+      className={panelClassName}
       onAdvance={onAdvance}
     >
       {dialogueBody}

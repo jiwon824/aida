@@ -21,8 +21,6 @@ function renderPanel(scene: StoryScene, options?: Partial<React.ComponentProps<t
       savingCompletion={false}
       entryMode="authenticated"
       onAdvance={() => {}}
-      onGoNext={() => {}}
-      onFinishStory={() => {}}
       onMoveToRagExperience={() => {}}
       onSelectChoice={() => {}}
       {...options}
@@ -54,7 +52,7 @@ describe('RagStoryScenePanel', () => {
       kind: 'dialogue',
       title: '호호가 반긴다.',
       speaker: '호호',
-      body: '이야~! 새 입주자 분이시죠?',
+      body: '이야, 새로 온 분이시죠?',
       nextSceneId: 'rag-s193',
     })
 

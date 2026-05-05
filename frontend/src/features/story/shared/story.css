@@ -180,8 +180,7 @@
   min-height: clamp(260px, 38dvh, 320px);
   max-height: min(48dvh, 420px);
   align-content: start;
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
 }
 
 .story-scene-advance {
