@@ -13,7 +13,7 @@ import {
 import type { StoryScene } from '../types'
 import type { LearningScenarioCode } from './storyProgress'
 
-type RagPhase = 'intro' | 'ending'
+type RagPhase = 'intro' | 'complete'
 
 export function getInitialSceneIdForScenario(scenarioCode: LearningScenarioCode, ragPhase: RagPhase = 'intro') {
   if (scenarioCode === 'RAG') {

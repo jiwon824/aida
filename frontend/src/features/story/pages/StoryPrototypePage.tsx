@@ -106,11 +106,12 @@ function applyStoryProfile(scene: StoryScene, profile: StoryProfileDraft): Story
 
 export default function StoryPrototypePage({ entryMode = 'authenticated' }: StoryPrototypePageProps) {
   const navigate = useNavigate()
-  const { scenarioCode: scenarioParam } = useParams()
+  const { scenarioCode: scenarioParam, phase: phaseParam } = useParams()
   const [searchParams] = useSearchParams()
   const { user, login, loginAsDevUser } = useAuth()
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam)
-  const ragPhase = searchParams.get('phase') === 'ending' ? 'ending' : 'intro'
+  const ragPhase =
+    phaseParam === 'complete' ? 'complete' : searchParams.get('phase') === 'ending' ? 'complete' : 'intro'
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>(requestedScenarioCode ?? 'PET')
   const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated' && requestedScenarioCode === null)
   const [savingCompletion, setSavingCompletion] = useState(false)
@@ -131,7 +132,7 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     resolvedScene.placeholder || resolvedScene.kind === 'ui' || resolvedScene.kind === 'interaction'
   const canAdvanceDialogue = !registrationStep && !resolvedScene.choices && !showPlaceholder
   const isRagScenario = scenarioCode === 'RAG'
-  const isRagEnding = isRagScenario && ragPhase === 'ending'
+  const isRagEnding = isRagScenario && ragPhase === 'complete'
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {

@@ -27,7 +27,7 @@ export default function RagPage() {
   } = useRagMission()
 
   const goNextAfterComplete = () => {
-    navigate(fromStory ? '/story/rag?phase=ending' : '/story', { replace: true })
+    navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
   }
 
   switch (state.step) {

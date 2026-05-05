@@ -41,6 +41,10 @@ function App() {
                 path="/story/:scenarioCode"
                 element={<StoryPrototypePage />}
               />
+              <Route
+                path="/story/:scenarioCode/:phase"
+                element={<StoryPrototypePage />}
+              />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPage />} />
               <Route path="/pet" element={<PetPage />} />

@@ -1,6 +1,6 @@
 import type { StoryScene } from '../types'
 
-type RagStoryPhase = 'intro' | 'ending'
+type RagStoryPhase = 'intro' | 'complete'
 
 export const RAG_STORY_SCENES: StoryScene[] = [
   {
@@ -504,7 +504,7 @@ const INTRO_INITIAL_SCENE_ID = 'rag-s191'
 const ENDING_INITIAL_SCENE_ID = 'rag-s245'
 
 export function getInitialRagStoryScene(phase: RagStoryPhase = 'intro'): StoryScene {
-  return getRagStoryScene(phase === 'ending' ? ENDING_INITIAL_SCENE_ID : INTRO_INITIAL_SCENE_ID)
+  return getRagStoryScene(phase === 'complete' ? ENDING_INITIAL_SCENE_ID : INTRO_INITIAL_SCENE_ID)
 }
 
 export function getRagStoryScene(sceneId: string): StoryScene {
