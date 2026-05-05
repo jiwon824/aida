@@ -1,4 +1,5 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside.png'
+import hohoHoldingBookIdleSrc from '@/assets/sprites/story/rag/hoho_holding_book_idle.png'
 import type { StoryScene } from '../../types'
 
 function getSceneNumber(scene: StoryScene) {
@@ -29,14 +30,14 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       <div className="rag-story-wall" />
       <div className="rag-story-floor" />
       <div className="rag-story-desk" />
-      <div className="rag-story-ledger">
+      <div className="rag-story-ledger" aria-hidden="true">
         <strong>주민등록 책</strong>
       </div>
       <div className="rag-story-ai">
         <span>사무소 AI</span>
       </div>
-      <div className="rag-story-character rag-story-hoho">
-        <strong>호호</strong>
+      <div className="rag-story-hoho" aria-hidden="true">
+        <img className="rag-story-hoho-image" src={hohoHoldingBookIdleSrc} alt="" />
       </div>
       {phase === 'delivery' || phase === 'handoff' || phase === 'ending' ? (
         <div className="rag-story-character rag-story-cappy">

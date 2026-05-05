@@ -1,0 +1,30 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import type { StoryScene } from '../../types'
+import RagStoryVisual from './RagStoryVisual'
+
+function renderVisual(scene: StoryScene) {
+  return renderToStaticMarkup(<RagStoryVisual scene={scene} />)
+}
+
+describe('RagStoryVisual', () => {
+  it('renders the hoho holding book sprite at the hoho position without the rounded rectangle frame', () => {
+    const html = renderVisual({
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'narration',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    })
+
+    expect(html).toContain('rag-story-ledger')
+    expect(html).toContain('rag-story-hoho')
+    expect(html).toContain('rag-story-hoho-image')
+    expect(html).toContain('hoho_holding_book_idle.png')
+    expect(html).not.toContain('rag-story-character rag-story-hoho')
+  })
+})

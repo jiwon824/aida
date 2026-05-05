@@ -93,8 +93,18 @@
 }
 
 .rag-story-hoho {
+  position: absolute;
   left: 7%;
   bottom: 20%;
+  width: 14%;
+  aspect-ratio: 0.9;
+}
+
+.rag-story-hoho-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .rag-story-cappy {
@@ -221,6 +231,10 @@
   }
 
   .rag-story-character {
+    width: 18%;
+  }
+
+  .rag-story-hoho {
     width: 18%;
   }
 
