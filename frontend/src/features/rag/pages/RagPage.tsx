@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+
+import { fetchRagUserCard, generateRagAnswer, saveRagUserCard } from '@/api/rag'
+import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
 import RagAnswerScreen from '../components/RagAnswerScreen'
 import RagCardSelectScreen from '../components/RagCardSelectScreen'
@@ -8,16 +11,37 @@ import RagIntroScreen from '../components/RagIntroScreen'
 import RagRegistrationCompleteScreen from '../components/RagRegistrationCompleteScreen'
 import RagResidentStoryScreen from '../components/RagResidentStoryScreen'
 import RagSelectionFeedbackScreen from '../components/RagSelectionFeedbackScreen'
-import { MOCK_RESIDENT_PROFILE } from '../data/mockResidentProfile'
 import { RAG_RESIDENT_STORY_SCENES } from '../data/ragResidentStoryScenes'
 import { useRagMission } from '../hooks/useRagMission'
+import type { RagResidentProfile } from '../types'
+import {
+  createRagMissionResponseFromAnswer,
+  createResidentProfileFromCard,
+} from '../utils/ragApiAdapters'
 import './rag.css'
+
+const FAVORITE_FOOD_QUESTION = '내가 좋아하는 음식이 뭐야?'
+
+function getInitialResidentProfile(): RagResidentProfile {
+  return loadStoryProfileDraft()
+}
 
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
+  const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const fromStory = searchParams.get('fromStory') === '1'
+  const askRagMission = useCallback(async () => {
+    const response = await generateRagAnswer({
+      question: FAVORITE_FOOD_QUESTION,
+      answerMode: 'WITH_USER_CARD',
+    })
+
+    setResidentProfile((current) => createResidentProfileFromCard(response.selectedCard, current))
+
+    return createRagMissionResponseFromAnswer(response)
+  }, [])
   const {
     state,
     goIntroNext,
@@ -29,7 +53,43 @@ export default function RagPage() {
     goEvidence,
     goRegistrationComplete,
     resetSelection,
-  } = useRagMission()
+  } = useRagMission({ askRagMission })
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadOrCreateUserCard() {
+      const fallback = getInitialResidentProfile()
+
+      try {
+        const response = await fetchRagUserCard()
+        if (ignore) return
+
+        if (response.exists && response.card) {
+          setResidentProfile(createResidentProfileFromCard(response.card, fallback))
+          return
+        }
+
+        const saved = await saveRagUserCard({
+          favoriteColor: fallback.favoriteColor,
+          favoriteFood: fallback.favoriteFood,
+        })
+        if (!ignore) {
+          setResidentProfile(createResidentProfileFromCard(saved.card, fallback))
+        }
+      } catch {
+        if (!ignore) {
+          setResidentProfile(fallback)
+        }
+      }
+    }
+
+    void loadOrCreateUserCard()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const goNextAfterComplete = () => {
     navigate(fromStory ? '/story/rag?phase=ending' : '/story', { replace: true })
@@ -93,7 +153,7 @@ export default function RagPage() {
       return (
         <RagResidentStoryScreen
           scene={scene}
-          profile={MOCK_RESIDENT_PROFILE}
+          profile={residentProfile}
           isAnswerReady={state.answerStatus === 'success' && state.evidence !== null}
           onNext={goNextResidentStoryScene}
           onGoEvidence={goEvidence}
@@ -126,7 +186,7 @@ export default function RagPage() {
     case 'registration-complete':
       return (
         <RagRegistrationCompleteScreen
-          profile={MOCK_RESIDENT_PROFILE}
+          profile={residentProfile}
           onNext={goNextAfterComplete}
         />
       )
