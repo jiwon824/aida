@@ -21,7 +21,7 @@ describe('resolvePostLoginDestination', () => {
     await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/story')
   })
 
-  it('sends users who finished every story to advanced mode', async () => {
+  it('sends users who finished every story to home', async () => {
     const fetchProgress = vi.fn().mockResolvedValue({
       totalCount: 3,
       completedCount: 3,
@@ -29,7 +29,7 @@ describe('resolvePostLoginDestination', () => {
       scenarios: [],
     })
 
-    await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/pet')
+    await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/home')
   })
 
   it('falls back to story mode when progress lookup fails', async () => {

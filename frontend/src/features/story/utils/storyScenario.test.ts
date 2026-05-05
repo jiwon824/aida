@@ -27,7 +27,7 @@ describe('resolveStoryScenario', () => {
     })
   })
 
-  it('redirects authenticated users to advanced mode when every story is completed', async () => {
+  it('redirects authenticated users home when every story is completed', async () => {
     const fetchProgress = vi.fn().mockResolvedValue({
       totalCount: 3,
       completedCount: 3,
@@ -37,7 +37,7 @@ describe('resolveStoryScenario', () => {
 
     await expect(resolveStoryScenario('authenticated', fetchProgress)).resolves.toEqual({
       scenarioCode: null,
-      redirectTo: '/pet',
+      redirectTo: '/home',
     })
   })
 

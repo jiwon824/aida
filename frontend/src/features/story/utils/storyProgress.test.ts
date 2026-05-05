@@ -27,11 +27,11 @@ describe('getStoryLauncherState', () => {
     })
   })
 
-  it('opens the advanced mode after every story is completed', () => {
+  it('opens home after every story is completed', () => {
     expect(getStoryLauncherState({ totalCount: 3, completedCount: 3, nextScenarioCode: null, scenarios: [] })).toEqual({
       status: 'completed',
       scenarioCode: null,
-      primaryPath: '/pet',
+      primaryPath: '/home',
     })
   })
 })

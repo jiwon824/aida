@@ -15,6 +15,6 @@ export function getStoryCompletionAction(entryMode: StoryEntryMode): StoryComple
 
   return {
     label: '직접 실험하기',
-    to: '/pet',
+    to: '/home',
   }
 }

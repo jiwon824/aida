@@ -16,7 +16,7 @@ export async function resolveStoryCompletionDestination(
   try {
     await completeScenario(scenarioCode)
     const launcherState = getStoryLauncherState(await fetchProgress())
-    return launcherState.status === 'completed' ? '/pet' : '/story'
+    return launcherState.status === 'completed' ? '/home' : '/story'
   } catch {
     return '/story'
   }
