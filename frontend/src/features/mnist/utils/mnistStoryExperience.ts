@@ -75,9 +75,9 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'baseline-result':
       return {
-        missionTitle: 'AI 예측: 5',
-        missionHint: '3을 5로 헷갈렸어요',
-        actionLabel: '숫자 카드 모으기',
+        missionTitle: '',
+        missionHint: '',
+        actionLabel: '다음',
       }
     case 'collect-cards':
       return {
@@ -93,9 +93,9 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'retest-result':
       return {
-        missionTitle: 'AI 예측: 3',
-        missionHint: '이번에는 3으로 알아봤어요',
-        actionLabel: '마을로 돌아가기',
+        missionTitle: '',
+        missionHint: '',
+        actionLabel: '다음',
       }
     case 'complete':
       return {

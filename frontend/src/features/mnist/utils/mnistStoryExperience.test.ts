@@ -29,10 +29,19 @@ describe('mnistStoryExperience', () => {
     expect(getNextMnistStoryExperienceStep('complete')).toBe('complete')
   })
 
-  it('describes the baseline result as a compact UI mission, not character dialogue', () => {
+  it('keeps the baseline result from explaining the story dialogue in the mission area', () => {
     expect(getMnistStoryExperienceStepContent('baseline-result')).toMatchObject({
-      missionTitle: 'AI 예측: 5',
-      missionHint: '3을 5로 헷갈렸어요',
+      missionTitle: '',
+      missionHint: '',
+      actionLabel: '다음',
+    })
+  })
+
+  it('keeps the retest result as a simple next action', () => {
+    expect(getMnistStoryExperienceStepContent('retest-result')).toMatchObject({
+      missionTitle: '',
+      missionHint: '',
+      actionLabel: '다음',
     })
   })
 

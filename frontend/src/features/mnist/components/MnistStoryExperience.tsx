@@ -7,12 +7,14 @@ import {
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
+  type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
 
 import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
+  initialState?: MnistStoryExperienceState
   onComplete?: () => void
 }
 
@@ -27,8 +29,8 @@ function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'baseline-draw' || step === 'collect-cards' || step === 'retest-draw'
 }
 
-export default function MnistStoryExperience({ onComplete }: MnistStoryExperienceProps) {
-  const [state, setState] = useState(createInitialMnistStoryExperienceState)
+export default function MnistStoryExperience({ initialState, onComplete }: MnistStoryExperienceProps) {
+  const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)

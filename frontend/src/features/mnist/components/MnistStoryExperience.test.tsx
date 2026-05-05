@@ -13,4 +13,24 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('여기에 크게 써요')
   })
+
+  it('shows only the AI result and next action on the first result step', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'baseline-result',
+          targetDigit: 3,
+          collectedCount: 0,
+          requiredCount: 3,
+        }}
+      />,
+    )
+
+    expect(html).toContain('AI가 본 숫자')
+    expect(html).toContain('<strong>5</strong>')
+    expect(html).toContain('다음')
+    expect(html).not.toContain('mnist-story-mission')
+    expect(html).not.toContain('3을 5로 헷갈렸어요')
+    expect(html).not.toContain('숫자 카드 모으기')
+  })
 })
