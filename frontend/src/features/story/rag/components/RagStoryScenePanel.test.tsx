@@ -93,6 +93,25 @@ describe('RagStoryScenePanel', () => {
     expect(html).toContain('체험하러 가기')
   })
 
+  it('renders the dev skip action for the rag-s219 placeholder scene', () => {
+    const scene: StoryScene = {
+      id: 'rag-s219',
+      sourceId: 'S219',
+      chapter: 'Ch.03',
+      section: '8:00 ~ 8:45 | 자료 카드 선택 미션',
+      kind: 'ui',
+      title: '자료 카드 선택 미션',
+      speaker: '호호',
+      body: '사무소 AI가 참고할 자료가 세 장 있어요.',
+      placeholder: true,
+      nextSceneId: 'rag-handoff',
+    }
+
+    const html = renderPanel(scene)
+
+    expect(html).toContain('개발용으로 건너뛰기')
+  })
+
   it('renders the evidence card for ending scenes from S248 onward', () => {
     const html = renderPanel(
       {

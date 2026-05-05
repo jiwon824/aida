@@ -45,6 +45,21 @@ export default function RagStoryScenePanel({
   const showAdvanceAction = !scene.choices && !isRagStoryHandoffScene(scene.id) && !showPlaceholder
 
   const renderPlaceholder = () => {
+    if (scene.id === 'rag-s219') {
+      return (
+        <div className="story-placeholder">
+          <strong>{scene.title}</strong>
+          <p>{scene.body}</p>
+          <span>이 장면은 전용 UI 블록으로 구성됩니다.</span>
+          <div className="story-actions story-actions-inline">
+            <button className="story-text-action" type="button" onClick={onAdvance}>
+              개발용으로 건너뛰기
+            </button>
+          </div>
+        </div>
+      )
+    }
+
     if (isRagStoryHandoffScene(scene.id)) {
       return (
         <div className="story-placeholder">
