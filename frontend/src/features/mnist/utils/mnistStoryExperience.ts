@@ -19,12 +19,6 @@ export type MnistStoryExperienceStepContent = {
   actionLabel: string
 }
 
-export type MnistStoryExperienceResultFeedback = {
-  tone: 'needs-examples' | 'success'
-  title: string
-  description: string
-}
-
 const STORY_TARGET_DIGIT = 3
 const STORY_REQUIRED_SAMPLE_COUNT = 3
 const STORY_BASELINE_MISREAD_DIGIT = 5
@@ -118,28 +112,6 @@ export function getMnistStoryExperienceVerdict(
 ): number | null {
   if (step === 'baseline-result') return STORY_BASELINE_MISREAD_DIGIT
   if (step === 'retest-result') return targetDigit
-  return null
-}
-
-export function getMnistStoryExperienceResultFeedback(
-  step: MnistStoryExperienceStep,
-): MnistStoryExperienceResultFeedback | null {
-  if (step === 'baseline-result') {
-    return {
-      tone: 'needs-examples',
-      title: 'AI가 아직 헷갈려요',
-      description: '손글씨 카드 3장을 더 보여주면 다시 배울 수 있어요.',
-    }
-  }
-
-  if (step === 'retest-result') {
-    return {
-      tone: 'success',
-      title: '이번엔 알아봤어요',
-      description: '모아준 카드 덕분에 AI가 3을 찾았어요.',
-    }
-  }
-
   return null
 }
 
