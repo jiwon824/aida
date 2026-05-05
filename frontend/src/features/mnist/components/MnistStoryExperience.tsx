@@ -127,7 +127,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   }
 
   return (
-    <section className="mnist-story-experience" aria-label="우체국 숫자 우표 체험">
+    <section className="mnist-story-experience" aria-label="우체국 숫자 카드 체험">
       <div className="mnist-story-workspace">
         {showTarget ? (
           <div className="mnist-story-target">
@@ -173,7 +173,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
         ) : null}
 
         {showCards ? (
-          <div className="mnist-story-card-row" aria-label="모은 편지 우표">
+          <div className="mnist-story-card-row" aria-label="모은 숫자 카드">
             {cardSlots.map((filled, index) => (
               <div
                 key={index}
@@ -200,7 +200,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
           onClick={advance}
         >
           {isCardCollectionStep(state.step) && state.collectedCount < state.requiredCount
-            ? `${state.targetDigit}번 우표 붙이기`
+            ? `${state.targetDigit} 카드 저장하기`
             : content.actionLabel}
         </button>
         {requiresDrawing(state.step) ? (
