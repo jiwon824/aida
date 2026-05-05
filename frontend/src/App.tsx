@@ -11,6 +11,7 @@ import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
 import PetIntroPage from "@/features/story/pages/pet/PetIntroPage";
+import PetTrainRound1Page from "@/features/story/pages/pet/PetTrainRound1Page";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
@@ -28,6 +29,7 @@ function App() {
               element={<StoryPrototypePage entryMode="onboarding" />}
             />
             <Route path="/story/pet/intro" element={<PetIntroPage />} />
+            <Route path="/story/pet/train1-guide" element={<PetTrainRound1Page />} />
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />

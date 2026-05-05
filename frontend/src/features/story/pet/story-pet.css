@@ -56,3 +56,175 @@
   transform: scale(1.5); 
   background: transparent;
 }
+
+.pet-train-round1-scene .pet-intro-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 30, 20, 0.08) 0%,
+    rgba(20, 30, 20, 0.16) 100%
+  );
+}
+
+.pet-train-round1-scene .pet-intro-background-image {
+  transform: scale(0.99);
+  transform-origin: center;
+}
+
+.train-round1-player {
+  left: 20%;
+  top: 44%;
+}
+
+.train-round1-ai {
+  left: 10%;
+  top: 34%;
+}
+
+.train-round1-nami {
+  left: 36%;
+  top: 22%;
+  transform: scale(1.18);
+}
+
+.train-round1-bot {
+  left: 61%;
+  top: 27%;
+  transform: scale(1.62);
+}
+
+.train-round1-animal-badge-size {
+  width: clamp(117px, 10.4vw, 169px);
+  height: clamp(117px, 10.4vw, 169px);
+}
+
+.train-round1-nami-badge {
+  left: 50%;
+  top: 35%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.train-round1-nami-badge.is-below {
+  left: 58%;
+  top: 42%;
+}
+
+.train-round1-dog-badge {
+  left: 50%;
+  top: 35%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.train-round1-dog-badge.is-lower {
+  top: 48%;
+  left: 53%;
+}
+
+.pet-train-round1-scene .story-scene-content {
+  z-index: 2;
+}
+
+@media (max-width: 920px) {
+  .train-round1-player {
+    left: 16%;
+    top: 49%;
+  }
+
+  .train-round1-ai {
+    left: 6%;
+    top: 39%;
+  }
+
+  .train-round1-nami {
+    left: 29%;
+    top: 30%;
+    transform: scale(1.1);
+  }
+
+  .train-round1-bot {
+    left: 56%;
+    top: 31%;
+    transform: scale(1.42);
+  }
+
+  .train-round1-nami-badge {
+    left: 48%;
+    top: 41%;
+  }
+
+  .train-round1-nami-badge.is-below {
+    left: 35%;
+    top: 38%;
+  }
+
+  .train-round1-dog-badge {
+    left: 48%;
+    top: 41%;
+  }
+
+  .train-round1-dog-badge.is-lower {
+    top: 50%;
+  }
+
+  .train-round1-animal-badge-size {
+    width: clamp(96px, 13vw, 140px);
+    height: clamp(96px, 13vw, 140px);
+  }
+}
+
+@media (max-width: 560px) {
+  .pet-intro-actor {
+    width: clamp(110px, 32vw, 160px);
+    height: clamp(110px, 32vw, 160px);
+  }
+
+  .train-round1-player {
+    left: 8%;
+    top: 54%;
+  }
+
+  .train-round1-ai {
+    left: -2%;
+    top: 42%;
+  }
+
+  .train-round1-nami {
+    left: 19%;
+    top: 33%;
+    transform: scale(0.96);
+  }
+
+  .train-round1-bot {
+    left: 50%;
+    top: 33%;
+    transform: scale(1.22);
+  }
+
+  .train-round1-nami-badge {
+    left: 43%;
+    top: 45%;
+  }
+
+  .train-round1-nami-badge.is-below {
+    left: 28%;
+    top: 42%;
+  }
+
+  .train-round1-dog-badge {
+    left: 43%;
+    top: 45%;
+  }
+
+  .train-round1-dog-badge.is-lower {
+    top: 54%;
+  }
+
+  .train-round1-animal-badge-size {
+    width: clamp(85px, 20.8vw, 112px);
+    height: clamp(85px, 20.8vw, 112px);
+  }
+}
