@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import RagAnswerScreen from '../components/RagAnswerScreen'
@@ -13,6 +14,7 @@ import './rag.css'
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const fromStory = searchParams.get('fromStory') === '1'
   const {
     state,
@@ -30,15 +32,26 @@ export default function RagPage() {
     navigate(fromStory ? '/story/rag?phase=ending' : '/story', { replace: true })
   }
 
+  const startCardSelectIntro = () => {
+    setCardSelectionEnabled(false)
+    goIntroNext()
+  }
+
+  const enableCardSelection = () => {
+    setCardSelectionEnabled(true)
+  }
+
   switch (state.step) {
     case 'intro':
-      return <RagIntroScreen onNext={goIntroNext} />
+      return <RagIntroScreen onNext={startCardSelectIntro} />
 
     case 'card-select':
       return (
         <RagCardSelectScreen
           selectedCard={state.selectedCard}
+          isSelectionEnabled={cardSelectionEnabled}
           isSubmitting={state.answerStatus === 'loading'}
+          onEnableSelection={enableCardSelection}
           onSelectCard={selectCard}
           onConfirmInvalidCard={confirmSelectedCard}
           onSelectResidentCardAndAsk={selectResidentCardAndAsk}
@@ -50,7 +63,9 @@ export default function RagPage() {
         return (
           <RagCardSelectScreen
             selectedCard={state.selectedCard}
+            isSelectionEnabled={cardSelectionEnabled}
             isSubmitting={state.answerStatus === 'loading'}
+            onEnableSelection={enableCardSelection}
             onSelectCard={selectCard}
             onConfirmInvalidCard={confirmSelectedCard}
             onSelectResidentCardAndAsk={selectResidentCardAndAsk}
