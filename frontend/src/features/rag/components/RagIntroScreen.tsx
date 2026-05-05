@@ -1,8 +1,4 @@
-import { getRagCharacterImage } from '../data/ragCharacterImages'
-import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
-import RagSceneLayer from './RagSceneLayer'
 
 type RagIntroScreenProps = {
   onNext: () => void
@@ -11,46 +7,23 @@ type RagIntroScreenProps = {
 export default function RagIntroScreen({ onNext }: RagIntroScreenProps) {
   return (
     <RagMissionFrame
-      title="자료 카드 찾기"
+      title="자료 카드 선택 미션"
       progressLabel="1 / 6"
-      scene={(
-        <RagSceneLayer>
-          <RagCharacterSlot
-            name="hoho"
-            src={getRagCharacterImage('hoho', 'talking')}
-            position="left"
-            size="md"
-          />
-          <RagCharacterSlot
-            name="ai"
-            src={getRagCharacterImage('ai', 'idle')}
-            position="center"
-            size="lg"
-          />
-          <RagCharacterSlot
-            name="cappy"
-            src={getRagCharacterImage('cappy', 'letter')}
-            position="right"
-            size="md"
-          />
-        </RagSceneLayer>
-      )}
-      dialogue={(
-        <RagDialoguePanel
-          speaker="호호"
-          action={(
-            <button type="button" className="rag-action-button" onClick={onNext}>
-              시작하기
-            </button>
-          )}
-        >
-          <p>주민 등록을 하려면 AI가 믿을 수 있는 자료 카드를 골라야 해.</p>
-        </RagDialoguePanel>
-      )}
     >
-      <section className="rag-mission-card-panel">
-        <strong>미션</strong>
-        <p>소문이나 빈 자료가 아니라, 주민 정보가 적힌 카드를 찾아보자.</p>
+      <section className="rag-intro-wireframe" aria-label="RAG 자료 카드 선택 미션 안내">
+        <div className="rag-intro-game-title">[🎮 인터랙션 미니게임 — 어떤 자료를 넣어야 할까?]</div>
+        <div className="rag-intro-start-panel">
+          <span className="rag-intro-start-kicker">MISSION START</span>
+          <strong>자료 카드 미니게임</strong>
+          <p>
+            시작하면 자료 카드 3장이 펼쳐져요.
+            <br />
+            주민 등록에 넣을 수 있는 자료를 골라보세요.
+          </p>
+        </div>
+        <button className="rag-intro-start-button" type="button" onClick={onNext}>
+          시작하기
+        </button>
       </section>
     </RagMissionFrame>
   )

@@ -16,7 +16,7 @@ describe('RagPage', () => {
     expect(html).toContain('story-page')
     expect(html).toContain('story-scene-frame')
     expect(html).toContain('rag-mission-background-image')
-    expect(html).toContain('rag-mission-card-panel')
+    expect(html).toContain('rag-intro-wireframe')
     expect(html).not.toContain('rag-page-story-bridge')
     expect(html).not.toContain('/rag/train')
     expect(html).not.toContain('data-character="user"')
