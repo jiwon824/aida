@@ -15,7 +15,7 @@ describe('storySceneRegistry', () => {
     expect(getInitialSceneIdForScenario('PET')).toBe('onboarding-s001')
   })
 
-  it('starts MNIST from the story-frame interaction scene', () => {
-    expect(getInitialSceneIdForScenario('MNIST')).toBe('mnist-interaction')
+  it('starts MNIST from the post office story scene before the interaction', () => {
+    expect(getInitialSceneIdForScenario('MNIST')).toBe('mnist-s127')
   })
 })

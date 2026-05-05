@@ -16,12 +16,6 @@ import {
   getPreviousOnboardingStorySceneId,
   getOnboardingStoryScene,
 } from '../data/onboardingStory'
-import {
-  getInitialMnistStoryScene,
-  getMnistStoryScene,
-  getNextMnistStorySceneId,
-  getPreviousMnistStorySceneId,
-} from '../mnist/mnistStory'
 import type { StoryScene } from '../types'
 import type { LearningScenarioCode } from './storyProgress'
 
