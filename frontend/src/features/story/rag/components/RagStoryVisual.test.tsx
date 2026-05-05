@@ -9,6 +9,24 @@ function renderVisual(scene: StoryScene) {
 }
 
 describe('RagStoryVisual', () => {
+  it('renders the office AI sprite without the rounded rectangle frame', () => {
+    const html = renderVisual({
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'narration',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    })
+
+    expect(html).toContain('rag-story-ai')
+    expect(html).toContain('rag-story-ai-image')
+    expect(html).toContain('community_center_bot_pixel_obj1.png')
+    expect(html).not.toContain('사무소 AI')
+  })
+
   it('renders the hoho holding book sprite at the hoho position without the rounded rectangle frame', () => {
     const html = renderVisual({
       id: 'rag-s191',
