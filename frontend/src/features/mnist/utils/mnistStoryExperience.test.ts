@@ -4,6 +4,7 @@ import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceResultFeedback,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
@@ -57,6 +58,29 @@ describe('mnistStoryExperience', () => {
     expect(getMnistStoryExperienceVerdict('collect-cards', 3)).toBeNull()
     expect(getMnistStoryExperienceVerdict('retest-draw', 3)).toBeNull()
     expect(getMnistStoryExperienceVerdict('complete', 3)).toBeNull()
+  })
+
+  it('explains the first wrong guess as a need for more example cards', () => {
+    expect(getMnistStoryExperienceResultFeedback('baseline-result')).toEqual({
+      tone: 'needs-examples',
+      title: 'AI가 아직 헷갈려요',
+      description: '손글씨 카드 3장을 더 보여주면 다시 배울 수 있어요.',
+    })
+  })
+
+  it('celebrates the retest result as the AI recognizing the digit', () => {
+    expect(getMnistStoryExperienceResultFeedback('retest-result')).toEqual({
+      tone: 'success',
+      title: '이번엔 알아봤어요',
+      description: '모아준 카드 덕분에 AI가 3을 찾았어요.',
+    })
+  })
+
+  it('returns no result feedback outside of result steps', () => {
+    expect(getMnistStoryExperienceResultFeedback('baseline-draw')).toBeNull()
+    expect(getMnistStoryExperienceResultFeedback('collect-cards')).toBeNull()
+    expect(getMnistStoryExperienceResultFeedback('retest-draw')).toBeNull()
+    expect(getMnistStoryExperienceResultFeedback('complete')).toBeNull()
   })
 
   it('fills three digit cards before moving to the retest prompt', () => {

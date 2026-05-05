@@ -4,6 +4,7 @@ import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceResultFeedback,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
@@ -34,6 +35,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   const isDrawingRef = useRef(false)
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
+  const resultFeedback = getMnistStoryExperienceResultFeedback(state.step)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
@@ -166,9 +168,18 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
         ) : null}
 
         {verdict !== null ? (
-          <div className="mnist-story-verdict" aria-label="AI가 본 숫자">
+          <div
+            className={`mnist-story-verdict${resultFeedback ? ` ${resultFeedback.tone}` : ''}`}
+            aria-label="AI가 본 숫자"
+          >
             <span>AI가 본 숫자</span>
             <strong>{verdict}</strong>
+            {resultFeedback ? (
+              <p>
+                <b>{resultFeedback.title}</b>
+                {resultFeedback.description}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
