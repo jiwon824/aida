@@ -1,6 +1,6 @@
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle-1.png'
+import cappyDeliveryRightSrc from '@/assets/sprites/story/rag/cappy-delivery-right.png'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
 
@@ -35,9 +35,17 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
   },
   카피: {
     characterName: '카피',
-    characterImageSrc: cappyIdleSrc,
+    characterImageSrc: cappyDeliveryRightSrc,
     position: 'left',
   },
+}
+
+const RAG_SPEAKER_ALIASES: Record<string, keyof typeof RAG_SPEAKER_DIALOGUE_CONFIGS> = {
+  플레이어: '플레이어',
+  아이: '아이',
+  호호: '호호',
+  '사무소 AI': '사무소 AI',
+  카피: '카피',
 }
 
 export function getRagSpeakerDialogueConfig(
@@ -49,5 +57,6 @@ export function getRagSpeakerDialogueConfig(
   const normalizedSpeaker = speaker.trim()
   if (!normalizedSpeaker) return null
 
-  return RAG_SPEAKER_DIALOGUE_CONFIGS[normalizedSpeaker] ?? null
+  const mappedSpeaker = RAG_SPEAKER_ALIASES[normalizedSpeaker] ?? normalizedSpeaker
+  return RAG_SPEAKER_DIALOGUE_CONFIGS[mappedSpeaker] ?? null
 }

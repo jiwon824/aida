@@ -30,7 +30,7 @@ describe('getRagSpeakerDialogueConfig', () => {
   })
 
   it('returns null for unknown RAG speakers to preserve the panel fallback', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', '주민')).toBeNull()
+    expect(getRagSpeakerDialogueConfig('RAG', '주민등록 책')).toBeNull()
     expect(getRagSpeakerDialogueConfig('RAG', '   ')).toBeNull()
   })
 
@@ -46,6 +46,6 @@ describe('getRagSpeakerDialogueConfig', () => {
     expect(getRagSpeakerDialogueConfig('RAG', '사무소 AI')?.characterImageSrc).toContain(
       'community_center_bot_pixel_obj1.png',
     )
-    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy-idle-1.png')
+    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy-delivery-right.png')
   })
 })
