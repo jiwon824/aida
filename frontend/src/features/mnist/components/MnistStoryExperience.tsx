@@ -184,10 +184,10 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
       </div>
 
       <aside className="mnist-story-guide">
-        <div className="mnist-story-bubble">
-          <span className="mnist-story-speaker">{content.speaker}</span>
-          <h2>{content.title}</h2>
-          <p>{content.body}</p>
+        <div className="mnist-story-mission">
+          <span>미션</span>
+          <h2>{content.missionTitle}</h2>
+          <p>{content.missionHint}</p>
         </div>
         <button
           className="mnist-story-action"

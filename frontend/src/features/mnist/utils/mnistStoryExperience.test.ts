@@ -27,18 +27,18 @@ describe('mnistStoryExperience', () => {
     expect(getNextMnistStoryExperienceStep('complete')).toBe('complete')
   })
 
-  it('describes the baseline result as digit confusion, not a right-or-wrong verdict', () => {
+  it('describes the baseline result as a compact UI mission, not character dialogue', () => {
     expect(getMnistStoryExperienceStepContent('baseline-result')).toMatchObject({
-      title: 'AI가 5로 봤어요',
-      speaker: '우체국 AI',
+      missionTitle: 'AI 예측: 5',
+      missionHint: '3을 5로 헷갈렸어요',
     })
   })
 
   it('keeps the first drawing mission short and action-focused', () => {
     expect(getMnistStoryExperienceStepContent('baseline-draw')).toMatchObject({
-      title: '3을 크게 써요',
-      body: '워니에게 보여줄 숫자 3을 크게 써주세요.',
-      actionLabel: '보여주기',
+      missionTitle: '이번 숫자 3',
+      missionHint: '크게 써보세요',
+      actionLabel: 'AI에게 보여주기',
     })
   })
 

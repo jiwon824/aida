@@ -158,7 +158,7 @@
   padding: 0;
 }
 
-.mnist-story-bubble {
+.mnist-story-mission {
   position: relative;
   display: grid;
   gap: 10px;
@@ -169,7 +169,7 @@
   box-shadow: none;
 }
 
-.mnist-story-speaker {
+.mnist-story-mission span {
   width: fit-content;
   padding: 4px 14px;
   border-radius: 999px;
@@ -180,13 +180,13 @@
   letter-spacing: 0.02em;
 }
 
-.mnist-story-bubble h2 {
+.mnist-story-mission h2 {
   margin: 0;
   font-size: clamp(1.35rem, 3.3dvh, 2rem);
   line-height: 1.2;
 }
 
-.mnist-story-bubble p {
+.mnist-story-mission p {
   margin: 0;
   color: #4f463d;
   font-size: clamp(0.95rem, 2.1dvh, 1.08rem);
@@ -240,7 +240,7 @@
     width: min(520px, calc(100vw - 24px));
   }
 
-  .mnist-story-bubble h2 {
+  .mnist-story-mission h2 {
     font-size: 1.45rem;
   }
 }

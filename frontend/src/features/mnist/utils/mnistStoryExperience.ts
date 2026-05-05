@@ -14,9 +14,8 @@ export type MnistStoryExperienceState = {
 }
 
 export type MnistStoryExperienceStepContent = {
-  title: string
-  speaker: '워니' | '아이' | '우체국 AI'
-  body: string
+  missionTitle: string
+  missionHint: string
   actionLabel: string
 }
 
@@ -70,44 +69,38 @@ export function getMnistStoryExperienceStepContent(
   switch (step) {
     case 'baseline-draw':
       return {
-        title: '3을 크게 써요',
-        speaker: '워니',
-        body: '워니에게 보여줄 숫자 3을 크게 써주세요.',
-        actionLabel: '보여주기',
+        missionTitle: '이번 숫자 3',
+        missionHint: '크게 써보세요',
+        actionLabel: 'AI에게 보여주기',
       }
     case 'baseline-result':
       return {
-        title: 'AI가 5로 봤어요',
-        speaker: '우체국 AI',
-        body: '처음 보는 3 모양이라 5와 비슷하다고 생각했어요.',
-        actionLabel: '숫자 카드 만들기',
+        missionTitle: 'AI 예측: 5',
+        missionHint: '3을 5로 헷갈렸어요',
+        actionLabel: '숫자 카드 모으기',
       }
     case 'collect-cards':
       return {
-        title: '3 카드 3장을 모아요',
-        speaker: '아이',
-        body: '같은 3도 조금씩 다르게 써서 AI가 여러 모양을 보게 해요.',
-        actionLabel: '다 모았어요',
+        missionTitle: '3 카드 만들기',
+        missionHint: '조금씩 다르게 3장을 써요',
+        actionLabel: '카드 저장하기',
       }
     case 'retest-draw':
       return {
-        title: '다시 3을 보여줘요',
-        speaker: '워니',
-        body: '방금 모은 숫자 카드를 배운 뒤 어떻게 보는지 확인해요.',
+        missionTitle: '다시 숫자 3',
+        missionHint: '새로 배운 AI에게 보여주세요',
         actionLabel: '다시 확인하기',
       }
     case 'retest-result':
       return {
-        title: '이번엔 3으로 봤어요',
-        speaker: '우체국 AI',
-        body: '여러 3을 보고 나니 낯선 손글씨도 더 잘 알아봤어요.',
-        actionLabel: '스토리로 돌아가기',
+        missionTitle: 'AI 예측: 3',
+        missionHint: '이번에는 3으로 알아봤어요',
+        actionLabel: '마을로 돌아가기',
       }
     case 'complete':
       return {
-        title: '숫자 카드 보완 완료',
-        speaker: '아이',
-        body: 'AI는 다양한 예시를 볼수록 헷갈림을 줄일 수 있어요.',
+        missionTitle: '카드 만들기 완료',
+        missionHint: '여러 모양을 보여줬어요',
         actionLabel: '완료',
       }
   }
