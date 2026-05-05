@@ -23,8 +23,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { isRagStoryHandoffScene } from '../data/ragStory'
 import { isMnistStoryInteractionScene } from '../mnist/mnistStory'
 import type { StoryScene } from '../types'
-import MnistSceneBackground from '../mnist/components/MnistSceneBackground'
 import MnistStoryScenePanel from '../mnist/components/MnistStoryScenePanel'
+import MnistStoryVisual from '../mnist/components/MnistStoryVisual'
 import RagStoryScenePanel from '../rag/components/RagStoryScenePanel'
 import RagStoryVisual from '../rag/components/RagStoryVisual'
 import StoryChoice from '../shared/components/StoryChoice'
@@ -139,7 +139,7 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
   ) : isMnistScenario ? (
-    <MnistSceneBackground />
+    <MnistStoryVisual />
   ) : undefined
 
   const loadScenario = useCallback(() => {

@@ -50,5 +50,52 @@
     width: min(520px, 100%);
     height: 100%;
   }
+}
 
+.mnist-character {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mnist-character-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* 우체국 AI — 우체국 창 안쪽 (가운데 상단) */
+.mnist-character-ai {
+  top: 18%;
+  left: 50%;
+  width: 9%;
+  aspect-ratio: 1 / 2;
+  transform: translateX(-50%);
+}
+
+/* 워니 — 왼쪽 */
+.mnist-character-wonni {
+  bottom: 12%;
+  left: 18%;
+  width: 9%;
+  aspect-ratio: 1 / 1.6;
+}
+
+/* 아이 (가이드) — 왼쪽 중앙 */
+.mnist-character-guide {
+  bottom: 12%;
+  left: 32%;
+  width: 9%;
+  aspect-ratio: 1 / 1.6;
+}
+
+/* 나 (플레이어) — 오른쪽 */
+.mnist-character-player {
+  bottom: 12%;
+  right: 20%;
+  width: 9%;
+  aspect-ratio: 1 / 1.6;
 }
