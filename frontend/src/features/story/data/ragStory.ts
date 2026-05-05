@@ -1,7 +1,20 @@
 import type { StoryScene } from '../types'
 
+/**
+ * RAG 스토리는 크게 두 단계로 나뉩니다.
+ * - `intro`: 자료 없이 추측하는 AI를 보여주는 앞부분
+ * - `complete`: RAG 체험 이후, 근거 확인과 정답 정리를 보여주는 뒷부분
+ */
 type RagStoryPhase = 'intro' | 'complete'
 
+/**
+ * RAG 파트 전체 장면 데이터입니다.
+ *
+ * 각 원소가 스토리 한 장면을 뜻하며, 화면은 이 배열의 값을 읽어
+ * 제목, 화자, 대사, 다음 장면 이동 규칙을 결정합니다.
+ *
+ * 대사와 한국어 주석을 안전하게 유지하려면 이 파일은 UTF-8 인코딩으로 저장해야 합니다.
+ */
 export const RAG_STORY_SCENES: StoryScene[] = [
   {
     id: 'rag-s191',
@@ -503,18 +516,39 @@ export const RAG_STORY_SCENES: StoryScene[] = [
 const INTRO_INITIAL_SCENE_ID = 'rag-s191'
 const ENDING_INITIAL_SCENE_ID = 'rag-s245'
 
+/**
+ * 현재 RAG 단계에 맞는 첫 장면을 반환합니다.
+ *
+ * 온보딩처럼 처음부터 시작할 때는 `intro`,
+ * 체험을 마치고 복귀한 뒤 엔딩만 보여줄 때는 `complete`를 사용합니다.
+ */
 export function getInitialRagStoryScene(phase: RagStoryPhase = 'intro'): StoryScene {
   return getRagStoryScene(phase === 'complete' ? ENDING_INITIAL_SCENE_ID : INTRO_INITIAL_SCENE_ID)
 }
 
+/**
+ * 장면 ID로 실제 장면 데이터를 찾습니다.
+ *
+ * 방어적으로 구현되어 있어서, 잘못된 ID가 들어와도 앱이 바로 깨지지 않고
+ * 첫 장면으로 되돌아가도록 기본값을 제공합니다.
+ */
 export function getRagStoryScene(sceneId: string): StoryScene {
   return RAG_STORY_SCENES.find((scene) => scene.id === sceneId) ?? getInitialRagStoryScene()
 }
 
+/**
+ * 현재 장면 다음에 연결된 장면 ID를 반환합니다.
+ * 다음 장면이 없으면 `null`을 반환해 스토리 종료 상태를 표현합니다.
+ */
 export function getNextRagStorySceneId(sceneId: string) {
   return getRagStoryScene(sceneId).nextSceneId ?? null
 }
 
+/**
+ * 현재 장면 바로 이전 장면 ID를 반환합니다.
+ *
+ * 단, 엔딩 시작 장면은 독립 진입 지점이므로 뒤로 가기를 막기 위해 `null`을 반환합니다.
+ */
 export function getPreviousRagStorySceneId(sceneId: string) {
   const index = RAG_STORY_SCENES.findIndex((scene) => scene.id === sceneId)
 
@@ -524,6 +558,12 @@ export function getPreviousRagStorySceneId(sceneId: string) {
   return RAG_STORY_SCENES[index - 1]?.id ?? null
 }
 
+/**
+ * 자료 카드 체험 페이지로 넘겨주는 특수 handoff 장면인지 확인합니다.
+ *
+ * 이 장면은 일반 대화처럼 "다음"만 누르는 구조가 아니라
+ * 실제 RAG 체험 화면으로 이동해야 하므로 별도 분기가 필요합니다.
+ */
 export function isRagStoryHandoffScene(sceneId: string) {
   return sceneId === 'rag-handoff'
 }
