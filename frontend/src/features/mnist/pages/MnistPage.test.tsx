@@ -30,7 +30,9 @@ describe('MnistPage', () => {
       </MemoryRouter>,
     )
 
-    expect(html).toContain('mnist-story-mission')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).toContain('mnist-story-action')
+    expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('mnist-story-bubble')
     expect(html).not.toContain('mnist-story-speaker')
   })
