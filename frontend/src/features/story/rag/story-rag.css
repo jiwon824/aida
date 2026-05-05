@@ -29,20 +29,6 @@
     linear-gradient(180deg, rgba(185, 144, 93, 0.18) 0%, rgba(143, 98, 57, 0.3) 100%);
 }
 
-.rag-story-desk {
-  position: absolute;
-  left: 14%;
-  right: 18%;
-  bottom: 21%;
-  height: 16%;
-  border: 4px solid #5d3a1d;
-  border-radius: 14px 14px 8px 8px;
-  background: linear-gradient(180deg, #f6deb6 0%, #d6a56f 100%);
-  box-shadow: 0 12px 0 rgba(60, 30, 8, 0.16);
-}
-
-.rag-story-ledger,
-.rag-story-ai,
 .rag-story-character,
 .rag-story-card,
 .rag-story-bubble,
@@ -54,34 +40,24 @@
   color: #4a2a0a;
 }
 
-.rag-story-ledger {
-  left: 18%;
-  bottom: 31%;
-  width: 22%;
-  height: 16%;
-  border-radius: 12px;
-  background: #fff7df;
-  transform: rotate(-8deg);
-}
-
-.rag-story-ledger strong {
-  font-size: clamp(13px, 1.3vw, 16px);
-}
-
 .rag-story-ai {
-  right: 14%;
-  bottom: 28%;
+  position: absolute;
+  right: 50%;
+  bottom: 32%;
   width: 15%;
   aspect-ratio: 1;
-  border-radius: 24px;
-  background: linear-gradient(180deg, #fff2cb 0%, #f1cc6e 100%);
-  box-shadow: inset 0 -10px 0 rgba(60, 30, 8, 0.12);
 }
 
-.rag-story-ai span,
 .rag-story-character strong {
   font-size: clamp(13px, 1.2vw, 16px);
   font-weight: 700;
+}
+
+.rag-story-ai-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .rag-story-character {
@@ -93,14 +69,33 @@
 }
 
 .rag-story-hoho {
-  left: 7%;
-  bottom: 20%;
+  position: absolute;
+  left: 25%;
+  bottom: 25%;
+  width: 14%;
+  aspect-ratio: 0.9;
+}
+
+.rag-story-hoho-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .rag-story-cappy {
-  right: 33%;
+  position: absolute;
+  right: 40%;
   bottom: 18%;
-  background: linear-gradient(180deg, #f6f3ff 0%, #d9cef6 100%);
+  width: 14%;
+  aspect-ratio: 0.9;
+}
+
+.rag-story-cappy-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .rag-story-bubble {
@@ -204,17 +199,26 @@
   margin-right: 0;
 }
 
+@media (max-width: 1024px) {
+  .rag-story-ai {
+    width: 18%;
+    right: 22%;
+  }
+
+  .rag-story-hoho {
+    width: 16%;
+    left: 21%;
+    bottom: 24%;
+  }
+
+  .rag-story-cappy {
+    width: 16%;
+    right: 34%;
+    bottom: 18%;
+  }
+}
+
 @media (max-width: 720px) {
-  .rag-story-desk {
-    left: 8%;
-    right: 8%;
-  }
-
-  .rag-story-ledger {
-    left: 12%;
-    width: 28%;
-  }
-
   .rag-story-ai {
     width: 20%;
     right: 10%;
@@ -224,7 +228,12 @@
     width: 18%;
   }
 
+  .rag-story-hoho {
+    width: 18%;
+  }
+
   .rag-story-cappy {
+    width: 18%;
     right: 28%;
   }
 
