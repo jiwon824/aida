@@ -1,39 +1,44 @@
-.rag-mission-frame {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  width: 100%;
-  min-height: 100dvh;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(194, 225, 238, 0.95) 0%, rgba(238, 246, 230, 0.94) 52%, rgba(141, 184, 115, 0.94) 53%, rgba(103, 148, 76, 0.98) 100%);
+.rag-page {
   color: #3c2b1c;
 }
 
-.rag-mission-frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 6px rgba(91, 62, 34, 0.18);
+.rag-mission-frame {
+  background-color: #d9c2a3;
+}
+
+.rag-mission-background {
+  background: #d9c2a3;
+}
+
+.rag-mission-background-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
 }
 
 .rag-mission-header {
-  position: relative;
+  position: absolute;
+  top: clamp(18px, 3vmin, 30px);
+  left: clamp(20px, 4vw, 52px);
+  right: clamp(20px, 4vw, 52px);
   z-index: 3;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(18px, 3vmin, 30px) clamp(20px, 4vw, 52px) 0;
+  pointer-events: none;
 }
 
 .rag-mission-title {
+  max-width: min(680px, 68vw);
   margin: 0;
   color: #553719;
-  font-size: clamp(20px, 2.2vw, 30px);
+  font-size: clamp(18px, 2vw, 28px);
   line-height: 1.2;
   letter-spacing: 0;
+  text-shadow: 2px 2px 0 rgba(255, 250, 239, 0.78);
+  word-break: keep-all;
 }
 
 .rag-mission-progress {
@@ -41,10 +46,11 @@
   padding: 6px 10px;
   border: 2px solid rgba(96, 70, 42, 0.28);
   border-radius: 999px;
-  background: rgba(255, 250, 239, 0.72);
+  background: rgba(255, 250, 239, 0.78);
   color: #684521;
   font-size: clamp(12px, 1.2vw, 15px);
   line-height: 1;
+  box-shadow: 0 3px 0 rgba(60, 30, 8, 0.1);
 }
 
 .rag-scene-layer {
@@ -63,19 +69,19 @@
 }
 
 .rag-character-slot.position-left {
-  left: clamp(40px, 8vw, 120px);
-  bottom: clamp(150px, 20dvh, 220px);
+  left: clamp(46px, 8vw, 128px);
+  bottom: clamp(168px, 23dvh, 250px);
 }
 
 .rag-character-slot.position-center {
   left: 50%;
-  bottom: clamp(160px, 22dvh, 240px);
+  bottom: clamp(176px, 24dvh, 268px);
   transform: translateX(-50%);
 }
 
 .rag-character-slot.position-right {
-  right: clamp(40px, 9vw, 140px);
-  bottom: clamp(150px, 20dvh, 220px);
+  right: clamp(46px, 9vw, 148px);
+  bottom: clamp(168px, 23dvh, 250px);
 }
 
 .rag-character-slot.size-sm {
@@ -100,28 +106,19 @@
 }
 
 .rag-mission-main {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  inset: clamp(86px, 13dvh, 124px) clamp(24px, 5vw, 72px)
+    clamp(176px, 24dvh, 228px);
+  z-index: 1;
   display: grid;
   place-items: center;
   min-height: 0;
-  padding: clamp(24px, 4vw, 56px) clamp(20px, 4vw, 52px)
-    clamp(150px, 20dvh, 220px);
   pointer-events: auto;
 }
 
 .rag-dialogue-panel {
-  position: relative;
-  z-index: 3;
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(12px, 2vw, 24px);
   align-items: end;
-  min-height: clamp(110px, 17dvh, 150px);
-  padding: clamp(14px, 1.8vw, 22px) clamp(20px, 4vw, 52px);
-  border-top: 5px solid #896033;
-  background: rgba(255, 250, 239, 0.96);
-  box-shadow: 0 -8px 0 rgba(74, 42, 10, 0.12);
 }
 
 .rag-dialogue-content {
@@ -164,11 +161,11 @@
   display: grid;
   gap: 8px;
   width: min(280px, 100%);
-  min-height: 190px;
+  min-height: 184px;
   padding: 16px;
   border: 4px solid #a67c52;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.84);
   color: #4a2a0a;
   font: inherit;
   text-align: left;
@@ -238,7 +235,7 @@
   padding: clamp(18px, 2.4vw, 28px);
   border: 4px solid #a67c52;
   border-radius: 8px;
-  background: rgba(255, 250, 239, 0.88);
+  background: rgba(255, 250, 239, 0.9);
   box-shadow: 0 8px 0 rgba(60, 30, 8, 0.14);
 }
 
@@ -386,19 +383,21 @@
 }
 
 @media (max-width: 720px) {
-  .rag-mission-header,
-  .rag-dialogue-panel {
-    padding-left: 16px;
-    padding-right: 16px;
+  .rag-mission-header {
+    left: 16px;
+    right: 16px;
   }
 
-  .rag-mission-header,
   .rag-dialogue-panel {
     grid-template-columns: 1fr;
   }
 
   .rag-dialogue-action {
     justify-content: flex-start;
+  }
+
+  .rag-mission-main {
+    inset: 82px 16px clamp(160px, 24dvh, 210px);
   }
 
   .rag-character-slot.position-left {
