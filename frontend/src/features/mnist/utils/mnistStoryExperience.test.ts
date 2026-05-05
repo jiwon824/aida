@@ -38,9 +38,17 @@ describe('mnistStoryExperience', () => {
 
   it('keeps the first drawing mission short and action-focused', () => {
     expect(getMnistStoryExperienceStepContent('baseline-draw')).toMatchObject({
-      missionTitle: '이번 숫자 3',
-      missionHint: '크게 써보세요',
+      missionTitle: '',
+      missionHint: '',
       actionLabel: 'AI에게 보여주기',
+    })
+  })
+
+  it('does not repeat the target number in the retest mission copy', () => {
+    expect(getMnistStoryExperienceStepContent('retest-draw')).toMatchObject({
+      missionTitle: '',
+      missionHint: '',
+      actionLabel: '다시 확인하기',
     })
   })
 

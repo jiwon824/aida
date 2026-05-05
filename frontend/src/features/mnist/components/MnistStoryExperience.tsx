@@ -35,6 +35,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
+  const showMission = Boolean(content.missionTitle || content.missionHint || progressLabel)
   const showTarget = requiresDrawing(state.step) && !isCardCollectionStep(state.step)
   const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
@@ -187,12 +188,14 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
       </div>
 
       <aside className="mnist-story-guide">
-        <div className="mnist-story-mission">
-          <span>미션</span>
-          <h2>{content.missionTitle}</h2>
-          <p>{content.missionHint}</p>
-          {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
-        </div>
+        {showMission ? (
+          <div className="mnist-story-mission">
+            <span>미션</span>
+            {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
+            {content.missionHint ? <p>{content.missionHint}</p> : null}
+            {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
+          </div>
+        ) : null}
         <button
           className="mnist-story-action"
           type="button"

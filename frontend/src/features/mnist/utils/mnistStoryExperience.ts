@@ -69,8 +69,8 @@ export function getMnistStoryExperienceStepContent(
   switch (step) {
     case 'baseline-draw':
       return {
-        missionTitle: '이번 숫자 3',
-        missionHint: '크게 써보세요',
+        missionTitle: '',
+        missionHint: '',
         actionLabel: 'AI에게 보여주기',
       }
     case 'baseline-result':
@@ -87,8 +87,8 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'retest-draw':
       return {
-        missionTitle: '다시 숫자 3',
-        missionHint: '새로 배운 AI에게 보여주세요',
+        missionTitle: '',
+        missionHint: '',
         actionLabel: '다시 확인하기',
       }
     case 'retest-result':
