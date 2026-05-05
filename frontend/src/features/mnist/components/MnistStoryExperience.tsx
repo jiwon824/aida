@@ -35,7 +35,7 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
-  const showTarget = requiresDrawing(state.step)
+  const showTarget = requiresDrawing(state.step) && !isCardCollectionStep(state.step)
   const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
     () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
