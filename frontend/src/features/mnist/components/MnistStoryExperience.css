@@ -206,10 +206,10 @@
 .mnist-story-card-slot {
   display: grid;
   place-items: center;
-  min-height: 78px;
-  border: 3px dashed #a87d3c;
-  border-radius: 8px;
-  background: #fff9e7;
+  min-height: 58px;
+  border: 3px dashed #8b6a3b;
+  border-radius: 6px;
+  background: rgb(255 249 231 / 72%);
   color: #8b6731;
   font-weight: 900;
   transition:
@@ -220,7 +220,7 @@
 
 .mnist-story-card-slot.filled {
   border-style: solid;
-  background: #ffd36b;
+  background: #f5c85f;
   color: #342719;
   animation: mnist-story-slot-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }

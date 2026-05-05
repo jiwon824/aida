@@ -33,4 +33,25 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('3을 5로 헷갈렸어요')
     expect(html).not.toContain('숫자 카드 모으기')
   })
+
+  it('keeps the collection step focused on progress, card slots, and save action', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 1,
+          requiredCount: 3,
+        }}
+      />,
+    )
+
+    expect(html).toContain('카드 1/3')
+    expect(html).toContain('카드 저장하기')
+    expect(html).toContain('mnist-story-card-row')
+    expect(html).not.toContain('미션')
+    expect(html).not.toContain('3 손글씨 카드 만들기')
+    expect(html).not.toContain('AI가 다시 배울 수 있게')
+    expect(html).not.toContain('3 카드 저장하기')
+  })
 })

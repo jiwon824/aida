@@ -37,7 +37,8 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
-  const showMission = Boolean(content.missionTitle || content.missionHint || progressLabel)
+  const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
+  const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step) && !isCardCollectionStep(state.step)
   const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
@@ -191,7 +192,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
       <aside className="mnist-story-guide">
         {showMission ? (
           <div className="mnist-story-mission">
-            <span>미션</span>
+            {showMissionCopy ? <span>미션</span> : null}
             {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
             {content.missionHint ? <p>{content.missionHint}</p> : null}
             {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
@@ -203,9 +204,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
           disabled={requiresDrawing(state.step) && !hasDrawing}
           onClick={advance}
         >
-          {isCardCollectionStep(state.step) && state.collectedCount < state.requiredCount
-            ? `${state.targetDigit} 카드 저장하기`
-            : content.actionLabel}
+          {content.actionLabel}
         </button>
         {requiresDrawing(state.step) ? (
           <button className="mnist-story-clear" type="button" onClick={clearCanvas}>

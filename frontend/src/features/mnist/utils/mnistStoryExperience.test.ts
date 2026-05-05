@@ -94,15 +94,15 @@ describe('mnistStoryExperience', () => {
 
   it('frames collection as digit example cards for the AI to learn from', () => {
     expect(getMnistStoryExperienceStepContent('collect-cards')).toMatchObject({
-      missionTitle: '3 손글씨 카드 만들기',
-      missionHint: 'AI가 다시 배울 수 있게 3을 세 번 써요',
+      missionTitle: '',
+      missionHint: '',
       actionLabel: '카드 저장하기',
     })
   })
 
-  it('labels reward slots as empty card spaces or collected digit cards', () => {
-    expect(getMnistStoryExperienceRewardSlotLabel(false, 0, 3)).toBe('빈 카드 1')
-    expect(getMnistStoryExperienceRewardSlotLabel(true, 1, 3)).toBe('3 카드')
+  it('keeps card slot labels compact for the collection strip', () => {
+    expect(getMnistStoryExperienceRewardSlotLabel(false, 0, 3)).toBe('1')
+    expect(getMnistStoryExperienceRewardSlotLabel(true, 1, 3)).toBe('3')
   })
 
   it('shows collection progress only while gathering cards', () => {

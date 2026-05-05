@@ -81,8 +81,8 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'collect-cards':
       return {
-        missionTitle: '3 손글씨 카드 만들기',
-        missionHint: 'AI가 다시 배울 수 있게 3을 세 번 써요',
+        missionTitle: '',
+        missionHint: '',
         actionLabel: '카드 저장하기',
       }
     case 'retest-draw':
@@ -120,7 +120,7 @@ export function getMnistStoryExperienceRewardSlotLabel(
   index: number,
   targetDigit: number,
 ) {
-  return filled ? `${targetDigit} 카드` : `빈 카드 ${index + 1}`
+  return filled ? `${targetDigit}` : `${index + 1}`
 }
 
 export function getMnistStoryExperienceProgressLabel(
