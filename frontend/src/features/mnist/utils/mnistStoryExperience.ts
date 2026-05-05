@@ -70,10 +70,10 @@ export function getMnistStoryExperienceStepContent(
   switch (step) {
     case 'baseline-draw':
       return {
-        title: '3번지 편지를 써볼까요?',
+        title: '3을 크게 써요',
         speaker: '워니',
-        body: '손글씨 숫자 3을 크게 써서 우체국 AI에게 보여주세요.',
-        actionLabel: 'AI에게 보여주기',
+        body: '워니에게 보여줄 숫자 3을 크게 써주세요.',
+        actionLabel: '보여주기',
       }
     case 'baseline-result':
       return {

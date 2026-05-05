@@ -34,6 +34,14 @@ describe('mnistStoryExperience', () => {
     })
   })
 
+  it('keeps the first drawing mission short and action-focused', () => {
+    expect(getMnistStoryExperienceStepContent('baseline-draw')).toMatchObject({
+      title: '3을 크게 써요',
+      body: '워니에게 보여줄 숫자 3을 크게 써주세요.',
+      actionLabel: '보여주기',
+    })
+  })
+
   it('returns the misread digit as verdict at baseline result', () => {
     expect(getMnistStoryExperienceVerdict('baseline-result', 3)).toBe(5)
   })
