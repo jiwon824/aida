@@ -1,4 +1,4 @@
-﻿import {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -21,8 +21,10 @@ import {
 } from '@/features/profile/utils/profileForm'
 import { useAuth } from '@/hooks/useAuth'
 import { isRagStoryHandoffScene } from '../data/ragStory'
+import { isMnistStoryInteractionScene } from '../mnist/mnistStory'
 import type { StoryScene } from '../types'
 import MnistSceneBackground from '../mnist/components/MnistSceneBackground'
+import MnistStoryScenePanel from '../mnist/components/MnistStoryScenePanel'
 import RagStoryScenePanel from '../rag/components/RagStoryScenePanel'
 import RagStoryVisual from '../rag/components/RagStoryVisual'
 import StoryChoice from '../shared/components/StoryChoice'
@@ -132,7 +134,13 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     resolvedScene.placeholder || resolvedScene.kind === 'ui' || resolvedScene.kind === 'interaction'
   const canAdvanceDialogue = !registrationStep && !resolvedScene.choices && !showPlaceholder
   const isRagScenario = scenarioCode === 'RAG'
+  const isMnistScenario = scenarioCode === 'MNIST'
   const isRagEnding = isRagScenario && ragPhase === 'ending'
+  const sceneVisual = isRagScenario ? (
+    <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario ? (
+    <MnistSceneBackground />
+  ) : undefined
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -651,18 +659,11 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
             </div>
           </section>
         ) : (
-          <StorySceneFrame
-            scene={resolvedScene}
-            visual={
-              isRagScenario
-                ? <RagStoryVisual scene={resolvedScene} />
-                : scenarioCode === 'MNIST'
-                  ? <MnistSceneBackground />
-                  : undefined
-            }
-          >
+          <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
             {showDialoguePanel ? (
-              isRagScenario ? (
+              isMnistScenario && isMnistStoryInteractionScene(resolvedScene.id) ? (
+                <MnistStoryScenePanel onComplete={advanceStory} />
+              ) : isRagScenario ? (
                 <RagStoryScenePanel
                   scene={resolvedScene}
                   storyProfile={storyProfile}

@@ -1,6 +1,7 @@
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
@@ -11,6 +12,7 @@ import MnistInsightScreen from '@/features/mnist/components/MnistInsightScreen'
 import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectScreen'
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
+import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
@@ -52,6 +54,26 @@ function getHigherAccuracy(
 }
 
 export default function MnistPage() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const fromStory = searchParams.get('fromStory') === '1'
+
+  if (fromStory) {
+    return (
+      <main className="mnist-story-page">
+        <MnistStoryExperience
+          onComplete={() => {
+            navigate('/story/mnist?phase=ending', { replace: true })
+          }}
+        />
+      </main>
+    )
+  }
+
+  return <MnistLearningPage />
+}
+
+function MnistLearningPage() {
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
