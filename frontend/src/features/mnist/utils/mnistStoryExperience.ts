@@ -22,6 +22,7 @@ export type MnistStoryExperienceStepContent = {
 
 const STORY_TARGET_DIGIT = 3
 const STORY_REQUIRED_SAMPLE_COUNT = 3
+const STORY_BASELINE_MISREAD_DIGIT = 5
 
 const NEXT_STEP: Record<MnistStoryExperienceStep, MnistStoryExperienceStep> = {
   'baseline-draw': 'baseline-result',
@@ -110,4 +111,13 @@ export function getMnistStoryExperienceStepContent(
         actionLabel: '완료',
       }
   }
+}
+
+export function getMnistStoryExperienceVerdict(
+  step: MnistStoryExperienceStep,
+  targetDigit: number,
+): number | null {
+  if (step === 'baseline-result') return STORY_BASELINE_MISREAD_DIGIT
+  if (step === 'retest-result') return targetDigit
+  return null
 }

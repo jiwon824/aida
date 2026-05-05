@@ -4,6 +4,7 @@ import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceStepContent,
+  getMnistStoryExperienceVerdict,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
 
@@ -20,10 +21,6 @@ function isCardCollectionStep(step: MnistStoryExperienceStep) {
   return step === 'collect-cards'
 }
 
-function isResultStep(step: MnistStoryExperienceStep) {
-  return step === 'baseline-result' || step === 'retest-result'
-}
-
 function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'baseline-draw' || step === 'collect-cards' || step === 'retest-draw'
 }
@@ -34,6 +31,9 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const content = getMnistStoryExperienceStepContent(state.step)
+  const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
+  const showTarget = requiresDrawing(state.step)
+  const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
     () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
     [state.collectedCount, state.requiredCount],
@@ -126,48 +126,61 @@ export default function MnistStoryExperience({ onComplete }: MnistStoryExperienc
   return (
     <section className="mnist-story-experience" aria-label="우체국 숫자 카드 체험">
       <div className="mnist-story-workspace">
-        <div className="mnist-story-target">
-          <span>이번 숫자</span>
-          <strong>{state.targetDigit}</strong>
-        </div>
-
-        <div className="mnist-story-pad" aria-label="손글씨 입력 영역">
-          <canvas
-            ref={canvasRef}
-            className="mnist-story-canvas"
-            width={CANVAS_SIZE}
-            height={CANVAS_SIZE}
-            aria-label="손글씨 숫자 쓰기"
-            onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
-            onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
-            onMouseUp={endStroke}
-            onMouseLeave={endStroke}
-            onTouchStart={(event) => {
-              const touch = event.touches[0]
-              if (touch) startStroke(touch.clientX, touch.clientY)
-            }}
-            onTouchMove={(event) => {
-              const touch = event.touches[0]
-              if (touch) continueStroke(touch.clientX, touch.clientY)
-            }}
-            onTouchEnd={endStroke}
-          />
-          <div className={`mnist-story-pad-placeholder${hasDrawing ? ' hidden' : ''}`}>
-            <span>{isResultStep(state.step) ? 'AI가 본 숫자' : '여기에 크게 써요'}</span>
-            <strong>{state.step === 'baseline-result' ? 5 : state.targetDigit}</strong>
+        {showTarget ? (
+          <div className="mnist-story-target">
+            <span>이번 숫자</span>
+            <strong>{state.targetDigit}</strong>
           </div>
-        </div>
+        ) : null}
 
-        <div className="mnist-story-card-row" aria-label="모은 숫자 카드">
-          {cardSlots.map((filled, index) => (
-            <div
-              key={index}
-              className={`mnist-story-card-slot${filled ? ' filled' : ''}`}
-            >
-              {filled ? `${state.targetDigit} 카드` : `${index + 1}`}
+        {requiresDrawing(state.step) ? (
+          <div className="mnist-story-pad" aria-label="손글씨 입력 영역">
+            <canvas
+              ref={canvasRef}
+              className="mnist-story-canvas"
+              width={CANVAS_SIZE}
+              height={CANVAS_SIZE}
+              aria-label="손글씨 숫자 쓰기"
+              onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
+              onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
+              onMouseUp={endStroke}
+              onMouseLeave={endStroke}
+              onTouchStart={(event) => {
+                const touch = event.touches[0]
+                if (touch) startStroke(touch.clientX, touch.clientY)
+              }}
+              onTouchMove={(event) => {
+                const touch = event.touches[0]
+                if (touch) continueStroke(touch.clientX, touch.clientY)
+              }}
+              onTouchEnd={endStroke}
+            />
+            <div className={`mnist-story-pad-placeholder${hasDrawing ? ' hidden' : ''}`}>
+              <span>여기에 크게 써요</span>
+              <strong>{state.targetDigit}</strong>
             </div>
-          ))}
-        </div>
+          </div>
+        ) : null}
+
+        {verdict !== null ? (
+          <div className="mnist-story-verdict" aria-label="AI가 본 숫자">
+            <span>AI가 본 숫자</span>
+            <strong>{verdict}</strong>
+          </div>
+        ) : null}
+
+        {showCards ? (
+          <div className="mnist-story-card-row" aria-label="모은 숫자 카드">
+            {cardSlots.map((filled, index) => (
+              <div
+                key={index}
+                className={`mnist-story-card-slot${filled ? ' filled' : ''}`}
+              >
+                {filled ? `${state.targetDigit} 카드` : `${index + 1}`}
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <aside className="mnist-story-guide">

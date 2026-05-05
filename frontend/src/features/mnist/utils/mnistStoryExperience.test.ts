@@ -4,6 +4,7 @@ import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceStepContent,
+  getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
 } from './mnistStoryExperience'
 
@@ -31,6 +32,21 @@ describe('mnistStoryExperience', () => {
       title: 'AI가 5로 봤어요',
       speaker: '우체국 AI',
     })
+  })
+
+  it('returns the misread digit as verdict at baseline result', () => {
+    expect(getMnistStoryExperienceVerdict('baseline-result', 3)).toBe(5)
+  })
+
+  it('returns the target digit as verdict at retest result', () => {
+    expect(getMnistStoryExperienceVerdict('retest-result', 3)).toBe(3)
+  })
+
+  it('returns no verdict outside of result steps', () => {
+    expect(getMnistStoryExperienceVerdict('baseline-draw', 3)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('collect-cards', 3)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('retest-draw', 3)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('complete', 3)).toBeNull()
   })
 
   it('fills three digit cards before moving to the retest prompt', () => {
