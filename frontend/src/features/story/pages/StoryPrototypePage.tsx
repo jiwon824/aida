@@ -22,16 +22,14 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { isRagStoryHandoffScene } from '../data/ragStory'
 import type { StoryScene } from '../types'
-import RagStoryEvidenceCard from '../rag/components/RagStoryEvidenceCard'
+import RagStoryScenePanel from '../rag/components/RagStoryScenePanel'
 import RagStoryVisual from '../rag/components/RagStoryVisual'
 import StoryChoice from '../shared/components/StoryChoice'
 import StoryDialogue from '../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../shared/components/StoryDialoguePanel'
 import StoryMiniGameShell from '../shared/components/StoryMiniGameShell'
 import StorySceneFrame from '../shared/components/StorySceneFrame'
-import {
-  getOnboardingRegistrationStep,
-} from '../data/onboardingStory'
+import { getOnboardingRegistrationStep } from '../data/onboardingStory'
 import { type StoryEntryMode } from '../utils/storyCompletionAction'
 import { resolveStoryCompletionDestination } from '../utils/storyCompletionDestination'
 import { type StoryProfileDraft, loadStoryProfileDraft, saveStoryProfileDraft } from '../utils/storyProfileDraft'
@@ -142,6 +140,7 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     queueMicrotask(() => {
       if (alive) setLoadingScenario(entryMode === 'authenticated')
     })
+
     void resolveStoryScenario(entryMode, fetchLearningScenarioProgress)
       .then((state) => {
         if (!alive) return
@@ -406,70 +405,8 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
     }
-  })
-  /*
+  }, [canAdvanceDialogue, resolvedScene.nextSceneId, savingCompletion])
 
-  const advanceLabel = scene.nextSceneId
-    ? '다음'
-    : entryMode === 'onboarding'
-      ? '다음 이야기로'
-      : '이야기 마치기'
-  const advanceDisabled = !scene.nextSceneId && savingCompletion
-
-  const renderDialogueFeedback = () =>
-    lastFeedback && scene.kind === 'result' ? (
-      <AiMissionFeedback tone="hint" label="선택 결과">
-        {lastFeedback}
-      </AiMissionFeedback>
-    ) : null
-
-  const renderSceneDialogue = () => {
-    if (speakingCharacter?.position === 'left') {
-      return (
-        <StoryCharacterDialogueLeft
-          characterName={speakingCharacterName}
-          characterImageSrc={speakingCharacterImageSrc}
-          advanceDisabled={advanceDisabled}
-          advanceLabel={advanceLabel}
-          canAdvance={canAdvanceDialogue}
-          onAdvance={advanceStory}
-        >
-          <StoryDialogue scene={scene} showSpeaker={false} />
-          {renderDialogueFeedback()}
-        </StoryCharacterDialogueLeft>
-      )
-    }
-
-    if (speakingCharacter?.position === 'right') {
-      return (
-        <StoryCharacterDialogueRight
-          characterName={speakingCharacterName}
-          characterImageSrc={speakingCharacterImageSrc}
-          advanceDisabled={advanceDisabled}
-          advanceLabel={advanceLabel}
-          canAdvance={canAdvanceDialogue}
-          onAdvance={advanceStory}
-        >
-          <StoryDialogue scene={scene} showSpeaker={false} />
-          {renderDialogueFeedback()}
-        </StoryCharacterDialogueRight>
-      )
-    }
-
-    return (
-      <StoryDialoguePanel
-        advanceDisabled={advanceDisabled}
-        advanceLabel={advanceLabel}
-        canAdvance={canAdvanceDialogue}
-        onAdvance={advanceStory}
-      >
-        <StoryDialogue scene={scene} />
-        {renderDialogueFeedback()}
-      </StoryDialoguePanel>
-    )
-  }
-
-  */
   const renderRegistrationStep = () => {
     if (registrationStep === 'nickname') {
       return (
@@ -587,56 +524,62 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     return null
   }
 
-  const renderPlaceholder = () => {
-    if (isRagScenario && isRagStoryHandoffScene(resolvedScene.id)) {
-      return (
-        <div className="story-placeholder">
-          <strong>{resolvedScene.title}</strong>
-          <p>{resolvedScene.body}</p>
-          <span>자료 카드 선택 체험은 RAG 페이지에서 이어집니다.</span>
-          <div className="story-actions story-actions-inline">
-            <button className="story-text-action" type="button" onClick={moveToRagExperience}>
-              체험하러 가기
-            </button>
-          </div>
-        </div>
-      )
-    }
+  const renderGenericPlaceholder = () => (
+    <div className="story-placeholder">
+      <strong>{resolvedScene.title}</strong>
+      <p>{resolvedScene.body}</p>
+      <span>이 장면은 전용 UI 블록으로 구성됩니다.</span>
+    </div>
+  )
 
-    if (isRagScenario && resolvedScene.sourceId === 'S258') {
-      return (
-        <div className="story-placeholder">
-          <strong>{resolvedScene.title}</strong>
-          <p>{resolvedScene.body}</p>
-          <span>정답은 다음 장면에서 정리됩니다.</span>
-        </div>
-      )
-    }
+  const renderStandardScenePanel = () => {
+    const showAdvanceAction = !registrationStep && !resolvedScene.choices && !showPlaceholder && !isRagStoryHandoffScene(resolvedScene.id)
+    const advanceLabel = resolvedScene.nextSceneId
+      ? '다음'
+      : entryMode === 'onboarding'
+        ? '회원가입 완료'
+        : '스토리 완료'
 
     return (
-      <div className="story-placeholder">
-        <strong>{resolvedScene.title}</strong>
-        <p>{resolvedScene.body}</p>
-        <span>이 장면은 전용 UI 블록으로 구성됩니다.</span>
-      </div>
+      <StoryDialoguePanel>
+        {registrationStep ? (
+          renderRegistrationStep()
+        ) : showPlaceholder ? (
+          renderGenericPlaceholder()
+        ) : (
+          <StoryDialogue scene={resolvedScene} />
+        )}
+        {lastFeedback && resolvedScene.kind === 'result' ? (
+          <AiMissionFeedback tone="hint" label="선택 결과">
+            {lastFeedback}
+          </AiMissionFeedback>
+        ) : null}
+        {registrationStep ? null : resolvedScene.choices ? (
+          <StoryChoice choices={resolvedScene.choices} onSelect={selectChoice} />
+        ) : showAdvanceAction ? (
+          <div className="story-actions">
+            <button
+              className="story-text-action"
+              type="button"
+              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              disabled={!resolvedScene.nextSceneId && savingCompletion}
+            >
+              {advanceLabel}
+            </button>
+          </div>
+        ) : null}
+        {registrationError && !registrationStep ? (
+          <p className="story-registration-error">{registrationError}</p>
+        ) : null}
+      </StoryDialoguePanel>
     )
-  }
-
-  const renderRagSupplement = () => {
-    if (!isRagEnding) return null
-    if (!resolvedScene.sourceId) return null
-
-    const sceneNumber = Number(resolvedScene.sourceId.slice(1))
-    if (Number.isNaN(sceneNumber) || sceneNumber < 248) return null
-
-    return <RagStoryEvidenceCard profile={storyProfile} />
   }
 
   return (
     <main className="story-page">
       <StoryMiniGameShell>
         <button className="story-back-action" type="button" onClick={goBack}>
-          {'< 뒤로'}
+          {'< 이전'}
         </button>
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
@@ -649,50 +592,27 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
         ) : (
           <StorySceneFrame scene={resolvedScene} visual={isRagScenario ? <RagStoryVisual scene={resolvedScene} /> : undefined}>
             {showDialoguePanel ? (
-              <StoryDialoguePanel>
-                {registrationStep ? (
-                  renderRegistrationStep()
-                ) : showPlaceholder ? (
-                  renderPlaceholder()
-                ) : (
-                  <StoryDialogue scene={resolvedScene} />
-                )}
-                {renderRagSupplement()}
-                {lastFeedback && resolvedScene.kind === 'result' ? (
-                  <AiMissionFeedback tone="hint" label="선택 결과">
-                    {lastFeedback}
-                  </AiMissionFeedback>
-                ) : null}
-                {registrationStep ? null : resolvedScene.choices ? (
-                  <StoryChoice choices={resolvedScene.choices} onSelect={selectChoice} />
-                ) : !isRagStoryHandoffScene(resolvedScene.id) ? (
-                  <div className="story-actions">
-                    {resolvedScene.nextSceneId ? (
-                      <button className="story-text-action" type="button" onClick={goNext}>
-                        다음
-                      </button>
-                    ) : (
-                      <button
-                        className="story-text-action"
-                        type="button"
-                        onClick={finishStory}
-                        disabled={savingCompletion}
-                      >
-                        {entryMode === 'onboarding' ? '회원가입 완료' : '스토리 마치기'}
-                      </button>
-                    )}
-                  </div>
-                ) : null}
-                {registrationError && !registrationStep ? (
-                  <p className="story-registration-error">{registrationError}</p>
-                ) : null}
-              </StoryDialoguePanel>
+              isRagScenario ? (
+                <RagStoryScenePanel
+                  scene={resolvedScene}
+                  storyProfile={storyProfile}
+                  isEnding={isRagEnding}
+                  lastFeedback={lastFeedback}
+                  savingCompletion={savingCompletion}
+                  entryMode={entryMode}
+                  onAdvance={advanceStory}
+                  onMoveToRagExperience={moveToRagExperience}
+                  onSelectChoice={selectChoice}
+                />
+              ) : (
+                renderStandardScenePanel()
+              )
             ) : (
               <button
                 aria-label="다음 장면으로 이동"
                 className="story-scene-advance"
                 type="button"
-                onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+                onClick={resolvedScene.nextSceneId ? goNext : () => void finishStory()}
               >
                 <span className="story-scene-advance-label">다음</span>
               </button>
