@@ -1,26 +1,98 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
+import RagAnswerScreen from '../components/RagAnswerScreen'
+import RagCardSelectScreen from '../components/RagCardSelectScreen'
+import RagEvidenceScreen from '../components/RagEvidenceScreen'
+import RagIntroScreen from '../components/RagIntroScreen'
+import RagRegistrationCompleteScreen from '../components/RagRegistrationCompleteScreen'
+import RagSelectionFeedbackScreen from '../components/RagSelectionFeedbackScreen'
+import { MOCK_RESIDENT_PROFILE } from '../data/mockResidentProfile'
+import { useRagMission } from '../hooks/useRagMission'
+import './rag.css'
 
 export default function RagPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const fromStory = searchParams.get('fromStory') === '1'
+  const {
+    state,
+    goIntroNext,
+    selectCard,
+    confirmSelectedCard,
+    selectResidentCardAndAsk,
+    retryAsk,
+    goEvidence,
+    goRegistrationComplete,
+    resetSelection,
+  } = useRagMission()
 
-  return (
-    <main className="rag-page rag-page-story-bridge">
-      <section className="rag-story-bridge-card">
-        <span className="rag-story-bridge-kicker">RAG 체험 구간</span>
-        <h1>자료 카드 선택 미니게임</h1>
-        <p>
-          현재 이 페이지는 스토리 복귀 동선을 연결하는 임시 화면입니다. 실제 체험 구현이 들어오면 이 위치에서
-          주민 카드, 소문 카드, 빈 카드 선택이 이어집니다.
-        </p>
-        <div className="rag-story-bridge-actions">
-          <button type="button" onClick={() => navigate('/story/rag?phase=ending')}>
-            체험 완료 후 스토리로 돌아가기
-          </button>
-          <button type="button" onClick={() => navigate('/story/rag')}>
-            처음 스토리 다시 보기
-          </button>
-        </div>
-      </section>
-    </main>
-  )
+  const goNextAfterComplete = () => {
+    navigate(fromStory ? '/story/rag?phase=ending' : '/story', { replace: true })
+  }
+
+  switch (state.step) {
+    case 'intro':
+      return <RagIntroScreen onNext={goIntroNext} />
+
+    case 'card-select':
+      return (
+        <RagCardSelectScreen
+          selectedCard={state.selectedCard}
+          isSubmitting={state.answerStatus === 'loading'}
+          onSelectCard={selectCard}
+          onConfirmInvalidCard={confirmSelectedCard}
+          onSelectResidentCardAndAsk={selectResidentCardAndAsk}
+        />
+      )
+
+    case 'selection-feedback':
+      if (!state.feedbackType) {
+        return (
+          <RagCardSelectScreen
+            selectedCard={state.selectedCard}
+            isSubmitting={state.answerStatus === 'loading'}
+            onSelectCard={selectCard}
+            onConfirmInvalidCard={confirmSelectedCard}
+            onSelectResidentCardAndAsk={selectResidentCardAndAsk}
+          />
+        )
+      }
+
+      return (
+        <RagSelectionFeedbackScreen
+          feedbackType={state.feedbackType}
+          onRetry={resetSelection}
+        />
+      )
+
+    case 'answer':
+      return (
+        <RagAnswerScreen
+          answerStatus={state.answerStatus}
+          answer={state.answer}
+          errorMessage={state.errorMessage}
+          onRetryAsk={retryAsk}
+          onGoEvidence={goEvidence}
+          onResetSelection={resetSelection}
+        />
+      )
+
+    case 'evidence':
+      return (
+        <RagEvidenceScreen
+          answer={state.answer}
+          evidence={state.evidence}
+          onGoRegistrationComplete={goRegistrationComplete}
+          onResetSelection={resetSelection}
+        />
+      )
+
+    case 'registration-complete':
+      return (
+        <RagRegistrationCompleteScreen
+          profile={MOCK_RESIDENT_PROFILE}
+          onNext={goNextAfterComplete}
+        />
+      )
+  }
 }

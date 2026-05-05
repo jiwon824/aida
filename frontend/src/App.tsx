@@ -14,6 +14,7 @@ import PetIntroPage from "@/features/story/pages/pet/PetIntroPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
+
 function App() {
   return (
     <BrowserRouter>
