@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
+import PetTrainRound1Page from "@/features/story/pages/pet/PetTrainRound1Page";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
@@ -23,22 +24,22 @@ const INTRO_SCENES: IntroScene[] = [
     id: "S061",
     speaker: null,
     subtitle:
-      "(동물보호소 거리. 색이 흐릿함. 곰 나미가 곤란한 표정으로 서 있다.)",
+      "(동물 보호소 안. 관리인 나미가 곤란한 표정으로 서 있다.)",
   },
   {
     id: "S062",
     speaker: "나미",
-    subtitle: "어! 안녕… 새로 온 친구니?",
+    subtitle: "어! 안녕… 우릴 도와주러 온 친구니?",
   },
   {
     id: "S063",
     speaker: "나미",
-    subtitle: "우리 동물보호소 AI 친구가 자꾸 손님들 반려동물을 잘못 알아봐.",
+    subtitle: "우리 동물보호소 AI 친구가 자꾸 손님들의 반려동물을 헷갈려 해.",
   },
   {
     id: "S064",
     speaker: "나미",
-    subtitle: "오늘만 벌써 다섯 번이나 헷갈렸어.",
+    subtitle: "오늘만 벌써 다섯 번이나 틀렸어.",
   },
   {
     id: "S065",
@@ -50,9 +51,20 @@ const INTRO_SCENES: IntroScene[] = [
     speaker: "플레이어",
     subtitle: "응, 좋아!",
   },
+  {
+    id: "S066",
+    speaker: "플레이어",
+    subtitle: "지금 동보AI는 어떤 상태야?",
+  },
+  {
+    id: "S066",
+    speaker: "나미",
+    subtitle: "어떤 상태인지 직접 보여줄게.",
+  },
 ];
 
 export default function PetIntroPage() {
+  const [phase, setPhase] = useState<"intro" | "train1-guide">("intro");
   const [index, setIndex] = useState(0);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
@@ -65,9 +77,16 @@ export default function PetIntroPage() {
   }, [scene.speaker]);
 
   const goNext = () => {
-    if (isLast) return;
+    if (isLast) {
+      setPhase("train1-guide");
+      return;
+    }
     setIndex((prev) => prev + 1);
   };
+
+  if (phase === "train1-guide") {
+    return <PetTrainRound1Page />;
+  }
 
   return (
     <main className="story-page">
@@ -101,8 +120,8 @@ export default function PetIntroPage() {
               <StoryDialoguePanel
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryDialoguePanel>
@@ -112,8 +131,8 @@ export default function PetIntroPage() {
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryCharacterDialogueRight>
@@ -123,8 +142,8 @@ export default function PetIntroPage() {
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
-                advanceLabel={isLast ? "완료" : "다음"}
+                advanceDisabled={false}
+                advanceLabel="다음"
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryCharacterDialogueLeft>
