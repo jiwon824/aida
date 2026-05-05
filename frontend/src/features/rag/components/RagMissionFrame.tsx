@@ -1,4 +1,4 @@
-import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside.png'
+import communityCenterBgSrc from '@/assets/images/story/rag/community_center_bg.png'
 import StoryMiniGameShell from '@/features/story/shared/components/StoryMiniGameShell'
 import '@/features/story/shared/story.css'
 
@@ -24,7 +24,7 @@ export default function RagMissionFrame({
           <div className="story-scene-background rag-mission-background" aria-hidden="true">
             <img
               className="rag-mission-background-image"
-              src={communityCenterInsideBgSrc}
+              src={communityCenterBgSrc}
               alt=""
             />
           </div>
