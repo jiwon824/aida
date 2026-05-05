@@ -175,6 +175,15 @@
   height: clamp(228px, 32dvh, 300px);
 }
 
+.story-scene-dialogue-panel.story-scene-dialogue-panel-expanded {
+  height: auto;
+  min-height: clamp(260px, 38dvh, 320px);
+  max-height: min(48dvh, 420px);
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .story-scene-advance {
   position: absolute;
   inset: 0;

@@ -7,6 +7,7 @@ type StoryCharacterDialogueProps = {
   advanceDisabled?: boolean
   advanceLabel?: string
   canAdvance?: boolean
+  panelClassName?: string
   onAdvance?: () => void
 }
 
@@ -21,6 +22,7 @@ function StoryCharacterDialogueBase({
   advanceDisabled,
   advanceLabel,
   canAdvance,
+  panelClassName,
   onAdvance,
   position,
 }: StoryCharacterDialogueBaseProps) {
@@ -29,6 +31,7 @@ function StoryCharacterDialogueBase({
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
+      className={panelClassName}
       onAdvance={onAdvance}
     >
       <div className={`story-character-dialogue ${position}`}>
