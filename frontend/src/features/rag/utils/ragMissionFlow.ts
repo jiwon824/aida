@@ -1,10 +1,12 @@
 import type { RagEvidence, RagMissionState, RagSourceCardType } from '../types'
+import { getLastRagResidentStorySceneIndex } from '../data/ragResidentStoryScenes'
 
 export function createInitialRagMissionState(): RagMissionState {
   return {
     step: 'intro',
     selectedCard: null,
     feedbackType: null,
+    residentStorySceneIndex: 0,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
@@ -18,6 +20,7 @@ export function goToCardSelect(state: RagMissionState): RagMissionState {
     step: 'card-select',
     selectedCard: null,
     feedbackType: null,
+    residentStorySceneIndex: 0,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
@@ -42,8 +45,9 @@ export function confirmSelectedRagSourceCard(state: RagMissionState): RagMission
     case 'resident':
       return {
         ...state,
-        step: 'answer',
+        step: 'resident-story',
         feedbackType: null,
+        residentStorySceneIndex: 0,
         answerStatus: 'loading',
         answer: '',
         evidence: null,
@@ -71,7 +75,7 @@ export function applyRagAnswerSuccess(
 ): RagMissionState {
   return {
     ...state,
-    step: 'answer',
+    step: state.step === 'resident-story' ? 'resident-story' : 'answer',
     answerStatus: 'success',
     answer: result.answer,
     evidence: result.evidence,
@@ -109,7 +113,9 @@ export function retryRagAnswer(state: RagMissionState): RagMissionState {
 }
 
 export function canEnterEvidence(state: RagMissionState): boolean {
-  return state.answerStatus === 'success' && state.evidence !== null
+  if (state.answerStatus !== 'success' || state.evidence === null) return false
+  if (state.step === 'resident-story') return isResidentStoryComplete(state)
+  return true
 }
 
 export function goToEvidence(state: RagMissionState): RagMissionState {
@@ -136,9 +142,29 @@ export function resetRagMissionSelection(state: RagMissionState): RagMissionStat
     step: 'card-select',
     selectedCard: null,
     feedbackType: null,
+    residentStorySceneIndex: 0,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
     errorMessage: '',
   }
+}
+
+export function goToNextResidentStoryScene(state: RagMissionState): RagMissionState {
+  if (state.step !== 'resident-story') return state
+
+  return {
+    ...state,
+    residentStorySceneIndex: Math.min(
+      state.residentStorySceneIndex + 1,
+      getLastRagResidentStorySceneIndex(),
+    ),
+  }
+}
+
+export function isResidentStoryComplete(state: RagMissionState): boolean {
+  return (
+    state.step === 'resident-story' &&
+    state.residentStorySceneIndex >= getLastRagResidentStorySceneIndex()
+  )
 }

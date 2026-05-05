@@ -1,8 +1,8 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagFeedbackMessage } from '../data/ragFeedbackMessages'
 import type { RagFeedbackType } from '../types'
+import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
 
@@ -38,8 +38,8 @@ export default function RagSelectionFeedbackScreen({
         </RagSceneLayer>
       )}
       dialogue={(
-        <RagDialoguePanel
-          speaker="호호"
+        <RagCharacterDialoguePanel
+          speaker="hoho"
           action={(
             <button type="button" className="rag-action-button" onClick={onRetry}>
               다시 선택하기
@@ -47,7 +47,7 @@ export default function RagSelectionFeedbackScreen({
           )}
         >
           <p>{message.description}</p>
-        </RagDialoguePanel>
+        </RagCharacterDialoguePanel>
       )}
     >
       <section className={`rag-feedback-panel type-${feedbackType}`}>

@@ -12,6 +12,7 @@ import {
   createInitialRagMissionState,
   goToCardSelect,
   goToEvidence as moveToEvidence,
+  goToNextResidentStoryScene as moveToNextResidentStoryScene,
   goToRegistrationComplete as moveToRegistrationComplete,
   resetRagMissionSelection,
   retryRagAnswer,
@@ -34,6 +35,7 @@ export type UseRagMissionResult = {
   confirmSelectedCard: () => void
   selectResidentCardAndAsk: () => Promise<void>
   retryAsk: () => Promise<void>
+  goNextResidentStoryScene: () => void
   goEvidence: () => void
   goRegistrationComplete: () => void
   resetSelection: () => void
@@ -76,6 +78,10 @@ export function useRagMission(
 
   const goEvidence = useCallback(() => {
     setMissionState(moveToEvidence(stateRef.current))
+  }, [setMissionState])
+
+  const goNextResidentStoryScene = useCallback(() => {
+    setMissionState(moveToNextResidentStoryScene(stateRef.current))
   }, [setMissionState])
 
   const goRegistrationComplete = useCallback(() => {
@@ -133,6 +139,7 @@ export function useRagMission(
     confirmSelectedCard,
     selectResidentCardAndAsk,
     retryAsk,
+    goNextResidentStoryScene,
     goEvidence,
     goRegistrationComplete,
     resetSelection,
