@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useMemo,
@@ -25,6 +25,10 @@ import type { StoryScene } from '../types'
 import RagStoryScenePanel from '../rag/components/RagStoryScenePanel'
 import RagStoryVisual from '../rag/components/RagStoryVisual'
 import StoryChoice from '../shared/components/StoryChoice'
+import {
+  StoryCharacterDialogueLeft,
+  StoryCharacterDialogueRight,
+} from '../shared/components/StoryCharacterDialogue'
 import StoryDialogue from '../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../shared/components/StoryDialoguePanel'
 import StoryMiniGameShell from '../shared/components/StoryMiniGameShell'
@@ -39,6 +43,7 @@ import {
   getPreviousSceneIdForScenario,
   getSceneForScenario,
 } from '../utils/storySceneRegistry'
+import { getStorySpeakerDialogueConfig } from '../utils/storySpeakerDialogue'
 import { resolveStoryScenario } from '../utils/storyScenario'
 import { shouldAdvanceStoryFromKeyboard } from '../utils/storyAdvanceInput'
 import type { LearningScenarioCode } from '../utils/storyProgress'
@@ -411,14 +416,13 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
     if (registrationStep === 'nickname') {
       return (
         <form className="story-registration-form" onSubmit={continueNicknameStep}>
-          <strong>마을에서 부를 닉네임을 알려 주세요.</strong>
+          <strong>마을에서 부를 별명을 알려 주세요.</strong>
           <input
             className="story-registration-input"
             type="text"
             name="nickname"
             value={registrationForm.nickname}
             onChange={updateRegistrationField}
-            autoComplete="username"
             placeholder="닉네임"
           />
           {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
@@ -534,11 +538,67 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
 
   const renderStandardScenePanel = () => {
     const showAdvanceAction = !registrationStep && !resolvedScene.choices && !showPlaceholder && !isRagStoryHandoffScene(resolvedScene.id)
+    const storySpeakerDialogue = getStorySpeakerDialogueConfig(resolvedScene)
     const advanceLabel = resolvedScene.nextSceneId
       ? '다음'
       : entryMode === 'onboarding'
         ? '회원가입 완료'
         : '스토리 완료'
+    const dialogueBody = <StoryDialogue scene={resolvedScene} showSpeaker={!storySpeakerDialogue} />
+
+    const dialogueExtras = (
+      <>
+        {lastFeedback && resolvedScene.kind === 'result' ? (
+          <AiMissionFeedback tone="hint" label="선택 결과">
+            {lastFeedback}
+          </AiMissionFeedback>
+        ) : null}
+        {registrationStep ? null : resolvedScene.choices ? (
+          <StoryChoice choices={resolvedScene.choices} onSelect={selectChoice} />
+        ) : showAdvanceAction ? (
+          <div className="story-actions">
+            <button
+              className="story-text-action"
+              type="button"
+              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              disabled={!resolvedScene.nextSceneId && savingCompletion}
+            >
+              {advanceLabel}
+            </button>
+          </div>
+        ) : null}
+        {registrationError && !registrationStep ? (
+          <p className="story-registration-error">{registrationError}</p>
+        ) : null}
+      </>
+    )
+
+    if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
+      const dialogueProps = {
+        characterName: storySpeakerDialogue.characterName,
+        characterImageSrc: storySpeakerDialogue.characterImageSrc,
+        canAdvance: canAdvanceDialogue,
+        advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
+        advanceLabel: showAdvanceAction ? advanceLabel : undefined,
+        onAdvance: resolvedScene.nextSceneId ? goNext : finishStory,
+      }
+
+      if (storySpeakerDialogue.position === 'left') {
+        return (
+          <StoryCharacterDialogueLeft {...dialogueProps}>
+            {dialogueBody}
+            {dialogueExtras}
+          </StoryCharacterDialogueLeft>
+        )
+      }
+
+      return (
+        <StoryCharacterDialogueRight {...dialogueProps}>
+          {dialogueBody}
+          {dialogueExtras}
+        </StoryCharacterDialogueRight>
+      )
+    }
 
     return (
       <StoryDialoguePanel>
@@ -547,7 +607,7 @@ export default function StoryPrototypePage({ entryMode = 'authenticated' }: Stor
         ) : showPlaceholder ? (
           renderGenericPlaceholder()
         ) : (
-          <StoryDialogue scene={resolvedScene} />
+          dialogueBody
         )}
         {lastFeedback && resolvedScene.kind === 'result' ? (
           <AiMissionFeedback tone="hint" label="선택 결과">

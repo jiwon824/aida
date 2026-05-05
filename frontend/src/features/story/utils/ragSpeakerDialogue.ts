@@ -1,5 +1,5 @@
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/community_center_bot_pixel.png'
+import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle-1.png'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
