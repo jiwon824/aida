@@ -45,4 +45,18 @@ describe('ragResidentStoryScenes', () => {
     expect(finalScene?.speaker).toBe('player')
     expect(finalScene?.ctaLabel).toBe('근거 확인하기')
   })
+
+  it('groups the resident-card result into feedback, book writing, AI reading, and answer visuals', () => {
+    expect(RAG_RESIDENT_STORY_SCENES.map((scene) => scene.visual)).toEqual([
+      'card-feedback',
+      'card-feedback',
+      'write-to-book',
+      'write-to-book',
+      'ai-reading-book',
+      'ai-reading-book',
+      'ai-answer',
+      'ai-answer',
+      'ai-answer',
+    ])
+  })
 })

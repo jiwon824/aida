@@ -76,10 +76,8 @@ describe('RagPage', () => {
     )
 
     expect(html).toContain('rag-resident-story-board')
-    expect(html).toContain('rag-resident-story-registration-scene')
-    expect(html).toContain('rag-resident-story-book')
-    expect(html).toContain('rag-resident-story-card-item')
-    expect(html).toContain('rag-resident-story-hoho-writing')
+    expect(html).toContain('rag-resident-story-card-feedback')
+    expect(html).toContain('type-resident selected')
     expect(html).not.toContain('근거/자료')
   })
 })
