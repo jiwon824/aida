@@ -1,1 +1,12 @@
 /* MNIST-only story styles. Keep shared shell styles in story.css. */
+
+.story-mnist-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #4a7c3a;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
