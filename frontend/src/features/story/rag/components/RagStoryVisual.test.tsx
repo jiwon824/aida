@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -9,6 +11,21 @@ function renderVisual(scene: StoryScene) {
 }
 
 describe('RagStoryVisual', () => {
+  it('does not render the long rounded desk rectangle between characters', () => {
+    const html = renderVisual({
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'narration',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    })
+
+    expect(html).not.toContain('rag-story-desk')
+  })
+
   it('renders the office AI sprite without the rounded rectangle frame', () => {
     const html = renderVisual({
       id: 'rag-s191',
@@ -63,5 +80,19 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('rag-story-cappy-image')
     expect(html).toContain('cappy-delivery-left.png')
     expect(html).not.toContain('rag-story-character rag-story-cappy')
+  })
+
+  it('keeps desktop-aligned character offsets in the tablet breakpoint', () => {
+    const cssPath = resolve(__dirname, '../story-rag.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).toContain('@media (max-width: 1024px)')
+    expect(css).toContain('.rag-story-ai')
+    expect(css).toContain('right: 22%')
+    expect(css).toContain('.rag-story-hoho')
+    expect(css).toContain('left: 21%')
+    expect(css).toContain('.rag-story-cappy')
+    expect(css).toContain('right: 34%')
+    expect(css).not.toContain('.rag-story-desk')
   })
 })

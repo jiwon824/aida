@@ -31,7 +31,6 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       />
       <div className="rag-story-wall" />
       <div className="rag-story-floor" />
-      <div className="rag-story-desk" />
       <div className="rag-story-ai" aria-hidden="true">
         <img className="rag-story-ai-image" src={communityCenterBotSrc} alt="" />
       </div>
