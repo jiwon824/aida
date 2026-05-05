@@ -43,18 +43,18 @@
 #root:has(.select-layout) .app-navbar-menu {
   top: calc(100% + 8px);
   min-width: 142px;
-  padding: 8px;
+  padding: 4px;
   background: rgba(255, 250, 241, 0.96);
   border: 2px solid rgba(112, 82, 42, 0.18);
-  border-radius: 16px;
-  box-shadow: 0 12px 28px rgba(71, 54, 30, 0.16);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(71, 54, 30, 0.14);
 }
 
 #root:has(.select-layout) .app-navbar-logout {
   min-height: 42px;
-  padding: 8px 14px 10px;
-  border-radius: 12px;
-  background: #cf5d48;
+  padding: 9px 14px;
+  border-radius: 6px;
+  background: transparent;
   box-shadow: none;
   font-size: 13px;
 }
@@ -157,13 +157,13 @@
 }
 
 .module-card.featured {
-  border-color: rgba(69, 128, 76, 0.82);
+  border-color: rgba(139, 98, 49, 0.72);
   background: rgba(255, 254, 244, 0.94);
 }
 
 .module-card:hover {
   transform: translateY(-5px);
-  border-color: #4d8f66;
+  border-color: rgba(139, 98, 49, 0.86);
   background: #fffdf4;
   box-shadow:
     0 8px 0 rgba(91, 61, 25, 0.16),

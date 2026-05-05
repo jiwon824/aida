@@ -18,4 +18,16 @@ describe('home visual contract', () => {
     expect(layoutBlock).toContain('justify-content: center')
     expect(layoutBlock).toContain('padding: 180px 52px 72px')
   })
+
+  it('keeps soft brown borders around every mode card state', () => {
+    const cardBlock = cssBlock('.module-card')
+    const featuredCardBlock = cssBlock('.module-card.featured')
+    const hoverCardBlock = cssBlock('.module-card:hover')
+
+    expect(cardBlock).toContain('border: 4px solid rgba(139, 98, 49, 0.72)')
+    expect(featuredCardBlock).toContain('border-color: rgba(139, 98, 49, 0.72)')
+    expect(hoverCardBlock).toContain('border-color: rgba(139, 98, 49, 0.86)')
+    expect(featuredCardBlock).not.toContain('rgba(69, 128, 76')
+    expect(hoverCardBlock).not.toContain('#4d8f66')
+  })
 })
