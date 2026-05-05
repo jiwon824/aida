@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceStepContent,
   getNextMnistStoryExperienceStep,
 } from './mnistStoryExperience'
 
@@ -22,5 +23,12 @@ describe('mnistStoryExperience', () => {
     expect(getNextMnistStoryExperienceStep('retest-draw')).toBe('retest-result')
     expect(getNextMnistStoryExperienceStep('retest-result')).toBe('complete')
     expect(getNextMnistStoryExperienceStep('complete')).toBe('complete')
+  })
+
+  it('describes the baseline result as digit confusion, not a right-or-wrong verdict', () => {
+    expect(getMnistStoryExperienceStepContent('baseline-result')).toMatchObject({
+      title: 'AI가 5로 봤어요',
+      speaker: '우체국 AI',
+    })
   })
 })
