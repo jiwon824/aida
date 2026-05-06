@@ -5,6 +5,7 @@ import MnistStoryExperience from './MnistStoryExperience'
 import type { MnistSample } from '../types'
 
 const CARD_SAVE_LABEL = '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30'
+const AI_TRAIN_LABEL = 'AI \uD559\uC2B5 \uC2DC\uC791'
 const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
 const NEXT_LABEL = '\uB2E4\uC74C'
 const MISSION_LABEL = '\uBBF8\uC158'
@@ -105,5 +106,27 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694')
     expect(html).not.toContain('mnist-story-guide')
     expect(html).not.toContain('\uC2DC\uC791\uD558\uAE30')
+  })
+
+  it('asks the learner to start AI training after all cards are collected', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'ready-to-train',
+          targetDigit: 9,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-train-ready')
+    expect(html).toContain('\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\uC5B4\uC694')
+    expect(html).toContain(AI_TRAIN_LABEL)
+    expect(html).not.toContain('mnist-story-augment-stage')
   })
 })

@@ -13,6 +13,7 @@ import {
 } from './mnistStoryExperience'
 
 const CARD_SAVE_LABEL = '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30'
+const AI_TRAIN_LABEL = 'AI \uD559\uC2B5 \uC2DC\uC791'
 const AI_SHOW_LABEL = 'AI\uC5D0\uAC8C \uBCF4\uC5EC\uC8FC\uAE30'
 const NEXT_LABEL = '\uB2E4\uC74C'
 
@@ -34,7 +35,8 @@ describe('mnistStoryExperience', () => {
   })
 
   it('moves through collection and final test steps in story order', () => {
-    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('augmenting')
+    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('ready-to-train')
+    expect(getNextMnistStoryExperienceStep('ready-to-train')).toBe('augmenting')
     expect(getNextMnistStoryExperienceStep('augmenting')).toBe('test-draw')
     expect(getNextMnistStoryExperienceStep('test-draw')).toBe('test-result')
     expect(getNextMnistStoryExperienceStep('test-result')).toBe('complete')
@@ -63,6 +65,7 @@ describe('mnistStoryExperience', () => {
 
   it('returns no verdict outside of result steps', () => {
     expect(getMnistStoryExperienceVerdict('collect-cards', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('ready-to-train', 3, null)).toBeNull()
     expect(getMnistStoryExperienceVerdict('augmenting', 3, null)).toBeNull()
     expect(getMnistStoryExperienceVerdict('test-draw', 3, null)).toBeNull()
     expect(getMnistStoryExperienceVerdict('complete', 3, null)).toBeNull()
@@ -82,15 +85,24 @@ describe('mnistStoryExperience', () => {
     expect(third.collectedCount).toBe(0)
   })
 
-  it('moves to augmentation after collecting all ten digits three times', () => {
+  it('waits for the learner to start AI training after collecting all ten digits three times', () => {
     let state = createInitialMnistStoryExperienceState()
 
     for (let count = 0; count < 30; count += 1) {
       state = advanceMnistStoryExperienceState(state)
     }
 
-    expect(state.step).toBe('augmenting')
+    expect(state.step).toBe('ready-to-train')
     expect(state.testIndex).toBe(0)
+  })
+
+  it('starts augmentation after the learner confirms AI training', () => {
+    const state = advanceMnistStoryExperienceState({
+      ...createInitialMnistStoryExperienceState(),
+      step: 'ready-to-train',
+    })
+
+    expect(state.step).toBe('augmenting')
   })
 
   it('moves from augmentation into the first final test digit', () => {
@@ -109,6 +121,14 @@ describe('mnistStoryExperience', () => {
       missionTitle: '',
       missionHint: '',
       actionLabel: CARD_SAVE_LABEL,
+    })
+  })
+
+  it('frames the training confirmation as a clear AI learning action', () => {
+    expect(getMnistStoryExperienceStepContent('ready-to-train')).toMatchObject({
+      missionTitle: '',
+      missionHint: '',
+      actionLabel: AI_TRAIN_LABEL,
     })
   })
 

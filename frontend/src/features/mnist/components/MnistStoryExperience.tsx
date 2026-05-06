@@ -37,6 +37,8 @@ const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
 const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
 const MISSION_LABEL = '\uBBF8\uC158'
 const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
+const TRAIN_READY_TITLE = '\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\uC5B4\uC694'
+const TRAIN_READY_HINT = 'AI\uAC00 \uC190\uAE00\uC528\uB97C \uBC30\uC6B8 \uC900\uBE44\uB97C \uB9C8\uCCE4\uC5B4\uC694'
 const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 
@@ -77,7 +79,8 @@ export default function MnistStoryExperience({
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
-  const hasStartedTrainingRef = useRef(false)
+  const localCollectedSamplesRef = useRef(localCollectedSamples)
+  const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
@@ -86,6 +89,7 @@ export default function MnistStoryExperience({
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
+  const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
@@ -117,6 +121,14 @@ export default function MnistStoryExperience({
       collectedSamples.length > prev.length ? collectedSamples : prev,
     )
   }, [collectedSamples])
+
+  useEffect(() => {
+    localCollectedSamplesRef.current = localCollectedSamples
+  }, [localCollectedSamples])
+
+  useEffect(() => {
+    onTrainSamplesRef.current = onTrainSamples
+  }, [onTrainSamples])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -167,29 +179,30 @@ export default function MnistStoryExperience({
   }
 
   useEffect(() => {
-    if (!showAugmenting || hasStartedTrainingRef.current) return
+    if (state.step !== 'augmenting') return undefined
 
     let cancelled = false
-    hasStartedTrainingRef.current = true
 
     const trainAndAdvance = async () => {
-      try {
-        await Promise.all([
-          Promise.resolve(onTrainSamples?.(localCollectedSamples)),
-          wait(MIN_TRAINING_VISUAL_DURATION_MS),
-        ])
-      } catch (error) {
+      const trainingTask = (async () => {
+        await onTrainSamplesRef.current?.(localCollectedSamplesRef.current)
+      })().catch((error) => {
         console.error('MNIST story training failed', error)
-      } finally {
-        if (cancelled) return
+      })
 
-        setState((currentState) =>
-          currentState.step === 'augmenting'
-            ? advanceMnistStoryExperienceState(currentState)
-            : currentState,
-        )
-        clearCanvas()
-      }
+      await Promise.all([
+        trainingTask,
+        wait(MIN_TRAINING_VISUAL_DURATION_MS),
+      ])
+
+      if (cancelled) return
+
+      setState((currentState) =>
+        currentState.step === 'augmenting'
+          ? advanceMnistStoryExperienceState(currentState)
+          : currentState,
+      )
+      clearCanvas()
     }
 
     void trainAndAdvance()
@@ -197,7 +210,7 @@ export default function MnistStoryExperience({
     return () => {
       cancelled = true
     }
-  }, [localCollectedSamples, onTrainSamples, showAugmenting])
+  }, [state.step])
 
   const advance = async () => {
     if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
@@ -308,6 +321,13 @@ export default function MnistStoryExperience({
           <div className="mnist-story-verdict" aria-label={AI_VERDICT_LABEL}>
             <span>{AI_VERDICT_LABEL}</span>
             <strong>{verdict}</strong>
+          </div>
+        ) : null}
+
+        {showTrainReady ? (
+          <div className="mnist-story-train-ready">
+            <strong>{TRAIN_READY_TITLE}</strong>
+            <span>{TRAIN_READY_HINT}</span>
           </div>
         ) : null}
 

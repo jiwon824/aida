@@ -1,5 +1,6 @@
 export type MnistStoryExperienceStep =
   | 'collect-cards'
+  | 'ready-to-train'
   | 'augmenting'
   | 'test-draw'
   | 'test-result'
@@ -33,7 +34,8 @@ const DIGIT_FONT_CLASSES = [
 ]
 
 const NEXT_STEP: Record<MnistStoryExperienceStep, MnistStoryExperienceStep> = {
-  'collect-cards': 'augmenting',
+  'collect-cards': 'ready-to-train',
+  'ready-to-train': 'augmenting',
   augmenting: 'test-draw',
   'test-draw': 'test-result',
   'test-result': 'complete',
@@ -106,11 +108,18 @@ export function advanceMnistStoryExperienceState(
 
     return {
       ...state,
-      step: 'augmenting',
+      step: 'ready-to-train',
       collectedCount: state.requiredCount,
       currentDigitIndex: STORY_COLLECTION_DIGITS.length - 1,
       predictedDigit: null,
       testIndex: 0,
+    }
+  }
+
+  if (state.step === 'ready-to-train') {
+    return {
+      ...state,
+      step: 'augmenting',
     }
   }
 
@@ -173,6 +182,12 @@ export function getMnistStoryExperienceStepContent(
         missionTitle: '',
         missionHint: '',
         actionLabel: '',
+      }
+    case 'ready-to-train':
+      return {
+        missionTitle: '',
+        missionHint: '',
+        actionLabel: 'AI \uD559\uC2B5 \uC2DC\uC791',
       }
     case 'test-draw':
       return {
