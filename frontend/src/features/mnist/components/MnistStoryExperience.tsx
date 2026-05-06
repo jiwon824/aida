@@ -14,13 +14,16 @@ import {
 import type { MnistSample } from '../types'
 import { canvasToMnistImageData } from '../utils/mnistCanvasSample'
 import { predictMnist } from '../utils/mnistModel'
+import { SampleThumbnail } from './MnistSampleGallery'
 
 import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
+  collectedSamples?: MnistSample[]
   initialState?: MnistStoryExperienceState
-  onCollectSample?: (sample: MnistSample) => Promise<void> | void
+  onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
+  onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
 
@@ -34,7 +37,14 @@ const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
 const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
 const MISSION_LABEL = '\uBBF8\uC158'
 const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
-const AUGMENT_SAMPLE_DIGITS = [3, 5, 8, 2, 7, 0]
+const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
+const MIN_TRAINING_VISUAL_DURATION_MS = 1800
+
+function wait(ms: number) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
 
 function isCardCollectionStep(step: MnistStoryExperienceStep) {
   return step === 'collect-cards'
@@ -53,17 +63,21 @@ async function predictStoryDigit(canvas: HTMLCanvasElement) {
 }
 
 export default function MnistStoryExperience({
+  collectedSamples = [],
   initialState,
   onCollectSample,
   onComplete,
+  onTrainSamples,
   predictDigit = predictStoryDigit,
 }: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
+  const hasStartedTrainingRef = useRef(false)
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
@@ -73,6 +87,9 @@ export default function MnistStoryExperience({
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
   const showAugmenting = state.step === 'augmenting'
+  const augmentSamples = localCollectedSamples.length > 0
+    ? localCollectedSamples.slice(-6)
+    : []
   const cardSlots = useMemo(
     () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
     [state.collectedCount, state.requiredCount],
@@ -94,6 +111,12 @@ export default function MnistStoryExperience({
   useEffect(() => {
     prepareCanvas()
   }, [])
+
+  useEffect(() => {
+    setLocalCollectedSamples((prev) =>
+      collectedSamples.length > prev.length ? collectedSamples : prev,
+    )
+  }, [collectedSamples])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -143,6 +166,39 @@ export default function MnistStoryExperience({
     setHasDrawing(false)
   }
 
+  useEffect(() => {
+    if (!showAugmenting || hasStartedTrainingRef.current) return
+
+    let cancelled = false
+    hasStartedTrainingRef.current = true
+
+    const trainAndAdvance = async () => {
+      try {
+        await Promise.all([
+          Promise.resolve(onTrainSamples?.(localCollectedSamples)),
+          wait(MIN_TRAINING_VISUAL_DURATION_MS),
+        ])
+      } catch (error) {
+        console.error('MNIST story training failed', error)
+      } finally {
+        if (cancelled) return
+
+        setState((currentState) =>
+          currentState.step === 'augmenting'
+            ? advanceMnistStoryExperienceState(currentState)
+            : currentState,
+        )
+        clearCanvas()
+      }
+    }
+
+    void trainAndAdvance()
+
+    return () => {
+      cancelled = true
+    }
+  }, [localCollectedSamples, onTrainSamples, showAugmenting])
+
   const advance = async () => {
     if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
       return
@@ -162,18 +218,23 @@ export default function MnistStoryExperience({
       const imageData = canvasToMnistImageData(canvas)
       if (!imageData) return
 
+      const sample: MnistSample = {
+        imageData,
+        label: state.targetDigit,
+        sourceMode: 'tutorial',
+        collectedAt: Date.now(),
+      }
+
       if (onCollectSample) {
         setIsSaving(true)
         try {
-          await onCollectSample({
-            imageData,
-            label: state.targetDigit,
-            sourceMode: 'tutorial',
-            collectedAt: Date.now(),
-          })
+          const savedSample = await onCollectSample(sample)
+          setLocalCollectedSamples((prev) => [...prev, savedSample ?? sample])
         } finally {
           setIsSaving(false)
         }
+      } else {
+        setLocalCollectedSamples((prev) => [...prev, sample])
       }
 
       nextState = advanceMnistStoryExperienceState(state)
@@ -203,7 +264,10 @@ export default function MnistStoryExperience({
   }
 
   return (
-    <section className="mnist-story-experience" aria-label={EXPERIENCE_LABEL}>
+    <section
+      className={`mnist-story-experience${showAugmenting ? ' augmenting' : ''}`}
+      aria-label={EXPERIENCE_LABEL}
+    >
       <div className="mnist-story-workspace">
         {showTarget ? (
           <div className="mnist-story-target">
@@ -248,14 +312,15 @@ export default function MnistStoryExperience({
         ) : null}
 
         {showAugmenting ? (
-          <div className="mnist-story-augment-stage" aria-label={content.missionTitle}>
-            {AUGMENT_SAMPLE_DIGITS.map((digit, index) => (
-              <span
-                key={`${digit}-${index}`}
+          <div className="mnist-story-augment-stage" aria-label={AUGMENT_NOTE}>
+            <div className="mnist-story-augment-note">{AUGMENT_NOTE}</div>
+            {augmentSamples.map((sample, index) => (
+              <div
+                key={sample.id ?? `${sample.label}-${sample.collectedAt}-${index}`}
                 className={`mnist-story-augment-card variant-${index + 1}`}
               >
-                {digit}
-              </span>
+                <SampleThumbnail sample={sample} size={58} />
+              </div>
             ))}
           </div>
         ) : null}
@@ -274,33 +339,35 @@ export default function MnistStoryExperience({
         ) : null}
       </div>
 
-      <aside className="mnist-story-guide">
-        {showMission ? (
-          showMissionCopy ? (
-            <div className="mnist-story-mission">
-              <span>{MISSION_LABEL}</span>
-              {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
-              {content.missionHint ? <p>{content.missionHint}</p> : null}
-              {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
-            </div>
-          ) : progressLabel ? (
-            <strong className="mnist-story-progress">{progressLabel}</strong>
-          ) : null
-        ) : null}
-        <button
-          className="mnist-story-action"
-          type="button"
-          disabled={isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)}
-          onClick={advance}
-        >
-          {content.actionLabel}
-        </button>
-        {requiresDrawing(state.step) ? (
-          <button className="mnist-story-clear" type="button" onClick={clearCanvas}>
-            {CLEAR_LABEL}
+      {!showAugmenting ? (
+        <aside className="mnist-story-guide">
+          {showMission ? (
+            showMissionCopy ? (
+              <div className="mnist-story-mission">
+                <span>{MISSION_LABEL}</span>
+                {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
+                {content.missionHint ? <p>{content.missionHint}</p> : null}
+                {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
+              </div>
+            ) : progressLabel ? (
+              <strong className="mnist-story-progress">{progressLabel}</strong>
+            ) : null
+          ) : null}
+          <button
+            className="mnist-story-action"
+            type="button"
+            disabled={isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)}
+            onClick={advance}
+          >
+            {content.actionLabel}
           </button>
-        ) : null}
-      </aside>
+          {requiresDrawing(state.step) ? (
+            <button className="mnist-story-clear" type="button" onClick={clearCanvas}>
+              {CLEAR_LABEL}
+            </button>
+          ) : null}
+        </aside>
+      ) : null}
     </section>
   )
 }

@@ -170,9 +170,9 @@ export function getMnistStoryExperienceStepContent(
       }
     case 'augmenting':
       return {
-        missionTitle: '\uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uBCF4\uAE30',
-        missionHint: 'AI\uAC00 \uC22B\uC790 \uCE74\uB4DC\uB97C \uD06C\uAC8C, \uC791\uAC8C, \uC0B4\uC9DD \uC6C0\uC9C1\uC5EC \uBCF4\uACE0 \uC788\uC5B4\uC694.',
-        actionLabel: '\uC2DC\uC791\uD558\uAE30',
+        missionTitle: '',
+        missionHint: '',
+        actionLabel: '',
       }
     case 'test-draw':
       return {
