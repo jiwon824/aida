@@ -1,7 +1,7 @@
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
 import cappyDeliveryRightSrc from '@/assets/sprites/story/rag/cappy-delivery-right.png'
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
+import hohoHoldingBookPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.png'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
 
 import type { LearningScenarioCode } from './storyProgress'
@@ -25,7 +25,7 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
   },
   호호: {
     characterName: '호호',
-    characterImageSrc: hohoIdleSrc,
+    characterImageSrc: hohoHoldingBookPortraitSrc,
     position: 'left',
   },
   '사무소 AI': {
