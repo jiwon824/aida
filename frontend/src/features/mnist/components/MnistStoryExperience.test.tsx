@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import MnistStoryExperience from './MnistStoryExperience'
+import MnistStoryExperience, { prepareMnistStoryCanvas } from './MnistStoryExperience'
 import type { MnistSample } from '../types'
 
 const CARD_SAVE_LABEL = '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30'
@@ -17,7 +17,40 @@ const sample: MnistSample = {
   collectedAt: 1,
 }
 
+function createCanvasContextSpy() {
+  const calls: string[] = []
+  const context = {
+    fillStyle: '',
+    lineWidth: 0,
+    lineCap: '',
+    lineJoin: '',
+    strokeStyle: '',
+    fillRect: (...args: number[]) => {
+      calls.push(`fillRect:${args.join(',')}`)
+    },
+  }
+
+  return {
+    calls,
+    context,
+    canvas: {
+      getContext: (contextType: string) => (contextType === '2d' ? context : null),
+    } as unknown as HTMLCanvasElement,
+  }
+}
+
 describe('MnistStoryExperience', () => {
+  it('prepares the story canvas with an opaque white background before drawing', () => {
+    const { calls, context, canvas } = createCanvasContextSpy()
+
+    prepareMnistStoryCanvas(canvas, 'test-draw')
+
+    expect(context.fillStyle).toBe('#ffffff')
+    expect(calls).toContain('fillRect:0,0,320,320')
+    expect(context.strokeStyle).toBe('#111111')
+    expect(context.lineWidth).toBe(22)
+  })
+
   it('starts the collection step focused on the current digit writing area and action buttons', () => {
     const html = renderToStaticMarkup(<MnistStoryExperience />)
 
