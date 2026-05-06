@@ -57,7 +57,7 @@ describe('RagStoryScenePanel', () => {
     })
 
     expect(html).toContain('story-character-dialogue left')
-    expect(html).toContain('hoho-idle-1')
+    expect(html).toContain('hoho_holding_book_portrait')
   })
 
   it('falls back to the generic dialogue panel when the speaker mapping fails', () => {
