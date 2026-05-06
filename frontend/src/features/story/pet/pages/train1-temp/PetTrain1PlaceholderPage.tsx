@@ -3,6 +3,7 @@ import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGame
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 
 import "@/features/story/shared/story.css";
+import { TRAIN1_TEMP_MESSAGE } from "./train1-temp.script";
 
 export default function PetTrain1PlaceholderPage() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export default function PetTrain1PlaceholderPage() {
               onAdvance={() => navigate("/story/pet/discovery")}
               advanceLabel="다음"
             >
-              <p className="story-dialogue-text">스토리모드 Pet 학습중 구현 페이지</p>
+              <p className="story-dialogue-text">{TRAIN1_TEMP_MESSAGE}</p>
             </StoryDialoguePanel>
           </div>
         </section>
@@ -25,3 +26,5 @@ export default function PetTrain1PlaceholderPage() {
     </main>
   );
 }
+
+

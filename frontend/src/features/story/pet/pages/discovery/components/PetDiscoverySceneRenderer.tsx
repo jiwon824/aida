@@ -3,7 +3,7 @@ import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
 } from "@/features/story/shared/components/StoryCharacterDialogue";
-import type { PetDiscoveryScene } from "@/features/story/pet/pages/discovery/petDiscoveryScenes";
+import type { PetDiscoveryScene } from "@/features/story/pet/pages/discovery/discovery.script";
 
 type PetDiscoverySceneRendererProps = {
   scene: PetDiscoveryScene;
@@ -65,4 +65,5 @@ export default function PetDiscoverySceneRenderer({
     </StoryCharacterDialogueLeft>
   );
 }
+
 

@@ -10,9 +10,10 @@ import MnistPage from "@/features/mnist/pages/MnistPage";
 import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
-import PetIntroPage from "@/features/story/pet/pages/PetIntroPage";
-import PetTrain1PlaceholderPage from "@/features/story/pet/pages/PetTrain1PlaceholderPage";
-import PetDiscoveryPage from "@/features/story/pet/pages/PetDiscoveryPage";
+import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
+import PetTrainReadyPage from "@/features/story/pet/pages/intro/PetTrainReadyPage";
+import PetTrain1PlaceholderPage from "@/features/story/pet/pages/train1-temp/PetTrain1PlaceholderPage";
+import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
@@ -29,6 +30,7 @@ function App() {
               element={<StoryPrototypePage entryMode="onboarding" />}
             />
             <Route path="/story/pet/intro" element={<PetIntroPage />} />
+            <Route path="/story/pet/intro/train-ready" element={<PetTrainReadyPage />} />
             <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
             <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
@@ -57,3 +59,6 @@ function App() {
 }
 
 export default App;
+
+
+

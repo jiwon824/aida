@@ -14,7 +14,7 @@ import {
   PET_DISCOVERY_SCENES,
   type Choice,
   type SceneId,
-} from "@/features/story/pet/pages/discovery/petDiscoveryScenes";
+} from "@/features/story/pet/pages/discovery/discovery.script";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -98,4 +98,5 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
     </main>
   );
 }
+
 
