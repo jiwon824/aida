@@ -1,3 +1,5 @@
+import type { RagInputCard } from '@/api/rag'
+
 export type RagMissionStep =
   | 'intro'
   | 'card-select'
@@ -8,6 +10,8 @@ export type RagMissionStep =
   | 'done'
 
 export type RagAnswerStatus = 'idle' | 'loading' | 'success' | 'error'
+
+export type RagCandidateStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export type RagSourceCardType = 'resident' | 'rumor' | 'empty'
 
@@ -55,6 +59,10 @@ export type RagMissionState = {
   showEvidence: boolean
   quizAnswered: boolean
   quizErrorMessage: string
+  candidateStatus: RagCandidateStatus
+  candidateCards: RagInputCard[]
+  candidateAnswer: string
+  candidateSelectedCard: RagInputCard | null
   answerStatus: RagAnswerStatus
   answer: string
   evidence: RagEvidence | null

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { GenerateRagAnswerResponse, RagInputCard } from '@/api/rag'
+
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import { useRagMission, type UseRagMissionOptions } from './useRagMission'
 
@@ -45,6 +47,30 @@ function renderUseRagMission(options?: UseRagMissionOptions) {
   stateCursor = 0
   refCursor = 0
   return useRagMission(options)
+}
+
+const candidateCard: RagInputCard = {
+  cardId: 'villager-minjun',
+  cardType: 'VILLAGER_CARD',
+  ownerType: 'VILLAGER',
+  ownerName: '민준',
+  title: '주민 카드',
+  rawText: '민준이는 김치볶음밥을 좋아해.',
+  items: [
+    { key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+}
+
+const candidateResponse: GenerateRagAnswerResponse = {
+  answerMode: 'WITHOUT_USER_CARD',
+  answer: '민준 카드를 찾았어요.',
+  candidateCards: [candidateCard],
+  selectedCard: candidateCard,
+  retrievedSources: [
+    { cardId: candidateCard.cardId, key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+  usedUserCard: false,
+  selectableTexts: ['민준', '김치볶음밥'],
 }
 
 async function flushPromises() {
@@ -97,23 +123,28 @@ describe('useRagMission', () => {
 
   it('runs the resident-card API and finishes after scan and answer are both ready', async () => {
     const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
-    let hook = renderUseRagMission({ askRagMission })
+    const askCandidateSearch = vi.fn().mockResolvedValue(candidateResponse)
+    let hook = renderUseRagMission({ askRagMission, askCandidateSearch })
 
     hook.selectCard('resident')
-    hook = renderUseRagMission({ askRagMission })
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
 
+    expect(askCandidateSearch).toHaveBeenCalledTimes(1)
     expect(askRagMission).toHaveBeenCalledTimes(1)
+    expect(hook.state.candidateStatus).toBe('loading')
     expect(hook.state.answerStatus).toBe('loading')
     expect(hook.state.scanPhase).toBe('searching-db')
 
     await flushPromises()
-    hook = renderUseRagMission({ askRagMission })
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
+    expect(hook.state.candidateStatus).toBe('success')
+    expect(hook.state.candidateCards).toEqual([candidateCard])
     expect(hook.state.answerStatus).toBe('success')
     expect(hook.state.answer).toBe(MOCK_RAG_MISSION_RESPONSE.answer)
     expect(hook.state.scanPhase).toBe('searching-db')
 
     await vi.advanceTimersByTimeAsync(5500)
-    hook = renderUseRagMission({ askRagMission })
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
     expect(hook.state.scanPhase).toBe('done')
   })
 

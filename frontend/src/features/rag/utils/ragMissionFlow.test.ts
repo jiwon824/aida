@@ -5,6 +5,8 @@ import {
   advanceRagDialog,
   applyRagAnswerError,
   applyRagAnswerSuccess,
+  applyRagCandidateSearchError,
+  applyRagCandidateSearchSuccess,
   chooseRagQuizAnswer,
   createInitialRagMissionState,
   goToCardSelect,
@@ -31,6 +33,18 @@ const evidence: RagEvidence = {
   ],
 }
 
+const candidateCard = {
+  cardId: 'villager-minjun',
+  cardType: 'VILLAGER_CARD',
+  ownerType: 'VILLAGER',
+  ownerName: '민준',
+  title: '주민 카드',
+  rawText: '민준이는 김치볶음밥을 좋아해.',
+  items: [
+    { key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+}
+
 describe('ragMissionFlow', () => {
   it('creates the initial wire-style mission state', () => {
     const state = createInitialRagMissionState()
@@ -41,6 +55,10 @@ describe('ragMissionFlow', () => {
     expect(state.dialogIndex).toBe(0)
     expect(state.showEvidence).toBe(false)
     expect(state.quizAnswered).toBe(false)
+    expect(state.candidateStatus).toBe('idle')
+    expect(state.candidateCards).toEqual([])
+    expect(state.candidateAnswer).toBe('')
+    expect(state.candidateSelectedCard).toBeNull()
     expect(state.answerStatus).toBe('idle')
     expect(state.answer).toBe('')
     expect(state.evidence).toBeNull()
@@ -61,6 +79,8 @@ describe('ragMissionFlow', () => {
     expect(next.dialogIndex).toBe(0)
     expect(next.showEvidence).toBe(false)
     expect(next.quizAnswered).toBe(false)
+    expect(next.candidateStatus).toBe('idle')
+    expect(next.candidateCards).toEqual([])
     expect(next.answerStatus).toBe('idle')
     expect(next.answer).toBe('')
     expect(next.evidence).toBeNull()
@@ -73,6 +93,32 @@ describe('ragMissionFlow', () => {
     expect(next.selectedCard).toBe('resident')
     expect(next.scanPhase).toBe('searching-db')
     expect(next.dialogIndex).toBe(0)
+    expect(next.candidateStatus).toBe('loading')
+    expect(next.answerStatus).toBe('loading')
+  })
+
+  it('stores candidate cards from the preliminary RAG search', () => {
+    const loading = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const next = applyRagCandidateSearchSuccess(loading, {
+      answer: '민준 카드를 찾았어요.',
+      candidateCards: [candidateCard],
+      selectedCard: candidateCard,
+    })
+
+    expect(next.step).toBe('card-feedback')
+    expect(next.candidateStatus).toBe('success')
+    expect(next.candidateCards).toEqual([candidateCard])
+    expect(next.candidateAnswer).toBe('민준 카드를 찾았어요.')
+    expect(next.candidateSelectedCard).toEqual(candidateCard)
+  })
+
+  it('keeps the final answer flow available when candidate search fails', () => {
+    const loading = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const next = applyRagCandidateSearchError(loading)
+
+    expect(next.step).toBe('card-feedback')
+    expect(next.candidateStatus).toBe('error')
+    expect(next.candidateCards).toEqual([])
     expect(next.answerStatus).toBe('loading')
   })
 
@@ -171,6 +217,8 @@ describe('ragMissionFlow', () => {
     expect(reset.dialogIndex).toBe(0)
     expect(reset.showEvidence).toBe(false)
     expect(reset.quizAnswered).toBe(false)
+    expect(reset.candidateStatus).toBe('idle')
+    expect(reset.candidateCards).toEqual([])
     expect(reset.answerStatus).toBe('idle')
     expect(reset.answer).toBe('')
     expect(reset.evidence).toBeNull()

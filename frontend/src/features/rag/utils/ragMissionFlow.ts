@@ -1,3 +1,5 @@
+import type { RagInputCard } from '@/api/rag'
+
 import type { RagEvidence, RagMissionState, RagScanPhase, RagSourceCardType } from '../types'
 
 const QUIZ_WRONG_ANSWER_MESSAGE = '다시 생각해 볼까요? AI는 무엇을 보고 대답해야 할까요?'
@@ -11,6 +13,10 @@ function createResetState(step: RagMissionState['step']): RagMissionState {
     showEvidence: false,
     quizAnswered: false,
     quizErrorMessage: '',
+    candidateStatus: 'idle',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
@@ -39,10 +45,41 @@ export function selectRagSourceCard(
     showEvidence: false,
     quizAnswered: false,
     quizErrorMessage: '',
+    candidateStatus: 'loading',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
     answerStatus: selectedCard === 'resident' ? 'loading' : 'idle',
     answer: '',
     evidence: null,
     errorMessage: '',
+  }
+}
+
+export function applyRagCandidateSearchSuccess(
+  state: RagMissionState,
+  result: {
+    answer: string
+    candidateCards: RagInputCard[]
+    selectedCard: RagInputCard | null
+  },
+): RagMissionState {
+  return {
+    ...state,
+    candidateStatus: 'success',
+    candidateCards: result.candidateCards,
+    candidateAnswer: result.answer,
+    candidateSelectedCard: result.selectedCard,
+  }
+}
+
+export function applyRagCandidateSearchError(state: RagMissionState): RagMissionState {
+  return {
+    ...state,
+    candidateStatus: 'error',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
   }
 }
 

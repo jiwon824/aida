@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { generateRagAnswer } from '@/api/rag'
+import { generateRagAnswer, type GenerateRagAnswerResponse } from '@/api/rag'
 
 import type { MockRagMissionResponse } from '../data/mockRagMissionResponse'
 import type { RagMissionState, RagSourceCardType } from '../types'
@@ -9,6 +9,8 @@ import {
   advanceRagDialog,
   applyRagAnswerError,
   applyRagAnswerSuccess,
+  applyRagCandidateSearchError,
+  applyRagCandidateSearchSuccess,
   chooseRagQuizAnswer,
   createInitialRagMissionState,
   goToCardSelect,
@@ -29,9 +31,11 @@ const SEARCHING_DB_MS = 3000
 const SCANNING_CARD_MS = 2500
 
 export type AskRagMissionMock = () => Promise<MockRagMissionResponse>
+export type AskRagCandidateSearchMock = () => Promise<GenerateRagAnswerResponse>
 
 export type UseRagMissionOptions = {
   askRagMission?: AskRagMissionMock
+  askCandidateSearch?: AskRagCandidateSearchMock
 }
 
 export type UseRagMissionResult = {
@@ -62,6 +66,13 @@ async function askRagMissionApi(): Promise<MockRagMissionResponse> {
   return createRagMissionResponseFromAnswer(response)
 }
 
+async function askCandidateSearchApi(): Promise<GenerateRagAnswerResponse> {
+  return generateRagAnswer({
+    question: FAVORITE_FOOD_QUESTION,
+    answerMode: 'WITHOUT_USER_CARD',
+  })
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     globalThis.setTimeout(resolve, ms)
@@ -76,6 +87,7 @@ export function useRagMission(
   const runIdRef = useRef(0)
   const scanFinishedRef = useRef(false)
   const askRagMission = options.askRagMission ?? askRagMissionApi
+  const askCandidateSearch = options.askCandidateSearch ?? askCandidateSearchApi
 
   const setMissionState = useCallback((nextState: RagMissionState) => {
     stateRef.current = nextState
@@ -125,6 +137,25 @@ export function useRagMission(
     [askRagMission, isCurrentRun, setMissionState],
   )
 
+  const runCandidateSearch = useCallback(
+    async (runId: number) => {
+      try {
+        const result = await askCandidateSearch()
+        if (!isCurrentRun(runId)) return
+
+        setMissionState(applyRagCandidateSearchSuccess(stateRef.current, {
+          answer: result.answer,
+          candidateCards: result.candidateCards,
+          selectedCard: result.selectedCard,
+        }))
+      } catch {
+        if (!isCurrentRun(runId)) return
+        setMissionState(applyRagCandidateSearchError(stateRef.current))
+      }
+    },
+    [askCandidateSearch, isCurrentRun, setMissionState],
+  )
+
   const startSelection = useCallback(
     (cardType: RagSourceCardType) => {
       if (stateRef.current.answerStatus === 'loading') return
@@ -137,10 +168,11 @@ export function useRagMission(
 
       void runScan(runId, cardType)
       if (cardType === 'resident') {
+        void runCandidateSearch(runId)
         void runAsk(runId)
       }
     },
-    [runAsk, runScan, setMissionState],
+    [runAsk, runCandidateSearch, runScan, setMissionState],
   )
 
   const goIntroNext = useCallback(() => {
@@ -168,8 +200,9 @@ export function useRagMission(
     scanFinishedRef.current = false
     setMissionState(retrying)
     void runScan(runId, 'resident')
+    void runCandidateSearch(runId)
     await runAsk(runId)
-  }, [runAsk, runScan, setMissionState])
+  }, [runAsk, runCandidateSearch, runScan, setMissionState])
 
   const advanceDialog = useCallback(() => {
     setMissionState(advanceRagDialog(stateRef.current))
