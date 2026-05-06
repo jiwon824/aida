@@ -26,7 +26,7 @@ export default function RagCardSelectScreen({
   onSelectResidentCardAndAsk,
 }: RagCardSelectScreenProps) {
   const confirmLabel = '이 자료로 확인하기'
-  const isConfirmDisabled = !isSelectionEnabled || !selectedCard || isSubmitting
+  const isConfirmDisabled = isSelectionEnabled && !selectedCard
   const dialogueCharacterName = '호호'
   const dialogueCharacterImageSrc = hohoIdleSrc
   const dialogueText = isSelectionEnabled
@@ -43,13 +43,18 @@ export default function RagCardSelectScreen({
     }
 
     if (!selectedCard || isSubmitting) return
+    onConfirmInvalidCard()
+  }
 
-    if (selectedCard === 'resident') {
+  const handleSelectCard = (cardType: RagSourceCardType) => {
+    if (!isSelectionEnabled || isSubmitting) return
+
+    if (cardType === 'resident') {
       void onSelectResidentCardAndAsk()
       return
     }
 
-    onConfirmInvalidCard()
+    onSelectCard(cardType)
   }
 
   return (
@@ -74,7 +79,7 @@ export default function RagCardSelectScreen({
               card={card}
               selected={isSelectionEnabled && selectedCard === card.id}
               disabled={!isSelectionEnabled || isSubmitting}
-              onSelect={isSelectionEnabled ? onSelectCard : undefined}
+              onSelect={isSelectionEnabled ? handleSelectCard : undefined}
             />
           ))}
         </section>
@@ -82,7 +87,7 @@ export default function RagCardSelectScreen({
           <button
             type="button"
             className="rag-card-select-confirm-button"
-            disabled={isSelectionEnabled ? isConfirmDisabled : false}
+            disabled={isSelectionEnabled ? isConfirmDisabled || isSubmitting : false}
             onClick={handleConfirm}
           >
             {advanceLabel}
