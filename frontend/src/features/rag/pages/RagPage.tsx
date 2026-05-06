@@ -4,14 +4,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchRagUserCard, generateRagAnswer, saveRagUserCard } from '@/api/rag'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
-import RagAnswerScreen from '../components/RagAnswerScreen'
+import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
 import RagCardSelectScreen from '../components/RagCardSelectScreen'
+import RagDoneScreen from '../components/RagDoneScreen'
 import RagEvidenceScreen from '../components/RagEvidenceScreen'
 import RagIntroScreen from '../components/RagIntroScreen'
-import RagRegistrationCompleteScreen from '../components/RagRegistrationCompleteScreen'
-import RagResidentStoryScreen from '../components/RagResidentStoryScreen'
-import RagSelectionFeedbackScreen from '../components/RagSelectionFeedbackScreen'
-import { RAG_RESIDENT_STORY_SCENES } from '../data/ragResidentStoryScenes'
+import RagQuizScreen from '../components/RagQuizScreen'
+import RagRewardScreen from '../components/RagRewardScreen'
 import { useRagMission } from '../hooks/useRagMission'
 import type { RagResidentProfile } from '../types'
 import {
@@ -32,6 +31,23 @@ export default function RagPage() {
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const fromStory = searchParams.get('fromStory') === '1'
+  const askCandidateSearch = useCallback(async () => {
+    const response = await generateRagAnswer({
+      question: FAVORITE_FOOD_QUESTION,
+      answerMode: 'WITHOUT_USER_CARD',
+    })
+
+    console.info('[RAG] candidate search response', {
+      answerMode: response.answerMode,
+      answer: response.answer,
+      candidateCards: response.candidateCards,
+      selectedCard: response.selectedCard,
+      retrievedSources: response.retrievedSources,
+      usedUserCard: response.usedUserCard,
+    })
+
+    return response
+  }, [])
   const askRagMission = useCallback(async () => {
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
@@ -60,11 +76,15 @@ export default function RagPage() {
     confirmSelectedCard,
     selectResidentCardAndAsk,
     retryAsk,
-    goNextResidentStoryScene,
+    advanceDialog,
     goEvidence,
-    goRegistrationComplete,
+    revealEvidence,
+    goReward,
+    goQuiz,
+    chooseQuizAnswer,
+    goDone,
     resetSelection,
-  } = useRagMission({ askRagMission })
+  } = useRagMission({ askRagMission, askCandidateSearch })
 
   useEffect(() => {
     let ignore = false
@@ -135,8 +155,8 @@ export default function RagPage() {
         />
       )
 
-    case 'selection-feedback':
-      if (!state.feedbackType) {
+    case 'card-feedback':
+      if (!state.selectedCard) {
         return (
           <RagCardSelectScreen
             selectedCard={state.selectedCard}
@@ -151,39 +171,19 @@ export default function RagPage() {
       }
 
       return (
-        <RagSelectionFeedbackScreen
-          feedbackType={state.feedbackType}
-          onRetry={resetSelection}
-        />
-      )
-
-    case 'resident-story': {
-      const scene = RAG_RESIDENT_STORY_SCENES[state.residentStorySceneIndex]
-
-      if (!scene) {
-        return null
-      }
-
-      return (
-        <RagResidentStoryScreen
-          scene={scene}
-          profile={residentProfile}
-          isAnswerReady={state.answerStatus === 'success' && state.evidence !== null}
-          onNext={goNextResidentStoryScene}
-          onGoEvidence={goEvidence}
-        />
-      )
-    }
-
-    case 'answer':
-      return (
-        <RagAnswerScreen
+        <RagCardFeedbackScreen
+          selectedCard={state.selectedCard}
+          scanPhase={state.scanPhase}
+          residentProfile={residentProfile}
+          candidateCards={state.candidateCards}
           answerStatus={state.answerStatus}
           answer={state.answer}
           errorMessage={state.errorMessage}
-          onRetryAsk={retryAsk}
+          dialogIndex={state.dialogIndex}
+          onAdvanceDialog={advanceDialog}
           onGoEvidence={goEvidence}
-          onResetSelection={resetSelection}
+          onRetryAsk={retryAsk}
+          onRetrySelection={resetSelection}
         />
       )
 
@@ -192,15 +192,34 @@ export default function RagPage() {
         <RagEvidenceScreen
           answer={state.answer}
           evidence={state.evidence}
-          onGoRegistrationComplete={goRegistrationComplete}
+          showEvidence={state.showEvidence}
+          onRevealEvidence={revealEvidence}
+          onGoReward={goReward}
           onResetSelection={resetSelection}
         />
       )
 
-    case 'registration-complete':
+    case 'reward':
       return (
-        <RagRegistrationCompleteScreen
+        <RagRewardScreen
           profile={residentProfile}
+          onGoQuiz={goQuiz}
+        />
+      )
+
+    case 'quiz':
+      return (
+        <RagQuizScreen
+          quizAnswered={state.quizAnswered}
+          quizErrorMessage={state.quizErrorMessage}
+          onChooseAnswer={chooseQuizAnswer}
+          onGoDone={goDone}
+        />
+      )
+
+    case 'done':
+      return (
+        <RagDoneScreen
           onNext={goNextAfterComplete}
         />
       )

@@ -3,14 +3,22 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import RagPage from './RagPage'
+import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
 
 const defaultMission: UseRagMissionResult = {
   state: {
     step: 'intro',
     selectedCard: null,
-    feedbackType: null,
-    residentStorySceneIndex: 0,
+    scanPhase: 'idle',
+    dialogIndex: 0,
+    showEvidence: false,
+    quizAnswered: false,
+    quizErrorMessage: '',
+    candidateStatus: 'idle',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
@@ -21,8 +29,14 @@ const defaultMission: UseRagMissionResult = {
   confirmSelectedCard: vi.fn(),
   selectResidentCardAndAsk: vi.fn(),
   retryAsk: vi.fn(),
+  advanceDialog: vi.fn(),
   goNextResidentStoryScene: vi.fn(),
   goEvidence: vi.fn(),
+  revealEvidence: vi.fn(),
+  goReward: vi.fn(),
+  goQuiz: vi.fn(),
+  chooseQuizAnswer: vi.fn(),
+  goDone: vi.fn(),
   goRegistrationComplete: vi.fn(),
   resetSelection: vi.fn(),
 }
@@ -58,14 +72,18 @@ describe('RagPage', () => {
     expect(html).not.toContain('data-character="user"')
   })
 
-  it('renders the resident-card story step after selecting the resident card', () => {
+  it('renders the resident-card feedback step after selecting the resident card', () => {
     mission = {
       ...defaultMission,
       state: {
         ...defaultMission.state,
-        step: 'resident-story',
+        step: 'card-feedback',
         selectedCard: 'resident',
+        scanPhase: 'done',
+        dialogIndex: 2,
         answerStatus: 'success',
+        answer: MOCK_RAG_MISSION_RESPONSE.answer,
+        evidence: MOCK_RAG_MISSION_RESPONSE.evidence,
       },
     }
 
@@ -75,9 +93,9 @@ describe('RagPage', () => {
       </MemoryRouter>,
     )
 
-    expect(html).toContain('rag-resident-story-board')
-    expect(html).toContain('rag-resident-story-card-feedback')
-    expect(html).toContain('type-resident selected')
-    expect(html).not.toContain('근거/자료')
+    expect(html).toContain('rag-scan-panel type-resident phase-done')
+    expect(html).toContain('AI 답변')
+    expect(html).toContain(MOCK_RAG_MISSION_RESPONSE.answer)
+    expect(html).toContain('다음')
   })
 })
