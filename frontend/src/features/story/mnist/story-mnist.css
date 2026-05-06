@@ -15,9 +15,14 @@
 .story-mnist-background::after {
   position: absolute;
   inset: 0;
-  content: '';
+  content: "";
   background:
-    radial-gradient(ellipse at 34% 44%, rgb(255 244 218 / 28%) 0 28%, rgb(18 14 10 / 5%) 44%, rgb(18 14 10 / 52%) 82%),
+    radial-gradient(
+      ellipse at 34% 44%,
+      rgb(255 244 218 / 28%) 0 28%,
+      rgb(18 14 10 / 5%) 44%,
+      rgb(18 14 10 / 52%) 82%
+    ),
     rgb(18 14 10 / 24%);
 }
 
