@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./styles/pixel-ui.css";
 
-/* TODO: CDN ??ë¡œì»¬??(hyejin/TODO.md ì°¸ê³ ) */
+/* TODO: localize CDN fonts. */
 @font-face {
   font-family: 'DungGeunMo';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
@@ -167,7 +167,7 @@ body {
   padding: 0;
 }
 
-/* ?€?€ ?œë”©: ?œë¹„???Œê°œ ?€?€ */
+/* Landing layout */
 .landing-layout {
   width: min(900px, 95%);
   min-height: 520px;
@@ -218,7 +218,7 @@ body {
   padding: 16px 28px;
 }
 
-/* ?œë”© ?½ì? ?™ë¬¼ ?¥ì‹ (?„ë¡œ? í???strip ?¤í™ ê¸°ì?) */
+/* Landing decoration */
 .landing-deco {
   position: absolute;
   image-rendering: pixelated;
@@ -226,7 +226,7 @@ body {
   z-index: 2;
 }
 
-/* bird: ?ë³¸ 64x16, ?”ìŠ¤?Œë ˆ??48x48ë¡?3x ?¤ì???(?„ë ˆ??16x16) */
+/* Bird sprite */
 .deco-bird {
   width: 48px;
   height: 48px;
@@ -241,7 +241,7 @@ body {
   animation-delay: 0s, 0.9s;
 }
 
-/* sheep: ?ë³¸ 128x32, ?”ìŠ¤?Œë ˆ??80x80 (?„ë ˆ??32x32) */
+/* Sheep sprite */
 .deco-sheep {
   width: 80px;
   height: 80px;
@@ -252,7 +252,7 @@ body {
   animation: deco-sheep-walk 1.2s steps(4) infinite;
 }
 
-/* cat: ?ë³¸ 128x256 (4?´x8??, ?”ìŠ¤?Œë ˆ??64x64, ì²??‰ë§Œ ?¬ìš© */
+/* Cat sprite */
 .deco-cat {
   width: 64px;
   height: 64px;
@@ -419,7 +419,7 @@ body {
   }
 }
 
-/* ?€?€ ?¸ì¦ ?˜ì´ì§€: 2???Œì›ê°€???ˆì´?„ì›ƒ ?€?€ */
+/* Signup layout */
 .signup-layout {
   width: min(880px, 95%);
   min-height: 460px;
@@ -459,7 +459,7 @@ body {
   font-size: 18px;
 }
 
-/* ?€?€ ?„ë¡œ?? ê°€ë²¼ìš´ ?½ì? ?ì¥ ì¹´ë“œ ?€?€ */
+/* Profile card layout */
 .profile-shell {
   width: min(1060px, 96%);
   min-height: min(660px, calc(100dvh - 120px));
@@ -782,7 +782,7 @@ body {
   }
 }
 
-/* ?€?€ Pet: ?™ë¬¼ ë¶„ë¥˜?˜ê¸° ?€?€ */
+/* Pet styles */
 
 .pet-main {
   width: 100%;
@@ -1881,7 +1881,7 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* ?´ë?ì§€ ê·¸ë£¹ */
+/* Pet group layout */
 .pet-groups {
   flex: 1; min-height: 0;
   display: flex; gap: 10px;
@@ -1912,7 +1912,7 @@ body {
   border: 2px solid #a67c52;
 }
 
-/* ?ŒìŠ¤??ì¹´ë“œ (Step 2) */
+/* Pet reflection cards */
 .pet-reflection-top {
   gap: 8px;
   margin-bottom: 12px;
@@ -1939,7 +1939,7 @@ body {
   padding-right: 20px;
 }
 
-/* ì»¤ìŠ¤?€ ?¤í¬ë¡¤ë°” ??ê°ˆìƒ‰ ?Œë§ˆ */
+/* Custom scrollbar */
 .pet-reflection-shell::-webkit-scrollbar {
   width: 8px;
 }
@@ -2142,7 +2142,7 @@ body {
   background: rgba(255, 248, 230, 0.82);
 }
 
-/* ?„ë¡œê·¸ë˜??ë°?*/
+/* Progress bar */
 .pet-bar-wrap {
   width: min(420px, 80%); height: 18px;
   background: #c4a882; border-radius: 9px; overflow: hidden;
@@ -3048,7 +3048,7 @@ body {
   to { background-position: -656px -82px; }
 }
 
-/* ? í‹¸ë¦¬í‹° */
+/* Status colors */
 .c-good { color: #2d7831; }
 .c-bad { color: #c0392b; }
 .c-warn { color: #b45309; }
