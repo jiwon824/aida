@@ -3,12 +3,10 @@ import Layout from '@/components/Layout'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import PublicOnlyRoute from '@/components/PublicOnlyRoute'
 import LoginPage from '@/features/auth/pages/LoginPage'
-import SignupPage from '@/features/auth/pages/SignupPage'
 import LandingPage from '@/features/landing/pages/LandingPage'
 import HomePage from '@/features/home/pages/HomePage'
 import MnistPage from '@/features/mnist/pages/MnistPage'
 import PetPage from '@/features/pet/pages/PetPage'
-import ProfilePage from '@/features/profile/pages/ProfilePage'
 import RagPage from '@/features/rag/pages/RagPage'
 import StoryPrototypePage from '@/features/story/pages/StoryPrototypePage'
 import { AuthProvider } from '@/hooks/AuthProvider'
@@ -24,13 +22,11 @@ function App() {
             <Route path="/story/onboarding" element={<StoryPrototypePage entryMode="onboarding" />} />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/story" element={<StoryPrototypePage />} />
-              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPage />} />
               <Route path="/pet" element={<PetPage />} />
               <Route path="/rag" element={<RagPage />} />

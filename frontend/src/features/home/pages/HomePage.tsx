@@ -8,8 +8,13 @@ export default function HomePage() {
     <section className="modal-9slice select-layout">
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">어떻게 시작할까?</div>
+        <div className="lh-mid">오늘은 어디부터 체험해볼까?</div>
         <div className="lh-right" />
+      </div>
+
+      <div className="home-intro">
+        <p className="home-intro-kicker">아이다 학습 허브</p>
+        <h2>같은 마을 테마 안에서 스토리와 실험을 이어서 탐험해요.</h2>
       </div>
 
       <div className="home-mode-options" aria-label="학습 시작 방법 선택">
@@ -17,8 +22,9 @@ export default function HomePage() {
           <ModuleCard
             key={mode.id}
             to={mode.to}
+            badge={mode.badge}
             title={mode.title}
-            iconLabel={mode.iconLabel}
+            description={mode.description}
           />
         ))}
       </div>

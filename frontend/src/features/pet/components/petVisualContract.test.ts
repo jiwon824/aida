@@ -175,7 +175,8 @@ describe('pet visual contract', () => {
     expect(narrowMedia).toContain('display: none')
 
     expect(shortMedia).toContain('.pet-intro-copy-grid')
-    expect(shortMedia).toContain('display: none')
+    expect(shortMedia).toContain('display: grid')
+    expect(shortMedia).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
     expect(shortMedia).toContain('.pet-intro-top p')
     expect(shortMedia).toContain('.pet-intro-shell')
     expect(shortMedia).toContain('min-height: 0')

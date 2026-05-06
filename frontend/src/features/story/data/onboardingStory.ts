@@ -1,6 +1,6 @@
 import type { StoryScene } from '../types'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character'
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'confirm'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -670,9 +670,9 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "chapter": "인트로: 마을 입주 신청",
       "section": "1:10 ~ 1:40 | 체험용 마을 등록",
       "kind": "ui",
-      "title": "🎨 취향 정보 입력",
+      "title": "📋 입장 정보 확인",
       "speaker": "",
-      "body": "🎨 취향 정보 입력",
+      "body": "📋 입장 정보 확인",
       "backgroundKey": "townRegistration",
       "sceneDescription": "대본 소제목 기반 UI/분기 장면",
       "characters": [],
@@ -1137,7 +1137,7 @@ export function getPreviousOnboardingStorySceneId(sceneId: string) {
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
   if (sceneId === 'onboarding-s031') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
-  if (sceneId === 'onboarding-s036') return 'character'
+  if (sceneId === 'onboarding-s036') return 'confirm'
 
   return null
 }

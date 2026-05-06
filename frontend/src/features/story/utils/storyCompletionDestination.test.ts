@@ -9,7 +9,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('onboarding', 'PET', completeScenario, fetchProgress),
-    ).resolves.toBe('/story')
+    ).resolves.toBe('/home')
     expect(completeScenario).not.toHaveBeenCalled()
     expect(fetchProgress).not.toHaveBeenCalled()
   })
@@ -29,7 +29,7 @@ describe('resolveStoryCompletionDestination', () => {
     expect(completeScenario).toHaveBeenCalledWith('PET')
   })
 
-  it('sends users to advanced mode after completing every story', async () => {
+  it('sends users back to the learning hub after completing every story', async () => {
     const completeScenario = vi.fn().mockResolvedValue(undefined)
     const fetchProgress = vi.fn().mockResolvedValue({
       totalCount: 3,
@@ -40,7 +40,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'RAG', completeScenario, fetchProgress),
-    ).resolves.toBe('/pet')
+    ).resolves.toBe('/home')
   })
 
   it('falls back to story mode when completion save fails', async () => {

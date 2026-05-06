@@ -1,20 +1,14 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { ApiError, signup } from '@/api/auth'
 import { completeLearningScenario, fetchLearningScenarioProgress } from '@/api/learningScenarios'
-import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 import { isLocalDevAuthHost } from '@/features/auth/utils/devAuth'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
 } from '@/features/auth/utils/authForm'
-import {
-  createVisibleCharacters,
-  normalizeSelectedCharacterId,
-  resolveCharacterImageSrc,
-} from '@/features/profile/utils/profileForm'
 import { useAuth } from '@/hooks/useAuth'
 import StoryChoice from '../components/StoryChoice'
 import StoryDialogue from '../components/StoryDialogue'
@@ -43,15 +37,15 @@ type StoryRegistrationForm = {
   nickname: string
   password: string
   passwordConfirm: string
-  selectedCharacterId: number | null
 }
 
 const initialRegistrationForm: StoryRegistrationForm = {
   nickname: '',
   password: '',
   passwordConfirm: '',
-  selectedCharacterId: null,
 }
+
+const DEFAULT_ONBOARDING_CHARACTER_ID = 1
 
 const canBypassRegistration =
   import.meta.env.DEV &&
@@ -70,11 +64,8 @@ export default function StoryPrototypePage({
   const [lastFeedback, setLastFeedback] = useState('')
   const [registrationForm, setRegistrationForm] = useState(initialRegistrationForm)
   const [registrationError, setRegistrationError] = useState('')
-  const [characters, setCharacters] = useState<CharacterSummary[]>([])
-  const [characterError, setCharacterError] = useState('')
   const scene = getOnboardingStoryScene(sceneId)
   const registrationStep = entryMode === 'onboarding' ? getOnboardingRegistrationStep(scene.id) : null
-  const visibleCharacters = useMemo(() => createVisibleCharacters(characters, null), [characters])
   const showDialoguePanel = scene.kind !== 'stage'
   const showPlaceholder = scene.placeholder || scene.kind === 'ui' || scene.kind === 'interaction'
 
@@ -106,31 +97,6 @@ export default function StoryPrototypePage({
 
   useEffect(() => loadScenario(), [loadScenario])
 
-  useEffect(() => {
-    if (entryMode !== 'onboarding') return undefined
-
-    let cancelled = false
-
-    async function loadCharacters() {
-      try {
-        const response = await fetchCharacters()
-        if (!cancelled) {
-          setCharacters(response.characters)
-        }
-      } catch {
-        if (!cancelled) {
-          setCharacterError('캐릭터 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')
-        }
-      }
-    }
-
-    void loadCharacters()
-
-    return () => {
-      cancelled = true
-    }
-  }, [entryMode])
-
   const goNext = () => {
     const nextSceneId = getNextOnboardingStorySceneId(scene.id)
     if (nextSceneId) setSceneId(nextSceneId)
@@ -149,14 +115,6 @@ export default function StoryPrototypePage({
   const updateRegistrationField = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target
     setRegistrationForm((previous) => ({ ...previous, [name]: value }))
-  }
-
-  const selectCharacter = (characterId: number) => {
-    setRegistrationForm((previous) => ({
-      ...previous,
-      selectedCharacterId: normalizeSelectedCharacterId(characterId),
-    }))
-    setRegistrationError('')
   }
 
   const continueNicknameStep = (event: FormEvent<HTMLFormElement>) => {
@@ -190,17 +148,6 @@ export default function StoryPrototypePage({
     goNext()
   }
 
-  const continueCharacterStep = () => {
-    setRegistrationError('')
-
-    if (registrationForm.selectedCharacterId === null) {
-      setRegistrationError('마을에서 사용할 캐릭터를 선택해 주세요.')
-      return
-    }
-
-    goNext()
-  }
-
   const bypassRegistrationStep = () => {
     setRegistrationError('')
     goNext()
@@ -226,28 +173,23 @@ export default function StoryPrototypePage({
       const hasIncompleteRegistration =
         !registrationForm.nickname.trim() ||
         !registrationForm.password ||
-        registrationForm.password !== registrationForm.passwordConfirm ||
-        registrationForm.selectedCharacterId === null
+        registrationForm.password !== registrationForm.passwordConfirm
 
       if (canBypassRegistration && hasIncompleteRegistration) {
         loginAsDevUser()
-        navigate('/story', { replace: true })
+        navigate('/home', { replace: true })
         return
       }
 
       try {
-        if (registrationForm.selectedCharacterId === null) {
-          throw new Error('마을에서 사용할 캐릭터를 선택해 주세요.')
-        }
-
         await signup({
           nickname: registrationForm.nickname.trim(),
           password: registrationForm.password,
           passwordConfirm: registrationForm.passwordConfirm,
-          selectedCharacterId: registrationForm.selectedCharacterId,
+          selectedCharacterId: DEFAULT_ONBOARDING_CHARACTER_ID,
         })
         await login(registrationForm.nickname.trim(), registrationForm.password)
-        navigate('/story', { replace: true })
+        navigate('/home', { replace: true })
       } catch (error) {
         setRegistrationError(
           error instanceof ApiError
@@ -350,34 +292,15 @@ export default function StoryPrototypePage({
       )
     }
 
-    if (registrationStep === 'character') {
+    if (registrationStep === 'confirm') {
       return (
         <div className="story-registration-form">
-          <strong>마을에서 함께할 캐릭터를 골라주세요.</strong>
-          {characterError ? <p className="story-registration-error">{characterError}</p> : null}
-          <div className="story-character-grid">
-            {visibleCharacters.map((character) => (
-              <button
-                key={character.characterId}
-                type="button"
-                className={`story-character-card ${
-                  registrationForm.selectedCharacterId === character.characterId ? 'selected' : ''
-                }`}
-                onClick={() => selectCharacter(character.characterId)}
-              >
-                <span className="story-character-thumb">
-                  <span aria-hidden="true">{character.name.slice(0, 1)}</span>
-                  <img
-                    src={resolveCharacterImageSrc(character.imageUrl)}
-                    alt=""
-                    onError={(event) => {
-                      event.currentTarget.style.display = 'none'
-                    }}
-                  />
-                </span>
-                <strong>{character.name}</strong>
-              </button>
-            ))}
+          <strong>이 이름으로 마을 입장 준비를 마칠게요.</strong>
+          <div className="story-confirm-card">
+            <span className="story-confirm-label">입장 이름</span>
+            <strong>{registrationForm.nickname || '이름을 먼저 입력해 주세요.'}</strong>
+            <span className="story-confirm-label">체험용 암호</span>
+            <p>{registrationForm.password ? '입력 완료' : '암호를 먼저 정해 주세요.'}</p>
           </div>
           {registrationError ? <p className="story-registration-error">{registrationError}</p> : null}
           <div className="story-registration-actions">
@@ -386,7 +309,7 @@ export default function StoryPrototypePage({
                 개발용 건너뛰기
               </button>
             ) : null}
-            <button className="story-text-action" type="button" onClick={continueCharacterStep}>
+            <button className="story-text-action" type="button" onClick={goNext}>
               다음
             </button>
           </div>

@@ -11,12 +11,12 @@ export async function resolveStoryCompletionDestination(
   completeScenario: CompleteScenario,
   fetchProgress: FetchProgress,
 ) {
-  if (entryMode === 'onboarding') return '/story'
+  if (entryMode === 'onboarding') return '/home'
 
   try {
     await completeScenario(scenarioCode)
     const launcherState = getStoryLauncherState(await fetchProgress())
-    return launcherState.status === 'completed' ? '/pet' : '/story'
+    return launcherState.status === 'completed' ? '/home' : '/story'
   } catch {
     return '/story'
   }

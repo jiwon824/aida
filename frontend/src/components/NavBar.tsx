@@ -17,13 +17,13 @@ export default function NavBar() {
   return (
     <header className="app-navbar">
       <Link to={user ? '/home' : '/'} className="app-navbar-brand">
-        에이~아이다
+        아이다
       </Link>
       {user && (
         <div className="app-navbar-actions">
-          <Link to="/profile" className="app-navbar-user app-navbar-profile-link">
+          <span className="app-navbar-user" aria-label="현재 사용자 닉네임">
             {user.nickname}
-          </Link>
+          </span>
           <button type="button" className="app-navbar-logout" onClick={handleLogout}>
             로그아웃
           </button>

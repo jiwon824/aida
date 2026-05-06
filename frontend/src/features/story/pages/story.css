@@ -331,6 +331,31 @@
   color: #9a5a24;
 }
 
+.story-confirm-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 3px solid rgba(166, 124, 82, 0.6);
+  border-radius: 10px;
+  background: rgba(255, 248, 232, 0.82);
+}
+
+.story-confirm-label {
+  color: #9a5a24;
+  font-size: clamp(12px, 1.1vw, 14px);
+}
+
+.story-confirm-card strong {
+  color: #4a2a0a;
+  font-size: clamp(18px, 1.9vw, 24px);
+}
+
+.story-confirm-card p {
+  margin: 0;
+  color: #6b4a32;
+  font-size: clamp(14px, 1.3vw, 16px);
+}
+
 .story-character-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
