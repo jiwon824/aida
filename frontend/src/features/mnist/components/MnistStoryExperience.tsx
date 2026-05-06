@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   advanceMnistStoryExperienceState,
@@ -58,6 +58,21 @@ function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'collect-cards' || step === 'test-draw'
 }
 
+export function prepareMnistStoryCanvas(
+  canvas: HTMLCanvasElement,
+  step: MnistStoryExperienceStep,
+) {
+  const context = canvas.getContext('2d')
+  if (!context) return
+
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+  context.lineWidth = step === 'test-draw' ? TEST_STROKE_WIDTH : COLLECT_STROKE_WIDTH
+  context.lineCap = 'round'
+  context.lineJoin = 'round'
+  context.strokeStyle = '#111111'
+}
+
 async function predictStoryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
   const first = result.topCandidates[0]
@@ -106,22 +121,25 @@ export default function MnistStoryExperience({
     [completedCardPreview, state.collectedCount, state.requiredCount],
   )
 
-  const prepareCanvas = () => {
+  const prepareCanvas = useCallback(() => {
     const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    if (!canvas || !context) return
+    if (!canvas) return
 
-    context.fillStyle = '#ffffff'
-    context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
-    context.lineWidth = state.step === 'test-draw' ? TEST_STROKE_WIDTH : COLLECT_STROKE_WIDTH
-    context.lineCap = 'round'
-    context.lineJoin = 'round'
-    context.strokeStyle = '#111111'
-  }
+    prepareMnistStoryCanvas(canvas, state.step)
+  }, [state.step])
+
+  const setCanvasNode = useCallback((canvas: HTMLCanvasElement | null) => {
+    canvasRef.current = canvas
+    if (!canvas || !requiresDrawing(state.step)) return
+
+    prepareMnistStoryCanvas(canvas, state.step)
+  }, [state.step])
 
   useEffect(() => {
+    if (!requiresDrawing(state.step)) return
+
     prepareCanvas()
-  }, [])
+  }, [prepareCanvas, state.step])
 
   useEffect(() => {
     setLocalCollectedSamples((prev) =>
@@ -308,7 +326,7 @@ export default function MnistStoryExperience({
         {requiresDrawing(state.step) ? (
           <div className="mnist-story-pad" aria-label={HANDWRITING_PAD_LABEL}>
             <canvas
-              ref={canvasRef}
+              ref={setCanvasNode}
               className="mnist-story-canvas"
               width={CANVAS_SIZE}
               height={CANVAS_SIZE}
