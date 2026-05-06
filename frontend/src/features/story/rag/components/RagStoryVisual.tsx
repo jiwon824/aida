@@ -1,6 +1,5 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import cappyDeliveryLeftSrc from '@/assets/sprites/story/rag/cappy-delivery-left.png'
 
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
@@ -13,7 +12,7 @@ function getSceneNumber(scene: StoryScene) {
 const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
   {
     id: 'hoho',
-    spriteKey: 'hoho-holding-book-idle',
+    spriteKey: 'hoho_idle',
     animation: 'idle',
     x: '25%',
     y: '25%',
@@ -22,9 +21,24 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
   },
 ]
 
+function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[] {
+  if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
+
+  return [
+    {
+      id: 'cappy',
+      spriteKey: 'cappy_delivery_idle',
+      animation: 'idle',
+      x: '46%',
+      y: '18%',
+      width: '14%',
+      zIndex: 3,
+    },
+  ]
+}
+
 export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
   const sceneNumber = getSceneNumber(scene)
-  const visualCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
   const phase =
     scene.id === 'rag-handoff'
       ? 'handoff'
@@ -32,9 +46,11 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         ? 'ending'
         : sceneNumber && sceneNumber >= 209
           ? 'delivery'
-          : sceneNumber && sceneNumber >= 196
+        : sceneNumber && sceneNumber >= 196
             ? 'guess'
             : 'intro'
+  const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
+  const visualCharacters = [...baseCharacters, ...getCappyCharactersForPhase(phase)]
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
@@ -51,11 +67,6 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       {visualCharacters.map((character) => (
         <RagStoryCharacterSprite key={character.id} character={character} className={`rag-story-${character.id}`} />
       ))}
-      {phase === 'delivery' || phase === 'handoff' || phase === 'ending' ? (
-        <div className="rag-story-cappy" aria-hidden="true">
-          <img className="rag-story-cappy-image" src={cappyDeliveryLeftSrc} alt="" />
-        </div>
-      ) : null}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
         <div className="rag-story-card-row" aria-hidden="true">
