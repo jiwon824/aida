@@ -59,18 +59,28 @@ export default function MnistPage() {
   const fromStory = searchParams.get('fromStory') === '1'
 
   if (fromStory) {
-    return (
-      <main className="mnist-story-page">
-        <MnistStoryExperience
-          onComplete={() => {
-            navigate('/story/mnist?phase=ending', { replace: true })
-          }}
-        />
-      </main>
-    )
+    return <MnistStoryPage onComplete={() => navigate('/story/mnist?phase=ending', { replace: true })} />
   }
 
   return <MnistLearningPage />
+}
+
+function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuth()
+  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
+  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
+
+  return (
+    <main className="mnist-story-page">
+      <MnistStoryExperience
+        onCollectSample={async (sample) => {
+          const savedSample = await storage.addCumulativeSample(sample)
+          storage.addSample(1, savedSample)
+        }}
+        onComplete={onComplete}
+      />
+    </main>
+  )
 }
 
 function MnistLearningPage() {
