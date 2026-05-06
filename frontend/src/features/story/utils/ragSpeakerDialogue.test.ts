@@ -46,6 +46,6 @@ describe('getRagSpeakerDialogueConfig', () => {
     expect(getRagSpeakerDialogueConfig('RAG', '사무소 AI')?.characterImageSrc).toContain(
       'community_center_bot_pixel_obj1.png',
     )
-    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy-delivery-right.png')
+    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy_delivery_portrait.png')
   })
 })

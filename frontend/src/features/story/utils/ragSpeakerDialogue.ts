@@ -1,6 +1,6 @@
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import cappyDeliveryRightSrc from '@/assets/sprites/story/rag/cappy-delivery-right.png'
+import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.png'
 import hohoHoldingBookPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.png'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
 
@@ -35,7 +35,7 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
   },
   카피: {
     characterName: '카피',
-    characterImageSrc: cappyDeliveryRightSrc,
+    characterImageSrc: cappyDeliveryPortraitSrc,
     position: 'left',
   },
 }
