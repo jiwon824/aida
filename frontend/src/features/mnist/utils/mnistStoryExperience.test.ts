@@ -77,23 +77,18 @@ describe('mnistStoryExperience', () => {
     const first = advanceMnistStoryExperienceState(collecting)
     const second = advanceMnistStoryExperienceState(first)
     const third = advanceMnistStoryExperienceState(second)
-    const nextDigit = advanceMnistStoryExperienceState(third)
 
     expect([first.collectedCount, second.collectedCount]).toEqual([1, 2])
     expect(third.step).toBe('collect-cards')
-    expect(third.targetDigit).toBe(0)
-    expect(third.currentDigitIndex).toBe(0)
-    expect(third.collectedCount).toBe(3)
-    expect(nextDigit.step).toBe('collect-cards')
-    expect(nextDigit.targetDigit).toBe(1)
-    expect(nextDigit.currentDigitIndex).toBe(1)
-    expect(nextDigit.collectedCount).toBe(0)
+    expect(third.targetDigit).toBe(1)
+    expect(third.currentDigitIndex).toBe(1)
+    expect(third.collectedCount).toBe(0)
   })
 
   it('waits for the learner to start AI training after collecting all ten digits three times', () => {
     let state = createInitialMnistStoryExperienceState()
 
-    for (let count = 0; count < 40; count += 1) {
+    for (let count = 0; count < 30; count += 1) {
       state = advanceMnistStoryExperienceState(state)
     }
 
@@ -183,7 +178,7 @@ describe('mnistStoryExperience', () => {
   it('runs the digit 3 test followed by two extra test digits', () => {
     let state = createInitialMnistStoryExperienceState()
 
-    for (let count = 0; count < 40; count += 1) {
+    for (let count = 0; count < 30; count += 1) {
       state = advanceMnistStoryExperienceState(state)
     }
 

@@ -78,6 +78,7 @@ export default function MnistStoryExperience({
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
+  const [completedCardPreview, setCompletedCardPreview] = useState<{ digit: number } | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
@@ -89,17 +90,19 @@ export default function MnistStoryExperience({
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
-  const showCards = isCardCollectionStep(state.step)
+  const showCards = isCardCollectionStep(state.step) || completedCardPreview !== null
   const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
-  const isCardSetComplete =
-    state.step === 'collect-cards' && state.collectedCount >= state.requiredCount
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
     : []
+  const cardSlotDigit = completedCardPreview?.digit ?? state.targetDigit
   const cardSlots = useMemo(
-    () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
-    [state.collectedCount, state.requiredCount],
+    () => Array.from(
+      { length: state.requiredCount },
+      (_, index) => completedCardPreview !== null || index < state.collectedCount,
+    ),
+    [completedCardPreview, state.collectedCount, state.requiredCount],
   )
 
   const prepareCanvas = () => {
@@ -215,25 +218,8 @@ export default function MnistStoryExperience({
     }
   }, [state.step])
 
-  useEffect(() => {
-    if (!isCardSetComplete) return undefined
-
-    const timeoutId = window.setTimeout(() => {
-      setState((currentState) =>
-        currentState.step === 'collect-cards' && currentState.collectedCount >= currentState.requiredCount
-          ? advanceMnistStoryExperienceState(currentState)
-          : currentState,
-      )
-      clearCanvas()
-    }, CARD_COMPLETE_VISUAL_DURATION_MS)
-
-    return () => {
-      window.clearTimeout(timeoutId)
-    }
-  }, [isCardSetComplete])
-
   const advance = async () => {
-    if (isPredicting || isSaving || isCardSetComplete || (requiresDrawing(state.step) && !hasDrawing)) {
+    if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
       return
     }
 
@@ -270,7 +256,15 @@ export default function MnistStoryExperience({
         setLocalCollectedSamples((prev) => [...prev, sample])
       }
 
+      const completedCurrentDigit = state.collectedCount + 1 >= state.requiredCount
       nextState = advanceMnistStoryExperienceState(state)
+
+      if (completedCurrentDigit) {
+        setCompletedCardPreview({ digit: state.targetDigit })
+        window.setTimeout(() => {
+          setCompletedCardPreview(null)
+        }, CARD_COMPLETE_VISUAL_DURATION_MS)
+      }
     } else if (state.step === 'test-draw') {
       const canvas = canvasRef.current
       if (!canvas) return
@@ -372,7 +366,7 @@ export default function MnistStoryExperience({
                 key={index}
                 className={`mnist-story-card-slot${filled ? ' filled' : ''}`}
               >
-                {getMnistStoryExperienceRewardSlotLabel(filled, index, state.targetDigit)}
+                {getMnistStoryExperienceRewardSlotLabel(filled, index, cardSlotDigit)}
               </div>
             ))}
           </div>
