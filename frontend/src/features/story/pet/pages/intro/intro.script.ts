@@ -8,7 +8,7 @@ export const INTRO_SCENES: IntroScene[] = [
   {
     id: "S061",
     speaker: null,
-    subtitle: "(동물 보호소 안. 관리인 나미가 곤란한 표정으로 서 있다.)",
+    subtitle: "(동물 유치원 안. 유치원 선생님 나미가 곤란한 표정으로 서 있다.)",
   },
   {
     id: "S062",
@@ -18,7 +18,7 @@ export const INTRO_SCENES: IntroScene[] = [
   {
     id: "S063",
     speaker: "나미",
-    subtitle: "우리 동물보호소 AI 친구가 자꾸 손님들의 반려동물을 헷갈려 해.",
+    subtitle: "우리 유치원 AI 친구가 자꾸 손님들의 반려동물을 헷갈려 해.",
   },
   {
     id: "S064",
@@ -38,7 +38,7 @@ export const INTRO_SCENES: IntroScene[] = [
   {
     id: "S066",
     speaker: "플레이어",
-    subtitle: "지금 동보AI는 어떤 상태야?",
+    subtitle: "지금 보호소 AI는 어떤 상태야?",
   },
   {
     id: "S066",

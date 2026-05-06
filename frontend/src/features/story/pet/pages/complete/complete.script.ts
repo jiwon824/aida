@@ -1,4 +1,4 @@
-﻿export type SceneSpeaker = "나미" | "아이" | "플레이어" | "동보 AI" | null;
+﻿export type SceneSpeaker = "나미" | "아이" | "플레이어" | "유치원 AI" | null;
 
 export type SceneId =
   | "S107"
@@ -29,15 +29,15 @@ export type PetTrain2CompleteScene = {
 };
 
 export const PET_TRAIN2_COMPLETE_SCENES: Record<SceneId, PetTrain2CompleteScene> = {
-  S107: { id: "S107", speaker: "동보 AI", subtitle: "새로운 사진들을 다시 배워볼게요!" },
+  S107: { id: "S107", speaker: "유치원 AI", subtitle: "새로운 사진들을 다시 배워볼게요!" },
   S108: { id: "S108", speaker: null, subtitle: "(학습 완료 효과음)" },
-  S109: { id: "S109", speaker: "동보 AI", subtitle: "다시 한번 볼게요!" },
+  S109: { id: "S109", speaker: "유치원 AI", subtitle: "다시 한번 볼게요!" },
   S110: { id: "S110", speaker: null, subtitle: "(검은 강아지 사진)" },
-  S111: { id: "S111", speaker: "동보 AI", subtitle: "이 친구는… 강아지일 가능성이 높아요!" },
+  S111: { id: "S111", speaker: "유치원 AI", subtitle: "이 친구는… 강아지일 가능성이 높아요!" },
   S112: { id: "S112", speaker: null, subtitle: "(검은 고양이 사진)" },
-  S113: { id: "S113", speaker: "동보 AI", subtitle: "이 친구는 고양이일 가능성이 높아요!" },
+  S113: { id: "S113", speaker: "유치원 AI", subtitle: "이 친구는 고양이일 가능성이 높아요!" },
   S114: { id: "S114", speaker: null, subtitle: "(얼룩 강아지 사진)" },
-  S115: { id: "S115", speaker: "동보 AI", subtitle: "강아지일 가능성이 높아요!" },
+  S115: { id: "S115", speaker: "유치원 AI", subtitle: "강아지일 가능성이 높아요!" },
   S116: { id: "S116", speaker: "플레이어", subtitle: "와! 이제 훨씬 잘 알아봐!" },
   S117: { id: "S117", speaker: "아이", subtitle: "좋아졌어. 하지만 처음 보는 사진은 여전히 헷갈릴 수 있어." },
   S118: { id: "S118", speaker: "아이", subtitle: "그래서 우리마을 동물보호소에서는 AI 결과를 참고하고, 마지막에는 사람이 한 번 더 확인해야 해." },
@@ -73,3 +73,4 @@ export const SCENE_ORDER: SceneId[] = [
   "S125",
   "S126",
 ];
+

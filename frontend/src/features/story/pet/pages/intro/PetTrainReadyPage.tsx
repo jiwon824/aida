@@ -54,7 +54,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
     if (scene.speaker === "플레이어") return tempUserSrc;
-    if (scene.speaker === "동보 AI") return shelterBotBreakdownSrc;
+    if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
     return undefined;
   }, [scene.speaker, namiSceneSrc]);
 
@@ -155,8 +155,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 <img src={namiDogSrc} alt="" />
               </div>
             ) : null}
-            <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="동보 AI 위치">
-              <img src={shelterBotBreakdownSrc} alt="동보 AI" />
+            <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
+              <img src={shelterBotBreakdownSrc} alt="유치원 AI" />
             </div>
           </div>
 
@@ -253,6 +253,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     </main>
   );
 }
+
 
 
 
