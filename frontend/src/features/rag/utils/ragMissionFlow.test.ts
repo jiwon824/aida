@@ -2,19 +2,22 @@ import { describe, expect, it } from 'vitest'
 
 import type { RagEvidence } from '../types'
 import {
+  advanceRagDialog,
   applyRagAnswerError,
   applyRagAnswerSuccess,
-  canEnterEvidence,
-  confirmSelectedRagSourceCard,
+  applyRagCandidateSearchError,
+  applyRagCandidateSearchSuccess,
+  chooseRagQuizAnswer,
   createInitialRagMissionState,
-  goToNextResidentStoryScene,
   goToCardSelect,
+  goToDone,
   goToEvidence,
-  goToRegistrationComplete,
-  isResidentStoryComplete,
+  goToQuiz,
+  goToReward,
+  revealRagEvidence,
   resetRagMissionSelection,
-  retryRagAnswer,
   selectRagSourceCard,
+  setRagScanPhase,
 } from './ragMissionFlow'
 
 const evidence: RagEvidence = {
@@ -30,14 +33,32 @@ const evidence: RagEvidence = {
   ],
 }
 
+const candidateCard = {
+  cardId: 'villager-minjun',
+  cardType: 'VILLAGER_CARD',
+  ownerType: 'VILLAGER',
+  ownerName: '민준',
+  title: '주민 카드',
+  rawText: '민준이는 김치볶음밥을 좋아해.',
+  items: [
+    { key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+}
+
 describe('ragMissionFlow', () => {
-  it('creates the initial mission state', () => {
+  it('creates the initial wire-style mission state', () => {
     const state = createInitialRagMissionState()
 
     expect(state.step).toBe('intro')
     expect(state.selectedCard).toBeNull()
-    expect(state.feedbackType).toBeNull()
-    expect(state.residentStorySceneIndex).toBe(0)
+    expect(state.scanPhase).toBe('idle')
+    expect(state.dialogIndex).toBe(0)
+    expect(state.showEvidence).toBe(false)
+    expect(state.quizAnswered).toBe(false)
+    expect(state.candidateStatus).toBe('idle')
+    expect(state.candidateCards).toEqual([])
+    expect(state.candidateAnswer).toBe('')
+    expect(state.candidateSelectedCard).toBeNull()
     expect(state.answerStatus).toBe('idle')
     expect(state.answer).toBe('')
     expect(state.evidence).toBeNull()
@@ -54,158 +75,132 @@ describe('ragMissionFlow', () => {
 
     expect(next.step).toBe('card-select')
     expect(next.selectedCard).toBeNull()
-    expect(next.feedbackType).toBeNull()
-    expect(next.residentStorySceneIndex).toBe(0)
+    expect(next.scanPhase).toBe('idle')
+    expect(next.dialogIndex).toBe(0)
+    expect(next.showEvidence).toBe(false)
+    expect(next.quizAnswered).toBe(false)
+    expect(next.candidateStatus).toBe('idle')
+    expect(next.candidateCards).toEqual([])
     expect(next.answerStatus).toBe('idle')
     expect(next.answer).toBe('')
     expect(next.evidence).toBeNull()
   })
 
-  it('starts the resident-card story when the resident card is confirmed', () => {
-    const selected = selectRagSourceCard(createInitialRagMissionState(), 'resident')
-    const next = confirmSelectedRagSourceCard(selected)
+  it('selects any source card and enters the feedback search phase', () => {
+    const next = selectRagSourceCard(createInitialRagMissionState(), 'resident')
 
-    expect(next.step).toBe('resident-story')
+    expect(next.step).toBe('card-feedback')
     expect(next.selectedCard).toBe('resident')
+    expect(next.scanPhase).toBe('searching-db')
+    expect(next.dialogIndex).toBe(0)
+    expect(next.candidateStatus).toBe('loading')
     expect(next.answerStatus).toBe('loading')
-    expect(next.residentStorySceneIndex).toBe(0)
-    expect(next.feedbackType).toBeNull()
   })
 
-  it('does not mutate the previous state when selecting a card', () => {
-    const initial = createInitialRagMissionState()
-    const next = selectRagSourceCard(initial, 'resident')
+  it('stores candidate cards from the preliminary RAG search', () => {
+    const loading = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const next = applyRagCandidateSearchSuccess(loading, {
+      answer: '민준 카드를 찾았어요.',
+      candidateCards: [candidateCard],
+      selectedCard: candidateCard,
+    })
 
-    expect(next).not.toBe(initial)
-    expect(initial.selectedCard).toBeNull()
-    expect(next.selectedCard).toBe('resident')
+    expect(next.step).toBe('card-feedback')
+    expect(next.candidateStatus).toBe('success')
+    expect(next.candidateCards).toEqual([candidateCard])
+    expect(next.candidateAnswer).toBe('민준 카드를 찾았어요.')
+    expect(next.candidateSelectedCard).toEqual(candidateCard)
   })
 
-  it('routes rumor and empty cards to selection feedback', () => {
-    const initial = createInitialRagMissionState()
+  it('keeps the final answer flow available when candidate search fails', () => {
+    const loading = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const next = applyRagCandidateSearchError(loading)
 
-    const rumor = confirmSelectedRagSourceCard(selectRagSourceCard(initial, 'rumor'))
-    const empty = confirmSelectedRagSourceCard(selectRagSourceCard(initial, 'empty'))
-
-    expect(rumor.step).toBe('selection-feedback')
-    expect(rumor.feedbackType).toBe('rumor')
-    expect(empty.step).toBe('selection-feedback')
-    expect(empty.feedbackType).toBe('empty')
+    expect(next.step).toBe('card-feedback')
+    expect(next.candidateStatus).toBe('error')
+    expect(next.candidateCards).toEqual([])
+    expect(next.answerStatus).toBe('loading')
   })
 
-  it('keeps the current state when confirming without a selected card', () => {
-    const initial = createInitialRagMissionState()
+  it('moves scan phases and resets dialogue index per phase', () => {
+    const searching = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const scanning = setRagScanPhase(advanceRagDialog(searching), 'scanning-card')
+    const done = setRagScanPhase(advanceRagDialog(scanning), 'done')
 
-    expect(confirmSelectedRagSourceCard(initial)).toBe(initial)
+    expect(scanning.scanPhase).toBe('scanning-card')
+    expect(scanning.dialogIndex).toBe(0)
+    expect(done.scanPhase).toBe('done')
+    expect(done.dialogIndex).toBe(0)
   })
 
-  it('clears stale answer and evidence when applying an answer error', () => {
-    const answered = applyRagAnswerSuccess(createInitialRagMissionState(), {
-      answer: '이전 답변',
+  it('stores the API answer and evidence without leaving the feedback screen', () => {
+    const loading = selectRagSourceCard(createInitialRagMissionState(), 'resident')
+    const next = applyRagAnswerSuccess(loading, {
+      answer: '주민등록 책에서 찾았어요.',
       evidence,
     })
-    const errored = applyRagAnswerError(answered, '다시 시도해 주세요.')
 
-    expect(errored.step).toBe('answer')
-    expect(errored.answerStatus).toBe('error')
-    expect(errored.answer).toBe('')
-    expect(errored.evidence).toBeNull()
-    expect(errored.errorMessage).toBe('다시 시도해 주세요.')
+    expect(next.step).toBe('card-feedback')
+    expect(next.answerStatus).toBe('success')
+    expect(next.answer).toBe('주민등록 책에서 찾았어요.')
+    expect(next.evidence).toEqual(evidence)
   })
 
-  it('allows retry only for failed resident-card answers', () => {
-    const loading = confirmSelectedRagSourceCard(
-      selectRagSourceCard(createInitialRagMissionState(), 'resident'),
-    )
-
-    expect(retryRagAnswer(loading)).toBe(loading)
-
-    const errored = applyRagAnswerError(loading, '실패')
-    const retrying = retryRagAnswer(errored)
-
-    expect(retrying).not.toBe(errored)
-    expect(retrying.step).toBe('answer')
-    expect(retrying.answerStatus).toBe('loading')
-    expect(retrying.errorMessage).toBe('')
-  })
-
-  it('moves through resident-card story scenes one step at a time', () => {
-    const story = confirmSelectedRagSourceCard(
-      selectRagSourceCard(createInitialRagMissionState(), 'resident'),
-    )
-    const next = goToNextResidentStoryScene(story)
-
-    expect(next).not.toBe(story)
-    expect(next.step).toBe('resident-story')
-    expect(next.residentStorySceneIndex).toBe(1)
-    expect(isResidentStoryComplete(next)).toBe(false)
-  })
-
-  it('does not enter evidence until resident-card story reaches the final scene', () => {
-    const story = applyRagAnswerSuccess(
-      confirmSelectedRagSourceCard(
-        selectRagSourceCard(createInitialRagMissionState(), 'resident'),
-      ),
+  it('enters evidence hidden first after a successful resident answer', () => {
+    const answered = applyRagAnswerSuccess(
+      setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
       {
         answer: '주민등록 책에서 찾았어요.',
         evidence,
       },
     )
 
-    expect(story.step).toBe('resident-story')
-    expect(canEnterEvidence(story)).toBe(false)
-    expect(goToEvidence(story)).toBe(story)
+    const next = goToEvidence(answered)
+
+    expect(next.step).toBe('evidence')
+    expect(next.showEvidence).toBe(false)
+    expect(next.dialogIndex).toBe(0)
   })
 
-  it('enters evidence after the final resident-card story scene', () => {
-    let story = applyRagAnswerSuccess(
-      confirmSelectedRagSourceCard(
-        selectRagSourceCard(createInitialRagMissionState(), 'resident'),
+  it('reveals evidence, then moves to reward, quiz, and done', () => {
+    const evidenceState = goToEvidence(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: '주민등록 책에서 찾았어요.',
+          evidence,
+        },
       ),
-      {
-        answer: '주민등록 책에서 찾았어요.',
-        evidence,
-      },
     )
 
-    for (let i = 0; i < 8; i += 1) {
-      story = goToNextResidentStoryScene(story)
-    }
+    const revealed = revealRagEvidence(evidenceState)
+    const reward = goToReward(revealed)
+    const quiz = goToQuiz(reward)
+    const answeredQuiz = chooseRagQuizAnswer(quiz, true)
+    const done = goToDone(answeredQuiz)
 
-    expect(story.residentStorySceneIndex).toBe(8)
-    expect(isResidentStoryComplete(story)).toBe(true)
-    expect(canEnterEvidence(story)).toBe(true)
-    expect(goToEvidence(story).step).toBe('evidence')
+    expect(revealed.showEvidence).toBe(true)
+    expect(reward.step).toBe('reward')
+    expect(quiz.step).toBe('quiz')
+    expect(answeredQuiz.quizAnswered).toBe(true)
+    expect(done.step).toBe('done')
   })
 
-  it('blocks evidence entry until a successful answer has evidence', () => {
-    const initial = createInitialRagMissionState()
+  it('does not finish the quiz when the wrong answer is selected', () => {
+    const evidenceState = goToEvidence(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: '주민등록 책에서 찾았어요.',
+          evidence,
+        },
+      ),
+    )
+    const quiz = goToQuiz(goToReward(revealRagEvidence(evidenceState)))
+    const next = chooseRagQuizAnswer(quiz, false)
 
-    expect(canEnterEvidence(initial)).toBe(false)
-    expect(goToEvidence(initial)).toBe(initial)
-  })
-
-  it('enters evidence after a successful answer with evidence', () => {
-    const answered = applyRagAnswerSuccess(createInitialRagMissionState(), {
-      answer: '주민등록 책에서 찾았어요.',
-      evidence,
-    })
-
-    expect(canEnterEvidence(answered)).toBe(true)
-    expect(goToEvidence(answered).step).toBe('evidence')
-  })
-
-  it('moves to registration complete only after evidence is shown', () => {
-    const initial = createInitialRagMissionState()
-    expect(goToRegistrationComplete(initial)).toBe(initial)
-
-    const answered = applyRagAnswerSuccess(initial, {
-      answer: '주민등록 책에서 찾았어요.',
-      evidence,
-    })
-    const evidenceState = goToEvidence(answered)
-
-    expect(goToRegistrationComplete(evidenceState).step).toBe('registration-complete')
+    expect(next.quizAnswered).toBe(false)
+    expect(next.quizErrorMessage).toBe('다시 생각해 볼까요? AI는 무엇을 보고 대답해야 할까요?')
   })
 
   it('resets the mission to card selection', () => {
@@ -218,8 +213,12 @@ describe('ragMissionFlow', () => {
 
     expect(reset.step).toBe('card-select')
     expect(reset.selectedCard).toBeNull()
-    expect(reset.feedbackType).toBeNull()
-    expect(reset.residentStorySceneIndex).toBe(0)
+    expect(reset.scanPhase).toBe('idle')
+    expect(reset.dialogIndex).toBe(0)
+    expect(reset.showEvidence).toBe(false)
+    expect(reset.quizAnswered).toBe(false)
+    expect(reset.candidateStatus).toBe('idle')
+    expect(reset.candidateCards).toEqual([])
     expect(reset.answerStatus).toBe('idle')
     expect(reset.answer).toBe('')
     expect(reset.evidence).toBeNull()

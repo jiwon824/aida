@@ -10,10 +10,14 @@ import MnistPage from "@/features/mnist/pages/MnistPage";
 import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
-import PetIntroPage from "@/features/story/pages/pet/PetIntroPage";
+import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
+import PetTrainReadyPage from "@/features/story/pet/pages/intro/PetTrainReadyPage";
+import PetTrain1PlaceholderPage from "@/features/story/pet/pages/train1-temp/PetTrain1PlaceholderPage";
+import PetTrain2PlaceholderPage from "@/features/story/pet/pages/train2-temp/PetTrain2PlaceholderPage";
+import PetCompletePage from "@/features/story/pet/pages/complete/PetCompletePage";
+import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
-
 
 function App() {
   return (
@@ -28,6 +32,11 @@ function App() {
               element={<StoryPrototypePage entryMode="onboarding" />}
             />
             <Route path="/story/pet/intro" element={<PetIntroPage />} />
+            <Route path="/story/pet/intro/train-ready" element={<PetTrainReadyPage />} />
+            <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
+            <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
+            <Route path="/story/pet/train2/temp" element={<PetTrain2PlaceholderPage />} />
+            <Route path="/story/pet/complete" element={<PetCompletePage />} />
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
@@ -39,6 +48,10 @@ function App() {
               <Route path="/story" element={<StoryPrototypePage />} />
               <Route
                 path="/story/:scenarioCode"
+                element={<StoryPrototypePage />}
+              />
+              <Route
+                path="/story/:scenarioCode/:phase"
                 element={<StoryPrototypePage />}
               />
               <Route path="/profile" element={<ProfilePage />} />
@@ -54,3 +67,5 @@ function App() {
 }
 
 export default App;
+
+

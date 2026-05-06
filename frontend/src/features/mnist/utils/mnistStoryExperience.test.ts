@@ -3,98 +3,132 @@ import { describe, expect, it } from 'vitest'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  createMnistStoryExperienceTestDigits,
   getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
 } from './mnistStoryExperience'
 
+const CARD_SAVE_LABEL = '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30'
+const AI_TRAIN_LABEL = 'AI \uD559\uC2B5 \uC2DC\uC791'
+const AI_SHOW_LABEL = 'AI\uC5D0\uAC8C \uBCF4\uC5EC\uC8FC\uAE30'
+const NEXT_LABEL = '\uB2E4\uC74C'
+
 describe('mnistStoryExperience', () => {
-  it('starts with the story baseline drawing prompt for digit 3', () => {
-    expect(createInitialMnistStoryExperienceState()).toEqual({
-      step: 'baseline-draw',
-      targetDigit: 3,
+  it('starts by collecting three cards for digit 0', () => {
+    const state = createInitialMnistStoryExperienceState()
+
+    expect(state).toMatchObject({
+      step: 'collect-cards',
+      targetDigit: 0,
       collectedCount: 0,
       requiredCount: 3,
+      currentDigitIndex: 0,
+      predictedDigit: null,
+      testDigits: expect.arrayContaining([3]),
+      testIndex: 0,
     })
+    expect(state.testDigits).toHaveLength(3)
   })
 
-  it('moves through the minimal story experience steps in script order', () => {
-    expect(getNextMnistStoryExperienceStep('baseline-draw')).toBe('baseline-result')
-    expect(getNextMnistStoryExperienceStep('baseline-result')).toBe('collect-cards')
-    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('retest-draw')
-    expect(getNextMnistStoryExperienceStep('retest-draw')).toBe('retest-result')
-    expect(getNextMnistStoryExperienceStep('retest-result')).toBe('complete')
+  it('moves through collection and final test steps in story order', () => {
+    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('ready-to-train')
+    expect(getNextMnistStoryExperienceStep('ready-to-train')).toBe('augmenting')
+    expect(getNextMnistStoryExperienceStep('augmenting')).toBe('test-draw')
+    expect(getNextMnistStoryExperienceStep('test-draw')).toBe('test-result')
+    expect(getNextMnistStoryExperienceStep('test-result')).toBe('complete')
     expect(getNextMnistStoryExperienceStep('complete')).toBe('complete')
   })
 
-  it('keeps the baseline result from explaining the story dialogue in the mission area', () => {
-    expect(getMnistStoryExperienceStepContent('baseline-result')).toMatchObject({
+  it('keeps the final test result as a simple next action', () => {
+    expect(getMnistStoryExperienceStepContent('test-result')).toMatchObject({
       missionTitle: '',
       missionHint: '',
-      actionLabel: '다음',
+      actionLabel: NEXT_LABEL,
     })
   })
 
-  it('keeps the retest result as a simple next action', () => {
-    expect(getMnistStoryExperienceStepContent('retest-result')).toMatchObject({
+  it('keeps the final test drawing mission action-focused', () => {
+    expect(getMnistStoryExperienceStepContent('test-draw')).toMatchObject({
       missionTitle: '',
       missionHint: '',
-      actionLabel: '다음',
+      actionLabel: AI_SHOW_LABEL,
     })
   })
 
-  it('keeps the first drawing mission short and action-focused', () => {
-    expect(getMnistStoryExperienceStepContent('baseline-draw')).toMatchObject({
-      missionTitle: '',
-      missionHint: '',
-      actionLabel: 'AI에게 보여주기',
-    })
-  })
-
-  it('does not repeat the target number in the retest mission copy', () => {
-    expect(getMnistStoryExperienceStepContent('retest-draw')).toMatchObject({
-      missionTitle: '',
-      missionHint: '',
-      actionLabel: '다시 확인하기',
-    })
-  })
-
-  it('returns the misread digit as verdict at baseline result', () => {
-    expect(getMnistStoryExperienceVerdict('baseline-result', 3)).toBe(5)
-  })
-
-  it('returns the target digit as verdict at retest result', () => {
-    expect(getMnistStoryExperienceVerdict('retest-result', 3)).toBe(3)
+  it('returns the target digit as verdict at final test result', () => {
+    expect(getMnistStoryExperienceVerdict('test-result', 3, 7)).toBe(7)
   })
 
   it('returns no verdict outside of result steps', () => {
-    expect(getMnistStoryExperienceVerdict('baseline-draw', 3)).toBeNull()
-    expect(getMnistStoryExperienceVerdict('collect-cards', 3)).toBeNull()
-    expect(getMnistStoryExperienceVerdict('retest-draw', 3)).toBeNull()
-    expect(getMnistStoryExperienceVerdict('complete', 3)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('collect-cards', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('ready-to-train', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('augmenting', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('test-draw', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('complete', 3, null)).toBeNull()
   })
 
-  it('moves to the retest prompt as soon as the third digit card is saved', () => {
-    const collecting = {
-      ...createInitialMnistStoryExperienceState(),
-      step: 'collect-cards' as const,
-    }
+  it('collects three cards for each digit before moving to the next digit', () => {
+    const collecting = createInitialMnistStoryExperienceState()
 
     const first = advanceMnistStoryExperienceState(collecting)
     const second = advanceMnistStoryExperienceState(first)
     const third = advanceMnistStoryExperienceState(second)
 
-    expect([first.collectedCount, second.collectedCount, third.collectedCount]).toEqual([1, 2, 3])
-    expect(third.step).toBe('retest-draw')
+    expect([first.collectedCount, second.collectedCount]).toEqual([1, 2])
+    expect(third.step).toBe('collect-cards')
+    expect(third.targetDigit).toBe(1)
+    expect(third.currentDigitIndex).toBe(1)
+    expect(third.collectedCount).toBe(0)
+  })
+
+  it('waits for the learner to start AI training after collecting all ten digits three times', () => {
+    let state = createInitialMnistStoryExperienceState()
+
+    for (let count = 0; count < 30; count += 1) {
+      state = advanceMnistStoryExperienceState(state)
+    }
+
+    expect(state.step).toBe('ready-to-train')
+    expect(state.testIndex).toBe(0)
+  })
+
+  it('starts augmentation after the learner confirms AI training', () => {
+    const state = advanceMnistStoryExperienceState({
+      ...createInitialMnistStoryExperienceState(),
+      step: 'ready-to-train',
+    })
+
+    expect(state.step).toBe('augmenting')
+  })
+
+  it('moves from augmentation into the first final test digit', () => {
+    const state = advanceMnistStoryExperienceState({
+      ...createInitialMnistStoryExperienceState(),
+      step: 'augmenting',
+    })
+
+    expect(state.step).toBe('test-draw')
+    expect(state.targetDigit).toBe(3)
+    expect(state.testIndex).toBe(0)
   })
 
   it('frames collection as digit example cards for the AI to learn from', () => {
     expect(getMnistStoryExperienceStepContent('collect-cards')).toMatchObject({
       missionTitle: '',
       missionHint: '',
-      actionLabel: '카드 저장하기',
+      actionLabel: CARD_SAVE_LABEL,
+    })
+  })
+
+  it('frames the training confirmation as a clear AI learning action', () => {
+    expect(getMnistStoryExperienceStepContent('ready-to-train')).toMatchObject({
+      missionTitle: '',
+      missionHint: '',
+      actionLabel: AI_TRAIN_LABEL,
     })
   })
 
@@ -110,7 +144,72 @@ describe('mnistStoryExperience', () => {
         step: 'collect-cards',
         collectedCount: 2,
       }),
-    ).toBe('카드 2/3')
-    expect(getMnistStoryExperienceProgressLabel(createInitialMnistStoryExperienceState())).toBeNull()
+    ).toBe('0 \uCE74\uB4DC 2/3')
+    expect(
+      getMnistStoryExperienceProgressLabel({
+        ...createInitialMnistStoryExperienceState(),
+        step: 'test-draw',
+      }),
+    ).toBeNull()
+  })
+
+  it('uses LXGW only for the first digit 0 sample and rotates handwriting fonts after it', () => {
+    const initialState = createInitialMnistStoryExperienceState()
+    const secondZeroSample = advanceMnistStoryExperienceState(initialState)
+    const digitOneFirstSample = advanceMnistStoryExperienceState(
+      advanceMnistStoryExperienceState(secondZeroSample),
+    )
+
+    expect(getMnistStoryExperienceDigitFontClass(initialState)).toBe(
+      'mnist-story-digit-font-lxgw',
+    )
+    expect(getMnistStoryExperienceDigitFontClass(secondZeroSample)).toBe(
+      'mnist-story-digit-font-ongleip',
+    )
+    expect(getMnistStoryExperienceDigitFontClass(digitOneFirstSample)).toBe(
+      'mnist-story-digit-font-school-wing',
+    )
+  })
+
+  it('creates a digit 3 test followed by two extra random digits without duplicates', () => {
+    expect(createMnistStoryExperienceTestDigits(() => 0.99)).toEqual([3, 9, 8])
+  })
+
+  it('runs the digit 3 test followed by two extra test digits', () => {
+    let state = createInitialMnistStoryExperienceState()
+
+    for (let count = 0; count < 30; count += 1) {
+      state = advanceMnistStoryExperienceState(state)
+    }
+
+    expect(state.testDigits).toHaveLength(3)
+    expect(state.testDigits[0]).toBe(3)
+
+    const firstResult = advanceMnistStoryExperienceState({ ...state, step: 'test-result' })
+    expect(firstResult.step).toBe('test-draw')
+    expect(firstResult.targetDigit).toBe(state.testDigits[1])
+    expect(firstResult.testIndex).toBe(1)
+
+    const secondResult = advanceMnistStoryExperienceState({ ...firstResult, step: 'test-result' })
+    expect(secondResult.step).toBe('test-draw')
+    expect(secondResult.targetDigit).toBe(state.testDigits[2])
+    expect(secondResult.testIndex).toBe(2)
+
+    const complete = advanceMnistStoryExperienceState({ ...secondResult, step: 'test-result' })
+    expect(complete.step).toBe('complete')
+  })
+
+  it('stores the actual predicted digit when moving from final test draw to result', () => {
+    const testing = {
+      ...createInitialMnistStoryExperienceState(),
+      step: 'test-draw' as const,
+      targetDigit: 3,
+    }
+
+    const result = advanceMnistStoryExperienceState(testing, { predictedDigit: 5 })
+
+    expect(result.step).toBe('test-result')
+    expect(result.predictedDigit).toBe(5)
+    expect(getMnistStoryExperienceVerdict(result.step, result.targetDigit, result.predictedDigit)).toBe(5)
   })
 })

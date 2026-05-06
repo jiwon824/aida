@@ -23,6 +23,22 @@ export type StoryCharacter = {
   portraitKey?: string
 }
 
+export type RagStoryCharacterSpriteKey = 'hoho_idle' | 'cappy_delivery_idle'
+
+export type RagStoryCharacterAnimation = 'idle'
+
+export type RagStoryCharacterPlacement = {
+  id: string
+  spriteKey: RagStoryCharacterSpriteKey
+  animation: RagStoryCharacterAnimation
+  /** CSS left value */
+  x: string
+  /** CSS bottom value */
+  y: string
+  width: string
+  zIndex?: number
+}
+
 export type StoryChoice = {
   id: string
   label: string
@@ -42,6 +58,7 @@ export type StoryScene = {
   backgroundKey?: StoryBackgroundKey
   sceneDescription?: string
   characters?: StoryCharacter[]
+  visualCharacters?: RagStoryCharacterPlacement[]
   placeholder?: boolean
   mission?: string
   choices?: StoryChoice[]

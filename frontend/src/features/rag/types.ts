@@ -1,17 +1,23 @@
+import type { RagInputCard } from '@/api/rag'
+
 export type RagMissionStep =
   | 'intro'
   | 'card-select'
-  | 'selection-feedback'
-  | 'resident-story'
-  | 'answer'
+  | 'card-feedback'
   | 'evidence'
-  | 'registration-complete'
+  | 'reward'
+  | 'quiz'
+  | 'done'
 
 export type RagAnswerStatus = 'idle' | 'loading' | 'success' | 'error'
+
+export type RagCandidateStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export type RagSourceCardType = 'resident' | 'rumor' | 'empty'
 
 export type RagFeedbackType = Extract<RagSourceCardType, 'rumor' | 'empty'>
+
+export type RagScanPhase = 'idle' | 'searching-db' | 'scanning-card' | 'done'
 
 export type RagResidentStorySceneId =
   | 'S224'
@@ -48,8 +54,15 @@ export type RagResidentProfile = {
 export type RagMissionState = {
   step: RagMissionStep
   selectedCard: RagSourceCardType | null
-  feedbackType: RagFeedbackType | null
-  residentStorySceneIndex: number
+  scanPhase: RagScanPhase
+  dialogIndex: number
+  showEvidence: boolean
+  quizAnswered: boolean
+  quizErrorMessage: string
+  candidateStatus: RagCandidateStatus
+  candidateCards: RagInputCard[]
+  candidateAnswer: string
+  candidateSelectedCard: RagInputCard | null
   answerStatus: RagAnswerStatus
   answer: string
   evidence: RagEvidence | null

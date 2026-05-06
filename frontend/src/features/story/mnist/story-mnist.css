@@ -26,6 +26,13 @@
     rgb(18 14 10 / 24%);
 }
 
+.story-mnist-preview-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: auto;
+}
+
 .story-mnist-interaction-layer {
   position: absolute;
   top: clamp(40px, 6vmin, 72px);
