@@ -83,24 +83,24 @@
 
 /* 워니 — 왼쪽 */
 .mnist-character-wonni {
-  bottom: 12%;
-  left: 18%;
+  bottom: 20%;
+  left: 20%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
 }
 
 /* 아이 (가이드) — 왼쪽 중앙 */
 .mnist-character-guide {
-  bottom: 12%;
-  left: 32%;
+  bottom: 20%;
+  left: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
 }
 
 /* 나 (플레이어) — 오른쪽 */
 .mnist-character-player {
-  bottom: 12%;
-  right: 20%;
+  bottom: 20%;
+  right: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
 }
