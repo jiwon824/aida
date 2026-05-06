@@ -35,24 +35,24 @@ story/ending  마을 광장, 마무리
 ## 파일명 규칙
 
 ```txt
-<target>-<state>.png
-<target>-<state>-<frame>.png
-<target>-<action>-sheet.png
-<mode>-<scene>-<role>.png
-<ui-type>-<color>-<state>.png
+<target>-<state>.webp
+<target>-<state>-<frame>.webp
+<target>-<action>-sheet.webp
+<mode>-<scene>-<role>.webp
+<ui-type>-<color>-<state>.webp
 ```
 
 예시:
 
 ```txt
-ai-idle.png
-ai-idle-1.png
-cappy-run-3.png
-cappy-sheet.png
-hoho-talking.png
-story-pet-shelter-background.png
-advanced-mnist-helper-idle.png
-button-yellow-default.png
+ai-idle.webp
+ai-idle-1.webp
+cappy-run-3.webp
+cappy-sheet.webp
+hoho-talking.webp
+story-pet-shelter-background.webp
+advanced-mnist-helper-idle.webp
+button-yellow-default.webp
 ```
 
 ## 판단 기준
@@ -62,3 +62,7 @@ button-yellow-default.png
 - 심화모드에서만 쓰면 `advanced/<mode>`에 둡니다.
 - 두 화면 이상에서 쓰면 `common`에 둡니다.
 - `crop`, `temp`, `new`, `final` 같은 임시 폴더나 임시 파일명은 커밋하지 않습니다.
+
+
+- ?? ?? ?????? ????? ??? ????? `lossless WebP`? ?????.
+- ?? PNG ??? ??? ? ???, ????? ?? ??? `.webp`? ???? ????.

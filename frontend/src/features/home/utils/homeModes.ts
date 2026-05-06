@@ -1,6 +1,6 @@
-import animalShelterIcon from '@/assets/images/home/place-animal-shelter.png'
-import postOfficeIcon from '@/assets/images/home/place-post-office.png'
-import townOfficeIcon from '@/assets/images/home/place-town-office.png'
+import animalShelterIcon from '@/assets/images/home/place-animal-shelter.webp'
+import postOfficeIcon from '@/assets/images/home/place-post-office.webp'
+import townOfficeIcon from '@/assets/images/home/place-town-office.webp'
 
 export type HomeModeOption = {
   id: 'pet' | 'mnist' | 'rag'

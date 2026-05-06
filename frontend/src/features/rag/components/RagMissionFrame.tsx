@@ -1,4 +1,4 @@
-import communityCenterBgSrc from '@/assets/images/story/rag/community_center_bg.png'
+import communityCenterBgSrc from '@/assets/images/story/rag/community_center_bg.webp'
 import StoryMiniGameShell from '@/features/story/shared/components/StoryMiniGameShell'
 import '@/features/story/shared/story.css'
 

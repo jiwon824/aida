@@ -1,8 +1,8 @@
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.png'
-import hohoHoldingBookPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.png'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
+import hohoHoldingBookPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.webp'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 
 import type { LearningScenarioCode } from './storyProgress'
 
