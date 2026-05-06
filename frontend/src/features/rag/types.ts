@@ -39,6 +39,12 @@ export type RagEvidence = {
   fields: RagEvidenceField[]
 }
 
+export type RagResidentProfile = {
+  nickname: string
+  favoriteColor: string
+  favoriteFood: string
+}
+
 export type RagMissionState = {
   step: RagMissionStep
   selectedCard: RagSourceCardType | null
