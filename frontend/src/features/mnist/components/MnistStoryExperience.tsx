@@ -28,7 +28,8 @@ type MnistStoryExperienceProps = {
 }
 
 const CANVAS_SIZE = 320
-const STROKE_WIDTH = 22
+const COLLECT_STROKE_WIDTH = 22
+const TEST_STROKE_WIDTH = 22
 const EXPERIENCE_LABEL = '\uC6B0\uCCB4\uAD6D \uC22B\uC790 \uCE74\uB4DC \uCCB4\uD5D8'
 const CURRENT_DIGIT_LABEL = '\uC774\uBC88 \uC22B\uC790'
 const HANDWRITING_PAD_LABEL = '\uC190\uAE00\uC528 \uC785\uB825 \uC601\uC5ED'
@@ -112,7 +113,7 @@ export default function MnistStoryExperience({
 
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
-    context.lineWidth = STROKE_WIDTH
+    context.lineWidth = state.step === 'test-draw' ? TEST_STROKE_WIDTH : COLLECT_STROKE_WIDTH
     context.lineCap = 'round'
     context.lineJoin = 'round'
     context.strokeStyle = '#111111'
@@ -154,6 +155,7 @@ export default function MnistStoryExperience({
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
 
+    context.lineWidth = state.step === 'test-draw' ? TEST_STROKE_WIDTH : COLLECT_STROKE_WIDTH
     isDrawingRef.current = true
     context.beginPath()
     context.moveTo(point.x, point.y)
