@@ -1,12 +1,39 @@
 /* MNIST-only story styles. Keep shared shell styles in story.css. */
 
+/*
+ * Stage 시스템:
+ * - .mnist-stage-wrapper: 프레임을 채우는 container query 호스트.
+ * - .mnist-stage: 배경 이미지 비율(1672/941 = 16:9)에 맞춰 cover처럼 동작.
+ *   화면 비율과 무관하게 배경+캐릭터+소품이 같이 스케일.
+ *   캐릭터/소품의 % 좌표는 배경 이미지 기준이라 비율 변해도 안 어긋남.
+ */
+
+.mnist-stage-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+.mnist-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* cover 동작: 16:9 비율로 wrapper를 가득 채움 (가로 또는 세로가 모자라지 않게) */
+  width: max(100cqw, calc(100cqh * 1672 / 941));
+  height: max(100cqh, calc(100cqw * 941 / 1672));
+}
+
 .story-mnist-background {
   position: absolute;
   inset: 0;
   z-index: 0;
   background-color: #4a7c3a;
-  overflow: hidden;
-  background-size: cover;
+  /* stage가 이미 비율 고정이라 100% 100%로 stretch */
+  background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
   pointer-events: none;
@@ -90,24 +117,206 @@
 
 /* 워니 — 왼쪽 */
 .mnist-character-wonni {
-  bottom: 12%;
-  left: 18%;
+  bottom: 27%;
+  left: 25%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
+}
+
+/* S127 — 워니가 좌우로 왕복 두 번 (confused-walk 2프레임 sprite swap)
+ *
+ * 두 겹 구조:
+ *   .mnist-character-wonni-confused (외곽) → translateX (부드러운 ease-in-out)
+ *   .mnist-character-wonni-direction (내부) → scaleX 좌우 반전 (즉시 step)
+ * 둘 다 transform을 쓰므로 단일 요소로 합치면 충돌 → 요소 분리.
+ */
+.mnist-character-wonni-confused {
+  animation: mnist-wonni-confused-pace 4s ease-in-out 1 forwards;
+}
+
+.mnist-character-wonni-direction {
+  position: absolute;
+  inset: 0;
+  /* 이동 방향에 맞춰 scaleX 즉시 전환. steps(1)로 보간 없이 점프. */
+  animation: mnist-wonni-confused-flip 4s steps(1) 1 forwards;
+}
+
+.mnist-character-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.mnist-character-wonni-confused .mnist-character-frame:nth-child(1),
+.mnist-character-wonni-walk-to-guide .mnist-character-frame:nth-child(1) {
+  animation: mnist-wonni-confused-frame-a 0.4s steps(1) infinite;
+}
+
+.mnist-character-wonni-confused .mnist-character-frame:nth-child(2),
+.mnist-character-wonni-walk-to-guide .mnist-character-frame:nth-child(2) {
+  animation: mnist-wonni-confused-frame-b 0.4s steps(1) infinite;
+}
+
+/* S128~S132 — 아이 옆에서 stop 두 프레임 반복 (설명하는 모션) */
+.mnist-character-wonni-talking .mnist-character-frame:nth-child(1) {
+  animation: mnist-wonni-confused-frame-a 0.6s steps(1) infinite;
+}
+
+.mnist-character-wonni-talking .mnist-character-frame:nth-child(2) {
+  animation: mnist-wonni-confused-frame-b 0.6s steps(1) infinite;
+}
+
+/* S128 — 워니가 home에서 아이 옆까지 걸어감 */
+.mnist-character-wonni-walk-to-guide {
+  animation: mnist-wonni-walk-to-guide 1.5s ease-in-out 1 forwards;
+}
+
+/* walk-to-guide 종료 후 정지 위치 (translateX 동일하게 유지해 끊김 방지) */
+.mnist-character-wonni-near-guide {
+  transform: translateX(65%);
+}
+
+@keyframes mnist-wonni-walk-to-guide {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(65%); }
+}
+
+/*
+ * 방향 전환 — 이동 방향과 일치하게 좌우 반전.
+ * peak에 도달하는 순간 즉시 반대로 뒤집힘.
+ *
+ *   0%~12.5%   home → 우 peak    : 우향 (scaleX 1)
+ *   12.5%~37.5% 우 peak → 좌 peak : 좌향 (scaleX -1)
+ *   37.5%~62.5% 좌 peak → 우 peak : 우향
+ *   62.5%~87.5% 우 peak → 좌 peak : 좌향
+ *   87.5%~100% 좌 peak → home    : 우향
+ *
+ * (스프라이트가 기본 좌향이면 scaleX 1/-1 값을 서로 바꿔주면 됨.)
+ */
+@keyframes mnist-wonni-confused-flip {
+  0% {
+    transform: scaleX(1);
+  }
+  12.5% {
+    transform: scaleX(-1);
+  }
+  37.5% {
+    transform: scaleX(1);
+  }
+  62.5% {
+    transform: scaleX(-1);
+  }
+  87.5% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mnist-wonni-confused-frame-a {
+  0%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mnist-wonni-confused-frame-b {
+  0%,
+  49.99% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/*
+ * 좌우 왕복 2번 (부드러운 진자 운동):
+ *   home → 우 peak → 좌 peak → 우 peak → 좌 peak → home
+ *   peak에서만 keyframe으로 잡고, home은 통과만 하므로 멈추는 느낌 없음.
+ *   ease-in-out + 각 peak에서 자연스럽게 방향 전환.
+ */
+@keyframes mnist-wonni-confused-pace {
+  0% {
+    transform: translateX(0);
+  }
+  12.5% {
+    transform: translateX(60%);
+  } /* 1차 우 peak */
+  37.5% {
+    transform: translateX(-60%);
+  } /* 1차 좌 peak (home 통과) */
+  62.5% {
+    transform: translateX(60%);
+  } /* 2차 우 peak (home 통과) */
+  87.5% {
+    transform: translateX(-60%);
+  } /* 2차 좌 peak (home 통과) */
+  100% {
+    transform: translateX(0);
+  } /* home 복귀 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnist-character-wonni-confused,
+  .mnist-character-wonni-direction,
+  .mnist-character-wonni-walk-to-guide,
+  .mnist-character-frame {
+    animation: none;
+  }
+  .mnist-character-wonni-confused .mnist-character-frame:nth-child(2),
+  .mnist-character-wonni-walk-to-guide .mnist-character-frame:nth-child(2),
+  .mnist-character-wonni-talking .mnist-character-frame:nth-child(2) {
+    opacity: 0;
+  }
+  .mnist-character-wonni-walk-to-guide {
+    transform: translateX(65%);
+  }
+}
+
+/* 소품(편지 더미 등) 공통 */
+.mnist-prop {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 편지 더미 — 워니 발 아래 옆 */
+.mnist-prop-letter-pile {
+  bottom: 22%;
+  left: 26%;
+  width: 8%;
+  aspect-ratio: 1 / 0.7;
 }
 
 /* 아이 (가이드) — 왼쪽 중앙 */
 .mnist-character-guide {
-  bottom: 12%;
-  left: 32%;
+  bottom: 25%;
+  left: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
 }
 
+/* S128 — 아이가 좌향(워니 쪽)을 바라봄 */
+.mnist-character-guide-facing-left {
+  transform: scaleX(-1);
+}
+
 /* 나 (플레이어) — 오른쪽 */
 .mnist-character-player {
-  bottom: 12%;
-  right: 20%;
+  bottom: 25%;
+  right: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
 }

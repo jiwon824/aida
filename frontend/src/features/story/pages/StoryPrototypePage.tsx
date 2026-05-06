@@ -185,7 +185,7 @@ export default function StoryPrototypePage({
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
   ) : isMnistScenario ? (
-    <MnistStoryVisual />
+    <MnistStoryVisual scene={resolvedScene} />
   ) : undefined;
 
   const loadScenario = useCallback(() => {
