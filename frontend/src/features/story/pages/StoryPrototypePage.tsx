@@ -124,33 +124,20 @@ function applyStoryProfile(
   };
 }
 
-export default function StoryPrototypePage({ entryMode = 'authenticated' }: StoryPrototypePageProps) {
-  const navigate = useNavigate()
-  const { scenarioCode: scenarioParam, phase: phaseParam } = useParams()
-  const [searchParams] = useSearchParams()
-  const { user, login, loginAsDevUser } = useAuth()
-  const requestedScenarioCode = normalizeScenarioCode(scenarioParam)
-  const ragPhase =
-    phaseParam === 'complete' ? 'complete' : searchParams.get('phase') === 'ending' ? 'complete' : 'intro'
-  const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>(requestedScenarioCode ?? 'PET')
-  const [loadingScenario, setLoadingScenario] = useState(entryMode === 'authenticated' && requestedScenarioCode === null)
-  const [savingCompletion, setSavingCompletion] = useState(false)
-  const [sceneId, setSceneId] = useState(getInitialSceneIdForScenario(requestedScenarioCode ?? 'PET', ragPhase))
-  const [lastFeedback, setLastFeedback] = useState('')
-  const [registrationForm, setRegistrationForm] = useState(initialRegistrationForm)
-  const [registrationError, setRegistrationError] = useState('')
-  const [characters, setCharacters] = useState<CharacterSummary[]>([])
-  const [characterError, setCharacterError] = useState('')
-  const [storyProfile, setStoryProfile] = useState<StoryProfileDraft>(() => loadStoryProfileDraft())
 export default function StoryPrototypePage({
   entryMode = "authenticated",
 }: StoryPrototypePageProps) {
   const navigate = useNavigate();
-  const { scenarioCode: scenarioParam } = useParams();
+  const { scenarioCode: scenarioParam, phase: phaseParam } = useParams();
   const [searchParams] = useSearchParams();
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
-  const ragPhase = searchParams.get("phase") === "ending" ? "ending" : "intro";
+  const ragPhase =
+    phaseParam === "complete"
+      ? "complete"
+      : searchParams.get("phase") === "ending"
+        ? "complete"
+        : "intro";
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>(
     requestedScenarioCode ?? "PET",
   );
@@ -187,10 +174,6 @@ export default function StoryPrototypePage({
   );
   const showDialoguePanel = resolvedScene.kind !== "stage";
   const showPlaceholder =
-    resolvedScene.placeholder || resolvedScene.kind === 'ui' || resolvedScene.kind === 'interaction'
-  const canAdvanceDialogue = !registrationStep && !resolvedScene.choices && !showPlaceholder
-  const isRagScenario = scenarioCode === 'RAG'
-  const isRagEnding = isRagScenario && ragPhase === 'complete'
     resolvedScene.placeholder ||
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
@@ -198,7 +181,7 @@ export default function StoryPrototypePage({
     !registrationStep && !resolvedScene.choices && !showPlaceholder;
   const isRagScenario = scenarioCode === "RAG";
   const isMnistScenario = scenarioCode === "MNIST";
-  const isRagEnding = isRagScenario && ragPhase === "ending";
+  const isRagEnding = isRagScenario && ragPhase === "complete";
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
   ) : isMnistScenario ? (
