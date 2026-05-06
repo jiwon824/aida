@@ -16,6 +16,7 @@ type RagCharacterDialoguePanelProps = {
   action?: React.ReactNode
   advanceDisabled?: boolean
   advanceLabel?: string
+  canAdvance?: boolean
   onAdvance?: () => void
 }
 
@@ -57,6 +58,7 @@ export default function RagCharacterDialoguePanel({
   action,
   advanceDisabled,
   advanceLabel,
+  canAdvance,
   onAdvance,
 }: RagCharacterDialoguePanelProps) {
   const config = speakerConfig[speaker]
@@ -70,6 +72,7 @@ export default function RagCharacterDialoguePanel({
       characterImageSrc={config.imageSrc}
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
+      canAdvance={canAdvance}
       onAdvance={onAdvance}
       panelClassName="rag-character-dialogue-panel"
     >
