@@ -33,6 +33,7 @@ describe('MnistStoryExperience', () => {
           collectedCount: 3,
           requiredCount: 3,
           currentDigitIndex: 9,
+          predictedDigit: 5,
           testDigits: [3, 2, 7],
           testIndex: 0,
         }}
@@ -40,7 +41,7 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain(AI_VERDICT_LABEL)
-    expect(html).toContain('<strong>3</strong>')
+    expect(html).toContain('<strong>5</strong>')
     expect(html).toContain(NEXT_LABEL)
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('3\uC744 5\uB85C \uD5F7\uAC08\uB838\uC5B4\uC694')
@@ -56,6 +57,7 @@ describe('MnistStoryExperience', () => {
           collectedCount: 1,
           requiredCount: 3,
           currentDigitIndex: 3,
+          predictedDigit: null,
           testDigits: [3, 2, 7],
           testIndex: 0,
         }}

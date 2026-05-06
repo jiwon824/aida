@@ -10,6 +10,7 @@ export type MnistStoryExperienceState = {
   collectedCount: number
   requiredCount: number
   currentDigitIndex: number
+  predictedDigit: number | null
   testDigits: number[]
   testIndex: number
 }
@@ -63,6 +64,7 @@ export function createInitialMnistStoryExperienceState(): MnistStoryExperienceSt
     collectedCount: 0,
     requiredCount: STORY_REQUIRED_SAMPLE_COUNT,
     currentDigitIndex: 0,
+    predictedDigit: null,
     testDigits,
     testIndex: 0,
   }
@@ -76,6 +78,7 @@ export function getNextMnistStoryExperienceStep(
 
 export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
+  options: { predictedDigit?: number } = {},
 ): MnistStoryExperienceState {
   if (state.step === 'collect-cards') {
     const nextCollectedCount = state.collectedCount + 1
@@ -105,7 +108,16 @@ export function advanceMnistStoryExperienceState(
       targetDigit: state.testDigits[0],
       collectedCount: state.requiredCount,
       currentDigitIndex: STORY_COLLECTION_DIGITS.length - 1,
+      predictedDigit: null,
       testIndex: 0,
+    }
+  }
+
+  if (state.step === 'test-draw') {
+    return {
+      ...state,
+      step: 'test-result',
+      predictedDigit: options.predictedDigit ?? null,
     }
   }
 
@@ -118,6 +130,7 @@ export function advanceMnistStoryExperienceState(
         ...state,
         step: 'test-draw',
         targetDigit: nextTestDigit,
+        predictedDigit: null,
         testIndex: nextTestIndex,
       }
     }
@@ -168,8 +181,9 @@ export function getMnistStoryExperienceStepContent(
 export function getMnistStoryExperienceVerdict(
   step: MnistStoryExperienceStep,
   targetDigit: number,
+  predictedDigit: number | null = null,
 ): number | null {
-  if (step === 'test-result') return targetDigit
+  if (step === 'test-result') return predictedDigit ?? targetDigit
   return null
 }
 

@@ -11,12 +11,14 @@ import {
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
+import { predictMnist } from '../utils/mnistModel'
 
 import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
   initialState?: MnistStoryExperienceState
   onComplete?: () => void
+  predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
 
 const CANVAS_SIZE = 320
@@ -38,13 +40,26 @@ function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'collect-cards' || step === 'test-draw'
 }
 
-export default function MnistStoryExperience({ initialState, onComplete }: MnistStoryExperienceProps) {
+async function predictStoryDigit(canvas: HTMLCanvasElement) {
+  const result = await predictMnist(canvas)
+  const first = result.topCandidates[0]
+
+  if (result.activePixelCount === 0 || !first) return null
+  return Number(first.digit)
+}
+
+export default function MnistStoryExperience({
+  initialState,
+  onComplete,
+  predictDigit = predictStoryDigit,
+}: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
+  const [isPredicting, setIsPredicting] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const content = getMnistStoryExperienceStepContent(state.step)
-  const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
+  const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
@@ -121,8 +136,8 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
     setHasDrawing(false)
   }
 
-  const advance = () => {
-    if (requiresDrawing(state.step) && !hasDrawing) {
+  const advance = async () => {
+    if (isPredicting || (requiresDrawing(state.step) && !hasDrawing)) {
       return
     }
 
@@ -131,7 +146,23 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
       return
     }
 
-    const nextState = advanceMnistStoryExperienceState(state)
+    let nextState: MnistStoryExperienceState
+
+    if (state.step === 'test-draw') {
+      const canvas = canvasRef.current
+      if (!canvas) return
+
+      setIsPredicting(true)
+      try {
+        const predictedDigit = await predictDigit(canvas)
+        if (predictedDigit === null) return
+        nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
+      } finally {
+        setIsPredicting(false)
+      }
+    } else {
+      nextState = advanceMnistStoryExperienceState(state)
+    }
 
     if (nextState.step === 'complete' && onComplete) {
       onComplete()
@@ -217,7 +248,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
         <button
           className="mnist-story-action"
           type="button"
-          disabled={requiresDrawing(state.step) && !hasDrawing}
+          disabled={isPredicting || (requiresDrawing(state.step) && !hasDrawing)}
           onClick={advance}
         >
           {content.actionLabel}

@@ -26,6 +26,7 @@ describe('mnistStoryExperience', () => {
       collectedCount: 0,
       requiredCount: 3,
       currentDigitIndex: 0,
+      predictedDigit: null,
       testDigits: expect.arrayContaining([3]),
       testIndex: 0,
     })
@@ -56,13 +57,13 @@ describe('mnistStoryExperience', () => {
   })
 
   it('returns the target digit as verdict at final test result', () => {
-    expect(getMnistStoryExperienceVerdict('test-result', 3)).toBe(3)
+    expect(getMnistStoryExperienceVerdict('test-result', 3, 7)).toBe(7)
   })
 
   it('returns no verdict outside of result steps', () => {
-    expect(getMnistStoryExperienceVerdict('collect-cards', 3)).toBeNull()
-    expect(getMnistStoryExperienceVerdict('test-draw', 3)).toBeNull()
-    expect(getMnistStoryExperienceVerdict('complete', 3)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('collect-cards', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('test-draw', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('complete', 3, null)).toBeNull()
   })
 
   it('collects three cards for each digit before moving to the next digit', () => {
@@ -164,5 +165,19 @@ describe('mnistStoryExperience', () => {
 
     const complete = advanceMnistStoryExperienceState({ ...secondResult, step: 'test-result' })
     expect(complete.step).toBe('complete')
+  })
+
+  it('stores the actual predicted digit when moving from final test draw to result', () => {
+    const testing = {
+      ...createInitialMnistStoryExperienceState(),
+      step: 'test-draw' as const,
+      targetDigit: 3,
+    }
+
+    const result = advanceMnistStoryExperienceState(testing, { predictedDigit: 5 })
+
+    expect(result.step).toBe('test-result')
+    expect(result.predictedDigit).toBe(5)
+    expect(getMnistStoryExperienceVerdict(result.step, result.targetDigit, result.predictedDigit)).toBe(5)
   })
 })
