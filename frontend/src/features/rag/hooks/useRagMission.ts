@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
 
-import {
-  MOCK_RAG_MISSION_RESPONSE,
-  type MockRagMissionResponse,
-} from '../data/mockRagMissionResponse'
+import { generateRagAnswer } from '@/api/rag'
+
+import type { MockRagMissionResponse } from '../data/mockRagMissionResponse'
 import type { RagMissionState, RagSourceCardType } from '../types'
+import { createRagMissionResponseFromAnswer } from '../utils/ragApiAdapters'
 import {
   applyRagAnswerError,
   applyRagAnswerSuccess,
@@ -19,8 +19,8 @@ import {
   selectRagSourceCard,
 } from '../utils/ragMissionFlow'
 
-const DEFAULT_RAG_ASK_DELAY_MS = 300
 const RAG_ASK_ERROR_MESSAGE = 'RAG 답변을 불러오지 못했어. 다시 시도해줘.'
+const FAVORITE_FOOD_QUESTION = '내가 좋아하는 음식이 뭐야?'
 
 export type AskRagMissionMock = () => Promise<MockRagMissionResponse>
 
@@ -41,12 +41,13 @@ export type UseRagMissionResult = {
   resetSelection: () => void
 }
 
-function askMockRagMission(): Promise<MockRagMissionResponse> {
-  return new Promise((resolve) => {
-    globalThis.setTimeout(() => {
-      resolve(MOCK_RAG_MISSION_RESPONSE)
-    }, DEFAULT_RAG_ASK_DELAY_MS)
+async function askRagMissionApi(): Promise<MockRagMissionResponse> {
+  const response = await generateRagAnswer({
+    question: FAVORITE_FOOD_QUESTION,
+    answerMode: 'WITH_USER_CARD',
   })
+
+  return createRagMissionResponseFromAnswer(response)
 }
 
 export function useRagMission(
@@ -54,7 +55,7 @@ export function useRagMission(
 ): UseRagMissionResult {
   const [state, setState] = useState<RagMissionState>(() => createInitialRagMissionState())
   const stateRef = useRef(state)
-  const askRagMission = options.askRagMission ?? askMockRagMission
+  const askRagMission = options.askRagMission ?? askRagMissionApi
 
   const setMissionState = useCallback((nextState: RagMissionState) => {
     stateRef.current = nextState
