@@ -18,25 +18,25 @@
 @font-face {
   font-family: 'Ownglyph wiseelist';
   src: url('./assets/fonts/mnist/Ownglyph_wiseelist-Rg.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'LXGW WenKai Mono TC';
   src: url('./assets/fonts/mnist/LXGWWenKaiMonoTC-Regular.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'Yunji';
   src: url('./assets/fonts/mnist/Yunji.woff') format('woff');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'HakgyoansimNalgae';
   src: url('./assets/fonts/mnist/HakgyoansimNalgaeR.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 body {
