@@ -18,7 +18,10 @@ type MnistStoryVisualProps = {
   scene?: StoryScene;
   hideAmbientCharacters?: boolean;
   discoveryPhase?: MnistDiscoveryHandwritingPhase | null;
-  onDiscoveryComplete?: () => void;
+  discoveryResultDigit?: number | null;
+  discoveryDrawingDataUrl?: string | null;
+  discoveryShowAction?: boolean;
+  onDiscoveryComplete?: (predictedDigit?: number, drawingDataUrl?: string) => void;
 };
 
 type WonniPhase = "walking" | "idle";
@@ -40,6 +43,9 @@ export default function MnistStoryVisual({
   scene,
   hideAmbientCharacters = false,
   discoveryPhase = null,
+  discoveryResultDigit = null,
+  discoveryDrawingDataUrl = null,
+  discoveryShowAction = true,
   onDiscoveryComplete,
 }: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
@@ -67,12 +73,20 @@ export default function MnistStoryVisual({
   const showTalkingNearGuide = isWonniTalking && !showWalkToGuide;
   const showStillNearGuide =
     isWonniNearGuide && !isWonniTalking && !showWalkToGuide;
+  const shouldShowDiscoveryResult = discoveryPhase === "result";
 
   return (
     <div className="mnist-stage-wrapper" aria-hidden="true">
       <div className="mnist-stage">
         <MnistSceneBackground
           previewDiscovery={discoveryPhase ?? undefined}
+          discoveryResultDigit={
+            shouldShowDiscoveryResult ? discoveryResultDigit : null
+          }
+          discoveryDrawingDataUrl={
+            shouldShowDiscoveryResult ? discoveryDrawingDataUrl : null
+          }
+          discoveryShowAction={discoveryShowAction}
           onDiscoveryComplete={onDiscoveryComplete}
         />
         {hideAmbientCharacters ? null : (

@@ -7,7 +7,10 @@ import MnistStoryScenePanel, { type MnistStoryPreviewStep } from './MnistStorySc
 type MnistSceneBackgroundProps = {
   previewStep?: MnistStoryPreviewStep
   previewDiscovery?: MnistDiscoveryHandwritingPhase
-  onDiscoveryComplete?: () => void
+  discoveryResultDigit?: number | null
+  discoveryDrawingDataUrl?: string | null
+  discoveryShowAction?: boolean
+  onDiscoveryComplete?: (predictedDigit?: number, drawingDataUrl?: string) => void
 }
 
 function getPreviewStepFromUrl(): MnistStoryPreviewStep | undefined {
@@ -30,6 +33,9 @@ function getDiscoveryPreviewFromUrl(): MnistDiscoveryHandwritingPhase | undefine
 export default function MnistSceneBackground({
   previewStep,
   previewDiscovery,
+  discoveryResultDigit,
+  discoveryDrawingDataUrl,
+  discoveryShowAction = true,
   onDiscoveryComplete,
 }: MnistSceneBackgroundProps) {
   const resolvedPreviewStep = previewStep ?? getPreviewStepFromUrl()
@@ -53,6 +59,9 @@ export default function MnistSceneBackground({
         <div className="story-mnist-preview-layer">
           <MnistDiscoveryHandwritingScene
             phase={resolvedPreviewDiscovery}
+            predictedDigit={discoveryResultDigit}
+            drawingDataUrl={discoveryDrawingDataUrl}
+            showAction={discoveryShowAction}
             onComplete={onDiscoveryComplete ?? (() => {})}
           />
         </div>

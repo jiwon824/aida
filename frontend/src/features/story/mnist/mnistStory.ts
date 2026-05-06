@@ -148,7 +148,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: '내레이션',
     body: '플레이어가 3을 씀.',
     characters: [CHARACTER.narration],
-    nextSceneId: 'mnist-s136',
+    nextSceneId: 'mnist-s137',
   },
   {
     id: 'mnist-s136',

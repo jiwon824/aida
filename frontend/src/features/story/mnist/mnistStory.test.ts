@@ -20,4 +20,8 @@ describe('MNIST discovery handwriting story mapping', () => {
     expect(getMnistDiscoveryHandwritingPhase('mnist-s135')).toBe('write-test')
     expect(isMnistDiscoveryHandwritingScene('mnist-s135')).toBe(true)
   })
+
+  it('skips the old AI dialogue scene after the handwriting test result', () => {
+    expect(getMnistStoryScene('mnist-s135').nextSceneId).toBe('mnist-s137')
+  })
 })

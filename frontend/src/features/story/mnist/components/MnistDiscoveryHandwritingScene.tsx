@@ -1,19 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
+import { predictMnist } from '@/features/mnist/utils/mnistModel'
 import './../../../mnist/components/MnistStoryExperience.css'
 
-export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test'
+export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test' | 'result'
 
 type MnistDiscoveryHandwritingSceneProps = {
   phase: MnistDiscoveryHandwritingPhase
-  onComplete: () => void
+  onComplete: (predictedDigit?: number, drawingDataUrl?: string) => void
+  predictedDigit?: number | null
+  drawingDataUrl?: string | null
+  showAction?: boolean
+  predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
 
 const TARGET_DIGIT = 3
 const CANVAS_SIZE = 320
 const STROKE_WIDTH = 16
 const coachmarkText = '회색 3을 따라 써보자.'
+
+async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
+  const result = await predictMnist(canvas)
+  const topDigit = result.topCandidates[0]?.digit
+  return topDigit === undefined ? null : Number(topDigit)
+}
 
 function prepareCanvas(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d')
@@ -30,10 +42,18 @@ function prepareCanvas(canvas: HTMLCanvasElement) {
 export default function MnistDiscoveryHandwritingScene({
   phase,
   onComplete,
+  predictedDigit: externalPredictedDigit = null,
+  drawingDataUrl = null,
+  showAction = true,
+  predictDigit = predictDiscoveryDigit,
 }: MnistDiscoveryHandwritingSceneProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [predictedDigit, setPredictedDigit] = useState<number | null>(externalPredictedDigit)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
+  const hasResult = predictedDigit !== null
+  const isCanvasLocked = phase !== 'write-test' || hasResult || isAnalyzing
 
   const setCanvasNode = useCallback((canvas: HTMLCanvasElement | null) => {
     canvasRef.current = canvas
@@ -43,6 +63,10 @@ export default function MnistDiscoveryHandwritingScene({
   useEffect(() => {
     if (canvasRef.current) prepareCanvas(canvasRef.current)
   }, [phase])
+
+  useEffect(() => {
+    setPredictedDigit(externalPredictedDigit)
+  }, [externalPredictedDigit])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -56,6 +80,8 @@ export default function MnistDiscoveryHandwritingScene({
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    if (isCanvasLocked) return
+
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
@@ -70,7 +96,7 @@ export default function MnistDiscoveryHandwritingScene({
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
-    if (!isDrawingRef.current) return
+    if (isCanvasLocked || !isDrawingRef.current) return
 
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
@@ -89,9 +115,50 @@ export default function MnistDiscoveryHandwritingScene({
     endStroke()
     if (canvasRef.current) prepareCanvas(canvasRef.current)
     setHasDrawing(false)
+    setIsAnalyzing(false)
+    setPredictedDigit(null)
   }
 
-  const showActions = phase === 'pad-intro' || hasDrawing
+  const showActions = phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult
+  const shouldRenderActions = showAction || phase !== 'result'
+  const showPostOfficeAi = phase === 'result' || hasResult
+  const actionLabel =
+    phase === 'pad-intro'
+      ? '3 써보기'
+      : hasResult || phase === 'result'
+        ? '다음'
+        : isAnalyzing
+          ? '살펴보는 중...'
+          : 'AI에게 보여주기'
+
+  const handlePrimaryAction = async () => {
+    if (phase === 'pad-intro') {
+      onComplete()
+      return
+    }
+
+    if (hasResult || phase === 'result') {
+      onComplete(predictedDigit ?? undefined, canvasRef.current?.toDataURL() ?? undefined)
+      return
+    }
+
+    const canvas = canvasRef.current
+    if (!canvas || !hasDrawing || isAnalyzing) return
+
+    setIsAnalyzing(true)
+    try {
+      const nextPredictedDigit = await predictDigit(canvas)
+      if (nextPredictedDigit === null) {
+        setIsAnalyzing(false)
+        return
+      }
+      setPredictedDigit(nextPredictedDigit)
+    } catch {
+      setIsAnalyzing(false)
+      return
+    }
+    setIsAnalyzing(false)
+  }
 
   return (
     <section
@@ -103,10 +170,11 @@ export default function MnistDiscoveryHandwritingScene({
             {phase === 'write-test' ? (
               <canvas
                 ref={setCanvasNode}
-                className="mnist-story-canvas"
+                className={`mnist-story-canvas ${isCanvasLocked ? 'is-locked' : ''}`}
                 width={CANVAS_SIZE}
                 height={CANVAS_SIZE}
                 aria-label="손글씨 숫자 쓰기"
+                aria-disabled={isCanvasLocked}
                 onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
                 onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
                 onMouseUp={endStroke}
@@ -122,6 +190,14 @@ export default function MnistDiscoveryHandwritingScene({
                 onTouchEnd={endStroke}
               />
             ) : null}
+            {phase === 'result' && drawingDataUrl ? (
+              <img
+                className="mnist-story-submitted-drawing"
+                src={drawingDataUrl}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : null}
             <div className="mnist-story-pad-placeholder">
               <strong className="mnist-story-digit-font-ongleip">{TARGET_DIGIT}</strong>
             </div>
@@ -129,37 +205,50 @@ export default function MnistDiscoveryHandwritingScene({
         </div>
 
         <aside className="mnist-story-guide">
-          <div className="story-mnist-discovery-guide">
-            <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
-            <div className="story-mnist-discovery-coachmark" role="note">
-              <strong>{coachmarkText}</strong>
+          {showPostOfficeAi ? (
+            <div className="mnist-story-postoffice-ai">
+              <img src={postOfficeBotSrc} alt="" aria-hidden="true" />
+              <div className="mnist-story-postoffice-bubble" role="status">
+                <strong>이건 {predictedDigit ?? TARGET_DIGIT}입니다</strong>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="story-mnist-discovery-guide">
+              <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
+              <div className="story-mnist-discovery-coachmark" role="note">
+                <strong>{coachmarkText}</strong>
+              </div>
+            </div>
+          )}
 
-          <div
-            className={`mnist-story-actions ${showActions ? 'is-visible' : ''}`}
-            aria-hidden={!showActions}
-          >
-            <button
-              type="button"
-              className="mnist-story-action"
-              disabled={!showActions}
-              onClick={onComplete}
+          {shouldRenderActions ? (
+            <div
+              className={`mnist-story-actions ${showActions ? 'is-visible' : ''} ${
+                showPostOfficeAi ? 'mnist-story-next-corner' : ''
+              }`}
+              aria-hidden={!showActions}
             >
-              {phase === 'pad-intro' ? '3 써보기' : 'AI에게 보여주기'}
-            </button>
-
-            {phase === 'write-test' ? (
               <button
                 type="button"
-                className="mnist-story-clear"
-                disabled={!showActions}
-                onClick={clearCanvas}
+                className="mnist-story-action"
+                disabled={!showActions || isAnalyzing}
+                onClick={handlePrimaryAction}
               >
-                다시 쓰기
+                {actionLabel}
               </button>
-            ) : null}
-          </div>
+
+              {phase === 'write-test' && !hasResult ? (
+                <button
+                  type="button"
+                  className="mnist-story-clear"
+                  disabled={!showActions || isAnalyzing}
+                  onClick={clearCanvas}
+                >
+                  다시 쓰기
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </aside>
       </div>
     </section>

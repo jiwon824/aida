@@ -162,6 +162,21 @@
   z-index: 2;
 }
 
+.story-mnist-discovery-story-ui .mnist-story-submitted-drawing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.story-mnist-discovery-story-ui .mnist-story-canvas.is-locked {
+  pointer-events: none;
+  cursor: default;
+}
+
 .story-mnist-discovery-story-ui .mnist-story-pad-placeholder {
   z-index: 2;
   display: grid;
@@ -205,6 +220,21 @@
   animation: story-mnist-actions-spring 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
+.story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner {
+  position: absolute;
+  right: clamp(14px, 2.5vw, 28px);
+  bottom: clamp(14px, 2.5vh, 28px);
+  z-index: 8;
+  justify-items: end;
+  min-height: auto;
+}
+
+.story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner .mnist-story-action {
+  width: min(180px, calc(100vw - 32px));
+  min-height: 48px;
+  animation: story-mnist-next-sparkle 1200ms ease-in-out infinite;
+}
+
 .story-mnist-discovery-story-ui .mnist-story-action:disabled {
   background:
     linear-gradient(180deg, rgb(255 249 231 / 76%) 0%, rgb(229 213 176 / 76%) 100%);
@@ -242,6 +272,56 @@
 
 .story-mnist-discovery-story-ui .mnist-story-clear:hover {
   background: #fff2bf;
+}
+
+.mnist-story-postoffice-ai {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 250px;
+}
+
+.mnist-story-postoffice-ai img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: clamp(112px, 13vw, 150px);
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
+  animation: story-mnist-guide-child-enter 560ms 120ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-postoffice-bubble {
+  position: absolute;
+  top: 8px;
+  left: 92px;
+  z-index: 3;
+  width: min(230px, 100%);
+  padding: 14px 16px;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  background: #fff7df;
+  color: #2f2924;
+  box-shadow: 0 8px 0 rgb(47 41 36 / 18%);
+  animation: story-mnist-coachmark-pop 560ms 120ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-postoffice-bubble::before {
+  position: absolute;
+  bottom: 18px;
+  left: -14px;
+  width: 22px;
+  height: 22px;
+  content: "";
+  background: #fff7df;
+  border-bottom: 3px solid #2f2924;
+  border-left: 3px solid #2f2924;
+  transform: rotate(45deg);
+}
+
+.mnist-story-postoffice-bubble strong {
+  font-size: 1.05rem;
+  line-height: 1.35;
 }
 
 .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad {
@@ -423,6 +503,25 @@
   }
 }
 
+@keyframes story-mnist-next-sparkle {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow:
+      0 0 0 4px rgb(255 248 226 / 78%),
+      0 5px 0 #8f5f28,
+      0 10px 14px rgb(47 35 24 / 20%);
+  }
+  50% {
+    filter: brightness(1.1);
+    box-shadow:
+      0 0 0 6px rgb(255 248 226 / 92%),
+      0 0 18px rgb(255 211 106 / 58%),
+      0 5px 0 #8f5f28,
+      0 10px 14px rgb(47 35 24 / 20%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad,
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad::after,
@@ -434,6 +533,7 @@
   .story-mnist-discovery-story-ui.write-test .mnist-story-pad-placeholder strong,
   .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-guide img,
   .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-coachmark,
+  .story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner .mnist-story-action,
   .story-mnist-discovery-story-ui .mnist-story-actions.is-visible {
     animation: none;
   }

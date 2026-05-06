@@ -41,4 +41,55 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('mnist-story-clear')
     expect(html).not.toContain('mnist-handwriting-pad')
   })
+
+  it('shows the post office AI result overlay with the predicted digit', () => {
+    const html = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene
+        phase="write-test"
+        predictedDigit={5}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-canvas is-locked')
+    expect(html).toContain('aria-disabled="true"')
+    expect(html).toContain('mnist-story-postoffice-ai')
+    expect(html).not.toContain('story-mnist-discovery-guide')
+    expect(html).not.toContain('mnist-story-ai-result')
+    expect(html).toContain('이건 5입니다')
+    expect(html).toContain('mnist-story-action')
+    expect(html).toContain('다음')
+    expect(html).toContain('mnist-story-next-corner')
+  })
+
+  it('keeps the submitted handwriting image visible in the following result scene', () => {
+    const html = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene
+        phase="result"
+        predictedDigit={5}
+        drawingDataUrl="data:image/png;base64,submitted"
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-submitted-drawing')
+    expect(html).toContain('data:image/png;base64,submitted')
+    expect(html).not.toContain('mnist-story-canvas')
+  })
+
+  it('can hide the overlay next action when the story dialogue has its own next button', () => {
+    const html = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene
+        phase="result"
+        predictedDigit={5}
+        drawingDataUrl="data:image/png;base64,submitted"
+        showAction={false}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-postoffice-ai')
+    expect(html).not.toContain('mnist-story-actions')
+    expect(html).not.toContain('mnist-story-action')
+  })
 })

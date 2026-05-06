@@ -37,4 +37,20 @@ describe('MnistStoryVisual', () => {
     expect(html).toContain('mnist-story-pad')
     expect(html).not.toContain('mnist-character-ai')
   })
+
+  it('keeps the write-test scene writable even when a previous result is stored', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryVisual
+        discoveryPhase="write-test"
+        discoveryResultDigit={5}
+        discoveryDrawingDataUrl="data:image/png;base64,submitted"
+        hideAmbientCharacters
+      />,
+    )
+
+    expect(html).toContain('mnist-story-canvas')
+    expect(html).toContain('story-mnist-discovery-guide')
+    expect(html).not.toContain('mnist-story-postoffice-ai')
+    expect(html).not.toContain('mnist-story-submitted-drawing')
+  })
 })

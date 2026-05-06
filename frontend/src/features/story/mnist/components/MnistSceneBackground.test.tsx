@@ -38,4 +38,12 @@ describe('MnistSceneBackground', () => {
 
     expect(css).toMatch(/\.story-mnist-preview-layer\s*{[^}]*z-index:\s*0;/s)
   })
+
+  it('renders submitted handwriting across the same stamp card surface as the canvas', () => {
+    const css = readFileSync(resolve(__dirname, '../story-mnist.css'), 'utf8')
+
+    expect(css).toMatch(
+      /\.mnist-story-submitted-drawing\s*{[^}]*object-fit:\s*fill;/s,
+    )
+  })
 })

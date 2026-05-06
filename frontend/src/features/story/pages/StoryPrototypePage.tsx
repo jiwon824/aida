@@ -160,6 +160,11 @@ export default function StoryPrototypePage({
     mnistPreviewSceneId ??
       getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
   );
+  const [mnistDiscoveryResultDigit, setMnistDiscoveryResultDigit] = useState<
+    number | null
+  >(null);
+  const [mnistDiscoveryDrawingDataUrl, setMnistDiscoveryDrawingDataUrl] =
+    useState<string | null>(null);
   const [lastFeedback, setLastFeedback] = useState("");
   const [registrationForm, setRegistrationForm] = useState(
     initialRegistrationForm,
@@ -193,6 +198,13 @@ export default function StoryPrototypePage({
   const mnistDiscoveryPhase = isMnistScenario
     ? getMnistDiscoveryHandwritingPhase(resolvedScene.id)
     : null;
+  const mnistVisualDiscoveryPhase =
+    mnistDiscoveryPhase ??
+    (isMnistScenario &&
+    resolvedScene.id === "mnist-s137" &&
+    mnistDiscoveryResultDigit !== null
+      ? "result"
+      : null);
   const isMnistDiscoveryScene = mnistDiscoveryPhase !== null;
   const showPlaceholder =
     resolvedScene.placeholder ||
@@ -253,6 +265,8 @@ export default function StoryPrototypePage({
       );
     setSceneId(nextSceneId);
     setLastFeedback("");
+    setMnistDiscoveryResultDigit(null);
+    setMnistDiscoveryDrawingDataUrl(null);
   }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
 
   useEffect(() => {
@@ -474,7 +488,14 @@ export default function StoryPrototypePage({
     navigate(destination, { replace: entryMode === "authenticated" });
   };
 
-  const advanceStory = () => {
+  const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    if (typeof predictedDigit === "number") {
+      setMnistDiscoveryResultDigit(predictedDigit);
+    }
+    if (drawingDataUrl) {
+      setMnistDiscoveryDrawingDataUrl(drawingDataUrl);
+    }
+
     if (resolvedScene.nextSceneId) {
       goNext();
       return;
@@ -488,8 +509,15 @@ export default function StoryPrototypePage({
   ) : isMnistScenario ? (
     <MnistStoryVisual
       scene={resolvedScene}
-      hideAmbientCharacters={isMnistDiscoveryPreview || isMnistDiscoveryScene}
-      discoveryPhase={mnistDiscoveryPhase}
+      hideAmbientCharacters={
+        isMnistDiscoveryPreview ||
+        isMnistDiscoveryScene ||
+        mnistVisualDiscoveryPhase === "result"
+      }
+      discoveryPhase={mnistVisualDiscoveryPhase}
+      discoveryResultDigit={mnistDiscoveryResultDigit}
+      discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+      discoveryShowAction={resolvedScene.id !== "mnist-s137"}
       onDiscoveryComplete={advanceStory}
     />
   ) : undefined;
