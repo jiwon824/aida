@@ -27,7 +27,7 @@ type PetDiscoveryPageProps = {
 
 export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) {
   const navigate = useNavigate();
-  const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S087");
+  const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S079");
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === "S088";
   const isLastScene = currentSceneId === "S103";

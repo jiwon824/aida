@@ -18,7 +18,7 @@ export const INTRO_SCENES: IntroScene[] = [
   {
     id: "S063",
     speaker: "나미",
-    subtitle: "우리 유치원 AI 친구가 자꾸 손님들의 반려동물을 헷갈려 해.",
+    subtitle: "우리 유치원 AI가 자꾸 동물 친구들을 헷갈려 해.",
   },
   {
     id: "S064",
@@ -38,11 +38,11 @@ export const INTRO_SCENES: IntroScene[] = [
   {
     id: "S066",
     speaker: "플레이어",
-    subtitle: "지금 보호소 AI는 어떤 상태야?",
+    subtitle: "정확히 어떻게 헷갈리는 건데?",
   },
   {
     id: "S066",
     speaker: "나미",
-    subtitle: "어떤 상태인지 직접 보여줄게.",
+    subtitle: "직접 보면 알 거야....",
   },
 ];

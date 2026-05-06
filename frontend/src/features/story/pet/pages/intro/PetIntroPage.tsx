@@ -6,6 +6,7 @@ import StoryDialoguePanel from "@/features/story/shared/components/StoryDialogue
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
+import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
@@ -27,8 +28,13 @@ export default function PetIntroPage() {
   const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
+  const [isNamiFrameAlt, setIsNamiFrameAlt] = useState(false);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
+  const isNamiWorried = scene.id === "S061";
+  const namiActorSrc = isNamiWorried
+    ? (isNamiFrameAlt ? namiDifficultyWorriedSrc : namiDifficultySrc)
+    : namiDifficultySrc;
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
@@ -75,6 +81,28 @@ export default function PetIntroPage() {
     };
   }, [dispatch, navigate]);
 
+  useEffect(() => {
+    if (!isNamiWorried) {
+      setIsNamiFrameAlt(false);
+      return;
+    }
+
+    let toggleCount = 0;
+    const timer = window.setInterval(() => {
+      if (toggleCount >= 6) {
+        window.clearInterval(timer);
+        setIsNamiFrameAlt(false);
+        return;
+      }
+      setIsNamiFrameAlt((prev) => !prev);
+      toggleCount += 1;
+    }, 300);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [isNamiWorried]);
+
   const goNext = () => {
     if (isLast) {
       navigate("/story/pet/intro/train-ready");
@@ -102,8 +130,11 @@ export default function PetIntroPage() {
             <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
               <img src={aiIdleSrc} alt="아이" />
             </div>
-            <div className="pet-intro-actor actor-nami" aria-label="나미 위치">
-              <img src={namiDifficultySrc} alt="나미" />
+            <div
+              className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}`}
+              aria-label="나미 위치"
+            >
+              <img src={namiActorSrc} alt="나미" />
             </div>
             <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
               <img src={shelterBotSrc} alt="AI" />
