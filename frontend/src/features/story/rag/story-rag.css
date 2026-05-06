@@ -69,18 +69,31 @@
 }
 
 .rag-story-hoho {
-  position: absolute;
-  left: 25%;
-  bottom: 25%;
-  width: 14%;
-  aspect-ratio: 0.9;
+  pointer-events: none;
 }
 
-.rag-story-hoho-image {
-  display: block;
+.rag-story-character-sprite {
+  position: absolute;
+  left: var(--rag-character-left);
+  bottom: var(--rag-character-bottom);
+  width: var(--rag-character-width);
+  z-index: var(--rag-character-z-index);
+}
+
+.rag-story-character-sprite-viewport {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   width: 100%;
+  overflow: hidden;
+  aspect-ratio: var(--rag-sprite-aspect-ratio);
+}
+
+.rag-story-character-sprite-frame {
+  width: auto;
   height: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .rag-story-cappy {
@@ -206,9 +219,9 @@
   }
 
   .rag-story-hoho {
-    width: 16%;
-    left: 21%;
-    bottom: 24%;
+    --rag-character-width: 16%;
+    --rag-character-left: 21%;
+    --rag-character-bottom: 24%;
   }
 
   .rag-story-cappy {
@@ -229,7 +242,9 @@
   }
 
   .rag-story-hoho {
-    width: 18%;
+    --rag-character-width: 18%;
+    --rag-character-left: 21%;
+    --rag-character-bottom: 24%;
   }
 
   .rag-story-cappy {

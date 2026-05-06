@@ -1,0 +1,91 @@
+import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_1.png'
+import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.png'
+import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.png'
+import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_4.png'
+import { useEffect, useState, type CSSProperties } from 'react'
+
+import type { RagStoryCharacterPlacement, RagStoryCharacterSpriteKey } from '../../types'
+
+type RagStoryCharacterSpriteProps = {
+  character: RagStoryCharacterPlacement
+  className?: string
+}
+
+type RagSpriteConfig = {
+  frames: string[]
+  frameCount: number
+  aspectRatio: string
+  durationMs: number
+}
+
+const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
+  'hoho-holding-book-idle': {
+    frames: [
+      hohoHoldingBookIdleFrame1Src,
+      hohoHoldingBookIdleFrame2Src,
+      hohoHoldingBookIdleFrame3Src,
+      hohoHoldingBookIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '158 / 306',
+    durationMs: 1200,
+  },
+}
+
+type SpriteStyle = CSSProperties & {
+  '--rag-character-left': string
+  '--rag-character-bottom': string
+  '--rag-character-width': string
+  '--rag-character-z-index': string
+  '--rag-sprite-frame-count': string
+  '--rag-sprite-aspect-ratio': string
+}
+
+export default function RagStoryCharacterSprite({ character, className }: RagStoryCharacterSpriteProps) {
+  const spriteConfig = RAG_SPRITE_CONFIG[character.spriteKey]
+  const [frameIndex, setFrameIndex] = useState(0)
+
+  useEffect(() => {
+    if (spriteConfig.frameCount <= 1) return undefined
+
+    const frameDuration = Math.max(1, Math.round(spriteConfig.durationMs / spriteConfig.frameCount))
+    const timer = window.setInterval(() => {
+      setFrameIndex((previous) => (previous + 1) % spriteConfig.frameCount)
+    }, frameDuration)
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [spriteConfig.durationMs, spriteConfig.frameCount])
+
+  const style: SpriteStyle = {
+    '--rag-character-left': character.x,
+    '--rag-character-bottom': character.y,
+    '--rag-character-width': character.width,
+    '--rag-character-z-index': String(character.zIndex ?? 1),
+    '--rag-sprite-frame-count': String(spriteConfig.frameCount),
+    '--rag-sprite-aspect-ratio': spriteConfig.aspectRatio,
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${
+        className ? ` ${className}` : ''
+      }`}
+      data-character-id={character.id}
+      data-sprite-key={character.spriteKey}
+      style={style}
+    >
+      <div className="rag-story-character-sprite-viewport">
+        <img
+          className="rag-story-character-sprite-frame"
+          data-frame-index={frameIndex}
+          src={spriteConfig.frames[frameIndex]}
+          alt=""
+          draggable="false"
+        />
+      </div>
+    </div>
+  )
+}
