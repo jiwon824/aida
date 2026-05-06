@@ -1,7 +1,7 @@
-import bookSrc from '@/assets/images/story/rag/book.png'
-import cardSrc from '@/assets/images/story/rag/card.png'
-import hohoWritingSrc from '@/assets/images/story/rag/hoho-writing.png'
-import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
+import bookSrc from '@/assets/images/story/rag/book.webp'
+import cardSrc from '@/assets/images/story/rag/card.webp'
+import hohoWritingSrc from '@/assets/images/story/rag/hoho-writing.webp'
+import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 import type { MockResidentProfile } from '../data/mockResidentProfile'
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
 import {

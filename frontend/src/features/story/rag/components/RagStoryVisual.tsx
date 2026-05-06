@@ -1,5 +1,5 @@
-import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.png'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
+import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.webp'
+import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'

@@ -40,7 +40,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).toContain('rag-story-ai')
     expect(html).toContain('rag-story-ai-image')
-    expect(html).toContain('community_center_bot_pixel_obj1.png')
+    expect(html).toContain('community_center_bot_pixel_obj1.webp')
   })
 
   it('renders the default hoho sprite component for rag scenes', () => {
@@ -76,7 +76,7 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('rag-story-cappy')
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
-    expect(html).toContain('cappy_delivery_idle_1.png')
+    expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {

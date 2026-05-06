@@ -1,7 +1,7 @@
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.png'
-import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
