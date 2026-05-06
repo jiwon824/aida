@@ -6,21 +6,27 @@ import type { MockRagMissionResponse } from '../data/mockRagMissionResponse'
 import type { RagMissionState, RagSourceCardType } from '../types'
 import { createRagMissionResponseFromAnswer } from '../utils/ragApiAdapters'
 import {
+  advanceRagDialog,
   applyRagAnswerError,
   applyRagAnswerSuccess,
-  confirmSelectedRagSourceCard,
+  chooseRagQuizAnswer,
   createInitialRagMissionState,
   goToCardSelect,
+  goToDone as moveToDone,
   goToEvidence as moveToEvidence,
-  goToNextResidentStoryScene as moveToNextResidentStoryScene,
-  goToRegistrationComplete as moveToRegistrationComplete,
+  goToQuiz as moveToQuiz,
+  goToReward as moveToReward,
   resetRagMissionSelection,
   retryRagAnswer,
+  revealRagEvidence,
   selectRagSourceCard,
+  setRagScanPhase,
 } from '../utils/ragMissionFlow'
 
 const RAG_ASK_ERROR_MESSAGE = 'RAG 답변을 불러오지 못했어. 다시 시도해줘.'
 const FAVORITE_FOOD_QUESTION = '내가 좋아하는 음식이 뭐야?'
+const SEARCHING_DB_MS = 3000
+const SCANNING_CARD_MS = 2500
 
 export type AskRagMissionMock = () => Promise<MockRagMissionResponse>
 
@@ -35,8 +41,14 @@ export type UseRagMissionResult = {
   confirmSelectedCard: () => void
   selectResidentCardAndAsk: () => Promise<void>
   retryAsk: () => Promise<void>
+  advanceDialog: () => void
   goNextResidentStoryScene: () => void
   goEvidence: () => void
+  revealEvidence: () => void
+  goReward: () => void
+  goQuiz: () => void
+  chooseQuizAnswer: (isCorrect: boolean) => void
+  goDone: () => void
   goRegistrationComplete: () => void
   resetSelection: () => void
 }
@@ -50,11 +62,19 @@ async function askRagMissionApi(): Promise<MockRagMissionResponse> {
   return createRagMissionResponseFromAnswer(response)
 }
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    globalThis.setTimeout(resolve, ms)
+  })
+}
+
 export function useRagMission(
   options: UseRagMissionOptions = {},
 ): UseRagMissionResult {
   const [state, setState] = useState<RagMissionState>(() => createInitialRagMissionState())
   const stateRef = useRef(state)
+  const runIdRef = useRef(0)
+  const scanFinishedRef = useRef(false)
   const askRagMission = options.askRagMission ?? askRagMissionApi
 
   const setMissionState = useCallback((nextState: RagMissionState) => {
@@ -62,87 +82,147 @@ export function useRagMission(
     setState(nextState)
   }, [])
 
+  const isCurrentRun = useCallback((runId: number) => runIdRef.current === runId, [])
+
+  const runScan = useCallback(
+    async (runId: number, selectedCard: RagSourceCardType) => {
+      await wait(SEARCHING_DB_MS)
+      if (!isCurrentRun(runId)) return
+      setMissionState(setRagScanPhase(stateRef.current, 'scanning-card'))
+
+      await wait(SCANNING_CARD_MS)
+      if (!isCurrentRun(runId)) return
+      scanFinishedRef.current = true
+
+      if (selectedCard === 'resident' && stateRef.current.answerStatus === 'loading') {
+        return
+      }
+
+      setMissionState(setRagScanPhase(stateRef.current, 'done'))
+    },
+    [isCurrentRun, setMissionState],
+  )
+
+  const runAsk = useCallback(
+    async (runId: number) => {
+      try {
+        const result = await askRagMission()
+        if (!isCurrentRun(runId)) return
+
+        setMissionState(applyRagAnswerSuccess(stateRef.current, result))
+
+        if (scanFinishedRef.current && stateRef.current.scanPhase !== 'done') {
+          setMissionState(setRagScanPhase(stateRef.current, 'done'))
+        }
+      } catch {
+        if (!isCurrentRun(runId)) return
+        setMissionState(applyRagAnswerError(stateRef.current, RAG_ASK_ERROR_MESSAGE))
+        if (scanFinishedRef.current && stateRef.current.scanPhase !== 'done') {
+          setMissionState(setRagScanPhase(stateRef.current, 'done'))
+        }
+      }
+    },
+    [askRagMission, isCurrentRun, setMissionState],
+  )
+
+  const startSelection = useCallback(
+    (cardType: RagSourceCardType) => {
+      if (stateRef.current.answerStatus === 'loading') return
+
+      const runId = runIdRef.current + 1
+      runIdRef.current = runId
+      scanFinishedRef.current = false
+
+      setMissionState(selectRagSourceCard(stateRef.current, cardType))
+
+      void runScan(runId, cardType)
+      if (cardType === 'resident') {
+        void runAsk(runId)
+      }
+    },
+    [runAsk, runScan, setMissionState],
+  )
+
   const goIntroNext = useCallback(() => {
+    runIdRef.current += 1
     setMissionState(goToCardSelect(stateRef.current))
   }, [setMissionState])
 
-  const selectCard = useCallback(
-    (cardType: RagSourceCardType) => {
-      setMissionState(selectRagSourceCard(stateRef.current, cardType))
-    },
-    [setMissionState],
-  )
-
   const confirmSelectedCard = useCallback(() => {
-    setMissionState(confirmSelectedRagSourceCard(stateRef.current))
+    if (!stateRef.current.selectedCard) return
+    startSelection(stateRef.current.selectedCard)
+  }, [startSelection])
+
+  const selectResidentCardAndAsk = useCallback(async () => {
+    startSelection('resident')
+  }, [startSelection])
+
+  const retryAsk = useCallback(async () => {
+    if (stateRef.current.answerStatus === 'loading') return
+
+    const retrying = retryRagAnswer(stateRef.current)
+    if (retrying === stateRef.current) return
+
+    const runId = runIdRef.current + 1
+    runIdRef.current = runId
+    scanFinishedRef.current = false
+    setMissionState(retrying)
+    void runScan(runId, 'resident')
+    await runAsk(runId)
+  }, [runAsk, runScan, setMissionState])
+
+  const advanceDialog = useCallback(() => {
+    setMissionState(advanceRagDialog(stateRef.current))
   }, [setMissionState])
 
   const goEvidence = useCallback(() => {
     setMissionState(moveToEvidence(stateRef.current))
   }, [setMissionState])
 
-  const goNextResidentStoryScene = useCallback(() => {
-    setMissionState(moveToNextResidentStoryScene(stateRef.current))
+  const revealEvidence = useCallback(() => {
+    setMissionState(revealRagEvidence(stateRef.current))
   }, [setMissionState])
 
-  const goRegistrationComplete = useCallback(() => {
-    setMissionState(moveToRegistrationComplete(stateRef.current))
+  const goReward = useCallback(() => {
+    setMissionState(moveToReward(stateRef.current))
+  }, [setMissionState])
+
+  const goQuiz = useCallback(() => {
+    setMissionState(moveToQuiz(stateRef.current))
+  }, [setMissionState])
+
+  const chooseQuizAnswer = useCallback(
+    (isCorrect: boolean) => {
+      setMissionState(chooseRagQuizAnswer(stateRef.current, isCorrect))
+    },
+    [setMissionState],
+  )
+
+  const goDone = useCallback(() => {
+    setMissionState(moveToDone(stateRef.current))
   }, [setMissionState])
 
   const resetSelection = useCallback(() => {
+    runIdRef.current += 1
     setMissionState(resetRagMissionSelection(stateRef.current))
   }, [setMissionState])
-
-  const runAsk = useCallback(
-    async (loadingState: RagMissionState) => {
-      setMissionState(loadingState)
-
-      try {
-        const result = await askRagMission()
-        setMissionState(applyRagAnswerSuccess(stateRef.current, result))
-      } catch {
-        setMissionState(applyRagAnswerError(stateRef.current, RAG_ASK_ERROR_MESSAGE))
-      }
-    },
-    [askRagMission, setMissionState],
-  )
-
-  const selectResidentCardAndAsk = useCallback(async () => {
-    if (stateRef.current.answerStatus === 'loading') return
-
-    const selected = selectRagSourceCard(stateRef.current, 'resident')
-    const loadingState = confirmSelectedRagSourceCard(selected)
-
-    if (loadingState === selected || loadingState.answerStatus !== 'loading') {
-      setMissionState(loadingState)
-      return
-    }
-
-    await runAsk(loadingState)
-  }, [runAsk, setMissionState])
-
-  const retryAsk = useCallback(async () => {
-    if (stateRef.current.answerStatus === 'loading') return
-
-    const loadingState = retryRagAnswer(stateRef.current)
-
-    if (loadingState === stateRef.current || loadingState.answerStatus !== 'loading') {
-      return
-    }
-
-    await runAsk(loadingState)
-  }, [runAsk])
 
   return {
     state,
     goIntroNext,
-    selectCard,
+    selectCard: startSelection,
     confirmSelectedCard,
     selectResidentCardAndAsk,
     retryAsk,
-    goNextResidentStoryScene,
+    advanceDialog,
+    goNextResidentStoryScene: advanceDialog,
     goEvidence,
-    goRegistrationComplete,
+    revealEvidence,
+    goReward,
+    goQuiz,
+    chooseQuizAnswer,
+    goDone,
+    goRegistrationComplete: goReward,
     resetSelection,
   }
 }
