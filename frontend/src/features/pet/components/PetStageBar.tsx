@@ -8,6 +8,7 @@ interface PetStageBarProps {
   steps: PetStageBarStep[]
   currentIndex: number
   statusText: string
+  currentChipLabel?: string
   onBack: () => void
   onHome: () => void
   canGoBack: boolean
@@ -18,6 +19,7 @@ export default function PetStageBar({
   steps,
   currentIndex,
   statusText,
+  currentChipLabel,
   onBack,
   onHome,
   canGoBack,
@@ -55,6 +57,8 @@ export default function PetStageBar({
             )
           })}
         </div>
+
+        {currentChipLabel ? <p className="pet-stage-current-chip">{currentChipLabel}</p> : null}
       </div>
 
       <div className="pet-stage-action-right">

@@ -173,14 +173,23 @@ export default function PetPage() {
 
     const loadDatasets = async () => {
       try {
-        const session = await startPetSession('default')
+        let sessionId: string | undefined
+
+        try {
+          const session = await startPetSession('default')
+          sessionId = session.sessionId
+        } catch (error) {
+          console.warn('Pet session API is unavailable. Falling back to local dataset manifests.', error)
+        }
+
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(session.sessionId),
-          loadDiverseDataset(session.sessionId),
+          loadBiasedDataset(sessionId),
+          loadDiverseDataset(sessionId),
         ])
 
         if (cancelled) return
 
+        setDatasetError(null)
         setBiasedData(biasedManifest.train)
         setTestData(biasedManifest.test)
         setDiverseData(diverseManifest.additional_train)
@@ -328,6 +337,9 @@ export default function PetPage() {
 
   const currentStageIndex = getStageIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
+  const currentStageChipLabel = step === 'intro'
+    ? '실험 시작'
+    : PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
 
   const handleGoBack = useCallback(() => {
     if (!canGoBack) return
@@ -355,14 +367,39 @@ export default function PetPage() {
   }, [biasedData.length, busy, resetExperience])
 
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
+  const introCounts = [
+    { value: biasedData.length, label: '1차 라벨링' },
+    { value: diverseData.length, label: '2차 라벨링' },
+    { value: testData.length, label: '시험 사진' },
+  ]
+  const introNotes = [
+    {
+      title: '1차',
+      tone: 'warm',
+      icon: 'leaf',
+      body: '배경이 치우친 사진으로 먼저 라벨링하고 AI가 잡는 단서를 봅니다.',
+    },
+    {
+      title: '2차',
+      tone: 'cool',
+      icon: 'flower',
+      body: '다양한 사진을 추가해 다시 학습시키고 결과를 비교합니다.',
+    },
+    {
+      title: '포인트',
+      tone: 'plain',
+      icon: 'bulb',
+      body: '숫자뿐 아니라 흔들리는 사진까지 보면 편향이 더 잘 보입니다.',
+    },
+  ]
 
   return (
     <section className="pet-main">
-      <div className="modal-9slice pet-frame">
+      <div className={`modal-9slice pet-frame${step === 'intro' ? ' intro-active' : ''}`}>
         {/* label-header: modal-9slice 안에 있어야 absolute 위치 정상 동작 */}
         <div className="label-header">
           <div className="lh-left" />
-          <div className="lh-mid">에이~아이다</div>
+          <div className="lh-mid">{step === 'intro' ? 'AI 데이터 실험실' : '동물 친구 실험실'}</div>
           <div className="lh-right" />
         </div>
 
@@ -372,6 +409,7 @@ export default function PetPage() {
             steps={PET_FLOW_STEPS}
             currentIndex={currentStageIndex}
             statusText={getStageStatusText(step)}
+            currentChipLabel={currentStageChipLabel}
             onBack={handleGoBack}
             onHome={handleGoHome}
             canGoBack={canGoBack}
@@ -384,48 +422,43 @@ export default function PetPage() {
             {step === 'intro' && biasedData.length > 0 && (
               <>
                 <div className="pet-top pet-intro-top">
-                  <span className="pet-stage-badge">실험 시작</span>
+                  <span className="pet-stage-badge pet-intro-stage-badge">사진을 고르고 AI 결과를 비교해요.</span>
                   <h2>같은 AI라도 어떤 사진을 먼저 보여 주느냐에 따라 배움이 달라져요</h2>
-                  <p><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</p>
+                  <p className="pet-intro-flow-note"><span className="pet-intro-flow-text"><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</span></p>
                 </div>
 
                 <div className="pet-intro-shell">
                   <div className="pet-intro-hero-card">
                     <div className="pet-intro-counts">
-                      <div className="pet-intro-count-box">
-                        <strong>{biasedData.length}장</strong>
-                        <span>1차 라벨링</span>
-                      </div>
-                      <div className="pet-intro-count-box">
-                        <strong>{diverseData.length}장</strong>
-                        <span>2차 라벨링</span>
-                      </div>
-                      <div className="pet-intro-count-box">
-                        <strong>{testData.length}장</strong>
-                        <span>시험 사진</span>
-                      </div>
+                      {introCounts.map((item) => (
+                        <div key={item.label} className="pet-intro-count-box">
+                          <span className="pet-intro-count-text">
+                            <strong>{item.value}장</strong>
+                            <span>{item.label}</span>
+                          </span>
+                        </div>
+                      ))}
                     </div>
 
                     <div className="pet-intro-copy-grid">
-                      <article className="pet-intro-note-card warm">
-                        <h3>1차</h3>
-                        <p>배경이 치우친 사진으로 먼저 라벨링해서 AI가 어떤 단서를 잡는지 봅니다.</p>
-                      </article>
-                      <article className="pet-intro-note-card cool">
-                        <h3>2차</h3>
-                        <p>더 다양한 사진을 추가해 다시 학습시키고, 같은 시험 사진으로 결과를 비교합니다.</p>
-                      </article>
-                      <article className="pet-intro-note-card plain">
-                        <h3>포인트</h3>
-                        <p>숫자만 보지 말고 어떤 사진에서 흔들리는지도 같이 보면 데이터 편향이 더 잘 보입니다.</p>
-                      </article>
+                      {introNotes.map((item) => (
+                        <article key={item.title} className={`pet-intro-note-card ${item.tone}`}>
+                          <div className="pet-intro-note-textbox">
+                            <div className="pet-intro-note-head">
+                              <span className={`pet-intro-note-icon ${item.icon}`} aria-hidden="true" />
+                              <h3>{item.title}</h3>
+                            </div>
+                            <p>{item.body}</p>
+                          </div>
+                        </article>
+                      ))}
                     </div>
                   </div>
                 </div>
 
                 <div className="pet-bottom">
                   <button type="button" className="pet-btn" onClick={handleStart} disabled={!biasedData.length}>
-                    실험 시작하기
+                    <span className="pet-btn-label">실험 시작하기</span>
                   </button>
                 </div>
               </>
