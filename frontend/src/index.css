@@ -767,7 +767,7 @@ body {
   align-items: stretch;
   justify-content: center;
   margin: 0;
-  padding: 4px;
+  padding: 2px;
   background: transparent;
 }
 
@@ -793,7 +793,10 @@ body {
 .pet-frame.intro-active {
   border: 0;
   padding: 0;
+  width: 100%;
   max-width: 1536px;
+  --pet-intro-safe-x: clamp(52px, 6.2vw, 92px);
+  --pet-intro-content-max: 1040px;
   background: url('./assets/images/pet-ui/generated/pet-intro-board-main.png') center / 100% 100% no-repeat;
   background-color: transparent;
 }
@@ -816,7 +819,7 @@ body {
 }
 
 .pet-frame.intro-active .pet-inner {
-  padding: clamp(64px, 6.7vw, 78px) clamp(28px, 2.9vw, 42px) clamp(8px, 1.2vw, 12px);
+  padding: clamp(76px, 7.3vw, 92px) var(--pet-intro-safe-x) clamp(8px, 1.2vw, 12px);
 }
 
 .pet-inner::before,
@@ -840,9 +843,10 @@ body {
   top: clamp(22px, 2.6vw, 30px);
   left: 50%;
   width: min(44vw, 486px);
-  height: auto;
+  height: clamp(30px, 3vw, 42px);
   transform: translateX(-50%);
   justify-content: center;
+  align-items: center;
 }
 
 .pet-frame.intro-active .lh-left,
@@ -851,9 +855,17 @@ body {
 }
 
 .pet-frame.intro-active .lh-mid {
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px 2px;
+  background: none !important;
   color: #593016;
-  font-size: clamp(22px, 2.1vw, 32px);
+  font-size: clamp(20px, 1.85vw, 28px);
+  line-height: 1;
+  text-align: center;
   letter-spacing: 0;
   text-shadow: 2px 2px 0 rgba(255, 244, 224, 0.78);
 }
@@ -1051,15 +1063,16 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-shell {
-  grid-template-columns: 126px minmax(0, 1fr) 120px;
-  gap: 12px;
-  margin-bottom: 10px;
+  width: min(100%, 820px);
+  margin: 0 auto 10px;
+  grid-template-columns: 108px minmax(0, 1fr) 104px;
+  gap: 8px;
 }
 
 .pet-frame.intro-active .pet-stage-btn {
   width: 100%;
-  min-height: 50px;
-  padding: 7px 12px 10px;
+  min-height: 45px;
+  padding: 5px 10px 8px;
   font-size: 14px;
 }
 
@@ -1080,7 +1093,7 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-track-wrap {
-  gap: 8px;
+  gap: 5px;
 }
 
 .pet-frame.intro-active .pet-stage-track-head {
@@ -1097,7 +1110,7 @@ body {
   padding: 4px 18px 7px;
   border: 0;
   border-radius: 0;
-  background: rgba(255, 226, 168, 0.58);
+  background: transparent;
   border-image: url('./assets/images/pet-ui/generated/pet-intro-chip-small.png') 52 128 58 128 fill / 18px 44px 20px 44px stretch;
   font-size: 12px;
   line-height: 1.1;
@@ -1108,6 +1121,7 @@ body {
 
 .pet-frame.intro-active .pet-stage-status {
   width: min(284px, 100%);
+  transform: translateY(4px);
 }
 
 .pet-frame.intro-active .pet-stage-current-chip {
@@ -1115,7 +1129,10 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-track {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 48px);
+  justify-content: center;
+  gap: 2px;
 }
 
 .pet-frame.intro-active .pet-stage-item {
@@ -1123,8 +1140,8 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-dot {
-  width: clamp(44px, 4.2vw, 58px);
-  height: clamp(44px, 4.2vw, 58px);
+  width: 46px;
+  height: 48px;
   padding: 0;
   background: var(--pet-stage-token) center / contain no-repeat;
   color: transparent;
@@ -1152,7 +1169,7 @@ body {
 .pet-frame.intro-active .pet-stage-item.now .pet-stage-dot {
   --pet-stage-token-filter: none;
   color: #fff7dd;
-  transform: scale(1.06);
+  transform: none;
   text-shadow: 1px 1px 0 #744317;
 }
 
@@ -1230,8 +1247,8 @@ body {
 }
 
 .pet-intro-top h2 {
-  max-width: 920px;
-  margin: 8px auto 8px;
+  max-width: min(var(--pet-intro-content-max), 100%);
+  margin: 10px auto 8px;
   font-size: clamp(18px, 1.82vw, 27px);
   line-height: 1.16;
 }
@@ -1247,15 +1264,22 @@ body {
 
 .pet-intro-flow-note {
   position: relative;
-  width: min(980px, calc(100% - 92px));
-  min-height: 78px;
-  padding: 11px 58px 12px 58px !important;
+  width: min(var(--pet-intro-content-max), 100%);
+  min-height: 76px;
+  padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: url('./assets/images/pet-ui/generated/pet-intro-flow-panel.png') center / 100% 100% no-repeat !important;
+  background: transparent !important;
+  border-image: url('./assets/images/pet-ui/generated/pet-intro-flow-panel.png') 88 132 86 132 fill / 24px 48px 24px 48px stretch !important;
   text-align: left;
   box-sizing: border-box;
   image-rendering: pixelated;
+}
+
+.pet-intro-flow-text {
+  position: absolute;
+  inset: 11px 56px 12px;
+  display: block;
 }
 
 .pet-intro-flow-note::before {
@@ -1287,7 +1311,7 @@ body {
   flex-direction: column;
   gap: 10px;
   width: 100%;
-  max-width: 100%;
+  max-width: min(var(--pet-intro-content-max), 100%);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -1297,32 +1321,49 @@ body {
 
 .pet-intro-counts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(840px, 100%);
+  margin: 0 auto;
 }
 
 .pet-intro-count-box {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 78px;
-  padding: 8px 10px 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: url('./assets/images/pet-ui/generated/pet-intro-count-box.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
+.pet-intro-count-text {
+  position: absolute;
+  inset: 8px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
 .pet-intro-count-box strong {
   font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: clamp(20px, 1.5vw, 28px);
+  font-size: clamp(20px, 1.34vw, 25px);
+  line-height: 1;
   font-weight: 700;
   color: #8f4f16;
 }
 
-.pet-intro-count-box span {
+.pet-intro-count-text > span {
   font-size: clamp(11px, 0.8vw, 13px);
 }
 
@@ -1330,8 +1371,10 @@ body {
   flex: 0 0 auto;
   min-height: auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(840px, 100%);
+  margin: 0 auto;
   align-items: stretch;
 }
 
@@ -1339,9 +1382,10 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 136px;
-  padding: 18px 18px 18px 22px;
+  width: 100%;
+  min-width: 0;
+  min-height: 118px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   image-rendering: pixelated;
@@ -1410,6 +1454,15 @@ body {
   line-height: 1.12;
 }
 
+.pet-intro-note-textbox {
+  position: absolute;
+  inset: 18px 18px 14px 22px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 5px;
+}
+
 .pet-intro-note-card p {
   margin: 0;
   padding-top: 2px;
@@ -1422,7 +1475,7 @@ body {
 
 .pet-intro-note-card.cool p,
 .pet-intro-note-card.plain p {
-  padding-top: 6px;
+  padding-top: 2px;
 }
 
 .pet-center {
@@ -1475,11 +1528,23 @@ body {
 }
 
 .pet-frame.intro-active .pet-btn {
+  position: relative;
   min-width: 238px;
   min-height: 58px;
+  padding: 0;
   color: #fff7dc;
   font-size: 18px;
   text-shadow: 1px 2px 0 #23421f;
+}
+
+.pet-btn-label {
+  position: absolute;
+  inset: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
 }
 
 @keyframes pet-button-blink {
@@ -2736,36 +2801,42 @@ body {
 
 @media (max-height: 700px) {
   .pet-frame.intro-active .pet-inner {
-    padding-top: clamp(56px, 6.1vw, 66px);
-    padding-left: clamp(22px, 2.4vw, 32px);
-    padding-right: clamp(22px, 2.4vw, 32px);
+    padding-top: clamp(70px, 7.2vw, 82px);
+    padding-left: var(--pet-intro-safe-x);
+    padding-right: var(--pet-intro-safe-x);
   }
 
   .pet-frame.intro-active .pet-stage-shell {
-    grid-template-columns: 120px minmax(0, 1fr) 114px;
-    gap: 8px;
-    margin-bottom: 5px;
+    width: min(100%, 780px);
+    grid-template-columns: 104px minmax(0, 1fr) 100px;
+    gap: 7px;
+    margin-bottom: 7px;
   }
 
   .pet-frame.intro-active .pet-stage-track-wrap {
-    gap: 5px;
+    gap: 4px;
   }
 
   .pet-frame.intro-active .pet-stage-track-head {
-    min-height: 30px;
+    min-height: 32px;
   }
 
   .pet-frame.intro-active .pet-stage-status,
   .pet-frame.intro-active .pet-stage-current-chip {
-    min-height: 30px;
+    min-height: 31px;
     padding-top: 3px;
     padding-bottom: 5px;
     font-size: 11px;
   }
 
   .pet-frame.intro-active .pet-stage-dot {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 46px;
+  }
+
+  .pet-frame.intro-active .pet-stage-track {
+    grid-template-columns: repeat(7, 45px);
+    gap: 1px;
   }
 
   .pet-frame.intro-active .pet-stage-text {
@@ -2782,19 +2853,19 @@ body {
   }
 
   .pet-intro-top h2 {
-    margin-top: 5px;
+    margin-top: 8px;
     margin-bottom: 6px;
     font-size: 20px;
     line-height: 1.22;
   }
 
   .pet-intro-top p {
-    width: min(820px, calc(100% - 70px));
-    min-height: 62px;
+    width: min(820px, 100%);
+    min-height: 58px;
     max-width: none;
     max-height: none;
     overflow: visible;
-    padding: 8px 48px 9px !important;
+    padding: 0 !important;
     font-size: 12px;
     line-height: 1.32;
   }
@@ -2812,6 +2883,7 @@ body {
   .pet-intro-copy-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(780px, 100%);
     gap: 10px;
     min-height: 0;
   }
@@ -2819,20 +2891,25 @@ body {
   .pet-intro-hero-card {
     min-height: 0;
     gap: 9px;
-    padding: 0 4px;
+    padding: 0;
   }
 
   .pet-intro-counts {
+    width: min(780px, 100%);
     gap: 8px;
   }
 
   .pet-intro-count-box {
-    min-height: 64px;
-    padding: 4px 8px 8px;
+    min-height: 58px;
+    padding: 0;
+  }
+
+  .pet-intro-count-text {
+    inset: 5px 18px 13px;
   }
 
   .pet-intro-count-box strong {
-    font-size: 25px;
+    font-size: 23px;
   }
 
   .pet-intro-count-box span {
@@ -2841,8 +2918,13 @@ body {
 
   .pet-intro-note-card {
     gap: 4px;
-    min-height: 80px;
-    padding: 10px 12px 12px 14px;
+    min-height: 78px;
+    padding: 0;
+  }
+
+  .pet-intro-note-textbox {
+    inset: 10px 14px 12px 16px;
+    gap: 3px;
   }
 
   .pet-intro-note-card.warm .pet-intro-note-head,
@@ -2861,8 +2943,8 @@ body {
     display: -webkit-box;
     padding-top: 0;
     padding-left: 8px;
-    font-size: 11px;
-    line-height: 1.22;
+    font-size: 10.5px;
+    line-height: 1.18;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
@@ -2877,8 +2959,12 @@ body {
   .pet-frame.intro-active .pet-btn {
     min-width: 216px;
     min-height: 46px;
-    padding: 4px 22px 9px;
+    padding: 0;
     font-size: 16px;
+  }
+
+  .pet-btn-label {
+    inset: 0 18px 4px;
   }
 
   .pet-training-screen {

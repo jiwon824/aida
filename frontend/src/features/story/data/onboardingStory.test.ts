@@ -40,7 +40,7 @@ describe('onboardingStory', () => {
   it('maps story registration beats to signup input steps', () => {
     expect(getOnboardingRegistrationStep('onboarding-s031')).toBe('nickname')
     expect(getOnboardingRegistrationStep('onboarding-s035')).toBe('password')
-    expect(getOnboardingRegistrationStep('onboarding-s036')).toBe('confirm')
+    expect(getOnboardingRegistrationStep('onboarding-s036')).toBe('character')
     expect(getOnboardingRegistrationStep('onboarding-s030')).toBeNull()
   })
 })

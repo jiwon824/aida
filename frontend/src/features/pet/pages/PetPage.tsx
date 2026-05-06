@@ -377,19 +377,19 @@ export default function PetPage() {
       title: '1차',
       tone: 'warm',
       icon: 'leaf',
-      body: '배경이 치우친 사진으로 먼저 라벨링해서 AI가 어떤 단서를 잡는지 봅니다.',
+      body: '배경이 치우친 사진으로 먼저 라벨링하고 AI가 잡는 단서를 봅니다.',
     },
     {
       title: '2차',
       tone: 'cool',
       icon: 'flower',
-      body: '더 다양한 사진을 추가해 다시 학습시키고, 같은 시험 사진으로 결과를 비교합니다.',
+      body: '다양한 사진을 추가해 다시 학습시키고 결과를 비교합니다.',
     },
     {
       title: '포인트',
       tone: 'plain',
       icon: 'bulb',
-      body: '숫자만 보지 말고 어떤 사진에서 흔들리는지도 같이 보면 데이터 편향이 더 잘 보입니다.',
+      body: '숫자뿐 아니라 흔들리는 사진까지 보면 편향이 더 잘 보입니다.',
     },
   ]
 
@@ -399,7 +399,7 @@ export default function PetPage() {
         {/* label-header: modal-9slice 안에 있어야 absolute 위치 정상 동작 */}
         <div className="label-header">
           <div className="lh-left" />
-          <div className="lh-mid">{step === 'intro' ? '에이~아이다' : '동물 친구 실험실'}</div>
+          <div className="lh-mid">{step === 'intro' ? 'AI 데이터 실험실' : '동물 친구 실험실'}</div>
           <div className="lh-right" />
         </div>
 
@@ -424,7 +424,7 @@ export default function PetPage() {
                 <div className="pet-top pet-intro-top">
                   <span className="pet-stage-badge pet-intro-stage-badge">사진을 고르고 AI 결과를 비교해요.</span>
                   <h2>같은 AI라도 어떤 사진을 먼저 보여 주느냐에 따라 배움이 달라져요</h2>
-                  <p className="pet-intro-flow-note"><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</p>
+                  <p className="pet-intro-flow-note"><span className="pet-intro-flow-text"><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</span></p>
                 </div>
 
                 <div className="pet-intro-shell">
@@ -432,8 +432,10 @@ export default function PetPage() {
                     <div className="pet-intro-counts">
                       {introCounts.map((item) => (
                         <div key={item.label} className="pet-intro-count-box">
-                          <strong>{item.value}장</strong>
-                          <span>{item.label}</span>
+                          <span className="pet-intro-count-text">
+                            <strong>{item.value}장</strong>
+                            <span>{item.label}</span>
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -441,11 +443,13 @@ export default function PetPage() {
                     <div className="pet-intro-copy-grid">
                       {introNotes.map((item) => (
                         <article key={item.title} className={`pet-intro-note-card ${item.tone}`}>
-                          <div className="pet-intro-note-head">
-                            <span className={`pet-intro-note-icon ${item.icon}`} aria-hidden="true" />
-                            <h3>{item.title}</h3>
+                          <div className="pet-intro-note-textbox">
+                            <div className="pet-intro-note-head">
+                              <span className={`pet-intro-note-icon ${item.icon}`} aria-hidden="true" />
+                              <h3>{item.title}</h3>
+                            </div>
+                            <p>{item.body}</p>
                           </div>
-                          <p>{item.body}</p>
                         </article>
                       ))}
                     </div>
@@ -454,7 +458,7 @@ export default function PetPage() {
 
                 <div className="pet-bottom">
                   <button type="button" className="pet-btn" onClick={handleStart} disabled={!biasedData.length}>
-                    실험 시작하기
+                    <span className="pet-btn-label">실험 시작하기</span>
                   </button>
                 </div>
               </>
