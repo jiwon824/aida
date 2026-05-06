@@ -38,6 +38,17 @@ export default function RagPage() {
       answerMode: 'WITH_USER_CARD',
     })
 
+    console.info('[RAG] answer response', {
+      answerMode: response.answerMode,
+      answer: response.answer,
+      selectedCard: response.selectedCard,
+      retrievedSources: response.retrievedSources,
+      usedUserCard: response.usedUserCard,
+      selectableTexts: response.selectableTexts,
+      candidateCards: response.candidateCards,
+    })
+    console.info('[RAG] selected resident card', response.selectedCard)
+
     setResidentProfile((current) => createResidentProfileFromCard(response.selectedCard, current))
 
     return createRagMissionResponseFromAnswer(response)
@@ -66,15 +77,18 @@ export default function RagPage() {
         if (ignore) return
 
         if (response.exists && response.card) {
+          console.info('[RAG] loaded resident card', response.card)
           setResidentProfile(createResidentProfileFromCard(response.card, fallback))
           return
         }
 
+        console.info('[RAG] resident card missing. creating from story profile draft', fallback)
         const saved = await saveRagUserCard({
           favoriteColor: fallback.favoriteColor,
           favoriteFood: fallback.favoriteFood,
         })
         if (!ignore) {
+          console.info('[RAG] created resident card', saved.card)
           setResidentProfile(createResidentProfileFromCard(saved.card, fallback))
         }
       } catch {
