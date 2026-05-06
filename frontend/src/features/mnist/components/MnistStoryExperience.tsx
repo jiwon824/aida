@@ -174,8 +174,8 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
               }}
               onTouchEnd={endStroke}
             />
-            <div className={`mnist-story-pad-placeholder${hasDrawing ? ' hidden' : ''}`}>
-              <strong className={digitFontClass}>{state.targetDigit}</strong>
+            <div className="mnist-story-pad-placeholder">
+              <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
             </div>
           </div>
         ) : null}

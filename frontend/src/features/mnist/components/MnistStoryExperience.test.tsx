@@ -16,6 +16,7 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-digit-font-lxgw')
     expect(html).toContain('>0</strong>')
     expect(html).toContain('mnist-story-pad')
+    expect(html).toContain('mnist-story-pad-example')
     expect(html).toContain('mnist-story-card-row')
     expect(html).toContain(`0 \uCE74\uB4DC 0/3`)
     expect(html).toContain(CARD_SAVE_LABEL)

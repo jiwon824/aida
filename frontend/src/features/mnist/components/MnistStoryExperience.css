@@ -135,17 +135,13 @@
   display: grid;
   text-align: center;
   font-weight: 800;
+  pointer-events: none;
 }
 
 .mnist-story-pad-placeholder strong {
-  font-size: clamp(5rem, 13dvh, 7.5rem);
+  font-size: clamp(8rem, 28dvh, 15rem);
   line-height: 1;
-  color: rgb(47 41 36 / 12%);
-}
-
-.mnist-story-pad-placeholder.hidden {
-  opacity: 0;
-  pointer-events: none;
+  color: rgb(47 41 36 / 14%);
 }
 
 .mnist-story-verdict {
