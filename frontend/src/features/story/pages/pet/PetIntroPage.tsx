@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
-import PetTrainRound1Page from "@/features/story/pages/pet/PetTrainRound1Page";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
@@ -8,7 +8,6 @@ import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.png";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
-
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -64,7 +63,7 @@ const INTRO_SCENES: IntroScene[] = [
 ];
 
 export default function PetIntroPage() {
-  const [phase, setPhase] = useState<"intro" | "train1-guide">("intro");
+  const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
@@ -78,15 +77,11 @@ export default function PetIntroPage() {
 
   const goNext = () => {
     if (isLast) {
-      setPhase("train1-guide");
+      navigate("/story/pet/train1/temp");
       return;
     }
     setIndex((prev) => prev + 1);
   };
-
-  if (phase === "train1-guide") {
-    return <PetTrainRound1Page />;
-  }
 
   return (
     <main className="story-page">

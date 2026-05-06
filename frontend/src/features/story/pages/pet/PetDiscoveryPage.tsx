@@ -1,0 +1,100 @@
+﻿import { useMemo, useState } from "react";
+import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
+import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
+import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.png";
+import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
+import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
+import PetDiscoveryChoicePanel from "@/features/story/pages/pet/discovery/components/PetDiscoveryChoicePanel";
+import PetDiscoverySceneRenderer from "@/features/story/pages/pet/discovery/components/PetDiscoverySceneRenderer";
+import {
+  BRANCH_END_NEXT,
+  CHOICE_START,
+  DEFAULT_NEXT,
+  PET_DISCOVERY_SCENES,
+  type Choice,
+  type SceneId,
+} from "@/features/story/pages/pet/discovery/petDiscoveryScenes";
+
+import "@/features/story/shared/story.css";
+import "@/features/story/pet/story-pet.css";
+
+type PetDiscoveryPageProps = {
+  onComplete?: () => void;
+};
+
+export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) {
+  const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S087");
+  const scene = PET_DISCOVERY_SCENES[currentSceneId];
+  const isChoiceScene = currentSceneId === "S088";
+  const isLastScene = currentSceneId === "S103";
+
+  const narrator = useMemo(() => (scene.speaker ? scene.speaker : "아이"), [scene.speaker]);
+  const speakerPortrait = useMemo(() => {
+    if (scene.speaker === "아이") return aiIdleSrc;
+    if (scene.speaker === "나미" || scene.speaker === null) return namiSadSrc;
+    if (scene.speaker === "플레이어") return tempUserSrc;
+    if (scene.speaker === "동보 AI") return shelterBotBreakdownSrc;
+    return undefined;
+  }, [scene.speaker]);
+
+  const handleSelectChoice = (choice: Choice) => {
+    setCurrentSceneId(CHOICE_START[choice]);
+  };
+
+  const handleAdvance = () => {
+    if (currentSceneId === "S103") {
+      onComplete?.();
+      return;
+    }
+
+    if (currentSceneId in BRANCH_END_NEXT) {
+      const next = BRANCH_END_NEXT[currentSceneId as keyof typeof BRANCH_END_NEXT];
+      setCurrentSceneId(next);
+      return;
+    }
+
+    const next = DEFAULT_NEXT[currentSceneId];
+    if (next) {
+      setCurrentSceneId(next);
+    }
+  };
+
+  return (
+    <main className="story-page">
+      <StoryMiniGameShell>
+        <section className="story-scene-frame dialogue pet-discovery-scene">
+          <div className="story-scene-background pet-intro-background" aria-hidden="true">
+            <img className="pet-intro-background-image" src={shelterBackground} alt="" />
+            <div className="pet-intro-actor actor-player pet-discovery-player" aria-label="플레이어 위치">
+              <img src={tempUserSrc} alt="플레이어" />
+            </div>
+            <div className="pet-intro-actor actor-ai pet-discovery-ai" aria-label="아이 위치">
+              <img src={aiIdleSrc} alt="아이" />
+            </div>
+            <div className="pet-intro-actor actor-nami pet-discovery-nami" aria-label="나미 위치">
+              <img src={namiSadSrc} alt="나미" />
+            </div>
+            <div className="pet-intro-actor actor-bot pet-discovery-bot" aria-label="동보 AI 위치">
+              <img src={shelterBotBreakdownSrc} alt="동보 AI" />
+            </div>
+          </div>
+
+          <div className="story-scene-content">
+            <PetDiscoverySceneRenderer
+              scene={scene}
+              characterName={narrator}
+              characterImageSrc={speakerPortrait}
+              canAdvance={!isChoiceScene}
+              onAdvance={handleAdvance}
+              advanceDisabled={isChoiceScene}
+              advanceLabel={isLastScene ? "완료" : "다음"}
+            />
+
+            {isChoiceScene ? <PetDiscoveryChoicePanel onSelect={handleSelectChoice} /> : null}
+          </div>
+        </section>
+      </StoryMiniGameShell>
+    </main>
+  );
+}

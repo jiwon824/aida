@@ -52,7 +52,11 @@ const SAMPLE_CARD_STACK = [
   { id: "cat-3", species: "cat" as const },
 ];
 
-export default function PetTrainRound1Page() {
+type PetTrainRound1PageProps = {
+  onComplete?: () => void;
+};
+
+export default function PetTrainRound1Page({ onComplete }: PetTrainRound1PageProps) {
   const [index, setIndex] = useState(0);
   const [labelingIntroExiting, setLabelingIntroExiting] = useState(false);
   const [popupAbsorbPulse, setPopupAbsorbPulse] = useState(false);
@@ -86,7 +90,10 @@ export default function PetTrainRound1Page() {
   }, [scene.speaker, namiSceneSrc]);
 
   const goNext = () => {
-    if (isLast) return;
+    if (isLast) {
+      onComplete?.();
+      return;
+    }
     setIndex((prev) => prev + 1);
   };
 
@@ -273,3 +280,4 @@ export default function PetTrainRound1Page() {
     </main>
   );
 }
+
