@@ -425,6 +425,11 @@ export default function PetPage() {
     setStep('labeling-1')
   }, [biasedData.length, busy, resetExperience])
 
+  const handleReflectOneContinue = useCallback(() => {
+    resetSecondRound()
+    setStep('labeling-2')
+  }, [resetSecondRound])
+
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
   const introCounts = [
     { value: biasedData.length, label: '1차 라벨링' },
@@ -573,10 +578,7 @@ export default function PetPage() {
                 results={firstResults}
                 currentLabel="1차 시험"
                 ctaLabel="2차 라벨링으로 넘어가기"
-                onContinue={() => {
-                  resetSecondRound()
-                  setStep('labeling-2')
-                }}
+                onContinue={handleReflectOneContinue}
               />
             )}
 

@@ -195,7 +195,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               <StoryDialoguePanel
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
+                advanceDisabled={false}
                 advanceLabel={isLast ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
@@ -206,7 +206,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
+                advanceDisabled={false}
                 advanceLabel={isLast ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
@@ -217,7 +217,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 characterImageSrc={speakerPortrait}
                 canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isLast}
+                advanceDisabled={false}
                 advanceLabel={isLast ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
