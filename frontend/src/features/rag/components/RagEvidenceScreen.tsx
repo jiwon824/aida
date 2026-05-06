@@ -1,21 +1,25 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { RagEvidence } from '../types'
+import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
 
 type RagEvidenceScreenProps = {
   answer: string
   evidence: RagEvidence | null
-  onGoRegistrationComplete: () => void
+  showEvidence: boolean
+  onRevealEvidence: () => void
+  onGoReward: () => void
   onResetSelection: () => void
 }
 
 export default function RagEvidenceScreen({
   answer,
   evidence,
-  onGoRegistrationComplete,
+  showEvidence,
+  onRevealEvidence,
+  onGoReward,
   onResetSelection,
 }: RagEvidenceScreenProps) {
   if (!evidence) {
@@ -34,8 +38,8 @@ export default function RagEvidenceScreen({
           </RagSceneLayer>
         )}
         dialogue={(
-          <RagDialoguePanel
-            speaker="AI"
+          <RagCharacterDialoguePanel
+            speaker="ai"
             action={(
               <button type="button" className="rag-action-button" onClick={onResetSelection}>
                 자료 다시 선택하기
@@ -43,7 +47,7 @@ export default function RagEvidenceScreen({
             )}
           >
             <p>자료를 다시 선택해줘.</p>
-          </RagDialoguePanel>
+          </RagCharacterDialoguePanel>
         )}
       >
         <section className="rag-evidence-panel empty">
@@ -75,16 +79,24 @@ export default function RagEvidenceScreen({
         </RagSceneLayer>
       )}
       dialogue={(
-        <RagDialoguePanel
-          speaker="AI"
+        <RagCharacterDialoguePanel
+          speaker={showEvidence ? 'ai' : 'hoho'}
           action={(
-            <button type="button" className="rag-action-button" onClick={onGoRegistrationComplete}>
-              주민 등록하기
+            <button
+              type="button"
+              className="rag-action-button"
+              onClick={showEvidence ? onGoReward : onRevealEvidence}
+            >
+              {showEvidence ? '다음' : '이 답변의 근거 보기'}
             </button>
           )}
         >
-          <p>내 답변은 주민 카드의 표시된 정보에서 찾았어.</p>
-        </RagDialoguePanel>
+          <p>
+            {showEvidence
+              ? '내 답변은 주민 카드의 표시된 정보에서 찾았어.'
+              : 'AI가 어떤 자료를 보고 정확하게 말했는지 확인해보자.'}
+          </p>
+        </RagCharacterDialoguePanel>
       )}
     >
       <section className="rag-evidence-panel">
@@ -92,23 +104,30 @@ export default function RagEvidenceScreen({
           <strong>AI 답변</strong>
           <p>{answer}</p>
         </div>
-        <div className="rag-evidence-source">
-          <strong>{evidence.title}</strong>
-          <dl className="rag-evidence-fields">
-            {evidence.fields.map((field) => (
-              <div
-                className={[
-                  'rag-evidence-field',
-                  field.highlighted ? 'highlighted' : '',
-                ].filter(Boolean).join(' ')}
-                key={field.key}
-              >
-                <dt>{field.label}</dt>
-                <dd>{field.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {showEvidence ? (
+          <div className="rag-evidence-source">
+            <strong>{evidence.title}</strong>
+            <dl className="rag-evidence-fields">
+              {evidence.fields.map((field) => (
+                <div
+                  className={[
+                    'rag-evidence-field',
+                    field.highlighted ? 'highlighted' : '',
+                  ].filter(Boolean).join(' ')}
+                  key={field.key}
+                >
+                  <dt>{field.label}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : (
+          <div className="rag-evidence-reveal">
+            <strong>근거 자료가 아직 가려져 있어</strong>
+            <p>버튼을 누르면 AI가 참고한 주민 카드 항목을 확인할 수 있어.</p>
+          </div>
+        )}
       </section>
     </RagMissionFrame>
   )

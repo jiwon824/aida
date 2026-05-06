@@ -8,7 +8,13 @@
  */
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { startPetSession } from '@/api/pet'
+import {
+  startPetSession,
+  postRoundEmbeddings,
+  postTestEmbeddings,
+  type RoundEmbeddingLabeledItem,
+  type PetLabel,
+} from '@/api/pet'
 import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
 import PetStageBar from '../components/PetStageBar'
@@ -39,7 +45,7 @@ const IMAGE_LOAD_CONCURRENCY = 3
 
 export default function PetPage() {
   const navigate = useNavigate()
-  const { progress, precomputeFeature, trainModel, predictImages, resetClassifier } = useModel()
+  const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
   const [step, setStep] = useState<PetFlowStage>('intro')
   const [biasedData, setBiasedData] = useState<DatasetItem[]>([])
   const [testData, setTestData] = useState<DatasetItem[]>([])
@@ -54,6 +60,8 @@ export default function PetPage() {
   const [secondAcc, setSecondAcc] = useState(0)
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined)
+  const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
 
   const resetSecondRound = useCallback(() => {
@@ -142,6 +150,31 @@ export default function PetPage() {
   )
 
   const evaluateModel = useCallback(async (round: PetRound) => {
+    const testRound = round === 'round1' ? 'round1_test' as const : 'round2_test' as const
+
+    // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
+    if (sessionId && fixedTestSetId) {
+      try {
+        const testResponse = await postTestEmbeddings(sessionId, testRound, fixedTestSetId)
+        const preds = await predictFromEmbeddings(testResponse.samples)
+        const results: PetReflectionResult[] = testResponse.samples.map((sample, i) => {
+          const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
+          const labelIndex = sample.label === 'DOG' ? 1 : 0
+          return {
+            item: { id: sample.imageId, path: '', label: labelIndex, note: sample.groupTag },
+            predicted,
+            confidence: Math.max(p[0], p[1]) * 100,
+            correct: predicted === labelIndex,
+          }
+        })
+        const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
+        return { results, acc }
+      } catch (embeddingError) {
+        console.warn('Server test-embeddings failed, falling back to client-side prediction.', embeddingError)
+      }
+    }
+
+    // 클라이언트 이미지 직접 경로 (fallback)
     const { urls } = splitUrlsAndLabels(testData)
     const imgs = await loadImgs(urls)
     const preds = await predictImages(imgs, { round })
@@ -151,7 +184,7 @@ export default function PetPage() {
     })
     const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
     return { results, acc }
-  }, [testData, predictImages])
+  }, [testData, predictImages, sessionId, fixedTestSetId, predictFromEmbeddings, loadImgs])
 
   const queuePrecomputeByPath = useCallback((path: string | undefined, round: PetRound) => {
     if (!path) return
@@ -173,14 +206,27 @@ export default function PetPage() {
 
     const loadDatasets = async () => {
       try {
-        const session = await startPetSession('default')
+        let localSessionId: string | undefined
+        let localFixedTestSetId: string | undefined
+
+        try {
+          const session = await startPetSession('default')
+          localSessionId = session.sessionId
+          localFixedTestSetId = session.fixedTestSetId
+          setSessionId(localSessionId)
+          setFixedTestSetId(localFixedTestSetId)
+        } catch (error) {
+          console.warn('Pet session API is unavailable. Falling back to local dataset manifests.', error)
+        }
+
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(session.sessionId),
-          loadDiverseDataset(session.sessionId),
+          loadBiasedDataset(localSessionId),
+          loadDiverseDataset(localSessionId),
         ])
 
         if (cancelled) return
 
+        setDatasetError(null)
         setBiasedData(biasedManifest.train)
         setTestData(biasedManifest.test)
         setDiverseData(diverseManifest.additional_train)
@@ -205,13 +251,28 @@ export default function PetPage() {
     }
   }, [biasedData.length])
 
+  const buildLabeledItems = useCallback((items: DatasetItem[]): RoundEmbeddingLabeledItem[] => {
+    return items.map((item) => ({
+      displayImageId: item.id,
+      label: (item.label === 1 ? 'DOG' : 'CAT') as PetLabel,
+    }))
+  }, [])
+
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
     setBusy(true)
     setStep('training-1')
 
     try {
-      const { urls, labels } = splitUrlsAndLabels(trainingItems)
-      await trainModel(await loadImgs(urls), labels, { round: 'round1' })
+      // 서버 임베딩 경로
+      if (sessionId) {
+        const labeledItems = buildLabeledItems(trainingItems)
+        const embeddingResponse = await postRoundEmbeddings(sessionId, 'round1', labeledItems)
+        await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round1' })
+      } else {
+        // 클라이언트 이미지 직접 학습 (fallback)
+        const { urls, labels } = splitUrlsAndLabels(trainingItems)
+        await trainModel(await loadImgs(urls), labels, { round: 'round1' })
+      }
       const { results, acc } = await evaluateModel('round1')
       setFirstResults(results)
       setFirstAcc(acc)
@@ -224,7 +285,7 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel])
+  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
     setBusy(true)
@@ -232,17 +293,24 @@ export default function PetPage() {
     resetClassifier()
 
     try {
-      const replayConfig = getRound2ReplayConfig()
-      const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
-      if (corpus.length === 0) {
-        throw new Error('2차 학습 코퍼스가 비어 있습니다.')
+      // 서버 임베딩 경로: 2차 라벨링 결과를 서버에 보내고 임베딩으로 학습
+      if (sessionId) {
+        const labeledItems = buildLabeledItems(secondRoundItems)
+        const embeddingResponse = await postRoundEmbeddings(sessionId, 'round2', labeledItems)
+        await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round2' })
+      } else {
+        // 클라이언트 이미지 직접 학습 (fallback)
+        const replayConfig = getRound2ReplayConfig()
+        const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
+        if (corpus.length === 0) {
+          throw new Error('2차 학습 코퍼스가 비어 있습니다.')
+        }
+        const { urls, labels, sampleWeights } = toRound2TrainPayload(corpus)
+        await trainModel(await loadImgs(urls), labels, {
+          round: 'round2',
+          sampleWeights,
+        })
       }
-
-      const { urls, labels, sampleWeights } = toRound2TrainPayload(corpus)
-      await trainModel(await loadImgs(urls), labels, {
-        round: 'round2',
-        sampleWeights,
-      })
       const { results, acc } = await evaluateModel('round2')
       setSecondResults(results)
       setSecondAcc(acc)
@@ -255,7 +323,7 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, resetClassifier])
+  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -328,6 +396,9 @@ export default function PetPage() {
 
   const currentStageIndex = getStageIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
+  const currentStageChipLabel = step === 'intro'
+    ? '실험 시작'
+    : PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
 
   const handleGoBack = useCallback(() => {
     if (!canGoBack) return
@@ -355,14 +426,39 @@ export default function PetPage() {
   }, [biasedData.length, busy, resetExperience])
 
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
+  const introCounts = [
+    { value: biasedData.length, label: '1차 라벨링' },
+    { value: diverseData.length, label: '2차 라벨링' },
+    { value: testData.length, label: '테스트 사진' },
+  ]
+  const introNotes = [
+    {
+      title: '1차',
+      tone: 'warm',
+      icon: 'leaf',
+      body: '배경이 치우친 사진으로 먼저 라벨링하고 AI가 잡는 단서를 봐요.',
+    },
+    {
+      title: '2차',
+      tone: 'cool',
+      icon: 'flower',
+      body: '다양한 사진을 더해 다시 학습시키고 결과를 비교해요.',
+    },
+    {
+      title: '포인트',
+      tone: 'plain',
+      icon: 'bulb',
+      body: '숫자뿐 아니라 흔들리는 사진까지 보면 편향이 더 잘 보여요.',
+    },
+  ]
 
   return (
     <section className="pet-main">
-      <div className="modal-9slice pet-frame">
+      <div className={`modal-9slice pet-frame${step === 'intro' ? ' intro-active' : ''}`}>
         {/* label-header: modal-9slice 안에 있어야 absolute 위치 정상 동작 */}
         <div className="label-header">
           <div className="lh-left" />
-          <div className="lh-mid">에이~아이다</div>
+          <div className="lh-mid">{step === 'intro' ? 'AI 데이터 실험실' : '동물 친구 실험실'}</div>
           <div className="lh-right" />
         </div>
 
@@ -372,6 +468,7 @@ export default function PetPage() {
             steps={PET_FLOW_STEPS}
             currentIndex={currentStageIndex}
             statusText={getStageStatusText(step)}
+            currentChipLabel={currentStageChipLabel}
             onBack={handleGoBack}
             onHome={handleGoHome}
             canGoBack={canGoBack}
@@ -384,48 +481,43 @@ export default function PetPage() {
             {step === 'intro' && biasedData.length > 0 && (
               <>
                 <div className="pet-top pet-intro-top">
-                  <span className="pet-stage-badge">실험 시작</span>
-                  <h2>같은 AI라도 어떤 사진을 먼저 보여 주느냐에 따라 배움이 달라져요</h2>
-                  <p><strong>실험 흐름</strong> 먼저 편향된 사진으로 배우게 한 뒤, 더 다양한 사진을 추가했을 때 결과가 어떻게 달라지는지 순서대로 체험해 봐요.</p>
+                  <span className="pet-stage-badge pet-intro-stage-badge">사진을 고르고 AI 결과를 비교해요.</span>
+                  <h2>사진 순서에 따라 AI 배움이 달라져요</h2>
+                  <p className="pet-intro-flow-note"><span className="pet-intro-flow-text"><strong>실험 흐름</strong> 편향 사진으로 먼저 배우고, 다양한 사진을 더해 결과 변화를 비교해요.</span></p>
                 </div>
 
                 <div className="pet-intro-shell">
                   <div className="pet-intro-hero-card">
                     <div className="pet-intro-counts">
-                      <div className="pet-intro-count-box">
-                        <strong>{biasedData.length}장</strong>
-                        <span>1차 라벨링</span>
-                      </div>
-                      <div className="pet-intro-count-box">
-                        <strong>{diverseData.length}장</strong>
-                        <span>2차 라벨링</span>
-                      </div>
-                      <div className="pet-intro-count-box">
-                        <strong>{testData.length}장</strong>
-                        <span>시험 사진</span>
-                      </div>
+                      {introCounts.map((item) => (
+                        <div key={item.label} className="pet-intro-count-box">
+                          <span className="pet-intro-count-text">
+                            <strong>{item.value}장</strong>
+                            <span>{item.label}</span>
+                          </span>
+                        </div>
+                      ))}
                     </div>
 
                     <div className="pet-intro-copy-grid">
-                      <article className="pet-intro-note-card warm">
-                        <h3>1차</h3>
-                        <p>배경이 치우친 사진으로 먼저 라벨링해서 AI가 어떤 단서를 잡는지 봅니다.</p>
-                      </article>
-                      <article className="pet-intro-note-card cool">
-                        <h3>2차</h3>
-                        <p>더 다양한 사진을 추가해 다시 학습시키고, 같은 시험 사진으로 결과를 비교합니다.</p>
-                      </article>
-                      <article className="pet-intro-note-card plain">
-                        <h3>포인트</h3>
-                        <p>숫자만 보지 말고 어떤 사진에서 흔들리는지도 같이 보면 데이터 편향이 더 잘 보입니다.</p>
-                      </article>
+                      {introNotes.map((item) => (
+                        <article key={item.title} className={`pet-intro-note-card ${item.tone}`}>
+                          <div className="pet-intro-note-textbox">
+                            <div className="pet-intro-note-head">
+                              <span className={`pet-intro-note-icon ${item.icon}`} aria-hidden="true" />
+                              <h3>{item.title}</h3>
+                            </div>
+                            <p>{item.body}</p>
+                          </div>
+                        </article>
+                      ))}
                     </div>
                   </div>
                 </div>
 
                 <div className="pet-bottom">
                   <button type="button" className="pet-btn" onClick={handleStart} disabled={!biasedData.length}>
-                    실험 시작하기
+                    <span className="pet-btn-label">실험 시작하기</span>
                   </button>
                 </div>
               </>

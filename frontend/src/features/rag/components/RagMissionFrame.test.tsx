@@ -17,6 +17,12 @@ describe('RagMissionFrame', () => {
     )
 
     expect(html).toContain('rag-mission-frame')
+    expect(html).toContain('story-page')
+    expect(html).toContain('story-mini-game-shell')
+    expect(html).toContain('story-scene-frame')
+    expect(html).toContain('rag-mission-background')
+    expect(html).toContain('rag-mission-background-image')
+    expect(html).toContain('story-scene-content')
     expect(html).toContain('aria-label="RAG mission"')
     expect(html).toContain('rag-mission-title')
     expect(html).toContain('RAG mission')
@@ -35,6 +41,7 @@ describe('RagMissionFrame', () => {
     )
 
     expect(html).toContain('rag-mission-frame')
+    expect(html).toContain('story-page')
     expect(html).not.toContain('rag-mission-header')
     expect(html).toContain('content')
   })

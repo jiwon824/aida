@@ -5,8 +5,8 @@ import { LANDING_ENTRY_OPTIONS } from './landingEntryOptions'
 describe('LANDING_ENTRY_OPTIONS', () => {
   it('shows village-friendly entry actions', () => {
     expect(LANDING_ENTRY_OPTIONS.map((option) => option.label)).toEqual([
-      '새 주민 되기',
-      '이미 주민이에요',
+      '이야기 시작하기',
+      '로그인하기',
     ])
   })
 

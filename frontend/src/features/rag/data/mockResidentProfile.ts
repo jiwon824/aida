@@ -1,8 +1,6 @@
-export type MockResidentProfile = {
-  nickname: string
-  favoriteColor: string
-  favoriteFood: string
-}
+import type { RagResidentProfile } from '../types'
+
+export type MockResidentProfile = RagResidentProfile
 
 export const MOCK_RESIDENT_PROFILE: MockResidentProfile = {
   nickname: '아이다',

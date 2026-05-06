@@ -12,6 +12,7 @@ describe('RagDialoguePanel', () => {
     )
 
     expect(html).toContain('rag-dialogue-panel')
+    expect(html).toContain('story-scene-dialogue-panel')
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain('rag-dialogue-speaker')
     expect(html).toContain('AI')

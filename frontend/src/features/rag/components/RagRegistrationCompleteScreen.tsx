@@ -1,7 +1,7 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { MockResidentProfile } from '../data/mockResidentProfile'
+import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
-import RagDialoguePanel from './RagDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
 
@@ -41,8 +41,8 @@ export default function RagRegistrationCompleteScreen({
         </RagSceneLayer>
       )}
       dialogue={(
-        <RagDialoguePanel
-          speaker="호호"
+        <RagCharacterDialoguePanel
+          speaker="hoho"
           action={onNext && (
             <button type="button" className="rag-action-button" onClick={onNext}>
               다음으로
@@ -50,7 +50,7 @@ export default function RagRegistrationCompleteScreen({
           )}
         >
           <p>근거를 확인했으니 주민 등록이 완료됐어.</p>
-        </RagDialoguePanel>
+        </RagCharacterDialoguePanel>
       )}
     >
       <section className="rag-complete-panel">

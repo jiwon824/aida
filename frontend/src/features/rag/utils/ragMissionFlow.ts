@@ -1,10 +1,22 @@
-import type { RagEvidence, RagMissionState, RagSourceCardType } from '../types'
+import type { RagInputCard } from '@/api/rag'
 
-export function createInitialRagMissionState(): RagMissionState {
+import type { RagEvidence, RagMissionState, RagScanPhase, RagSourceCardType } from '../types'
+
+const QUIZ_WRONG_ANSWER_MESSAGE = '다시 생각해 볼까요? AI는 무엇을 보고 대답해야 할까요?'
+
+function createResetState(step: RagMissionState['step']): RagMissionState {
   return {
-    step: 'intro',
+    step,
     selectedCard: null,
-    feedbackType: null,
+    scanPhase: 'idle',
+    dialogIndex: 0,
+    showEvidence: false,
+    quizAnswered: false,
+    quizErrorMessage: '',
+    candidateStatus: 'idle',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
     answerStatus: 'idle',
     answer: '',
     evidence: null,
@@ -12,17 +24,12 @@ export function createInitialRagMissionState(): RagMissionState {
   }
 }
 
-export function goToCardSelect(state: RagMissionState): RagMissionState {
-  return {
-    ...state,
-    step: 'card-select',
-    selectedCard: null,
-    feedbackType: null,
-    answerStatus: 'idle',
-    answer: '',
-    evidence: null,
-    errorMessage: '',
-  }
+export function createInitialRagMissionState(): RagMissionState {
+  return createResetState('intro')
+}
+
+export function goToCardSelect(_state: RagMissionState): RagMissionState {
+  return createResetState('card-select')
 }
 
 export function selectRagSourceCard(
@@ -31,37 +38,66 @@ export function selectRagSourceCard(
 ): RagMissionState {
   return {
     ...state,
+    step: 'card-feedback',
     selectedCard,
-    feedbackType: null,
+    scanPhase: 'searching-db',
+    dialogIndex: 0,
+    showEvidence: false,
+    quizAnswered: false,
+    quizErrorMessage: '',
+    candidateStatus: 'loading',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
+    answerStatus: selectedCard === 'resident' ? 'loading' : 'idle',
+    answer: '',
+    evidence: null,
     errorMessage: '',
   }
 }
 
-export function confirmSelectedRagSourceCard(state: RagMissionState): RagMissionState {
-  switch (state.selectedCard) {
-    case 'resident':
-      return {
-        ...state,
-        step: 'answer',
-        feedbackType: null,
-        answerStatus: 'loading',
-        answer: '',
-        evidence: null,
-        errorMessage: '',
-      }
-    case 'rumor':
-    case 'empty':
-      return {
-        ...state,
-        step: 'selection-feedback',
-        feedbackType: state.selectedCard,
-        answerStatus: 'idle',
-        answer: '',
-        evidence: null,
-        errorMessage: '',
-      }
-    default:
-      return state
+export function applyRagCandidateSearchSuccess(
+  state: RagMissionState,
+  result: {
+    answer: string
+    candidateCards: RagInputCard[]
+    selectedCard: RagInputCard | null
+  },
+): RagMissionState {
+  return {
+    ...state,
+    candidateStatus: 'success',
+    candidateCards: result.candidateCards,
+    candidateAnswer: result.answer,
+    candidateSelectedCard: result.selectedCard,
+  }
+}
+
+export function applyRagCandidateSearchError(state: RagMissionState): RagMissionState {
+  return {
+    ...state,
+    candidateStatus: 'error',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
+  }
+}
+
+export function setRagScanPhase(
+  state: RagMissionState,
+  scanPhase: RagScanPhase,
+): RagMissionState {
+  return {
+    ...state,
+    scanPhase,
+    dialogIndex: 0,
+  }
+}
+
+export function advanceRagDialog(state: RagMissionState): RagMissionState {
+  return {
+    ...state,
+    dialogIndex: state.dialogIndex + 1,
   }
 }
 
@@ -71,7 +107,7 @@ export function applyRagAnswerSuccess(
 ): RagMissionState {
   return {
     ...state,
-    step: 'answer',
+    step: state.step === 'card-feedback' ? 'card-feedback' : state.step,
     answerStatus: 'success',
     answer: result.answer,
     evidence: result.evidence,
@@ -85,7 +121,7 @@ export function applyRagAnswerError(
 ): RagMissionState {
   return {
     ...state,
-    step: 'answer',
+    step: 'card-feedback',
     answerStatus: 'error',
     answer: '',
     evidence: null,
@@ -100,7 +136,9 @@ export function retryRagAnswer(state: RagMissionState): RagMissionState {
 
   return {
     ...state,
-    step: 'answer',
+    step: 'card-feedback',
+    scanPhase: 'searching-db',
+    dialogIndex: 0,
     answerStatus: 'loading',
     answer: '',
     evidence: null,
@@ -109,7 +147,12 @@ export function retryRagAnswer(state: RagMissionState): RagMissionState {
 }
 
 export function canEnterEvidence(state: RagMissionState): boolean {
-  return state.answerStatus === 'success' && state.evidence !== null
+  return (
+    state.selectedCard === 'resident' &&
+    state.scanPhase === 'done' &&
+    state.answerStatus === 'success' &&
+    state.evidence !== null
+  )
 }
 
 export function goToEvidence(state: RagMissionState): RagMissionState {
@@ -118,27 +161,72 @@ export function goToEvidence(state: RagMissionState): RagMissionState {
   return {
     ...state,
     step: 'evidence',
+    dialogIndex: 0,
+    showEvidence: false,
   }
 }
 
-export function goToRegistrationComplete(state: RagMissionState): RagMissionState {
+export function revealRagEvidence(state: RagMissionState): RagMissionState {
   if (state.step !== 'evidence') return state
 
   return {
     ...state,
-    step: 'registration-complete',
+    showEvidence: true,
+    dialogIndex: 0,
   }
 }
 
-export function resetRagMissionSelection(state: RagMissionState): RagMissionState {
+export function goToReward(state: RagMissionState): RagMissionState {
+  if (state.step !== 'evidence' || !state.showEvidence) return state
+
   return {
     ...state,
-    step: 'card-select',
-    selectedCard: null,
-    feedbackType: null,
-    answerStatus: 'idle',
-    answer: '',
-    evidence: null,
-    errorMessage: '',
+    step: 'reward',
+    dialogIndex: 0,
   }
 }
+
+export function goToQuiz(state: RagMissionState): RagMissionState {
+  if (state.step !== 'reward') return state
+
+  return {
+    ...state,
+    step: 'quiz',
+    dialogIndex: 0,
+    quizAnswered: false,
+    quizErrorMessage: '',
+  }
+}
+
+export function chooseRagQuizAnswer(
+  state: RagMissionState,
+  isCorrect: boolean,
+): RagMissionState {
+  if (state.step !== 'quiz') return state
+
+  return {
+    ...state,
+    quizAnswered: isCorrect,
+    quizErrorMessage: isCorrect ? '' : QUIZ_WRONG_ANSWER_MESSAGE,
+    dialogIndex: isCorrect ? 0 : state.dialogIndex,
+  }
+}
+
+export function goToDone(state: RagMissionState): RagMissionState {
+  if (state.step !== 'quiz' || !state.quizAnswered) return state
+
+  return {
+    ...state,
+    step: 'done',
+    dialogIndex: 0,
+  }
+}
+
+export function resetRagMissionSelection(_state: RagMissionState): RagMissionState {
+  return createResetState('card-select')
+}
+
+export const confirmSelectedRagSourceCard = selectRagSourceCard
+export const goToRegistrationComplete = goToReward
+export const goToNextResidentStoryScene = (state: RagMissionState) => state
+export const isResidentStoryComplete = () => true

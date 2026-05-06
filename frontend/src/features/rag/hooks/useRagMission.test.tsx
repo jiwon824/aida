@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { GenerateRagAnswerResponse, RagInputCard } from '@/api/rag'
+
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
-import type { RagMissionState } from '../types'
 import { useRagMission, type UseRagMissionOptions } from './useRagMission'
 
 type StateInitializer<T> = T | (() => T)
@@ -48,8 +49,38 @@ function renderUseRagMission(options?: UseRagMissionOptions) {
   return useRagMission(options)
 }
 
+const candidateCard: RagInputCard = {
+  cardId: 'villager-minjun',
+  cardType: 'VILLAGER_CARD',
+  ownerType: 'VILLAGER',
+  ownerName: '민준',
+  title: '주민 카드',
+  rawText: '민준이는 김치볶음밥을 좋아해.',
+  items: [
+    { key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+}
+
+const candidateResponse: GenerateRagAnswerResponse = {
+  answerMode: 'WITHOUT_USER_CARD',
+  answer: '민준 카드를 찾았어요.',
+  candidateCards: [candidateCard],
+  selectedCard: candidateCard,
+  retrievedSources: [
+    { cardId: candidateCard.cardId, key: 'favoriteFood', label: '좋아하는 음식', value: '김치볶음밥' },
+  ],
+  usedUserCard: false,
+  selectableTexts: ['민준', '김치볶음밥'],
+}
+
+async function flushPromises() {
+  await Promise.resolve()
+  await Promise.resolve()
+}
+
 describe('useRagMission', () => {
   beforeEach(() => {
+    vi.useFakeTimers()
     stateCursor = 0
     refCursor = 0
     states = []
@@ -57,16 +88,11 @@ describe('useRagMission', () => {
     vi.clearAllMocks()
   })
 
-  it('creates the initial mission state', () => {
-    const hook = renderUseRagMission()
+  it('creates the initial mission state and moves to card selection', () => {
+    let hook = renderUseRagMission()
 
     expect(hook.state.step).toBe('intro')
-    expect(hook.state.answerStatus).toBe('idle')
-    expect(hook.state.selectedCard).toBeNull()
-  })
-
-  it('moves from intro to card selection', () => {
-    let hook = renderUseRagMission()
+    expect(hook.state.scanPhase).toBe('idle')
 
     hook.goIntroNext()
     hook = renderUseRagMission()
@@ -74,129 +100,92 @@ describe('useRagMission', () => {
     expect(hook.state.step).toBe('card-select')
   })
 
-  it('selects a source card', () => {
-    let hook = renderUseRagMission()
-
-    hook.selectCard('rumor')
-    hook = renderUseRagMission()
-
-    expect(hook.state.selectedCard).toBe('rumor')
-  })
-
-  it('routes rumor and empty selections to feedback', () => {
-    let hook = renderUseRagMission()
-
-    hook.selectCard('rumor')
-    hook = renderUseRagMission()
-    hook.confirmSelectedCard()
-    hook = renderUseRagMission()
-
-    expect(hook.state.step).toBe('selection-feedback')
-    expect(hook.state.feedbackType).toBe('rumor')
-
-    hook.resetSelection()
-    hook = renderUseRagMission()
-    hook.selectCard('empty')
-    hook = renderUseRagMission()
-    hook.confirmSelectedCard()
-    hook = renderUseRagMission()
-
-    expect(hook.state.step).toBe('selection-feedback')
-    expect(hook.state.feedbackType).toBe('empty')
-  })
-
-  it('asks with the resident card and applies the successful mock answer', async () => {
+  it('runs the feedback scan for wrong cards without calling the RAG API', async () => {
     const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
     let hook = renderUseRagMission({ askRagMission })
 
-    await hook.selectResidentCardAndAsk()
+    hook.selectCard('rumor')
     hook = renderUseRagMission({ askRagMission })
 
+    expect(hook.state.step).toBe('card-feedback')
+    expect(hook.state.selectedCard).toBe('rumor')
+    expect(hook.state.scanPhase).toBe('searching-db')
+    expect(askRagMission).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(3000)
+    hook = renderUseRagMission({ askRagMission })
+    expect(hook.state.scanPhase).toBe('scanning-card')
+
+    await vi.advanceTimersByTimeAsync(2500)
+    hook = renderUseRagMission({ askRagMission })
+    expect(hook.state.scanPhase).toBe('done')
+  })
+
+  it('runs the resident-card API and finishes after scan and answer are both ready', async () => {
+    const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
+    const askCandidateSearch = vi.fn().mockResolvedValue(candidateResponse)
+    let hook = renderUseRagMission({ askRagMission, askCandidateSearch })
+
+    hook.selectCard('resident')
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
+
+    expect(askCandidateSearch).toHaveBeenCalledTimes(1)
     expect(askRagMission).toHaveBeenCalledTimes(1)
-    expect(hook.state.step).toBe('answer')
-    expect(hook.state.selectedCard).toBe('resident')
+    expect(hook.state.candidateStatus).toBe('loading')
+    expect(hook.state.answerStatus).toBe('loading')
+    expect(hook.state.scanPhase).toBe('searching-db')
+
+    await flushPromises()
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
+    expect(hook.state.candidateStatus).toBe('success')
+    expect(hook.state.candidateCards).toEqual([candidateCard])
     expect(hook.state.answerStatus).toBe('success')
     expect(hook.state.answer).toBe(MOCK_RAG_MISSION_RESPONSE.answer)
-    expect(hook.state.evidence).toEqual(MOCK_RAG_MISSION_RESPONSE.evidence)
+    expect(hook.state.scanPhase).toBe('searching-db')
+
+    await vi.advanceTimersByTimeAsync(5500)
+    hook = renderUseRagMission({ askRagMission, askCandidateSearch })
+    expect(hook.state.scanPhase).toBe('done')
   })
 
-  it('ignores duplicate ask requests while loading', async () => {
-    let resolveAsk: (value: typeof MOCK_RAG_MISSION_RESPONSE) => void = () => {}
-    const askRagMission = vi.fn(
-      () =>
-        new Promise<typeof MOCK_RAG_MISSION_RESPONSE>((resolve) => {
-          resolveAsk = resolve
-        }),
-    )
-    let hook = renderUseRagMission({ askRagMission })
+  it('moves through evidence, reward, quiz, and done', () => {
+    let hook = renderUseRagMission()
 
-    const first = hook.selectResidentCardAndAsk()
-    hook = renderUseRagMission({ askRagMission })
-    const second = hook.selectResidentCardAndAsk()
+    states[0] = {
+      ...hook.state,
+      step: 'card-feedback',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      answerStatus: 'success',
+      answer: MOCK_RAG_MISSION_RESPONSE.answer,
+      evidence: MOCK_RAG_MISSION_RESPONSE.evidence,
+    }
+    refs[0] = { current: states[0] }
+    hook = renderUseRagMission()
 
-    expect(askRagMission).toHaveBeenCalledTimes(1)
-
-    resolveAsk(MOCK_RAG_MISSION_RESPONSE)
-    await first
-    await second
-    hook = renderUseRagMission({ askRagMission })
-
-    expect(hook.state.answerStatus).toBe('success')
-  })
-
-  it('applies an error state when the mock ask fails', async () => {
-    const askRagMission = vi.fn().mockRejectedValue(new Error('mock failure'))
-    let hook = renderUseRagMission({ askRagMission })
-
-    await hook.selectResidentCardAndAsk()
-    hook = renderUseRagMission({ askRagMission })
-
-    expect(hook.state.answerStatus).toBe('error')
-    expect(hook.state.answer).toBe('')
-    expect(hook.state.evidence).toBeNull()
-    expect(hook.state.errorMessage).toBe(
-      'RAG 답변을 불러오지 못했어. 다시 시도해줘.',
-    )
-  })
-
-  it('retries after a failed resident-card answer', async () => {
-    const askRagMission = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('mock failure'))
-      .mockResolvedValueOnce(MOCK_RAG_MISSION_RESPONSE)
-    let hook = renderUseRagMission({ askRagMission })
-
-    await hook.selectResidentCardAndAsk()
-    hook = renderUseRagMission({ askRagMission })
-
-    await hook.retryAsk()
-    hook = renderUseRagMission({ askRagMission })
-
-    expect(askRagMission).toHaveBeenCalledTimes(2)
-    expect(hook.state.answerStatus).toBe('success')
-  })
-
-  it('moves through evidence, registration complete, and reset states', async () => {
-    const askRagMission = vi.fn().mockResolvedValue(MOCK_RAG_MISSION_RESPONSE)
-    let hook = renderUseRagMission({ askRagMission })
-
-    await hook.selectResidentCardAndAsk()
-    hook = renderUseRagMission({ askRagMission })
     hook.goEvidence()
-    hook = renderUseRagMission({ askRagMission })
-
+    hook = renderUseRagMission()
     expect(hook.state.step).toBe('evidence')
+    expect(hook.state.showEvidence).toBe(false)
 
-    hook.goRegistrationComplete()
-    hook = renderUseRagMission({ askRagMission })
+    hook.revealEvidence()
+    hook = renderUseRagMission()
+    expect(hook.state.showEvidence).toBe(true)
 
-    expect(hook.state.step).toBe('registration-complete')
+    hook.goReward()
+    hook = renderUseRagMission()
+    expect(hook.state.step).toBe('reward')
 
-    hook.resetSelection()
-    hook = renderUseRagMission({ askRagMission })
+    hook.goQuiz()
+    hook = renderUseRagMission()
+    expect(hook.state.step).toBe('quiz')
 
-    expect(hook.state.step).toBe('card-select')
-    expect(hook.state.selectedCard).toBeNull()
-    expect((hook.state as RagMissionState).evidence).toBeNull()
+    hook.chooseQuizAnswer(true)
+    hook = renderUseRagMission()
+    expect(hook.state.quizAnswered).toBe(true)
+
+    hook.goDone()
+    hook = renderUseRagMission()
+    expect(hook.state.step).toBe('done')
   })
 })

@@ -1,6 +1,7 @@
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
@@ -11,10 +12,12 @@ import MnistInsightScreen from '@/features/mnist/components/MnistInsightScreen'
 import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectScreen'
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
+import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
+import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -52,6 +55,44 @@ function getHigherAccuracy(
 }
 
 export default function MnistPage() {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const fromStory = searchParams.get('fromStory') === '1'
+
+  if (fromStory) {
+    return <MnistStoryPage onComplete={() => navigate('/story/mnist?phase=ending', { replace: true })} />
+  }
+
+  return <MnistLearningPage />
+}
+
+function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuth()
+  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
+  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
+  const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
+
+  return (
+    <main className="mnist-story-page">
+      <MnistStoryExperience
+        collectedSamples={collectedSamples}
+        onCollectSample={async (sample) => {
+          const savedSample = await storage.addCumulativeSample(sample)
+          storage.addSample(1, savedSample)
+          setCollectedSamples((prev) => [...prev, savedSample])
+          return savedSample
+        }}
+        onTrainSamples={async (samples) => {
+          const summary = await trainDenseHead(samples)
+          storage.setTrainSummary(1, summary)
+        }}
+        onComplete={onComplete}
+      />
+    </main>
+  )
+}
+
+function MnistLearningPage() {
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])

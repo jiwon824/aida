@@ -9,6 +9,8 @@ describe('RagCardSelectScreen', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard={null}
+        isSelectionEnabled={false}
+        onEnableSelection={vi.fn()}
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
         onSelectResidentCardAndAsk={vi.fn()}
@@ -22,6 +24,15 @@ describe('RagCardSelectScreen', () => {
 
     expect(html).toContain('자료 카드 목록')
     expect(html).toContain('disabled=""')
+    expect(html).toContain('story-character-dialogue left')
+    expect(html).toContain('호호')
+    expect(html).toContain('사무소 AI가 참고할 자료가 세 장 있어요.')
+    expect(html).toContain('rag-card-select-dialogue')
+    expect(html).toContain('rag-source-card type-resident disabled')
+    expect(html).toContain('다음')
+    expect(html).not.toContain('data-character="ai"')
+    expect(html).not.toContain('data-character="hoho"')
+    expect(html).not.toContain('data-character="cappy"')
     expect(html).not.toContain('data-character="user"')
   })
 
@@ -29,6 +40,8 @@ describe('RagCardSelectScreen', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
+        isSelectionEnabled
+        onEnableSelection={vi.fn()}
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
         onSelectResidentCardAndAsk={vi.fn()}
@@ -37,13 +50,16 @@ describe('RagCardSelectScreen', () => {
 
     expect(html).toContain('type-resident selected')
     expect(html).toContain('aria-pressed="true"')
-    expect(html).toContain('AI에게 물어보기')
+    expect(html).toContain('이 자료로 확인하기')
+    expect(html).toContain('정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?')
   })
 
   it('shows the invalid-card confirm label for rumor and empty selections', () => {
     const rumorHtml = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="rumor"
+        isSelectionEnabled
+        onEnableSelection={vi.fn()}
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
         onSelectResidentCardAndAsk={vi.fn()}
@@ -52,6 +68,8 @@ describe('RagCardSelectScreen', () => {
     const emptyHtml = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="empty"
+        isSelectionEnabled
+        onEnableSelection={vi.fn()}
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
         onSelectResidentCardAndAsk={vi.fn()}
@@ -66,6 +84,8 @@ describe('RagCardSelectScreen', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
+        isSelectionEnabled
+        onEnableSelection={vi.fn()}
         isSubmitting
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
