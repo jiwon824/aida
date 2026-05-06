@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./styles/pixel-ui.css";
 
-/* TODO: CDN → 로컬화 (hyejin/TODO.md 참고) */
+/* TODO: CDN ??로컬??(hyejin/TODO.md 참고) */
 @font-face {
   font-family: 'DungGeunMo';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
@@ -12,6 +12,30 @@
   font-family: 'PretendardBold';
   src: url('https://cdn.jsdelivr.net/npm/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
   font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ownglyph wiseelist';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2403@1.0/Ownglyph_wiseelist-Rg.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LXGW WenKai Mono';
+  src: url('https://cdn.jsdelivr.net/npm/@fontsource/lxgw-wenkai-mono/files/lxgw-wenkai-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'YeonJi';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/YeonJi-Regular.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HakgyoansimNalde';
+  src: url('https://cdn.jsdelivr.net/gh/fontbee/font@main/Hakgyoansim/HakgyoansimNaldeR.woff') format('woff');
   font-display: swap;
 }
 
@@ -143,7 +167,7 @@ body {
   padding: 0;
 }
 
-/* ── 랜딩: 서비스 소개 ── */
+/* ?�?� ?�딩: ?�비???�개 ?�?� */
 .landing-layout {
   width: min(900px, 95%);
   min-height: 520px;
@@ -194,7 +218,7 @@ body {
   padding: 16px 28px;
 }
 
-/* 랜딩 픽셀 동물 장식 (프로토타입 strip 스펙 기준) */
+/* ?�딩 ?��? ?�물 ?�식 (?�로?��???strip ?�펙 기�?) */
 .landing-deco {
   position: absolute;
   image-rendering: pixelated;
@@ -202,7 +226,7 @@ body {
   z-index: 2;
 }
 
-/* bird: 원본 64x16, 디스플레이 48x48로 3x 스케일 (프레임 16x16) */
+/* bird: ?�본 64x16, ?�스?�레??48x48�?3x ?��???(?�레??16x16) */
 .deco-bird {
   width: 48px;
   height: 48px;
@@ -217,7 +241,7 @@ body {
   animation-delay: 0s, 0.9s;
 }
 
-/* sheep: 원본 128x32, 디스플레이 80x80 (프레임 32x32) */
+/* sheep: ?�본 128x32, ?�스?�레??80x80 (?�레??32x32) */
 .deco-sheep {
   width: 80px;
   height: 80px;
@@ -228,7 +252,7 @@ body {
   animation: deco-sheep-walk 1.2s steps(4) infinite;
 }
 
-/* cat: 원본 128x256 (4열x8행), 디스플레이 64x64, 첫 행만 사용 */
+/* cat: ?�본 128x256 (4?�x8??, ?�스?�레??64x64, �??�만 ?�용 */
 .deco-cat {
   width: 64px;
   height: 64px;
@@ -395,7 +419,7 @@ body {
   }
 }
 
-/* ── 인증 페이지: 2단 회원가입 레이아웃 ── */
+/* ?�?� ?�증 ?�이지: 2???�원가???�이?�웃 ?�?� */
 .signup-layout {
   width: min(880px, 95%);
   min-height: 460px;
@@ -435,7 +459,7 @@ body {
   font-size: 18px;
 }
 
-/* ── 프로필: 가벼운 픽셀 농장 카드 ── */
+/* ?�?� ?�로?? 가벼운 ?��? ?�장 카드 ?�?� */
 .profile-shell {
   width: min(1060px, 96%);
   min-height: min(660px, calc(100dvh - 120px));
@@ -758,7 +782,7 @@ body {
   }
 }
 
-/* ── Pet: 동물 분류하기 ── */
+/* ?�?� Pet: ?�물 분류?�기 ?�?� */
 
 .pet-main {
   width: 100%;
@@ -1857,7 +1881,7 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* 이미지 그룹 */
+/* ?��?지 그룹 */
 .pet-groups {
   flex: 1; min-height: 0;
   display: flex; gap: 10px;
@@ -1888,7 +1912,7 @@ body {
   border: 2px solid #a67c52;
 }
 
-/* 테스트 카드 (Step 2) */
+/* ?�스??카드 (Step 2) */
 .pet-reflection-top {
   gap: 8px;
   margin-bottom: 12px;
@@ -1915,7 +1939,7 @@ body {
   padding-right: 20px;
 }
 
-/* 커스텀 스크롤바 — 갈색 테마 */
+/* 커스?� ?�크롤바 ??갈색 ?�마 */
 .pet-reflection-shell::-webkit-scrollbar {
   width: 8px;
 }
@@ -2118,7 +2142,7 @@ body {
   background: rgba(255, 248, 230, 0.82);
 }
 
-/* 프로그래스 바 */
+/* ?�로그래??�?*/
 .pet-bar-wrap {
   width: min(420px, 80%); height: 18px;
   background: #c4a882; border-radius: 9px; overflow: hidden;
@@ -3024,7 +3048,7 @@ body {
   to { background-position: -656px -82px; }
 }
 
-/* 유틸리티 */
+/* ?�틸리티 */
 .c-good { color: #2d7831; }
 .c-bad { color: #c0392b; }
 .c-warn { color: #b45309; }

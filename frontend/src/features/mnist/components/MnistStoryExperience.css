@@ -1,3 +1,19 @@
+.mnist-story-digit-font-lxgw {
+  font-family: 'LXGW WenKai Mono', 'DungGeunMo', monospace;
+}
+
+.mnist-story-digit-font-ongleip {
+  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
+}
+
+.mnist-story-digit-font-yeonji {
+  font-family: 'YeonJi', 'DungGeunMo', cursive;
+}
+
+.mnist-story-digit-font-school-wing {
+  font-family: 'HakgyoansimNalde', 'DungGeunMo', cursive;
+}
+
 .mnist-story-page {
   position: fixed;
   inset: 0;

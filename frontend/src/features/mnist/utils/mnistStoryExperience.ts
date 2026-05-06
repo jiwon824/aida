@@ -24,6 +24,11 @@ const STORY_COLLECTION_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 const STORY_REQUIRED_SAMPLE_COUNT = 3
 const STORY_REQUIRED_TEST_DIGIT = 3
 const CARD_LABEL = '\uCE74\uB4DC'
+const DIGIT_FONT_CLASSES = [
+  'mnist-story-digit-font-ongleip',
+  'mnist-story-digit-font-yeonji',
+  'mnist-story-digit-font-school-wing',
+]
 
 const NEXT_STEP: Record<MnistStoryExperienceStep, MnistStoryExperienceStep> = {
   'collect-cards': 'test-draw',
@@ -174,6 +179,17 @@ export function getMnistStoryExperienceRewardSlotLabel(
   targetDigit: number,
 ) {
   return filled ? `${targetDigit}` : '?'
+}
+
+export function getMnistStoryExperienceDigitFontClass(
+  state: MnistStoryExperienceState,
+) {
+  if (state.step !== 'collect-cards') return 'mnist-story-digit-font-default'
+
+  const sampleIndex = state.currentDigitIndex * state.requiredCount + state.collectedCount
+  if (sampleIndex === 0) return 'mnist-story-digit-font-lxgw'
+
+  return DIGIT_FONT_CLASSES[(sampleIndex - 1) % DIGIT_FONT_CLASSES.length]
 }
 
 export function getMnistStoryExperienceProgressLabel(

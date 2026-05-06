@@ -5,6 +5,7 @@ import {
   createInitialMnistStoryExperienceState,
   createMnistStoryExperienceTestDigits,
   getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceVerdict,
@@ -117,6 +118,24 @@ describe('mnistStoryExperience', () => {
         step: 'test-draw',
       }),
     ).toBeNull()
+  })
+
+  it('uses LXGW only for the first digit 0 sample and rotates handwriting fonts after it', () => {
+    const initialState = createInitialMnistStoryExperienceState()
+    const secondZeroSample = advanceMnistStoryExperienceState(initialState)
+    const digitOneFirstSample = advanceMnistStoryExperienceState(
+      advanceMnistStoryExperienceState(secondZeroSample),
+    )
+
+    expect(getMnistStoryExperienceDigitFontClass(initialState)).toBe(
+      'mnist-story-digit-font-lxgw',
+    )
+    expect(getMnistStoryExperienceDigitFontClass(secondZeroSample)).toBe(
+      'mnist-story-digit-font-ongleip',
+    )
+    expect(getMnistStoryExperienceDigitFontClass(digitOneFirstSample)).toBe(
+      'mnist-story-digit-font-school-wing',
+    )
   })
 
   it('creates a digit 3 test followed by two extra random digits without duplicates', () => {

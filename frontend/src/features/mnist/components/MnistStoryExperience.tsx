@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
@@ -45,6 +46,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
+  const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
@@ -146,7 +148,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
-            <strong>{state.targetDigit}</strong>
+            <strong className={digitFontClass}>{state.targetDigit}</strong>
           </div>
         ) : null}
 
@@ -173,7 +175,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
               onTouchEnd={endStroke}
             />
             <div className={`mnist-story-pad-placeholder${hasDrawing ? ' hidden' : ''}`}>
-              <strong>{state.targetDigit}</strong>
+              <strong className={digitFontClass}>{state.targetDigit}</strong>
             </div>
           </div>
         ) : null}
