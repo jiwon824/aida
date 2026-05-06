@@ -1,5 +1,8 @@
+import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.png'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle.png'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.png'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
+import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.png'
 
 type ResolveStoryCharacterPortraitParams = {
   portraitKey?: string
@@ -9,11 +12,17 @@ type ResolveStoryCharacterPortraitParams = {
 const STORY_CHARACTER_PORTRAITS_BY_KEY: Partial<Record<string, string>> = {
   aiIdle: aiIdleSrc,
   cappyIdle: cappyIdleSrc,
+  wonniIdle: wonniIdleSrc,
+  postOfficeBot: postOfficeBotSrc,
+  tempUser: tempUserSrc,
 }
 
 const STORY_CHARACTER_PORTRAITS_BY_NAME: Partial<Record<string, string>> = {
   아이: aiIdleSrc,
   카피: cappyIdleSrc,
+  워니: wonniIdleSrc,
+  '우체국 AI': postOfficeBotSrc,
+  플레이어: tempUserSrc,
 }
 
 export function resolveStoryCharacterPortrait({ portraitKey, characterName }: ResolveStoryCharacterPortraitParams) {
