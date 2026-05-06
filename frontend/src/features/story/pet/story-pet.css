@@ -72,7 +72,23 @@
 }
 
 .pet-intro-scene .pet-intro-actor.actor-nami.is-calm {
-  transform: translateY(-2px) scale(1.2);
+  transform: translateY(-2px) scale(1.1);
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-s066-walking img {
+  transform: scale(1.0);
+  transform-origin: 50% 100%;
+}
+
+/* Normalize S061 two-frame sprite size so moving and idle look identical. */
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-alt-frame {
+  transform: scale(0.92);
+  transform-origin: 50% 100%;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-base-frame {
+  transform: scale(0.9);
+  transform-origin: 50% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -104,7 +120,7 @@
 }
 
 .train-round1-nami {
-  left: 36%;
+  left: 50%;
   top: calc(22% + 20px);
   transform: scale(1.18);
 }
@@ -181,7 +197,7 @@
   }
 
   .train-round1-nami {
-    left: 29%;
+    left: 42%;
     top: 30%;
     transform: scale(1.1);
   }
@@ -234,7 +250,7 @@
   }
 
   .train-round1-nami {
-    left: 19%;
+    left: 35%;
     top: 33%;
     transform: scale(0.96);
   }

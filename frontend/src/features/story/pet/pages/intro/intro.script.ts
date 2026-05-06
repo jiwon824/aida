@@ -31,12 +31,12 @@ export const INTRO_SCENES: IntroScene[] = [
     subtitle: "그럼 우리가 한번 도와볼까?",
   },
   {
-    id: "S066",
+    id: "S065",
     speaker: "플레이어",
     subtitle: "응, 좋아!",
   },
   {
-    id: "S066",
+    id: "S065",
     speaker: "플레이어",
     subtitle: "정확히 어떻게 헷갈리는 건데?",
   },
