@@ -42,10 +42,10 @@ describe('getRagSpeakerDialogueConfig', () => {
   it('uses the checked-in portrait assets for each mapped speaker', () => {
     expect(getRagSpeakerDialogueConfig('RAG', '플레이어')?.characterImageSrc).toContain('temp_user.png')
     expect(getRagSpeakerDialogueConfig('RAG', '아이')?.characterImageSrc).toContain('ai-idle-1.png')
-    expect(getRagSpeakerDialogueConfig('RAG', '호호')?.characterImageSrc).toContain('hoho-idle-1.png')
+    expect(getRagSpeakerDialogueConfig('RAG', '호호')?.characterImageSrc).toContain('hoho_holding_book_portrait.png')
     expect(getRagSpeakerDialogueConfig('RAG', '사무소 AI')?.characterImageSrc).toContain(
       'community_center_bot_pixel_obj1.png',
     )
-    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy-delivery-right.png')
+    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy_delivery_portrait.png')
   })
 })

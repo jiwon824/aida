@@ -128,11 +128,16 @@ export default function StoryPrototypePage({
   entryMode = "authenticated",
 }: StoryPrototypePageProps) {
   const navigate = useNavigate();
-  const { scenarioCode: scenarioParam } = useParams();
+  const { scenarioCode: scenarioParam, phase: phaseParam } = useParams();
   const [searchParams] = useSearchParams();
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
-  const ragPhase = searchParams.get("phase") === "ending" ? "ending" : "intro";
+  const ragPhase =
+    phaseParam === "complete"
+      ? "complete"
+      : searchParams.get("phase") === "ending"
+        ? "complete"
+        : "intro";
   const [scenarioCode, setScenarioCode] = useState<LearningScenarioCode>(
     requestedScenarioCode ?? "PET",
   );
@@ -176,7 +181,7 @@ export default function StoryPrototypePage({
     !registrationStep && !resolvedScene.choices && !showPlaceholder;
   const isRagScenario = scenarioCode === "RAG";
   const isMnistScenario = scenarioCode === "MNIST";
-  const isRagEnding = isRagScenario && ragPhase === "ending";
+  const isRagEnding = isRagScenario && ragPhase === "complete";
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
   ) : isMnistScenario ? (

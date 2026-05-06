@@ -1,12 +1,40 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.png'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
-import cappyDeliveryLeftSrc from '@/assets/sprites/story/rag/cappy-delivery-left.png'
-import hohoHoldingBookIdleSrc from '@/assets/sprites/story/rag/hoho_holding_book_idle.png'
-import type { StoryScene } from '../../types'
+
+import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
+import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
 function getSceneNumber(scene: StoryScene) {
   if (!scene.sourceId?.startsWith('S')) return null
   return Number(scene.sourceId.slice(1))
+}
+
+const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
+  {
+    id: 'hoho',
+    spriteKey: 'hoho_idle',
+    animation: 'idle',
+    x: '25%',
+    y: '25%',
+    width: '9.8%',
+    zIndex: 3,
+  },
+]
+
+function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[] {
+  if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
+
+  return [
+    {
+      id: 'cappy',
+      spriteKey: 'cappy_delivery_idle',
+      animation: 'idle',
+      x: '46%',
+      y: '18%',
+      width: '14%',
+      zIndex: 3,
+    },
+  ]
 }
 
 export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
@@ -18,9 +46,11 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         ? 'ending'
         : sceneNumber && sceneNumber >= 209
           ? 'delivery'
-          : sceneNumber && sceneNumber >= 196
+        : sceneNumber && sceneNumber >= 196
             ? 'guess'
             : 'intro'
+  const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
+  const visualCharacters = [...baseCharacters, ...getCappyCharactersForPhase(phase)]
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
@@ -34,14 +64,9 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       <div className="rag-story-ai" aria-hidden="true">
         <img className="rag-story-ai-image" src={communityCenterBotSrc} alt="" />
       </div>
-      <div className="rag-story-hoho" aria-hidden="true">
-        <img className="rag-story-hoho-image" src={hohoHoldingBookIdleSrc} alt="" />
-      </div>
-      {phase === 'delivery' || phase === 'handoff' || phase === 'ending' ? (
-        <div className="rag-story-cappy" aria-hidden="true">
-          <img className="rag-story-cappy-image" src={cappyDeliveryLeftSrc} alt="" />
-        </div>
-      ) : null}
+      {visualCharacters.map((character) => (
+        <RagStoryCharacterSprite key={character.id} character={character} className={`rag-story-${character.id}`} />
+      ))}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
         <div className="rag-story-card-row" aria-hidden="true">
@@ -52,7 +77,7 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       ) : null}
       {phase === 'ending' ? (
         <div className="rag-story-evidence-glow" aria-hidden="true">
-          근거 보기
+          증거 확인
         </div>
       ) : null}
     </div>
