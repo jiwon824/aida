@@ -1,13 +1,22 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 const frontendRoot = path.resolve(import.meta.dirname, '..', '..')
+const require = createRequire(import.meta.url)
+const sharp = require('../../../backend/scripts/node_modules/sharp') as typeof import('sharp')
 const assetRoots = [
   path.join(frontendRoot, 'src', 'assets', 'images'),
   path.join(frontendRoot, 'src', 'assets', 'sprites'),
 ]
+const spriteSheets = [
+  { relativePath: 'src/assets/sprites/common/bird-strip4.webp', frameCount: 4 },
+  { relativePath: 'src/assets/sprites/common/sheep-strip4.webp', frameCount: 4 },
+  { relativePath: 'src/assets/sprites/common/cat-sheet.webp', frameCount: 4 },
+  { relativePath: 'src/assets/images/pet-ui/generated/pet-training-sprites.webp', frameCount: 8 },
+] as const
 
 function collectFiles(root: string, extension: string): string[] {
   const results: string[] = []
@@ -63,6 +72,70 @@ describe('asset webp migration', () => {
     const missingWebp = pngFiles.filter((pngPath) => !existsSync(pngPath.replace(/\.png$/i, '.webp')))
 
     expect(missingWebp).toEqual([])
+  })
+
+  it('keeps image dimensions identical between each png and webp pair', async () => {
+    const pngFiles = assetRoots.flatMap((root) => collectFiles(root, '.png'))
+    const mismatches: Array<{ file: string; png: string; webp: string }> = []
+
+    for (const pngPath of pngFiles) {
+      const webpPath = pngPath.replace(/\.png$/i, '.webp')
+      const [pngMeta, webpMeta] = await Promise.all([sharp(pngPath).metadata(), sharp(webpPath).metadata()])
+
+      if (pngMeta.width !== webpMeta.width || pngMeta.height !== webpMeta.height) {
+        mismatches.push({
+          file: path.relative(frontendRoot, pngPath),
+          png: `${pngMeta.width}x${pngMeta.height}`,
+          webp: `${webpMeta.width}x${webpMeta.height}`,
+        })
+      }
+    }
+
+    expect(mismatches).toEqual([])
+  })
+
+  it(
+    'keeps transparent pixels on converted assets that used png alpha',
+    async () => {
+      const pngFiles = assetRoots.flatMap((root) => collectFiles(root, '.png'))
+      const missingAlpha: string[] = []
+
+      for (const pngPath of pngFiles) {
+        const webpPath = pngPath.replace(/\.png$/i, '.webp')
+      const [pngStats, webpStats] = await Promise.all([sharp(pngPath).stats(), sharp(webpPath).stats()])
+      const pngAlphaChannel = pngStats.channels[3]
+      const webpAlphaChannel = webpStats.channels[3]
+
+      const pngUsesTransparency = pngAlphaChannel ? pngAlphaChannel.min < 255 : false
+      const webpUsesTransparency = webpAlphaChannel ? webpAlphaChannel.min < 255 : false
+
+      if (pngUsesTransparency && !webpUsesTransparency) {
+        missingAlpha.push(path.relative(frontendRoot, pngPath))
+      }
+    }
+
+      expect(missingAlpha).toEqual([])
+    },
+    30000,
+  )
+
+  it('keeps sprite sheet widths divisible by their frame count', async () => {
+    const invalidSheets: Array<{ file: string; width?: number; frameCount: number }> = []
+
+    for (const sheet of spriteSheets) {
+      const sheetPath = path.join(frontendRoot, sheet.relativePath)
+      const metadata = await sharp(sheetPath).metadata()
+
+      if (!metadata.width || metadata.width % sheet.frameCount !== 0) {
+        invalidSheets.push({
+          file: sheet.relativePath,
+          width: metadata.width,
+          frameCount: sheet.frameCount,
+        })
+      }
+    }
+
+    expect(invalidSheets).toEqual([])
   })
 
   it('uses webp for frontend asset references under images and sprites', () => {
