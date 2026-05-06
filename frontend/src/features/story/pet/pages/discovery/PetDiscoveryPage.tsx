@@ -1,4 +1,5 @@
 ﻿import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
@@ -24,6 +25,7 @@ type PetDiscoveryPageProps = {
 };
 
 export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) {
+  const navigate = useNavigate();
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S087");
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === "S088";
@@ -44,7 +46,11 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
 
   const handleAdvance = () => {
     if (currentSceneId === "S103") {
-      onComplete?.();
+      if (onComplete) {
+        onComplete();
+      } else {
+        navigate("/story/pet/train2/temp");
+      }
       return;
     }
 
@@ -98,5 +104,3 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
     </main>
   );
 }
-
-
