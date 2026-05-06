@@ -17,6 +17,7 @@ import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
+import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -59,18 +60,36 @@ export default function MnistPage() {
   const fromStory = searchParams.get('fromStory') === '1'
 
   if (fromStory) {
-    return (
-      <main className="mnist-story-page">
-        <MnistStoryExperience
-          onComplete={() => {
-            navigate('/story/mnist?phase=ending', { replace: true })
-          }}
-        />
-      </main>
-    )
+    return <MnistStoryPage onComplete={() => navigate('/story/mnist?phase=ending', { replace: true })} />
   }
 
   return <MnistLearningPage />
+}
+
+function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuth()
+  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
+  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
+  const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
+
+  return (
+    <main className="mnist-story-page">
+      <MnistStoryExperience
+        collectedSamples={collectedSamples}
+        onCollectSample={async (sample) => {
+          const savedSample = await storage.addCumulativeSample(sample)
+          storage.addSample(1, savedSample)
+          setCollectedSamples((prev) => [...prev, savedSample])
+          return savedSample
+        }}
+        onTrainSamples={async (samples) => {
+          const summary = await trainDenseHead(samples)
+          storage.setTrainSummary(1, summary)
+        }}
+        onComplete={onComplete}
+      />
+    </main>
+  )
 }
 
 function MnistLearningPage() {
