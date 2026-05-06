@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  getMnistStoryScene,
+  getMnistDiscoveryHandwritingPhase,
+  isMnistDiscoveryHandwritingScene,
+} from './mnistStory'
+
+describe('MNIST discovery handwriting story mapping', () => {
+  it('continues from S132 directly into the handwriting test scene', () => {
+    expect(getMnistStoryScene('mnist-s132').nextSceneId).toBe('mnist-s135')
+  })
+
+  it('keeps S134 as dialogue-only before showing the handwriting pad on S135', () => {
+    expect(getMnistDiscoveryHandwritingPhase('mnist-s134')).toBeNull()
+    expect(isMnistDiscoveryHandwritingScene('mnist-s134')).toBe(false)
+  })
+
+  it('shows the handwriting test overlay on S135', () => {
+    expect(getMnistDiscoveryHandwritingPhase('mnist-s135')).toBe('write-test')
+    expect(isMnistDiscoveryHandwritingScene('mnist-s135')).toBe(true)
+  })
+})

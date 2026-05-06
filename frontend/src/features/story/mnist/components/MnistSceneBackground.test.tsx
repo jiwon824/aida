@@ -1,4 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 import MnistSceneBackground from './MnistSceneBackground'
@@ -21,5 +23,19 @@ describe('MnistSceneBackground', () => {
     expect(html).toContain('story-mnist-preview-layer')
     expect(html).toContain('mnist-story-experience augmenting')
     expect(html).toContain('mnist-story-augment-stage')
+  })
+
+  it('can render the discovery handwriting preview over the MNIST background', () => {
+    const html = renderToStaticMarkup(<MnistSceneBackground previewDiscovery="write-test" />)
+
+    expect(html).toContain('story-mnist-preview-layer')
+    expect(html).toContain('story-mnist-discovery-scene')
+    expect(html).toContain('mnist-story-pad')
+  })
+
+  it('keeps the discovery preview layer underneath the story dialogue content', () => {
+    const css = readFileSync(resolve(__dirname, '../story-mnist.css'), 'utf8')
+
+    expect(css).toMatch(/\.story-mnist-preview-layer\s*{[^}]*z-index:\s*0;/s)
   })
 })
