@@ -111,7 +111,7 @@ export const PET_DISCOVERY_SCENES: Record<SceneId, PetDiscoveryScene> = {
   S103: {
     id: "S103",
     speaker: "플레이어",
-    subtitle: "좋아!",
+    subtitle: "좋아! 동보 AI, 새로운 사진들을 다시 배워보자!",
   },
 };
 
