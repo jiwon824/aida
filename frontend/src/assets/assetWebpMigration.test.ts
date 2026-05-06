@@ -1,12 +1,12 @@
-import { createRequire } from 'node:module'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
+import { loadSharpForAssetTests } from './loadSharpForAssetTests'
 
 const frontendRoot = path.resolve(import.meta.dirname, '..', '..')
-const require = createRequire(import.meta.url)
-const sharp = require('../../../backend/scripts/node_modules/sharp') as typeof import('sharp')
+const sharp = loadSharpForAssetTests()
+const itWithSharp = sharp ? it : it.skip
 const assetRoots = [
   path.join(frontendRoot, 'src', 'assets', 'images'),
   path.join(frontendRoot, 'src', 'assets', 'sprites'),
@@ -74,7 +74,7 @@ describe('asset webp migration', () => {
     expect(missingWebp).toEqual([])
   })
 
-  it('keeps image dimensions identical between each png and webp pair', async () => {
+  itWithSharp('keeps image dimensions identical between each png and webp pair', async () => {
     const pngFiles = assetRoots.flatMap((root) => collectFiles(root, '.png'))
     const mismatches: Array<{ file: string; png: string; webp: string }> = []
 
@@ -94,7 +94,7 @@ describe('asset webp migration', () => {
     expect(mismatches).toEqual([])
   })
 
-  it(
+  itWithSharp(
     'keeps transparent pixels on converted assets that used png alpha',
     async () => {
       const pngFiles = assetRoots.flatMap((root) => collectFiles(root, '.png'))
@@ -102,24 +102,24 @@ describe('asset webp migration', () => {
 
       for (const pngPath of pngFiles) {
         const webpPath = pngPath.replace(/\.png$/i, '.webp')
-      const [pngStats, webpStats] = await Promise.all([sharp(pngPath).stats(), sharp(webpPath).stats()])
-      const pngAlphaChannel = pngStats.channels[3]
-      const webpAlphaChannel = webpStats.channels[3]
+        const [pngStats, webpStats] = await Promise.all([sharp(pngPath).stats(), sharp(webpPath).stats()])
+        const pngAlphaChannel = pngStats.channels[3]
+        const webpAlphaChannel = webpStats.channels[3]
 
-      const pngUsesTransparency = pngAlphaChannel ? pngAlphaChannel.min < 255 : false
-      const webpUsesTransparency = webpAlphaChannel ? webpAlphaChannel.min < 255 : false
+        const pngUsesTransparency = pngAlphaChannel ? pngAlphaChannel.min < 255 : false
+        const webpUsesTransparency = webpAlphaChannel ? webpAlphaChannel.min < 255 : false
 
-      if (pngUsesTransparency && !webpUsesTransparency) {
-        missingAlpha.push(path.relative(frontendRoot, pngPath))
+        if (pngUsesTransparency && !webpUsesTransparency) {
+          missingAlpha.push(path.relative(frontendRoot, pngPath))
+        }
       }
-    }
 
       expect(missingAlpha).toEqual([])
     },
     30000,
   )
 
-  it('keeps sprite sheet widths divisible by their frame count', async () => {
+  itWithSharp('keeps sprite sheet widths divisible by their frame count', async () => {
     const invalidSheets: Array<{ file: string; width?: number; frameCount: number }> = []
 
     for (const sheet of spriteSheets) {
