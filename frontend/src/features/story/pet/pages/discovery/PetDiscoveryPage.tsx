@@ -6,6 +6,7 @@ import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.png";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
+import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGuard";
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import {
@@ -67,9 +68,10 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
   };
 
   return (
-    <main className="story-page">
-      <StoryMiniGameShell>
-        <section className="story-scene-frame dialogue pet-discovery-scene">
+    <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
+      <main className="story-page">
+        <StoryMiniGameShell>
+          <section className="story-scene-frame dialogue pet-discovery-scene">
           <div className="story-scene-background pet-intro-background" aria-hidden="true">
             <img className="pet-intro-background-image" src={shelterBackground} alt="" />
             <div className="pet-intro-actor actor-player pet-discovery-player" aria-label="플레이어 위치">
@@ -86,21 +88,22 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
             </div>
           </div>
 
-          <div className="story-scene-content">
-            <PetDiscoverySceneRenderer
-              scene={scene}
-              characterName={narrator}
-              characterImageSrc={speakerPortrait}
-              canAdvance={!isChoiceScene}
-              onAdvance={handleAdvance}
-              advanceDisabled={isChoiceScene}
-              advanceLabel={isLastScene ? "완료" : "다음"}
-            />
+            <div className="story-scene-content">
+              <PetDiscoverySceneRenderer
+                scene={scene}
+                characterName={narrator}
+                characterImageSrc={speakerPortrait}
+                canAdvance={!isChoiceScene}
+                onAdvance={handleAdvance}
+                advanceDisabled={isChoiceScene}
+                advanceLabel={isLastScene ? "완료" : "다음"}
+              />
 
-            {isChoiceScene ? <PetDiscoveryChoicePanel onSelect={handleSelectChoice} /> : null}
-          </div>
-        </section>
-      </StoryMiniGameShell>
-    </main>
+              {isChoiceScene ? <PetDiscoveryChoicePanel onSelect={handleSelectChoice} /> : null}
+            </div>
+          </section>
+        </StoryMiniGameShell>
+      </main>
+    </PetStoryRouteGuard>
   );
 }
