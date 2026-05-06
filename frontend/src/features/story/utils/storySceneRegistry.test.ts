@@ -7,8 +7,8 @@ describe('storySceneRegistry', () => {
     expect(getInitialSceneIdForScenario('RAG')).toBe('rag-s191')
   })
 
-  it('can start RAG from the ending phase after the gameplay handoff', () => {
-    expect(getInitialSceneIdForScenario('RAG', 'ending')).toBe('rag-s245')
+  it('can start RAG from the complete phase after the gameplay handoff', () => {
+    expect(getInitialSceneIdForScenario('RAG', 'complete')).toBe('rag-s245')
   })
 
   it('keeps onboarding users on the onboarding script', () => {

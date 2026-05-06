@@ -20,8 +20,8 @@ describe('ragStory', () => {
     expect(getInitialRagStoryScene().id).toBe('rag-s191')
   })
 
-  it('starts the ending phase after the gameplay handoff', () => {
-    expect(getInitialRagStoryScene('ending').id).toBe('rag-s245')
+  it('starts the complete phase after the gameplay handoff', () => {
+    expect(getInitialRagStoryScene('complete').id).toBe('rag-s245')
   })
 
   it('links the intro scenes to the rag page handoff and the ending scenes to the wrap-up', () => {

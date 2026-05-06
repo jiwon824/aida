@@ -126,7 +126,7 @@ export default function RagPage() {
   }, [])
 
   const goNextAfterComplete = () => {
-    navigate(fromStory ? '/story/rag?phase=ending' : '/story', { replace: true })
+    navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
   }
 
   const startCardSelectIntro = () => {
