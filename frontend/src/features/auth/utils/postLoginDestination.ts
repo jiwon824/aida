@@ -1,3 +1,8 @@
+import type { LearningScenarioProgress } from '@/features/story/utils/storyProgress'
+import { getStoryLauncherState } from '@/features/story/utils/storyProgress'
+
+type FetchProgress = () => Promise<LearningScenarioProgress>
+
 function getRedirectedPath(state: unknown) {
   if (
     typeof state === 'object' &&
@@ -14,9 +19,17 @@ function getRedirectedPath(state: unknown) {
   return null
 }
 
-export async function resolvePostLoginDestination(state: unknown) {
+export async function resolvePostLoginDestination(
+  state: unknown,
+  fetchProgress: FetchProgress,
+) {
   const redirectedPath = getRedirectedPath(state)
   if (redirectedPath) return redirectedPath
 
-  return '/home'
+  try {
+    const launcherState = getStoryLauncherState(await fetchProgress())
+    return launcherState.status === 'completed' ? '/home' : '/story'
+  } catch {
+    return '/story'
+  }
 }

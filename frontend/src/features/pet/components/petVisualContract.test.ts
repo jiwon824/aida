@@ -35,7 +35,7 @@ describe('pet visual contract', () => {
     expect(petFrameBlock).toContain('width: calc(100% - 8px)')
     expect(petFrameBlock).toContain('height: calc(100dvh - 8px)')
     expect(petFrameBlock).toContain('border: var(--pet-frame-border) solid transparent')
-    expect(petFrameBlock).toContain("border-image: url('./assets/images/pixel-frame.png') 120 round")
+    expect(petFrameBlock).toContain("border-image: url('./assets/images/common/pixel-frame.png') 120 round")
     expect(petFrameBlock).toContain('background-clip: padding-box')
     expect(petFrameBlock).toContain('background-color: #e8d5b0')
     expect(petFrameBeforeBlock).toContain('display: none')

@@ -1,13 +1,40 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { resolvePostLoginDestination } from './postLoginDestination'
 
 describe('resolvePostLoginDestination', () => {
   it('keeps the protected path that redirected to login', async () => {
-    await expect(resolvePostLoginDestination({ from: { pathname: '/mnist' } })).resolves.toBe('/mnist')
+    const fetchProgress = vi.fn()
+
+    await expect(resolvePostLoginDestination({ from: { pathname: '/mnist' } }, fetchProgress)).resolves.toBe('/mnist')
+    expect(fetchProgress).not.toHaveBeenCalled()
   })
 
-  it('sends users without a redirect target to the learning hub', async () => {
-    await expect(resolvePostLoginDestination(undefined)).resolves.toBe('/home')
+  it('sends users with remaining stories to story mode', async () => {
+    const fetchProgress = vi.fn().mockResolvedValue({
+      totalCount: 3,
+      completedCount: 1,
+      nextScenarioCode: 'MNIST',
+      scenarios: [],
+    })
+
+    await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/story')
+  })
+
+  it('sends users who finished every story to home', async () => {
+    const fetchProgress = vi.fn().mockResolvedValue({
+      totalCount: 3,
+      completedCount: 3,
+      nextScenarioCode: null,
+      scenarios: [],
+    })
+
+    await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/home')
+  })
+
+  it('falls back to story mode when progress lookup fails', async () => {
+    const fetchProgress = vi.fn().mockRejectedValue(new Error('failed'))
+
+    await expect(resolvePostLoginDestination(undefined, fetchProgress)).resolves.toBe('/story')
   })
 })

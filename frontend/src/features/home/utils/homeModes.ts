@@ -1,31 +1,35 @@
+import animalShelterIcon from '@/assets/images/home/place-animal-shelter.png'
+import postOfficeIcon from '@/assets/images/home/place-post-office.png'
+import townOfficeIcon from '@/assets/images/home/place-town-office.png'
+
 export type HomeModeOption = {
-  id: 'story' | 'pet' | 'mnist'
+  id: 'pet' | 'mnist' | 'rag'
   to: string
-  badge: string
   title: string
-  description: string
+  iconSrc: string
+  tone: 'featured' | 'default'
 }
 
 export const HOME_MODE_OPTIONS: HomeModeOption[] = [
   {
-    id: 'story',
-    to: '/story',
-    badge: '스토리',
-    title: '마을 이야기',
-    description: '카피와 함께 이야기를 따라가며 AI가 왜 헷갈리는지 차근차근 배워요.',
-  },
-  {
     id: 'pet',
     to: '/pet',
-    badge: '동물 실험',
-    title: '동물 친구 실험실',
-    description: '사진을 직접 고르며 편향이 결과를 어떻게 바꾸는지 실험해 봐요.',
+    title: '동물 보호소',
+    iconSrc: animalShelterIcon,
+    tone: 'featured',
   },
   {
     id: 'mnist',
     to: '/mnist',
-    badge: '숫자 실험',
-    title: '숫자 탐험 실험실',
-    description: '숫자를 그리고 비교하면서 AI가 배우는 기준을 눈으로 확인해요.',
+    title: '우체국',
+    iconSrc: postOfficeIcon,
+    tone: 'default',
+  },
+  {
+    id: 'rag',
+    to: '/rag',
+    title: '마을사무소',
+    iconSrc: townOfficeIcon,
+    tone: 'default',
   },
 ]

@@ -1,15 +1,19 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Layout from '@/components/Layout'
-import ProtectedRoute from '@/components/ProtectedRoute'
-import PublicOnlyRoute from '@/components/PublicOnlyRoute'
-import LoginPage from '@/features/auth/pages/LoginPage'
-import LandingPage from '@/features/landing/pages/LandingPage'
-import HomePage from '@/features/home/pages/HomePage'
-import MnistPage from '@/features/mnist/pages/MnistPage'
-import PetPage from '@/features/pet/pages/PetPage'
-import RagPage from '@/features/rag/pages/RagPage'
-import StoryPrototypePage from '@/features/story/pages/StoryPrototypePage'
-import { AuthProvider } from '@/hooks/AuthProvider'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Layout from "@/components/Layout";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import PublicOnlyRoute from "@/components/PublicOnlyRoute";
+import LoginPage from "@/features/auth/pages/LoginPage";
+import SignupPage from "@/features/auth/pages/SignupPage";
+import LandingPage from "@/features/landing/pages/LandingPage";
+import HomePage from "@/features/home/pages/HomePage";
+import MnistPage from "@/features/mnist/pages/MnistPage";
+import PetPage from "@/features/pet/pages/PetPage";
+import ProfilePage from "@/features/profile/pages/ProfilePage";
+import RagPage from "@/features/rag/pages/RagPage";
+import PetIntroPage from "@/features/story/pages/pet/PetIntroPage";
+import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
+import { AuthProvider } from "@/hooks/AuthProvider";
+
 
 function App() {
   return (
@@ -19,7 +23,12 @@ function App() {
           <Route element={<Layout />}>
             {/* 인증 불필요 */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/story/onboarding" element={<StoryPrototypePage entryMode="onboarding" />} />
+            <Route
+              path="/story/onboarding"
+              element={<StoryPrototypePage entryMode="onboarding" />}
+            />
+            <Route path="/story/pet/intro" element={<PetIntroPage />} />
+            {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
             </Route>
@@ -27,6 +36,11 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/story" element={<StoryPrototypePage />} />
+              <Route
+                path="/story/:scenarioCode"
+                element={<StoryPrototypePage />}
+              />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPage />} />
               <Route path="/pet" element={<PetPage />} />
               <Route path="/rag" element={<RagPage />} />
@@ -35,7 +49,7 @@ function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

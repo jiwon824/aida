@@ -1,17 +1,10 @@
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { LANDING_ENTRY_OPTIONS } from '@/features/landing/utils/landingEntryOptions'
-import { useAuth } from '@/hooks/useAuth'
 
 import './LandingPage.css'
 
 export default function LandingPage() {
-  const { user, loading } = useAuth()
-
-  if (!loading && user) {
-    return <Navigate to="/home" replace />
-  }
-
   return (
     <section className="landing-layout" aria-labelledby="landing-title">
       <div className="landing-stage">

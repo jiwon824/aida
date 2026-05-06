@@ -20,6 +20,7 @@ export type StoryCharacter = {
   name: string
   position: StoryCharacterPosition
   speaking?: boolean
+  portraitKey?: string
 }
 
 export type StoryChoice = {

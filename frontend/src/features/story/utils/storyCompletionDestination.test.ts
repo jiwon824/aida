@@ -9,7 +9,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('onboarding', 'PET', completeScenario, fetchProgress),
-    ).resolves.toBe('/home')
+    ).resolves.toBe('/story')
     expect(completeScenario).not.toHaveBeenCalled()
     expect(fetchProgress).not.toHaveBeenCalled()
   })
@@ -29,7 +29,7 @@ describe('resolveStoryCompletionDestination', () => {
     expect(completeScenario).toHaveBeenCalledWith('PET')
   })
 
-  it('sends users back to the learning hub after completing every story', async () => {
+  it('sends users home after completing every story', async () => {
     const completeScenario = vi.fn().mockResolvedValue(undefined)
     const fetchProgress = vi.fn().mockResolvedValue({
       totalCount: 3,
