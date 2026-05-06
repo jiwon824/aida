@@ -25,4 +25,14 @@ describe('MnistStoryScenePanel', () => {
     expect(html).toContain('mnist-story-experience')
     expect(html).toContain('data-story-learning-connected="true"')
   })
+
+  it('can render the augmentation screen directly for development preview', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryScenePanel onComplete={() => {}} previewStep="augmenting" />,
+    )
+
+    expect(html).toContain('mnist-story-experience augmenting')
+    expect(html).toContain('mnist-story-augment-stage')
+    expect(html).toContain('mnist-story-augment-card')
+  })
 })
