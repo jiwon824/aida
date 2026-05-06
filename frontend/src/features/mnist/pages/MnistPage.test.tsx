@@ -10,6 +10,8 @@ vi.mock('@/hooks/useAuth', () => ({
   }),
 }))
 
+const EXPERIENCE_LABEL = '\uC6B0\uCCB4\uAD6D \uC22B\uC790 \uCE74\uB4DC \uCCB4\uD5D8'
+
 describe('MnistPage', () => {
   it('renders the story MNIST experience when opened from story', () => {
     const html = renderToStaticMarkup(
@@ -19,7 +21,7 @@ describe('MnistPage', () => {
     )
 
     expect(html).toContain('mnist-story-experience')
-    expect(html).toContain('우체국 숫자 카드 체험')
+    expect(html).toContain(EXPERIENCE_LABEL)
     expect(html).not.toContain('mnist-mode-panel')
   })
 

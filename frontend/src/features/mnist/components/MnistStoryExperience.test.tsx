@@ -3,35 +3,46 @@ import { describe, expect, it } from 'vitest'
 
 import MnistStoryExperience from './MnistStoryExperience'
 
+const CARD_SAVE_LABEL = '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30'
+const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
+const NEXT_LABEL = '\uB2E4\uC74C'
+const MISSION_LABEL = '\uBBF8\uC158'
+
 describe('MnistStoryExperience', () => {
-  it('keeps the initial drawing step focused on the writing area and action buttons', () => {
+  it('starts the collection step focused on the current digit writing area and action buttons', () => {
     const html = renderToStaticMarkup(<MnistStoryExperience />)
 
     expect(html).toContain('mnist-story-target')
+    expect(html).toContain('<strong>0</strong>')
     expect(html).toContain('mnist-story-pad')
-    expect(html).toContain('mnist-story-action')
+    expect(html).toContain('mnist-story-card-row')
+    expect(html).toContain(`0 \uCE74\uB4DC 0/3`)
+    expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).not.toContain('mnist-story-mission')
-    expect(html).not.toContain('여기에 크게 써요')
+    expect(html).not.toContain('\uC5EC\uAE30\uC5D0 \uD06C\uAC8C \uC368\uC694')
   })
 
-  it('shows only the AI result and next action on the first result step', () => {
+  it('shows only the AI result and next action on a final test result step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
-          step: 'baseline-result',
+          step: 'test-result',
           targetDigit: 3,
-          collectedCount: 0,
+          collectedCount: 3,
           requiredCount: 3,
+          currentDigitIndex: 9,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
         }}
       />,
     )
 
-    expect(html).toContain('AI가 본 숫자')
-    expect(html).toContain('<strong>5</strong>')
-    expect(html).toContain('다음')
+    expect(html).toContain(AI_VERDICT_LABEL)
+    expect(html).toContain('<strong>3</strong>')
+    expect(html).toContain(NEXT_LABEL)
     expect(html).not.toContain('mnist-story-mission')
-    expect(html).not.toContain('3을 5로 헷갈렸어요')
-    expect(html).not.toContain('숫자 카드 모으기')
+    expect(html).not.toContain('3\uC744 5\uB85C \uD5F7\uAC08\uB838\uC5B4\uC694')
+    expect(html).not.toContain('\uC22B\uC790 \uCE74\uB4DC \uBAA8\uC73C\uAE30')
   })
 
   it('keeps the collection step focused on progress, card slots, and save action', () => {
@@ -42,16 +53,19 @@ describe('MnistStoryExperience', () => {
           targetDigit: 3,
           collectedCount: 1,
           requiredCount: 3,
+          currentDigitIndex: 3,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
         }}
       />,
     )
 
-    expect(html).toContain('카드 1/3')
-    expect(html).toContain('카드 저장하기')
+    expect(html).toContain('3 \uCE74\uB4DC 1/3')
+    expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).toContain('mnist-story-card-row')
-    expect(html).not.toContain('미션')
-    expect(html).not.toContain('3 손글씨 카드 만들기')
-    expect(html).not.toContain('AI가 다시 배울 수 있게')
-    expect(html).not.toContain('3 카드 저장하기')
+    expect(html).not.toContain(MISSION_LABEL)
+    expect(html).not.toContain('3 \uC190\uAE00\uC528 \uCE74\uB4DC \uB9CC\uB4E4\uAE30')
+    expect(html).not.toContain('AI\uAC00 \uB2E4\uC2DC \uBC30\uC6B8 \uC218 \uC788\uAC8C')
+    expect(html).not.toContain(`3 ${CARD_SAVE_LABEL}`)
   })
 })

@@ -20,13 +20,21 @@ type MnistStoryExperienceProps = {
 
 const CANVAS_SIZE = 320
 const STROKE_WIDTH = 22
+const EXPERIENCE_LABEL = '\uC6B0\uCCB4\uAD6D \uC22B\uC790 \uCE74\uB4DC \uCCB4\uD5D8'
+const CURRENT_DIGIT_LABEL = '\uC774\uBC88 \uC22B\uC790'
+const HANDWRITING_PAD_LABEL = '\uC190\uAE00\uC528 \uC785\uB825 \uC601\uC5ED'
+const HANDWRITING_CANVAS_LABEL = '\uC190\uAE00\uC528 \uC22B\uC790 \uC4F0\uAE30'
+const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
+const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
+const MISSION_LABEL = '\uBBF8\uC158'
+const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
 
 function isCardCollectionStep(step: MnistStoryExperienceStep) {
   return step === 'collect-cards'
 }
 
 function requiresDrawing(step: MnistStoryExperienceStep) {
-  return step === 'baseline-draw' || step === 'collect-cards' || step === 'retest-draw'
+  return step === 'collect-cards' || step === 'test-draw'
 }
 
 export default function MnistStoryExperience({ initialState, onComplete }: MnistStoryExperienceProps) {
@@ -39,7 +47,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
-  const showTarget = requiresDrawing(state.step) && !isCardCollectionStep(state.step)
+  const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
   const cardSlots = useMemo(
     () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
@@ -133,23 +141,23 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
   }
 
   return (
-    <section className="mnist-story-experience" aria-label="우체국 숫자 카드 체험">
+    <section className="mnist-story-experience" aria-label={EXPERIENCE_LABEL}>
       <div className="mnist-story-workspace">
         {showTarget ? (
           <div className="mnist-story-target">
-            <span>이번 숫자</span>
+            <span>{CURRENT_DIGIT_LABEL}</span>
             <strong>{state.targetDigit}</strong>
           </div>
         ) : null}
 
         {requiresDrawing(state.step) ? (
-          <div className="mnist-story-pad" aria-label="손글씨 입력 영역">
+          <div className="mnist-story-pad" aria-label={HANDWRITING_PAD_LABEL}>
             <canvas
               ref={canvasRef}
               className="mnist-story-canvas"
               width={CANVAS_SIZE}
               height={CANVAS_SIZE}
-              aria-label="손글씨 숫자 쓰기"
+              aria-label={HANDWRITING_CANVAS_LABEL}
               onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
               onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
               onMouseUp={endStroke}
@@ -171,14 +179,14 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
         ) : null}
 
         {verdict !== null ? (
-          <div className="mnist-story-verdict" aria-label="AI가 본 숫자">
-            <span>AI가 본 숫자</span>
+          <div className="mnist-story-verdict" aria-label={AI_VERDICT_LABEL}>
+            <span>{AI_VERDICT_LABEL}</span>
             <strong>{verdict}</strong>
           </div>
         ) : null}
 
         {showCards ? (
-          <div className="mnist-story-card-row" aria-label="모은 숫자 카드">
+          <div className="mnist-story-card-row" aria-label={COLLECTED_CARD_LABEL}>
             {cardSlots.map((filled, index) => (
               <div
                 key={index}
@@ -193,12 +201,16 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
 
       <aside className="mnist-story-guide">
         {showMission ? (
-          <div className="mnist-story-mission">
-            {showMissionCopy ? <span>미션</span> : null}
-            {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
-            {content.missionHint ? <p>{content.missionHint}</p> : null}
-            {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
-          </div>
+          showMissionCopy ? (
+            <div className="mnist-story-mission">
+              <span>{MISSION_LABEL}</span>
+              {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
+              {content.missionHint ? <p>{content.missionHint}</p> : null}
+              {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
+            </div>
+          ) : progressLabel ? (
+            <strong className="mnist-story-progress">{progressLabel}</strong>
+          ) : null
         ) : null}
         <button
           className="mnist-story-action"
@@ -210,7 +222,7 @@ export default function MnistStoryExperience({ initialState, onComplete }: Mnist
         </button>
         {requiresDrawing(state.step) ? (
           <button className="mnist-story-clear" type="button" onClick={clearCanvas}>
-            다시 쓰기
+            {CLEAR_LABEL}
           </button>
         ) : null}
       </aside>

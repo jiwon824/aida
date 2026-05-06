@@ -1,9 +1,7 @@
 export type MnistStoryExperienceStep =
-  | 'baseline-draw'
-  | 'baseline-result'
   | 'collect-cards'
-  | 'retest-draw'
-  | 'retest-result'
+  | 'test-draw'
+  | 'test-result'
   | 'complete'
 
 export type MnistStoryExperienceState = {
@@ -11,6 +9,9 @@ export type MnistStoryExperienceState = {
   targetDigit: number
   collectedCount: number
   requiredCount: number
+  currentDigitIndex: number
+  testDigits: number[]
+  testIndex: number
 }
 
 export type MnistStoryExperienceStepContent = {
@@ -19,25 +20,46 @@ export type MnistStoryExperienceStepContent = {
   actionLabel: string
 }
 
-const STORY_TARGET_DIGIT = 3
+const STORY_COLLECTION_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 const STORY_REQUIRED_SAMPLE_COUNT = 3
-const STORY_BASELINE_MISREAD_DIGIT = 5
+const STORY_REQUIRED_TEST_DIGIT = 3
+const CARD_LABEL = '\uCE74\uB4DC'
 
 const NEXT_STEP: Record<MnistStoryExperienceStep, MnistStoryExperienceStep> = {
-  'baseline-draw': 'baseline-result',
-  'baseline-result': 'collect-cards',
-  'collect-cards': 'retest-draw',
-  'retest-draw': 'retest-result',
-  'retest-result': 'complete',
+  'collect-cards': 'test-draw',
+  'test-draw': 'test-result',
+  'test-result': 'complete',
   complete: 'complete',
 }
 
+export function createMnistStoryExperienceTestDigits(
+  random = Math.random,
+): number[] {
+  const candidates = STORY_COLLECTION_DIGITS.filter(
+    (digit) => digit !== STORY_REQUIRED_TEST_DIGIT,
+  )
+  const testDigits = [STORY_REQUIRED_TEST_DIGIT]
+
+  while (testDigits.length < 3 && candidates.length > 0) {
+    const index = Math.min(Math.floor(random() * candidates.length), candidates.length - 1)
+    const [digit] = candidates.splice(index, 1)
+    testDigits.push(digit)
+  }
+
+  return testDigits
+}
+
 export function createInitialMnistStoryExperienceState(): MnistStoryExperienceState {
+  const testDigits = createMnistStoryExperienceTestDigits()
+
   return {
-    step: 'baseline-draw',
-    targetDigit: STORY_TARGET_DIGIT,
+    step: 'collect-cards',
+    targetDigit: STORY_COLLECTION_DIGITS[0],
     collectedCount: 0,
     requiredCount: STORY_REQUIRED_SAMPLE_COUNT,
+    currentDigitIndex: 0,
+    testDigits,
+    testIndex: 0,
   }
 }
 
@@ -50,13 +72,54 @@ export function getNextMnistStoryExperienceStep(
 export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
 ): MnistStoryExperienceState {
-  if (state.step === 'collect-cards' && state.collectedCount < state.requiredCount) {
+  if (state.step === 'collect-cards') {
     const nextCollectedCount = state.collectedCount + 1
+
+    if (nextCollectedCount < state.requiredCount) {
+      return {
+        ...state,
+        collectedCount: nextCollectedCount,
+      }
+    }
+
+    const nextDigitIndex = state.currentDigitIndex + 1
+    const nextDigit = STORY_COLLECTION_DIGITS[nextDigitIndex]
+
+    if (nextDigit !== undefined) {
+      return {
+        ...state,
+        targetDigit: nextDigit,
+        collectedCount: 0,
+        currentDigitIndex: nextDigitIndex,
+      }
+    }
 
     return {
       ...state,
-      step: nextCollectedCount >= state.requiredCount ? 'retest-draw' : state.step,
-      collectedCount: nextCollectedCount,
+      step: 'test-draw',
+      targetDigit: state.testDigits[0],
+      collectedCount: state.requiredCount,
+      currentDigitIndex: STORY_COLLECTION_DIGITS.length - 1,
+      testIndex: 0,
+    }
+  }
+
+  if (state.step === 'test-result') {
+    const nextTestIndex = state.testIndex + 1
+    const nextTestDigit = state.testDigits[nextTestIndex]
+
+    if (nextTestDigit !== undefined) {
+      return {
+        ...state,
+        step: 'test-draw',
+        targetDigit: nextTestDigit,
+        testIndex: nextTestIndex,
+      }
+    }
+
+    return {
+      ...state,
+      step: 'complete',
     }
   }
 
@@ -70,41 +133,29 @@ export function getMnistStoryExperienceStepContent(
   step: MnistStoryExperienceStep,
 ): MnistStoryExperienceStepContent {
   switch (step) {
-    case 'baseline-draw':
-      return {
-        missionTitle: '',
-        missionHint: '',
-        actionLabel: 'AI에게 보여주기',
-      }
-    case 'baseline-result':
-      return {
-        missionTitle: '',
-        missionHint: '',
-        actionLabel: '다음',
-      }
     case 'collect-cards':
       return {
         missionTitle: '',
         missionHint: '',
-        actionLabel: '카드 저장하기',
+        actionLabel: '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30',
       }
-    case 'retest-draw':
+    case 'test-draw':
       return {
         missionTitle: '',
         missionHint: '',
-        actionLabel: '다시 확인하기',
+        actionLabel: 'AI\uC5D0\uAC8C \uBCF4\uC5EC\uC8FC\uAE30',
       }
-    case 'retest-result':
+    case 'test-result':
       return {
         missionTitle: '',
         missionHint: '',
-        actionLabel: '다음',
+        actionLabel: '\uB2E4\uC74C',
       }
     case 'complete':
       return {
-        missionTitle: '카드 만들기 완료',
-        missionHint: '여러 모양을 보여줬어요',
-        actionLabel: '완료',
+        missionTitle: '',
+        missionHint: '',
+        actionLabel: '\uC644\uB8CC',
       }
   }
 }
@@ -113,8 +164,7 @@ export function getMnistStoryExperienceVerdict(
   step: MnistStoryExperienceStep,
   targetDigit: number,
 ): number | null {
-  if (step === 'baseline-result') return STORY_BASELINE_MISREAD_DIGIT
-  if (step === 'retest-result') return targetDigit
+  if (step === 'test-result') return targetDigit
   return null
 }
 
@@ -130,5 +180,5 @@ export function getMnistStoryExperienceProgressLabel(
   state: MnistStoryExperienceState,
 ) {
   if (state.step !== 'collect-cards') return null
-  return `카드 ${state.collectedCount}/${state.requiredCount}`
+  return `${state.targetDigit} ${CARD_LABEL} ${state.collectedCount}/${state.requiredCount}`
 }
