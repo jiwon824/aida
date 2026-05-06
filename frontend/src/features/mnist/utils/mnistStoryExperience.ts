@@ -1,5 +1,6 @@
 export type MnistStoryExperienceStep =
   | 'collect-cards'
+  | 'augmenting'
   | 'test-draw'
   | 'test-result'
   | 'complete'
@@ -32,7 +33,8 @@ const DIGIT_FONT_CLASSES = [
 ]
 
 const NEXT_STEP: Record<MnistStoryExperienceStep, MnistStoryExperienceStep> = {
-  'collect-cards': 'test-draw',
+  'collect-cards': 'augmenting',
+  augmenting: 'test-draw',
   'test-draw': 'test-result',
   'test-result': 'complete',
   complete: 'complete',
@@ -104,10 +106,19 @@ export function advanceMnistStoryExperienceState(
 
     return {
       ...state,
-      step: 'test-draw',
-      targetDigit: state.testDigits[0],
+      step: 'augmenting',
       collectedCount: state.requiredCount,
       currentDigitIndex: STORY_COLLECTION_DIGITS.length - 1,
+      predictedDigit: null,
+      testIndex: 0,
+    }
+  }
+
+  if (state.step === 'augmenting') {
+    return {
+      ...state,
+      step: 'test-draw',
+      targetDigit: state.testDigits[0],
       predictedDigit: null,
       testIndex: 0,
     }
@@ -156,6 +167,12 @@ export function getMnistStoryExperienceStepContent(
         missionTitle: '',
         missionHint: '',
         actionLabel: '\uCE74\uB4DC \uC800\uC7A5\uD558\uAE30',
+      }
+    case 'augmenting':
+      return {
+        missionTitle: '\uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uBCF4\uAE30',
+        missionHint: 'AI\uAC00 \uC22B\uC790 \uCE74\uB4DC\uB97C \uD06C\uAC8C, \uC791\uAC8C, \uC0B4\uC9DD \uC6C0\uC9C1\uC5EC \uBCF4\uACE0 \uC788\uC5B4\uC694.',
+        actionLabel: '\uC2DC\uC791\uD558\uAE30',
       }
     case 'test-draw':
       return {

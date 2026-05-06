@@ -34,6 +34,7 @@ const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
 const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
 const MISSION_LABEL = '\uBBF8\uC158'
 const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
+const AUGMENT_SAMPLE_DIGITS = [3, 5, 8, 2, 7, 0]
 
 function isCardCollectionStep(step: MnistStoryExperienceStep) {
   return step === 'collect-cards'
@@ -71,6 +72,7 @@ export default function MnistStoryExperience({
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
+  const showAugmenting = state.step === 'augmenting'
   const cardSlots = useMemo(
     () => Array.from({ length: state.requiredCount }, (_, index) => index < state.collectedCount),
     [state.collectedCount, state.requiredCount],
@@ -242,6 +244,19 @@ export default function MnistStoryExperience({
           <div className="mnist-story-verdict" aria-label={AI_VERDICT_LABEL}>
             <span>{AI_VERDICT_LABEL}</span>
             <strong>{verdict}</strong>
+          </div>
+        ) : null}
+
+        {showAugmenting ? (
+          <div className="mnist-story-augment-stage" aria-label={content.missionTitle}>
+            {AUGMENT_SAMPLE_DIGITS.map((digit, index) => (
+              <span
+                key={`${digit}-${index}`}
+                className={`mnist-story-augment-card variant-${index + 1}`}
+              >
+                {digit}
+              </span>
+            ))}
           </div>
         ) : null}
 

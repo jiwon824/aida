@@ -34,7 +34,8 @@ describe('mnistStoryExperience', () => {
   })
 
   it('moves through collection and final test steps in story order', () => {
-    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('test-draw')
+    expect(getNextMnistStoryExperienceStep('collect-cards')).toBe('augmenting')
+    expect(getNextMnistStoryExperienceStep('augmenting')).toBe('test-draw')
     expect(getNextMnistStoryExperienceStep('test-draw')).toBe('test-result')
     expect(getNextMnistStoryExperienceStep('test-result')).toBe('complete')
     expect(getNextMnistStoryExperienceStep('complete')).toBe('complete')
@@ -62,6 +63,7 @@ describe('mnistStoryExperience', () => {
 
   it('returns no verdict outside of result steps', () => {
     expect(getMnistStoryExperienceVerdict('collect-cards', 3, null)).toBeNull()
+    expect(getMnistStoryExperienceVerdict('augmenting', 3, null)).toBeNull()
     expect(getMnistStoryExperienceVerdict('test-draw', 3, null)).toBeNull()
     expect(getMnistStoryExperienceVerdict('complete', 3, null)).toBeNull()
   })
@@ -80,12 +82,22 @@ describe('mnistStoryExperience', () => {
     expect(third.collectedCount).toBe(0)
   })
 
-  it('moves to the final test after collecting all ten digits three times', () => {
+  it('moves to augmentation after collecting all ten digits three times', () => {
     let state = createInitialMnistStoryExperienceState()
 
     for (let count = 0; count < 30; count += 1) {
       state = advanceMnistStoryExperienceState(state)
     }
+
+    expect(state.step).toBe('augmenting')
+    expect(state.testIndex).toBe(0)
+  })
+
+  it('moves from augmentation into the first final test digit', () => {
+    const state = advanceMnistStoryExperienceState({
+      ...createInitialMnistStoryExperienceState(),
+      step: 'augmenting',
+    })
 
     expect(state.step).toBe('test-draw')
     expect(state.targetDigit).toBe(3)

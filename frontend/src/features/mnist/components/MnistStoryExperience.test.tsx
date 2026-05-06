@@ -72,4 +72,26 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('AI\uAC00 \uB2E4\uC2DC \uBC30\uC6B8 \uC218 \uC788\uAC8C')
     expect(html).not.toContain(`3 ${CARD_SAVE_LABEL}`)
   })
+
+  it('shows lively augmentation cards before the final tests', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'augmenting',
+          targetDigit: 9,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-augment-stage')
+    expect(html).toContain('mnist-story-augment-card')
+    expect(html).toContain('\uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uBCF4\uAE30')
+    expect(html).toContain('\uC2DC\uC791\uD558\uAE30')
+  })
 })
