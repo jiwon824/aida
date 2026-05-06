@@ -31,6 +31,23 @@ export default function RagPage() {
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const fromStory = searchParams.get('fromStory') === '1'
+  const askCandidateSearch = useCallback(async () => {
+    const response = await generateRagAnswer({
+      question: FAVORITE_FOOD_QUESTION,
+      answerMode: 'WITHOUT_USER_CARD',
+    })
+
+    console.info('[RAG] candidate search response', {
+      answerMode: response.answerMode,
+      answer: response.answer,
+      candidateCards: response.candidateCards,
+      selectedCard: response.selectedCard,
+      retrievedSources: response.retrievedSources,
+      usedUserCard: response.usedUserCard,
+    })
+
+    return response
+  }, [])
   const askRagMission = useCallback(async () => {
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
@@ -67,7 +84,7 @@ export default function RagPage() {
     chooseQuizAnswer,
     goDone,
     resetSelection,
-  } = useRagMission({ askRagMission })
+  } = useRagMission({ askRagMission, askCandidateSearch })
 
   useEffect(() => {
     let ignore = false
@@ -158,6 +175,7 @@ export default function RagPage() {
           selectedCard={state.selectedCard}
           scanPhase={state.scanPhase}
           residentProfile={residentProfile}
+          candidateCards={state.candidateCards}
           answerStatus={state.answerStatus}
           answer={state.answer}
           errorMessage={state.errorMessage}

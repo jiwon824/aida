@@ -1,5 +1,6 @@
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
+import type { RagInputCard } from '@/api/rag'
 import type { RagAnswerStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
@@ -10,6 +11,7 @@ type RagCardFeedbackScreenProps = {
   selectedCard: RagSourceCardType
   scanPhase: RagScanPhase
   residentProfile: RagResidentProfile
+  candidateCards: RagInputCard[]
   answerStatus: RagAnswerStatus
   answer: string
   errorMessage: string
@@ -31,6 +33,7 @@ export default function RagCardFeedbackScreen({
   selectedCard,
   scanPhase,
   residentProfile,
+  candidateCards,
   answerStatus,
   answer,
   errorMessage,
@@ -93,7 +96,7 @@ export default function RagCardFeedbackScreen({
         <section className="rag-db-search-panel">
           <strong>마을 자료 데이터베이스 검색 중</strong>
           <div className="rag-db-card-list" aria-label="검색 중인 주민 카드 목록">
-            {createDbPreviewCards(residentProfile).map((card, index) => (
+            {createDbPreviewCards(residentProfile, candidateCards).map((card, index) => (
               <article
                 className={`rag-db-card ${card.target ? 'target' : ''}`}
                 key={card.name}
@@ -196,7 +199,18 @@ export default function RagCardFeedbackScreen({
   }
 }
 
-function createDbPreviewCards(residentProfile: RagResidentProfile) {
+function createDbPreviewCards(
+  residentProfile: RagResidentProfile,
+  candidateCards: RagInputCard[],
+) {
+  if (candidateCards.length > 0) {
+    return candidateCards.map((card, index) => ({
+      name: card.ownerName || card.title || `후보 카드 ${index + 1}`,
+      description: card.rawText || card.title || '검색 후보',
+      target: index === 0,
+    }))
+  }
+
   return [
     { name: '김코딩', description: '데이터 부족', target: false },
     { name: '박우주', description: '데이터 부족', target: false },

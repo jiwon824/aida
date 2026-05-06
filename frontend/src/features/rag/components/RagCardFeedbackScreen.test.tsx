@@ -17,6 +17,7 @@ describe('RagCardFeedbackScreen', () => {
         selectedCard="resident"
         scanPhase="done"
         residentProfile={residentProfile}
+        candidateCards={[]}
         answerStatus="success"
         answer={MOCK_RAG_MISSION_RESPONSE.answer}
         errorMessage=""
@@ -39,6 +40,7 @@ describe('RagCardFeedbackScreen', () => {
         selectedCard="resident"
         scanPhase="done"
         residentProfile={residentProfile}
+        candidateCards={[]}
         answerStatus="success"
         answer={MOCK_RAG_MISSION_RESPONSE.answer}
         errorMessage=""
@@ -53,5 +55,37 @@ describe('RagCardFeedbackScreen', () => {
     expect(html).toContain('수많은 정보 중에서 내 카드를 찾아내는 것')
     expect(html).toContain('rag-action-button')
     expect(html).toContain('다음')
+  })
+
+  it('renders real candidate cards in the database search phase', () => {
+    const html = renderToStaticMarkup(
+      <RagCardFeedbackScreen
+        selectedCard="resident"
+        scanPhase="searching-db"
+        residentProfile={residentProfile}
+        candidateCards={[
+          {
+            cardId: 'villager-minjun',
+            cardType: 'VILLAGER_CARD',
+            ownerType: 'VILLAGER',
+            ownerName: '민준',
+            title: '주민 카드',
+            rawText: '민준이는 김치볶음밥을 보면 기분이 좋아져.',
+            items: [],
+          },
+        ]}
+        answerStatus="loading"
+        answer=""
+        errorMessage=""
+        dialogIndex={0}
+        onAdvanceDialog={vi.fn()}
+        onGoEvidence={vi.fn()}
+        onRetryAsk={vi.fn()}
+        onRetrySelection={vi.fn()}
+      />,
+    )
+
+    expect(html).toContain('민준')
+    expect(html).toContain('민준이는 김치볶음밥을 보면 기분이 좋아져.')
   })
 })
