@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
-import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.png";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.png";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
-import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.png";
-import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.png";
-import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.png";
-import wonniConfusedStop2Src from "@/assets/sprites/characters/wonni/wonni-confused-stop-2.png";
-import wonniConfusedWalk1Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-1.png";
-import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-2.png";
+import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.webp";
+import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
+import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
+import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
+import wonniConfusedStop2Src from "@/assets/sprites/characters/wonni/wonni-confused-stop-2.webp";
+import wonniConfusedWalk1Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp";
+import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp";
 
 import type { StoryScene } from "../../types";
 import MnistSceneBackground from "./MnistSceneBackground";
