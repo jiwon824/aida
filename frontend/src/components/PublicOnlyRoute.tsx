@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
+import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function PublicOnlyRoute() {
+  const navigate = useNavigate()
   const { user, loading, refreshSession } = useAuth()
   const [checked, setChecked] = useState(Boolean(user))
 
@@ -16,12 +19,26 @@ export default function PublicOnlyRoute() {
     })
   }, [checked, loading, refreshSession, user])
 
-  if (loading || !checked) {
-    return <section className="app-main">로그인 상태를 확인하고 있어요...</section>
-  }
+  useEffect(() => {
+    if (!user) {
+      return
+    }
 
-  if (user) {
-    return <Navigate to="/home" replace />
+    let cancelled = false
+
+    void resolvePostLoginDestination(undefined, fetchLearningScenarioProgress).then((nextPath) => {
+      if (!cancelled) {
+        navigate(nextPath, { replace: true })
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [navigate, user])
+
+  if (loading || !checked || user) {
+    return <section className="app-main">로그인 상태를 확인하고 있어요...</section>
   }
 
   return <Outlet />

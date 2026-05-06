@@ -38,6 +38,7 @@ services:
       AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}
       AIDA_REDIS_HOST: redis
       AIDA_REDIS_PORT: 6379
+      AIDA_RAG_BASE_URL: http://rag:8001
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
       AWS_REGION: ${AWS_REGION:?AWS_REGION is required}
@@ -49,6 +50,38 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  rag:
+    build:
+      context: ../ai/rag
+    environment:
+      TZ: Asia/Seoul
+      GMS_API_KEY: ${GMS_API_KEY:?GMS_API_KEY is required}
+      GMS_BASE_URL: ${GMS_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-text-embedding-3-small}
+      RAG_EMBEDDING_DIMENSIONS: ${RAG_EMBEDDING_DIMENSIONS:-1536}
+      RAG_LLM_MODEL: ${RAG_LLM_MODEL:-gpt-5-mini}
+      RAG_LLM_TEMPERATURE: ${RAG_LLM_TEMPERATURE:-0.0}
+      RAG_LLM_TIMEOUT_SECONDS: ${RAG_LLM_TIMEOUT_SECONDS:-30}
+      RAG_DATABASE_URL: postgresql://postgres:${AIDA_DB_PASSWORD:?AIDA_DB_PASSWORD is required}@postgres:5432/aida
+    expose:
+      - "8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3).read()"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
   discord-notifier:
     build:

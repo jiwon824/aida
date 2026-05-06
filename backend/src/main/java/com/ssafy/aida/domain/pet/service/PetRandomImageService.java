@@ -15,8 +15,10 @@ import com.ssafy.aida.global.exception.BusinessException;
 import com.ssafy.aida.global.exception.ErrorCode;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,22 +26,26 @@ import org.springframework.http.HttpStatus;
 
 @Service
 public class PetRandomImageService {
+    private static final String DISPLAY_SOURCE_TYPE = "DISPLAY";
 
     private final PetDatasetRepository petDatasetRepository;
     private final PetDatasetImageRepository petDatasetImageRepository;
     private final PetSplitSamplingPolicy samplingPolicy;
     private final PetImageUrlResolver imageUrlResolver;
+    private final PetSessionTokenCodec petSessionTokenCodec;
 
     public PetRandomImageService(
             PetDatasetRepository petDatasetRepository,
             PetDatasetImageRepository petDatasetImageRepository,
             PetSplitSamplingPolicy samplingPolicy,
-            PetImageUrlResolver imageUrlResolver
+            PetImageUrlResolver imageUrlResolver,
+            PetSessionTokenCodec petSessionTokenCodec
     ) {
         this.petDatasetRepository = petDatasetRepository;
         this.petDatasetImageRepository = petDatasetImageRepository;
         this.samplingPolicy = samplingPolicy;
         this.imageUrlResolver = imageUrlResolver;
+        this.petSessionTokenCodec = petSessionTokenCodec;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +59,68 @@ public class PetRandomImageService {
                 .toList();
 
         return PetRandomImagesResponse.of(split, groups);
+    }
+
+    @Transactional(readOnly = true)
+    public PetRandomImagesResponse getRandomImages(String splitValue, String sessionId) {
+        PetSplit split = PetSplit.from(splitValue);
+        PetDataset dataset = findActiveDataset(split);
+        PetSessionTokenCodec.DecodedSession session = petSessionTokenCodec.decodeAndVerify(sessionId);
+        List<Long> orderedIds = pickSplitIds(split, session);
+        validateCount(split, orderedIds);
+
+        List<PetDatasetImage> found = petDatasetImageRepository.findAllById(orderedIds);
+        Map<Long, PetDatasetImage> byId = new HashMap<>();
+        for (PetDatasetImage image : found) {
+            byId.put(image.getId(), image);
+        }
+
+        List<PetDatasetImage> orderedImages = new ArrayList<>(orderedIds.size());
+        for (Long id : orderedIds) {
+            PetDatasetImage image = byId.get(id);
+            if (image == null
+                    || !image.getIsActive()
+                    || !DISPLAY_SOURCE_TYPE.equals(image.getDataSourceType())
+                    || !dataset.getId().equals(image.getDataset().getId())) {
+                throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Session images are invalid for split: " + split.getCode());
+            }
+            orderedImages.add(image);
+        }
+
+        List<PetImageGroupResponse> groups = new ArrayList<>();
+        for (GroupPolicy policy : samplingPolicy.getPolicies(split)) {
+            List<PetImageResponse> images = orderedImages.stream()
+                    .filter(image -> image.getGroupTag() == policy.groupTag())
+                    .map(this::createImageResponse)
+                    .toList();
+            if (images.size() != policy.requestedCount()) {
+                throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Session group count mismatch: " + policy.groupTag());
+            }
+            groups.add(PetImageGroupResponse.of(
+                    policy.groupTag(),
+                    policy.label(),
+                    policy.requestedCount(),
+                    images
+            ));
+        }
+        return PetRandomImagesResponse.of(split, groups);
+    }
+
+    private List<Long> pickSplitIds(PetSplit split, PetSessionTokenCodec.DecodedSession session) {
+        return switch (split) {
+            case TRAIN_STAGE1 -> session.stage1Order();
+            case TRAIN_STAGE2 -> session.stage2Order();
+            case TEST -> session.testIds();
+        };
+    }
+
+    private void validateCount(PetSplit split, List<Long> ids) {
+        int required = samplingPolicy.getPolicies(split).stream()
+                .mapToInt(GroupPolicy::requestedCount)
+                .sum();
+        if (ids.size() != required) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "Session split count mismatch: " + split.getCode());
+        }
     }
 
     private PetDataset findActiveDataset(PetSplit split) {
@@ -95,7 +163,11 @@ public class PetRandomImageService {
             PetImageGroupTag groupTag,
             Set<Long> selectedImageIds
     ) {
-        return petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(dataset, groupTag).stream()
+        return petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(
+                        dataset,
+                        groupTag,
+                        DISPLAY_SOURCE_TYPE
+                ).stream()
                 .filter(image -> !selectedImageIds.contains(image.getId()))
                 .toList();
     }

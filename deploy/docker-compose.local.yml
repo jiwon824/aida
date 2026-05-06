@@ -30,12 +30,43 @@ services:
       AIDA_DB_PASSWORD: 1234
       AIDA_REDIS_HOST: redis
       AIDA_REDIS_PORT: 6379
+      AIDA_RAG_BASE_URL: http://rag:8001
     expose:
       - "8080"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+
+  rag:
+    build:
+      context: ../ai/rag
+    env_file:
+      - ../.env
+    environment:
+      TZ: Asia/Seoul
+      RAG_DATABASE_URL: postgresql://postgres:1234@postgres:5432/aida
+    ports:
+      - "8001:8001"
+    expose:
+      - "8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3).read()"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
         condition: service_healthy
 
   prometheus:

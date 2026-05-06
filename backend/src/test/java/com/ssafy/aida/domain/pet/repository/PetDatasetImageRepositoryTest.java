@@ -21,7 +21,7 @@ class PetDatasetImageRepositoryTest {
     private PetDatasetImageRepository petDatasetImageRepository;
 
     @Test
-    void findByDatasetAndGroupTagAndIsActiveTrueReturnsOnlyMatchingActiveImages() {
+    void findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrueReturnsOnlyMatchingActiveImages() {
         PetDataset trainStage1 = findActiveDataset("train_stage1");
         PetDataset trainStage2 = findActiveDataset("train_stage2");
 
@@ -54,9 +54,10 @@ class PetDatasetImageRepositoryTest {
                 true
         );
 
-        List<PetDatasetImage> images = petDatasetImageRepository.findByDatasetAndGroupTagAndIsActiveTrue(
+        List<PetDatasetImage> images = petDatasetImageRepository.findByDatasetAndGroupTagAndDataSourceTypeAndIsActiveTrue(
                 trainStage1,
-                PetImageGroupTag.BLACK_CAT
+                PetImageGroupTag.BLACK_CAT,
+                "R1_COCOSSD"
         );
 
         assertThat(images)

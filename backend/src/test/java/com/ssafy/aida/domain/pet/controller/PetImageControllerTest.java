@@ -63,9 +63,10 @@ class PetImageControllerTest {
                         ))
                 ))
         );
-        given(petRandomImageService.getRandomImages("train_stage1")).willReturn(response);
+        given(petRandomImageService.getRandomImages("train_stage1", "mock-session")).willReturn(response);
 
-        mockMvc.perform(get("/api/pet/splits/train_stage1/images/random"))
+        mockMvc.perform(get("/api/pet/splits/train_stage1/images/random")
+                        .queryParam("sessionId", "mock-session"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.message").value("Pet split 이미지 목록 조회가 완료되었습니다."))
@@ -79,20 +80,21 @@ class PetImageControllerTest {
                         .value("https://signed.example.com/pet/train_stage1/black_cat/1.jpg"))
                 .andExpect(jsonPath("$.data.groups[0].images[0].contentType").value("image/jpeg"));
 
-        verify(petRandomImageService).getRandomImages("train_stage1");
+        verify(petRandomImageService).getRandomImages("train_stage1", "mock-session");
     }
 
     @Test
     void getRandomImagesReturnsBadRequestForInvalidSplit() throws Exception {
-        given(petRandomImageService.getRandomImages("round1"))
+        given(petRandomImageService.getRandomImages("round1", "mock-session"))
                 .willThrow(new InvalidPetSplitException("round1"));
 
-        mockMvc.perform(get("/api/pet/splits/round1/images/random"))
+        mockMvc.perform(get("/api/pet/splits/round1/images/random")
+                        .queryParam("sessionId", "mock-session"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value(not(containsString("round1"))))
                 .andExpect(jsonPath("$.data").doesNotExist());
 
-        verify(petRandomImageService).getRandomImages("round1");
+        verify(petRandomImageService).getRandomImages("round1", "mock-session");
     }
 }

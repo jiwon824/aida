@@ -1,0 +1,101 @@
+import { readFileSync } from 'node:fs'
+
+import { describe, expect, it } from 'vitest'
+
+const storyCss = readFileSync('src/features/story/shared/story.css', 'utf8')
+
+function cssBlock(selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = storyCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
+
+  return match?.groups?.body ?? ''
+}
+
+describe('story visual contract', () => {
+  it('keeps the story scene full bleed while drawing the frame as an overlay', () => {
+    const frameBlock = cssBlock('.story-scene-frame')
+    const frameOverlayBlock = cssBlock('.story-scene-frame::after')
+
+    expect(frameBlock).not.toContain('border-image')
+    expect(frameBlock).toContain('padding: 0')
+    expect(frameOverlayBlock).toContain(
+      "border-image: url('@/assets/images/common/story-scene-frame-overlay.png') 90 round",
+    )
+    expect(frameOverlayBlock).toContain('position: absolute')
+    expect(frameOverlayBlock).toContain('inset: -8px')
+  })
+
+  it('lets onboarding story use the full app viewport like pet mode', () => {
+    expect(cssBlock('#root:has(.story-page) .app-navbar')).toContain('display: none')
+    expect(cssBlock('.app-main:has(.story-page)')).toContain('padding: 0')
+  })
+
+  it('keeps the back action as a quiet scene overlay', () => {
+    const backActionBlock = cssBlock('.story-back-action')
+
+    expect(backActionBlock).toContain('position: absolute')
+    expect(backActionBlock).toContain('z-index: 3')
+    expect(backActionBlock).toContain('border: 0')
+  })
+
+  it('lets character portraits rise above the dialogue panel without clipping', () => {
+    const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+    const characterDialogueBlock = cssBlock('.story-character-dialogue')
+    const portraitBlock = cssBlock('.story-character-portrait')
+    const portraitImageBlock = cssBlock('.story-character-portrait img')
+    const dialogueBodyBlock = cssBlock('.story-character-dialogue-body')
+
+    expect(dialoguePanelBlock).toContain('overflow: visible')
+    expect(characterDialogueBlock).not.toContain('position: relative')
+    expect(characterDialogueBlock).not.toContain('grid-template-columns')
+    expect(characterDialogueBlock).not.toContain('min-height')
+    expect(portraitBlock).toContain('position: absolute')
+    expect(portraitBlock).toContain('bottom: calc(100% - 64px)')
+    expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
+    expect(dialogueBodyBlock).toContain('gap: 12px')
+    expect(dialogueBodyBlock).not.toContain('max-height')
+    expect(dialogueBodyBlock).not.toContain('overflow')
+  })
+
+  it('keeps the next action anchored in the dialogue panel', () => {
+    const actionsBlock = cssBlock('.story-actions')
+    const textActionBlock = cssBlock('.story-text-action')
+    const anchoredTextActionBlock = cssBlock('.story-actions .story-text-action')
+
+    expect(actionsBlock).toContain('position: absolute')
+    expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
+    expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
+    expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
+    expect(textActionBlock).toContain('white-space: nowrap')
+    expect(textActionBlock).not.toContain('width: 100%')
+    expect(textActionBlock).not.toContain('text-align: right')
+    expect(anchoredTextActionBlock).toContain('width: 100%')
+    expect(anchoredTextActionBlock).toContain('text-align: right')
+  })
+
+  it('keeps dialogue panel height stable for one-line and two-line dialogue', () => {
+    const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+
+    expect(dialoguePanelBlock).toContain('height: clamp(144px, 20dvh, 176px)')
+    expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
+  })
+
+  it('gives registration forms enough panel space to keep actions visible', () => {
+    const registrationPanelBlock = cssBlock('.story-scene-dialogue-panel.registration')
+    const registrationFormBlock = cssBlock('.story-registration-form')
+    const registrationActionsBlock = cssBlock('.story-registration-actions')
+    const registrationCharacterGridBlock = cssBlock('.story-scene-dialogue-panel.registration .story-character-grid')
+
+    expect(registrationPanelBlock).toContain('height: clamp(228px, 32dvh, 300px)')
+    expect(registrationFormBlock).toContain('height: 100%')
+    expect(registrationFormBlock).toContain('min-height: 0')
+    expect(registrationActionsBlock).toContain('flex-shrink: 0')
+    expect(registrationCharacterGridBlock).toContain('max-height: min(16dvh, 128px)')
+  })
+
+  it('keeps the speaker label aligned consistently for left and right characters', () => {
+    const rightSpeakerBlock = cssBlock('.story-character-dialogue.right .story-dialogue-speaker')
+
+    expect(rightSpeakerBlock).not.toContain('justify-self: end')
+  })
+})

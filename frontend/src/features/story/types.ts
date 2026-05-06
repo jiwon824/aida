@@ -1,0 +1,66 @@
+export type StorySceneKind =
+  | 'stage'
+  | 'dialogue'
+  | 'ui'
+  | 'interaction'
+  | 'mission'
+  | 'choice'
+  | 'result'
+
+export type StoryBackgroundKey =
+  | 'townOpening'
+  | 'townEntry'
+  | 'townRegistration'
+  | 'townMissionMap'
+
+export type StoryCharacterPosition = 'left' | 'center' | 'right'
+
+export type StoryCharacter = {
+  id: string
+  name: string
+  position: StoryCharacterPosition
+  speaking?: boolean
+  portraitKey?: string
+}
+
+export type RagStoryCharacterSpriteKey = 'hoho_idle' | 'cappy_delivery_idle'
+
+export type RagStoryCharacterAnimation = 'idle'
+
+export type RagStoryCharacterPlacement = {
+  id: string
+  spriteKey: RagStoryCharacterSpriteKey
+  animation: RagStoryCharacterAnimation
+  /** CSS left value */
+  x: string
+  /** CSS bottom value */
+  y: string
+  width: string
+  zIndex?: number
+}
+
+export type StoryChoice = {
+  id: string
+  label: string
+  nextSceneId: string
+  feedback: string
+}
+
+export type StoryScene = {
+  id: string
+  sourceId?: string
+  chapter: string
+  section?: string
+  kind: StorySceneKind
+  title: string
+  speaker: string
+  body: string
+  backgroundKey?: StoryBackgroundKey
+  sceneDescription?: string
+  characters?: StoryCharacter[]
+  visualCharacters?: RagStoryCharacterPlacement[]
+  placeholder?: boolean
+  mission?: string
+  choices?: StoryChoice[]
+  nextSceneId?: string
+}

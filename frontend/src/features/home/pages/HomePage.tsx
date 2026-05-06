@@ -1,33 +1,25 @@
 import ModuleCard from '@/features/home/components/ModuleCard'
+import { HOME_MODE_OPTIONS } from '@/features/home/utils/homeModes'
+
+import './home.css'
 
 export default function HomePage() {
   return (
-    <section className="modal-9slice select-layout">
-      <div className="label-header">
-        <div className="lh-left" />
-        <div className="lh-mid">무엇을 학습시켜 볼까요?</div>
-        <div className="lh-right" />
+    <section className="select-layout">
+      <div className="home-heading">
+        <h1>어디로 가볼까?</h1>
       </div>
 
-      <div className="select-cards-container">
-        <ModuleCard
-          to="/mnist"
-          icon="✏️"
-          title="숫자 맞추기"
-          description={'직접 숫자를 그려서\nAI에게 가르쳐 봅니다.'}
-        />
-        <ModuleCard
-          to="/pet"
-          icon="🐶"
-          title="동물 분류하기"
-          description={'동물 사진을 보여주고\n어떤 동물인지 맞추게 합니다.'}
-        />
-        <ModuleCard
-          to="/rag"
-          icon="📚"
-          title="도서관 사서"
-          description={'지식 카드를 모아서\nAI에게 질문해 봅니다.'}
-        />
+      <div className="home-mode-options" aria-label="학습 장소 선택">
+        {HOME_MODE_OPTIONS.map((mode) => (
+          <ModuleCard
+            key={mode.id}
+            to={mode.to}
+            title={mode.title}
+            iconSrc={mode.iconSrc}
+            tone={mode.tone}
+          />
+        ))}
       </div>
     </section>
   )

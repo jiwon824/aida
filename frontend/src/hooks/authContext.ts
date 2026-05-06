@@ -5,6 +5,7 @@ export type AuthContextValue = {
   user: AuthUser | null
   loading: boolean
   login: (nickname: string, password: string) => Promise<void>
+  loginAsDevUser: () => void
   logout: () => Promise<void>
   refreshSession: () => Promise<boolean>
 }

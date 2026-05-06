@@ -23,8 +23,8 @@ src/
 ├── api/                    # fetch 함수 (Spring 백엔드 API 호출)
 ├── assets/
 │   ├── fonts/              # 픽셀 폰트 파일
-│   ├── images/             # 일반 이미지
-│   └── sprites/            # 픽셀 아트 에셋 (캐릭터, 배경, UI 등)
+│   ├── images/             # common/story/advanced 이미지
+│   └── sprites/            # common/characters/story/advanced 스프라이트
 ├── components/             # 공통 컴포넌트 (2개 이상 feature에서 사용하는 것만)
 ├── hooks/                  # 공통 훅 (2개 이상 feature에서 사용하는 것만)
 ├── features/               # 기능별 도메인
@@ -33,10 +33,27 @@ src/
 │   ├── home/               # 모듈 선택 화면 (/home)
 │   ├── mnist/              # MNIST 손글씨 학습
 │   ├── pet/                # 이미지 분류 (고양이/강아지)
-│   └── rag/                # RAG 도서관 사서 체험
+│   ├── rag/                # RAG 도서관 사서 체험
+│   └── story/              # intro/pet/mnist/rag/ending 스토리 UI
+│       ├── shared/         # 공통 프레임, 대화창, 공통 CSS
+│       ├── intro/          # intro 전용 UI/CSS
+│       ├── pet/            # pet 전용 UI/CSS
+│       ├── mnist/          # mnist 전용 UI/CSS
+│       ├── rag/            # rag 전용 UI/CSS
+│       └── ending/         # ending 전용 UI/CSS
 ├── App.tsx                 # 라우터 설정
 ├── index.css               # Tailwind import + 전역 스타일
 └── main.tsx                # 엔트리포인트
+```
+
+```
+docs/
+├── assets-guide.md
+├── story-workspace-guide.md
+├── story-publishing-guide.md
+└── story-onboarding/
+    ├── reference/           # 원본 대본/JSON
+    └── parts/               # 파트별 작업 참고 JSON
 ```
 
 ### 파일을 어디에 넣을지 판단 기준
@@ -112,3 +129,11 @@ fe-chore/작업명   # 설정, 빌드 관련
 - 상태 변경 요청(`POST`, `PATCH`, `PUT`, `DELETE`)은 공통 API 레이어에서 CSRF 헤더를 붙인다.
 - 모든 API 요청은 `credentials: 'include'`를 사용한다.
 - MNIST, Auth만 서버 API 사용. Pet 학습은 전부 브라우저 로컬 처리.
+
+# Story 작업 규칙
+
+- 스토리 UI 작업 구조는 `docs/story-workspace-guide.md`를 따른다.
+- 스토리 대사 입력과 퍼블리싱 기준은 `docs/story-publishing-guide.md`를 따른다.
+- 에셋 위치와 파일명은 `docs/assets-guide.md`를 따른다.
+- `features/story/shared`는 공통 영역이므로 수정 전 팀에 공유한다.
+- 파트별 작업은 `features/story/intro`, `features/story/pet`, `features/story/mnist`, `features/story/rag`, `features/story/ending` 안에서 진행한다.

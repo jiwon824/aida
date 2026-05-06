@@ -1,40 +1,39 @@
-import { Link, Navigate } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
+import { Link } from 'react-router-dom'
+
+import { LANDING_ENTRY_OPTIONS } from '@/features/landing/utils/landingEntryOptions'
+
+import './LandingPage.css'
 
 export default function LandingPage() {
-  const { user, loading } = useAuth()
-
-  if (!loading && user) {
-    return <Navigate to="/home" replace />
-  }
-
   return (
-    <section className="modal-9slice landing-layout">
-      <span className="landing-deco deco-bird deco-bird-1" aria-hidden="true" />
-      <span className="landing-deco deco-bird deco-bird-2" aria-hidden="true" />
-      <span className="landing-deco deco-sheep" aria-hidden="true" />
-      <span className="landing-deco deco-cat" aria-hidden="true" />
+    <section className="landing-layout" aria-labelledby="landing-title">
+      <div className="landing-stage">
+        <span className="landing-guide landing-guide-push" aria-hidden="true" />
+        <div className="landing-board">
+          <div className="landing-sign">
+            <h1 id="landing-title" className="landing-title">
+              아이다
+            </h1>
+          </div>
 
-      <div className="label-header">
-        <div className="lh-left" />
-        <div className="lh-mid">에이~아이다</div>
-        <div className="lh-right" />
+          <div className="landing-copy">
+            <p className="landing-lead">AI를 이야기로 배우는 마을</p>
+          </div>
+
+          <div className="landing-actions" aria-label="마을 입장 선택">
+            {LANDING_ENTRY_OPTIONS.map((option) => (
+              <Link
+                key={option.id}
+                to={option.to}
+                className={`landing-cta landing-cta-${option.tone}`}
+              >
+                {option.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <span className="landing-guide landing-guide-idle" aria-hidden="true" />
       </div>
-
-      <div className="landing-intro">
-        <h1 className="landing-title">AI도 틀려요!</h1>
-        <p className="landing-lead">
-          AI는 만능 컴퓨터가 아니에요.
-          <br />
-          어떻게 가르치고 어떻게 묻느냐에 따라 답이 달라지는 <strong>도구</strong>예요.
-          <br />
-          직접 체험하며 AI의 속을 들여다봐요.
-        </p>
-      </div>
-
-      <Link to="/login" className="btn-confirm amber landing-cta">
-        <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 지금 시작하기
-      </Link>
     </section>
   )
 }
