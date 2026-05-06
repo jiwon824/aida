@@ -85,12 +85,10 @@ export function advanceMnistStoryExperienceState(
   options: { predictedDigit?: number } = {},
 ): MnistStoryExperienceState {
   if (state.step === 'collect-cards') {
-    const nextCollectedCount = state.collectedCount + 1
-
-    if (nextCollectedCount < state.requiredCount) {
+    if (state.collectedCount < state.requiredCount) {
       return {
         ...state,
-        collectedCount: nextCollectedCount,
+        collectedCount: state.collectedCount + 1,
       }
     }
 

@@ -41,6 +41,7 @@ const TRAIN_READY_TITLE = '\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\u
 const TRAIN_READY_HINT = 'AI\uAC00 \uC190\uAE00\uC528\uB97C \uBC30\uC6B8 \uC900\uBE44\uB97C \uB9C8\uCCE4\uC5B4\uC694'
 const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
+const CARD_COMPLETE_VISUAL_DURATION_MS = 560
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -91,6 +92,8 @@ export default function MnistStoryExperience({
   const showCards = isCardCollectionStep(state.step)
   const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
+  const isCardSetComplete =
+    state.step === 'collect-cards' && state.collectedCount >= state.requiredCount
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
     : []
@@ -212,8 +215,25 @@ export default function MnistStoryExperience({
     }
   }, [state.step])
 
+  useEffect(() => {
+    if (!isCardSetComplete) return undefined
+
+    const timeoutId = window.setTimeout(() => {
+      setState((currentState) =>
+        currentState.step === 'collect-cards' && currentState.collectedCount >= currentState.requiredCount
+          ? advanceMnistStoryExperienceState(currentState)
+          : currentState,
+      )
+      clearCanvas()
+    }, CARD_COMPLETE_VISUAL_DURATION_MS)
+
+    return () => {
+      window.clearTimeout(timeoutId)
+    }
+  }, [isCardSetComplete])
+
   const advance = async () => {
-    if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
+    if (isPredicting || isSaving || isCardSetComplete || (requiresDrawing(state.step) && !hasDrawing)) {
       return
     }
 
