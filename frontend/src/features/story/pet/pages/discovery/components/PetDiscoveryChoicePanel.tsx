@@ -1,4 +1,4 @@
-﻿import type { Choice } from "@/features/story/pages/pet/discovery/petDiscoveryScenes";
+﻿import type { Choice } from "@/features/story/pet/pages/discovery/petDiscoveryScenes";
 
 type PetDiscoveryChoicePanelProps = {
   onSelect: (choice: Choice) => void;
@@ -20,3 +20,4 @@ export default function PetDiscoveryChoicePanel({ onSelect }: PetDiscoveryChoice
     </div>
   );
 }
+

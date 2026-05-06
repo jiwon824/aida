@@ -10,9 +10,9 @@ import MnistPage from "@/features/mnist/pages/MnistPage";
 import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
-import PetIntroPage from "@/features/story/pages/pet/PetIntroPage";
-import PetTrain1PlaceholderPage from "@/features/story/pages/pet/PetTrain1PlaceholderPage";
-import PetDiscoveryPage from "@/features/story/pages/pet/PetDiscoveryPage";
+import PetIntroPage from "@/features/story/pet/pages/PetIntroPage";
+import PetTrain1PlaceholderPage from "@/features/story/pet/pages/PetTrain1PlaceholderPage";
+import PetDiscoveryPage from "@/features/story/pet/pages/PetDiscoveryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 

@@ -5,8 +5,8 @@ import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.png";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
-import PetDiscoveryChoicePanel from "@/features/story/pages/pet/discovery/components/PetDiscoveryChoicePanel";
-import PetDiscoverySceneRenderer from "@/features/story/pages/pet/discovery/components/PetDiscoverySceneRenderer";
+import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
+import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import {
   BRANCH_END_NEXT,
   CHOICE_START,
@@ -14,7 +14,7 @@ import {
   PET_DISCOVERY_SCENES,
   type Choice,
   type SceneId,
-} from "@/features/story/pages/pet/discovery/petDiscoveryScenes";
+} from "@/features/story/pet/pages/discovery/petDiscoveryScenes";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -98,3 +98,4 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
     </main>
   );
 }
+
