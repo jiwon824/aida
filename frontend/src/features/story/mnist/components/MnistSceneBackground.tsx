@@ -1,4 +1,4 @@
-import postOfficeBackground from '@/assets/images/story/mnist/story-mnist-post-office-background.png'
+import postOfficeBackground from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import MnistStoryScenePanel, { type MnistStoryPreviewStep } from './MnistStoryScenePanel'
 
 type MnistSceneBackgroundProps = {

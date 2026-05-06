@@ -79,7 +79,7 @@
   z-index: 2;
   box-sizing: border-box;
   border: clamp(30px, 4.2vmin, 46px) solid transparent;
-  border-image: url('@/assets/images/common/story-scene-frame-overlay.png') 90 round;
+  border-image: url('@/assets/images/common/story-scene-frame-overlay.webp') 90 round;
   image-rendering: pixelated;
   pointer-events: none;
 }

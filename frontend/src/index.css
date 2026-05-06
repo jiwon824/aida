@@ -51,7 +51,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-image: url('./assets/images/common/background-farm.png');
+  background-image: url('./assets/images/common/background-farm.webp');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -95,7 +95,7 @@ body {
   font-family: inherit;
   font-size: 18px;
   color: #4a2a0a;
-  background-image: url('./assets/images/common/button/button-cream-default.png');
+  background-image: url('./assets/images/common/button/button-cream-default.webp');
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
@@ -108,7 +108,7 @@ body {
 
 .app-navbar-user:hover,
 .app-navbar-user[aria-expanded='true'] {
-  background-image: url('./assets/images/common/button/button-cream-pressed.png');
+  background-image: url('./assets/images/common/button/button-cream-pressed.webp');
 }
 
 .app-navbar-menu {
@@ -230,7 +230,7 @@ body {
 .deco-bird {
   width: 48px;
   height: 48px;
-  background: url('./assets/sprites/common/bird-strip4.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/bird-strip4.webp') no-repeat 0 0;
   background-size: 192px 48px;
   animation: deco-bird-walk 0.7s steps(4) infinite, deco-bird-float 3s ease-in-out infinite;
 }
@@ -247,7 +247,7 @@ body {
   height: 80px;
   bottom: 28px;
   left: 42px;
-  background: url('./assets/sprites/common/sheep-strip4.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/sheep-strip4.webp') no-repeat 0 0;
   background-size: 320px 80px;
   animation: deco-sheep-walk 1.2s steps(4) infinite;
 }
@@ -258,7 +258,7 @@ body {
   height: 64px;
   bottom: 28px;
   right: 48px;
-  background: url('./assets/sprites/common/cat-sheet.png') no-repeat 0 0;
+  background: url('./assets/sprites/common/cat-sheet.webp') no-repeat 0 0;
   background-size: 256px 512px;
   animation: deco-cat-walk 1.6s steps(4) infinite;
 }
@@ -803,7 +803,7 @@ body {
   height: calc(100dvh - 8px);
   min-height: 0;
   border: var(--pet-frame-border) solid transparent;
-  border-image: url('./assets/images/common/pixel-frame.png') 120 round;
+  border-image: url('./assets/images/common/pixel-frame.webp') 120 round;
   padding: 0;
   flex-direction: column;
   gap: 0;
@@ -825,7 +825,7 @@ body {
   max-height: none;
   --pet-intro-safe-x: clamp(56px, 4.6vw, 82px);
   --pet-intro-content-max: 1040px;
-  background: url('./assets/images/pet-ui/generated/pet-intro-board-main.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-board-main.webp') center / 100% 100% no-repeat;
   background-color: transparent;
 }
 
@@ -937,7 +937,7 @@ body {
   padding: 7px 12px 10px;
   border: 0;
   border-radius: 0;
-  background: url('./assets/images/common/button/button-cream-default.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/common/button/button-cream-default.webp') center / 100% 100% no-repeat;
   box-shadow: none;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: 14px;
@@ -949,13 +949,13 @@ body {
 }
 
 .pet-stage-btn.primary {
-  background-image: url('./assets/images/common/button/button-green-default.png');
+  background-image: url('./assets/images/common/button/button-green-default.webp');
   color: #fff7dc;
   text-shadow: 1px 1px 0 #23421f;
 }
 
 .pet-stage-btn.ghost {
-  background-image: url('./assets/images/common/button/button-cream-default.png');
+  background-image: url('./assets/images/common/button/button-cream-default.webp');
 }
 
 .pet-stage-btn.utility {
@@ -1009,7 +1009,7 @@ body {
 }
 
 .pet-stage-dot {
-  --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-1.png');
+  --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-1.webp');
   width: 41px;
   height: 44px;
   display: inline-flex;
@@ -1036,27 +1036,27 @@ body {
   transform: translateY(-1px) scale(1.08);
 }
 
-.pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-1.png'); }
-.pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-2.png'); }
-.pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-3.png'); }
-.pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-4.png'); }
-.pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-5.png'); }
-.pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-6.png'); }
-.pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-7.png'); }
-.pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-1.png'); }
-.pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-2.png'); }
-.pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-3.png'); }
-.pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-4.png'); }
-.pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-5.png'); }
-.pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-6.png'); }
-.pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-7.png'); }
-.pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-1.png'); }
-.pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-2.png'); }
-.pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-3.png'); }
-.pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-4.png'); }
-.pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-5.png'); }
-.pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-6.png'); }
-.pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-7.png'); }
+.pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-1.webp'); }
+.pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-2.webp'); }
+.pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-3.webp'); }
+.pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-4.webp'); }
+.pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-5.webp'); }
+.pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-6.webp'); }
+.pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-7.webp'); }
+.pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-1.webp'); }
+.pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-2.webp'); }
+.pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-3.webp'); }
+.pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-4.webp'); }
+.pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-5.webp'); }
+.pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-6.webp'); }
+.pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-7.webp'); }
+.pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-1.webp'); }
+.pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-2.webp'); }
+.pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-3.webp'); }
+.pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-4.webp'); }
+.pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-5.webp'); }
+.pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-6.webp'); }
+.pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-7.webp'); }
 
 .pet-stage-item.todo .pet-stage-dot {
   opacity: 0.7;
@@ -1115,7 +1115,7 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-btn.primary {
-  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-back-button.png');
+  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-back-button.webp');
   background-size: 100% 100%;
   color: transparent;
   font-size: 0;
@@ -1123,7 +1123,7 @@ body {
 }
 
 .pet-frame.intro-active .pet-stage-btn.utility {
-  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-home-button.png');
+  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-home-button.webp');
   background-size: 100% 100%;
   color: transparent;
   font-size: 0;
@@ -1156,7 +1156,7 @@ body {
   border: 0;
   border-radius: 0;
   background: transparent;
-  border-image: url('./assets/images/pet-ui/generated/pet-intro-chip-small.png') 52 128 58 128 fill / 18px 44px 20px 44px stretch;
+  border-image: url('./assets/images/pet-ui/generated/pet-intro-chip-small.webp') 52 128 58 128 fill / 18px 44px 20px 44px stretch;
   font-size: 12px;
   line-height: 1.1;
   color: #5a341a;
@@ -1223,27 +1223,27 @@ body {
   transform: translateY(-2px);
 }
 
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-1.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-2.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-3.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-4.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-5.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-6.png'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-7.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-1.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-2.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-3.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-4.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-5.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-6.png'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-7.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-1.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-2.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-3.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-4.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-5.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-6.png'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-7.png'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-1.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-2.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-3.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-4.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-5.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-6.webp'); }
+.pet-frame.intro-active .pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-7.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-1.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-2.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-3.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-4.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-5.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-6.webp'); }
+.pet-frame.intro-active .pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-7.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-1.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-2.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-3.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-4.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-5.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-6.webp'); }
+.pet-frame.intro-active .pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-7.webp'); }
 
 .pet-frame.intro-active .pet-stage-text {
   font-size: clamp(11px, 0.94vw, 12.5px);
@@ -1321,7 +1321,7 @@ body {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  border-image: url('./assets/images/pet-ui/generated/pet-intro-flow-panel.png') 88 132 86 132 fill / 24px 48px 24px 48px stretch !important;
+  border-image: url('./assets/images/pet-ui/generated/pet-intro-flow-panel.webp') 88 132 86 132 fill / 24px 48px 24px 48px stretch !important;
   text-align: left;
   box-sizing: border-box;
   image-rendering: pixelated;
@@ -1391,7 +1391,7 @@ body {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: url('./assets/images/pet-ui/generated/pet-intro-count-box.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-count-box.webp') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
@@ -1452,7 +1452,7 @@ body {
 }
 
 .pet-intro-note-card.warm {
-  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-warm.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-warm.webp') center / 100% 100% no-repeat;
   color: #5d381f;
 }
 
@@ -1465,12 +1465,12 @@ body {
 }
 
 .pet-intro-note-card.cool {
-  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-cool-clean.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-cool-clean.webp') center / 100% 100% no-repeat;
   color: #3a4d67;
 }
 
 .pet-intro-note-card.plain {
-  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-plain.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-note-card-plain.webp') center / 100% 100% no-repeat;
   color: #5a3c22;
 }
 
@@ -1561,7 +1561,7 @@ body {
   padding: 6px 24px 10px;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: 16px; color: #fff;
-  background: url('./assets/images/pet-ui/generated/pet-intro-cta-button.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-intro-cta-button.webp') center / 100% 100% no-repeat;
   border: 0;
   border-radius: 0; cursor: pointer;
   box-shadow: none;
@@ -1737,7 +1737,7 @@ body {
   height: 58px;
   border: 0;
   border-radius: 0;
-  background: url('./assets/images/pet-ui/generated/pet-training-sprites.png') 0 0 / 464px 116px no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-training-sprites.webp') 0 0 / 464px 116px no-repeat;
   box-shadow: none;
   image-rendering: pixelated;
 }
@@ -1796,7 +1796,7 @@ body {
   border: 3px solid #8b6332;
   border-radius: 14px;
   background:
-    url('./assets/images/pet-ui/generated/panel-parchment-fill.png') center / 100% 100% no-repeat,
+    url('./assets/images/pet-ui/generated/panel-parchment-fill.webp') center / 100% 100% no-repeat,
     #edd8bf;
   box-shadow: inset 0 0 0 5px rgba(255, 250, 239, 0.6);
   animation: pet-card-swap 0.18s ease-out;
@@ -2111,7 +2111,7 @@ body {
   padding: 8px;
   gap: 7px;
   background:
-    url('./assets/images/pet-ui/generated/panel-parchment-fill.png') center / 100% 100% no-repeat,
+    url('./assets/images/pet-ui/generated/panel-parchment-fill.webp') center / 100% 100% no-repeat,
     rgba(255, 251, 240, 0.72);
   image-rendering: pixelated;
 }
@@ -2265,7 +2265,7 @@ body {
   border: 3px solid #6f4d29;
   border-radius: 8px;
   background:
-    url('./assets/images/pet-ui/generated/panel-parchment-fill.png') center / 100% 100% no-repeat,
+    url('./assets/images/pet-ui/generated/panel-parchment-fill.webp') center / 100% 100% no-repeat,
     rgba(255, 248, 224, 0.88);
   box-shadow: inset 0 0 0 3px rgba(255, 250, 239, 0.42);
   image-rendering: pixelated;
@@ -2285,7 +2285,7 @@ body {
   bottom: 38px;
   width: 96px;
   height: 96px;
-  background: url('./assets/images/pet-ui/generated/pet-training-sprites.png') 0 0 / 768px 192px no-repeat;
+  background: url('./assets/images/pet-ui/generated/pet-training-sprites.webp') 0 0 / 768px 192px no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(0 8px 0 rgba(60, 30, 8, 0.16));
 }
@@ -2391,7 +2391,7 @@ body {
   border: 3px solid #8b6332;
   border-radius: 10px;
   background:
-    url('./assets/images/pet-ui/generated/panel-parchment-fill.png') center / 100% 100% no-repeat,
+    url('./assets/images/pet-ui/generated/panel-parchment-fill.webp') center / 100% 100% no-repeat,
     rgba(255, 248, 230, 0.82);
   box-shadow: inset 0 0 0 4px rgba(255, 250, 239, 0.44);
   image-rendering: pixelated;

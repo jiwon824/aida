@@ -19,7 +19,7 @@ describe('story visual contract', () => {
     expect(frameBlock).not.toContain('border-image')
     expect(frameBlock).toContain('padding: 0')
     expect(frameOverlayBlock).toContain(
-      "border-image: url('@/assets/images/common/story-scene-frame-overlay.png') 90 round",
+      "border-image: url('@/assets/images/common/story-scene-frame-overlay.webp') 90 round",
     )
     expect(frameOverlayBlock).toContain('position: absolute')
     expect(frameOverlayBlock).toContain('inset: -8px')

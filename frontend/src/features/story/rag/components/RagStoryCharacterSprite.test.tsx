@@ -30,7 +30,7 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('rag-story-character-sprite-viewport')
     expect(html).toContain('rag-story-character-sprite-frame')
     expect(html).toContain('data-frame-index="0"')
-    expect(html).toContain('hoho_holding_book_idle_1.png')
+    expect(html).toContain('hoho_holding_book_idle_1.webp')
   })
 
   it('renders the cappy delivery idle sprite frames', () => {
@@ -50,6 +50,6 @@ describe('RagStoryCharacterSprite', () => {
 
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
-    expect(html).toContain('cappy_delivery_idle_1.png')
+    expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 })

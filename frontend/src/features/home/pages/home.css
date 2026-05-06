@@ -81,7 +81,7 @@
   overflow: hidden;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 248, 230, 0.24)),
-    url('../../../assets/images/home/map/home-map-village-b.png') center / cover no-repeat;
+    url('../../../assets/images/home/map/home-map-village-b.webp') center / cover no-repeat;
   box-sizing: border-box;
   box-shadow: none;
 }
@@ -108,7 +108,7 @@
   width: min(520px, 58vw);
   aspect-ratio: 715 / 227;
   padding: 0 10%;
-  background: url('../../../assets/images/common/panel-wood-hanging-sign.png') center / contain no-repeat;
+  background: url('../../../assets/images/common/panel-wood-hanging-sign.webp') center / contain no-repeat;
   image-rendering: pixelated;
   transform: translateX(-50%);
   color: #2f2418;

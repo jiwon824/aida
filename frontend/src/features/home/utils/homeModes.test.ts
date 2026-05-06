@@ -38,9 +38,9 @@ describe('homeModes', () => {
 
   it('uses story place artwork instead of developer labels', () => {
     expect(HOME_MODE_OPTIONS.map((option) => option.iconSrc)).toEqual([
-      expect.stringContaining('place-animal-shelter.png'),
-      expect.stringContaining('place-post-office.png'),
-      expect.stringContaining('place-town-office.png'),
+      expect.stringContaining('place-animal-shelter.webp'),
+      expect.stringContaining('place-post-office.webp'),
+      expect.stringContaining('place-town-office.webp'),
     ])
   })
 })

@@ -1,4 +1,4 @@
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
+import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
 
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'

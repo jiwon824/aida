@@ -1,13 +1,13 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
+import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
-import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.png";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
-import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
+import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
   ensureStoryPetSession,
   shouldRedirectToLogin,

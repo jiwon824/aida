@@ -1,8 +1,8 @@
-import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.png'
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle.png'
-import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.png'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
-import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.png'
+import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle.webp'
+import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 type ResolveStoryCharacterPortraitParams = {
   portraitKey?: string
