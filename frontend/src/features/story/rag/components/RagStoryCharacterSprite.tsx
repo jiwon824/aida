@@ -2,6 +2,12 @@ import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_deliver
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
 import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
+import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
+import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
+import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
+import communityCenterBotFailureFrame4Src from '@/assets/sprites/story/rag/community_center_bot_failure_4.webp'
+import communityCenterBotFailureFrame5Src from '@/assets/sprites/story/rag/community_center_bot_failure_5.webp'
+import communityCenterBotFailureFrame6Src from '@/assets/sprites/story/rag/community_center_bot_failure_6.webp'
 import communityCenterBotHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_1.webp'
 import communityCenterBotHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_2.webp'
 import communityCenterBotHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_3.webp'
@@ -14,10 +20,19 @@ import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
+import aiIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import hohoIdleFrame1Src from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import hohoIdleFrame2Src from '@/assets/sprites/characters/hoho/hoho-idle-2.webp'
+import hohoIdleFrame3Src from '@/assets/sprites/characters/hoho/hoho-idle-3.webp'
+import hohoIdleFrame4Src from '@/assets/sprites/characters/hoho/hoho-idle-4.webp'
 import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_1.webp'
 import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.webp'
 import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.webp'
 import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_4.webp'
+import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
+import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
+import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
+import playerIdleFrame1Src from '@/assets/sprites/characters/temp_user.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { RagStoryCharacterPlacement, RagStoryCharacterSpriteKey } from '../../types'
@@ -37,6 +52,18 @@ type RagSpriteConfig = {
 }
 
 const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
+  guide_ai_idle: {
+    frames: [aiIdleFrame1Src],
+    frameCount: 1,
+    aspectRatio: '204 / 286',
+    durationMs: 1000,
+  },
+  player_idle: {
+    frames: [playerIdleFrame1Src],
+    frameCount: 1,
+    aspectRatio: '228 / 336',
+    durationMs: 1000,
+  },
   hoho_idle: {
     frames: [
       hohoHoldingBookIdleFrame1Src,
@@ -47,6 +74,27 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 4,
     aspectRatio: '158 / 306',
     durationMs: 1200,
+  },
+  hoho_plain_idle: {
+    frames: [
+      hohoIdleFrame1Src,
+      hohoIdleFrame2Src,
+      hohoIdleFrame3Src,
+      hohoIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '158 / 306',
+    durationMs: 1200,
+  },
+  hoho_startle: {
+    frames: [
+      hohoStartleFrame1Src,
+      hohoStartleFrame2Src,
+      hohoStartleFrame3Src,
+    ],
+    frameCount: 3,
+    aspectRatio: '158 / 306',
+    durationMs: 800,
   },
   cappy_delivery_idle: {
     frames: [
@@ -67,6 +115,19 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
       communityCenterBotIdleFrame4Src,
     ],
     frameCount: 4,
+    aspectRatio: '129 / 250',
+    durationMs: 1200,
+  },
+  community_center_bot_failure: {
+    frames: [
+      communityCenterBotFailureFrame1Src,
+      communityCenterBotFailureFrame2Src,
+      communityCenterBotFailureFrame3Src,
+      communityCenterBotFailureFrame4Src,
+      communityCenterBotFailureFrame5Src,
+      communityCenterBotFailureFrame6Src,
+    ],
+    frameCount: 6,
     aspectRatio: '129 / 250',
     durationMs: 1200,
   },
@@ -131,9 +192,8 @@ export default function RagStoryCharacterSprite({ character, className }: RagSto
   return (
     <div
       aria-hidden="true"
-      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${
-        className ? ` ${className}` : ''
-      }`}
+      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${className ? ` ${className}` : ''
+        }`}
       data-character-id={character.id}
       data-sprite-key={character.spriteKey}
       style={style}

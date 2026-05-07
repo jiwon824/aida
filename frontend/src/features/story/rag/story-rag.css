@@ -63,6 +63,11 @@
   pointer-events: none;
 }
 
+.rag-story-guide-ai,
+.rag-story-player {
+  pointer-events: none;
+}
+
 .rag-story-character-sprite {
   position: absolute;
   left: var(--rag-character-left);
@@ -205,6 +210,18 @@
     --rag-character-bottom: 24%;
   }
 
+  .rag-story-guide-ai {
+    --rag-character-left: 63%;
+    --rag-character-bottom: 15%;
+    --rag-character-width: 13.2%;
+  }
+
+  .rag-story-player {
+    --rag-character-left: 76%;
+    --rag-character-bottom: 14%;
+    --rag-character-width: 14%;
+  }
+
   .rag-story-cappy {
     transform: translateX(-6%);
   }
@@ -223,6 +240,18 @@
     --rag-character-width: 12.6%;
     --rag-character-left: 21%;
     --rag-character-bottom: 24%;
+  }
+
+  .rag-story-guide-ai {
+    --rag-character-left: 64%;
+    --rag-character-bottom: 14%;
+    --rag-character-width: 15%;
+  }
+
+  .rag-story-player {
+    --rag-character-left: 77%;
+    --rag-character-bottom: 13%;
+    --rag-character-width: 16%;
   }
 
   .rag-story-cappy {

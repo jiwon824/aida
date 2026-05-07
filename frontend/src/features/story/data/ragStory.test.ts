@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
 
 import {
   RAG_STORY_SCENES,
@@ -42,5 +43,20 @@ describe('ragStory', () => {
     expect(isOfficeAiHoldingBookScene('S205')).toBe(true)
     expect(isOfficeAiHoldingBookScene('S206')).toBe(false)
     expect(isOfficeAiHoldingBookScene(undefined)).toBe(false)
+  })
+
+  it('keeps hoho startle animation through S205 in the office guess sequence', async () => {
+    const { default: RagStoryVisual } = await import('../rag/components/RagStoryVisual')
+    const { renderToStaticMarkup } = await import('react-dom/server')
+
+    const startledHtml = renderToStaticMarkup(
+      createElement(RagStoryVisual, { scene: getRagStoryScene('rag-s205') }),
+    )
+    const calmHtml = renderToStaticMarkup(
+      createElement(RagStoryVisual, { scene: getRagStoryScene('rag-s206') }),
+    )
+
+    expect(startledHtml).toContain('hoho_startle')
+    expect(calmHtml).not.toContain('hoho_startle')
   })
 })
