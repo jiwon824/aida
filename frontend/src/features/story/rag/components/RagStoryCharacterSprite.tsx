@@ -2,6 +2,10 @@ import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_deliver
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
 import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
+import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
+import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
+import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
 import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_1.webp'
 import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.webp'
 import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.webp'
@@ -43,6 +47,17 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     ],
     frameCount: 4,
     aspectRatio: '160 / 226',
+    durationMs: 1200,
+  },
+  community_center_bot_idle: {
+    frames: [
+      communityCenterBotIdleFrame1Src,
+      communityCenterBotIdleFrame2Src,
+      communityCenterBotIdleFrame3Src,
+      communityCenterBotIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '129 / 250',
     durationMs: 1200,
   },
 }

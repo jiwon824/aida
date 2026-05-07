@@ -23,7 +23,10 @@ export type StoryCharacter = {
   portraitKey?: string
 }
 
-export type RagStoryCharacterSpriteKey = 'hoho_idle' | 'cappy_delivery_idle'
+export type RagStoryCharacterSpriteKey =
+  | 'hoho_idle'
+  | 'cappy_delivery_idle'
+  | 'community_center_bot_idle'
 
 export type RagStoryCharacterAnimation = 'idle'
 

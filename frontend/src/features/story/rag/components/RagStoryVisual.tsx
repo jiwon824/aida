@@ -1,5 +1,4 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
@@ -21,6 +20,15 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
     x: '25%',
     y: '25%',
     width: '9.8%',
+    zIndex: 3,
+  },
+  {
+    id: 'office-ai',
+    spriteKey: 'community_center_bot_idle',
+    animation: 'idle',
+    x: '38%',
+    y: '32%',
+    width: '10.2%',
     zIndex: 3,
   },
 ]
@@ -71,11 +79,12 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         aria-hidden="true"
         style={{ backgroundImage: `url(${communityCenterInsideBgSrc})` }}
       />
-      <div className="rag-story-ai" aria-hidden="true">
-        <img className="rag-story-ai-image" src={communityCenterBotSrc} alt="" />
-      </div>
       {visualCharacters.map((character) => (
-        <RagStoryCharacterSprite key={character.id} character={character} className={`rag-story-${character.id}`} />
+        <RagStoryCharacterSprite
+          key={character.id}
+          character={character}
+          className={character.id === 'office-ai' ? 'rag-story-ai' : `rag-story-${character.id}`}
+        />
       ))}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (

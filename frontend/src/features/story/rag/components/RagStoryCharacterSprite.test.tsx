@@ -52,4 +52,24 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
+
+  it('renders the office AI idle sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'office-ai',
+          spriteKey: 'community_center_bot_idle',
+          animation: 'idle',
+          x: '50%',
+          y: '32%',
+          width: '15%',
+          zIndex: 3,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).toContain('community_center_bot_idle_1.webp')
+  })
 })

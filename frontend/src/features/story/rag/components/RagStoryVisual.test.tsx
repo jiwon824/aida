@@ -27,7 +27,7 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('community_center_bg_bigger.webp')
   })
 
-  it('renders the office AI sprite without the rounded rectangle frame', () => {
+  it('renders the office AI as a sprite without the rounded rectangle frame', () => {
     const html = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -40,8 +40,11 @@ describe('RagStoryVisual', () => {
     })
 
     expect(html).toContain('rag-story-ai')
-    expect(html).toContain('rag-story-ai-image')
-    expect(html).toContain('community_center_bot_pixel_obj1.webp')
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).toContain('community_center_bot_idle_1.webp')
+    expect(html).not.toContain('rag-story-ai-image')
+    expect(html).not.toContain('community_center_bot_pixel_obj1.webp')
   })
 
   it('renders the default hoho sprite component for rag scenes', () => {
@@ -75,6 +78,7 @@ describe('RagStoryVisual', () => {
     })
 
     expect(html).toContain('rag-story-cappy')
+    expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
     expect(html).toContain('cappy_delivery_idle_1.webp')
@@ -102,10 +106,12 @@ describe('RagStoryVisual', () => {
 
     expect(css).toContain('@media (max-width: 1024px)')
     expect(css).toContain('.rag-story-ai')
-    expect(css).toContain('right: 22%')
+    expect(css).toContain('--rag-character-left: 63% !important;')
+    expect(css).toContain('--rag-character-width: 11.8% !important;')
     expect(css).toContain('.rag-story-cappy')
     expect(css).toContain('transform:')
     expect(css).not.toContain('.rag-story-desk')
+    expect(css).not.toContain('.rag-story-ai-image')
   })
 
   it('keeps sprite layout and animation rules in rag story css', () => {
