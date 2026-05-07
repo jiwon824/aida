@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import sharp from "sharp";
-
 const scriptFilePath = fileURLToPath(import.meta.url);
 const scriptDirPath = path.dirname(scriptFilePath);
 const repoRootPath = path.resolve(scriptDirPath, "..", "..");
+const require = createRequire(import.meta.url);
 const assetRootPrefixes = [
   "frontend/src/assets/images/",
   "frontend/src/assets/sprites/",
@@ -73,7 +73,27 @@ async function collectPngFiles(rootPath) {
   return results;
 }
 
+let sharpModulePromise;
+
+async function loadSharp() {
+  if (!sharpModulePromise) {
+    sharpModulePromise = Promise.resolve().then(() => {
+      try {
+        return require("sharp");
+      } catch (error) {
+        throw new Error(
+          "sharp is required to convert frontend assets to WebP. Install backend/scripts dependencies first.",
+          { cause: error },
+        );
+      }
+    });
+  }
+
+  return sharpModulePromise;
+}
+
 async function convertSinglePngPath(pngPath) {
+  const sharp = await loadSharp();
   const absolutePngPath = path.resolve(repoRootPath, pngPath);
   const webpPath = toWebpPathFromPng(pngPath);
   const absoluteWebpPath = path.resolve(repoRootPath, webpPath);
