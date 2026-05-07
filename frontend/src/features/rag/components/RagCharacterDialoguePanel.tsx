@@ -1,12 +1,11 @@
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+import { Children, cloneElement, isValidElement } from 'react'
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
 } from '@/features/story/shared/components/StoryCharacterDialogue'
-import { getRagCharacterImage } from '../data/ragCharacterImages'
 
 type RagDialogueSpeaker = 'player' | 'hoho' | 'ai' | 'office-ai' | 'cappy'
 
@@ -26,7 +25,7 @@ const speakerConfig: Record<RagDialogueSpeaker, {
   position: 'left' | 'right'
 }> = {
   player: {
-    name: '플레이어',
+    name: '나',
     imageSrc: tempUserSrc,
     position: 'right',
   },
@@ -36,8 +35,8 @@ const speakerConfig: Record<RagDialogueSpeaker, {
     position: 'left',
   },
   ai: {
-    name: '아이',
-    imageSrc: aiIdleSrc,
+    name: 'AI',
+    imageSrc: officeAiSrc,
     position: 'left',
   },
   'office-ai': {
@@ -46,10 +45,21 @@ const speakerConfig: Record<RagDialogueSpeaker, {
     position: 'left',
   },
   cappy: {
-    name: '카피',
-    imageSrc: getRagCharacterImage('cappy', 'idle'),
+    name: '나',
+    imageSrc: tempUserSrc,
     position: 'left',
   },
+}
+
+function renderDialogueChildren(children: React.ReactNode) {
+  return Children.map(children, (child) => {
+    if (!isValidElement<{ className?: string }>(child) || child.type !== 'p') {
+      return child
+    }
+
+    const className = ['story-dialogue-text', child.props.className].filter(Boolean).join(' ')
+    return cloneElement(child, { className })
+  })
 }
 
 export default function RagCharacterDialoguePanel({
@@ -76,10 +86,8 @@ export default function RagCharacterDialoguePanel({
       onAdvance={onAdvance}
       panelClassName="rag-character-dialogue-panel"
     >
-      <div className="rag-character-dialogue-content">
-        <div className="rag-character-dialogue-text">{children}</div>
-        {action ? <div className="rag-character-dialogue-action">{action}</div> : null}
-      </div>
+      {renderDialogueChildren(children)}
+      {action ? <div className="story-actions">{action}</div> : null}
     </Component>
   )
 }

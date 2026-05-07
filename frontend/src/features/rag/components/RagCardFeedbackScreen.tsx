@@ -1,6 +1,14 @@
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+import type { RagInputCard } from '@/api/rag'
+import rag5Book1Src from '@/assets/images/story/rag/rag-5/book_1.webp'
+import rag5Book2Src from '@/assets/images/story/rag/rag-5/book_2.webp'
+import rag5Book3Src from '@/assets/images/story/rag/rag-5/book_3.webp'
+import rag5Book4Src from '@/assets/images/story/rag/rag-5/book_4.webp'
+import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
+import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
+
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
-import type { RagInputCard } from '@/api/rag'
 import type { RagAnswerStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
@@ -27,7 +35,9 @@ type DialogueLine = {
   text: string
 }
 
-const FALLBACK_RUMOR_TEXT = '음... 소문 더미에는 키키가 올리브를 좋아한다고 적혀 있어요.'
+const RAG5_BOOK_IMAGES = [rag5Book1Src, rag5Book2Src, rag5Book3Src, rag5Book4Src]
+
+const RUMOR_TEXT = '소문 카드에는 아이님이 당근케이크를 좋아한다고 적혀있어요...'
 
 export default function RagCardFeedbackScreen({
   selectedCard,
@@ -46,7 +56,6 @@ export default function RagCardFeedbackScreen({
   const dialogueSequence = getDialogueSequence({
     selectedCard,
     scanPhase,
-    answer,
     answerStatus,
     errorMessage,
   })
@@ -57,23 +66,17 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title="자료 확인"
       progressLabel="3 / 7"
-      scene={(
+      scene={scanPhase === 'searching-db' ? undefined : (
         <RagSceneLayer>
           <RagCharacterSlot
-            name="hoho"
-            src={getRagCharacterImage('hoho', selectedCard === 'resident' ? 'sitting' : 'talking')}
-            position="left"
-            size="md"
-          />
-          <RagCharacterSlot
             name="ai"
-            src={getRagCharacterImage('ai', scanPhase === 'done' ? 'reading' : 'idle')}
+            src={getRagCharacterImage('ai', 'reading')}
             position="center"
             size="lg"
           />
         </RagSceneLayer>
       )}
-      dialogue={currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
@@ -92,77 +95,120 @@ export default function RagCardFeedbackScreen({
 
   function renderFeedbackContent() {
     if (scanPhase === 'searching-db') {
+      const previewCards = createDbPreviewCards(residentProfile, candidateCards)
+
       return (
-        <section className="rag-db-search-panel">
-          <strong>마을 자료 데이터베이스 검색 중</strong>
-          <div className="rag-db-card-list" aria-label="검색 중인 주민 카드 목록">
-            {createDbPreviewCards(residentProfile, candidateCards).map((card, index) => (
+        <section className="rag5-search-panel" aria-label={getSearchingTitle(selectedCard)}>
+          <img className="rag5-search-bot" src={rag5BotFindBookSrc} alt="" aria-hidden="true" />
+          <img className="rag5-twinkle left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+          <img className="rag5-twinkle right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+          <h2>
+            답하기 전에,
+            <br />
+            <span>먼저 자료</span>를 찾아보고 있어요!
+          </h2>
+          <div className="rag5-search-divider" aria-hidden="true">
+            <span />
+            <i />
+            <i />
+            <i />
+            <i />
+            <span />
+          </div>
+          <div className="rag5-book-row" aria-label="AI가 확인 중인 주민 기록">
+            {previewCards.map((card, index) => (
               <article
-                className={`rag-db-card ${card.target ? 'target' : ''}`}
-                key={card.name}
-                style={{ animationDelay: `${index * 0.25}s` }}
+                className={`rag5-book-card ${card.target ? 'target' : ''}`}
+                key={`${card.name}-${index}`}
               >
-                <span className="rag-db-card-icon" aria-hidden="true">?</span>
-                <strong>{card.name}</strong>
-                <p>{card.description}</p>
-                <span className="rag-db-magnifier" aria-hidden="true" />
+                <img src={RAG5_BOOK_IMAGES[index % RAG5_BOOK_IMAGES.length]} alt="" aria-hidden="true" />
+                <strong>{card.target ? card.name : '주민 기록'}</strong>
               </article>
             ))}
+          </div>
+          <div className="rag5-search-note">
+            알맞은 자료를 선택하면, AI가 <span>근거</span>를 바탕으로 답할 수 있어요!
+          </div>
+        </section>
+      )
+    }
+
+    if (scanPhase === 'scanning-card') {
+      return (
+        <section className={`rag-document-panel type-${selectedCard}`}>
+          <span className="rag-document-scan-line" aria-hidden="true" />
+          <h2>{selectedCard === 'resident' ? '정보 카드' : getCardTitle(selectedCard)}</h2>
+          {renderDocumentContent(false)}
+        </section>
+      )
+    }
+
+    if (selectedCard === 'resident' && answerStatus === 'success') {
+      return (
+        <section className="rag-answer-bubble-panel">
+          {dialogIndex === 0 ? renderDocumentContent(true) : renderAnswerBubble()}
+        </section>
+      )
+    }
+
+    if (selectedCard === 'rumor') {
+      return (
+        <section className="rag-answer-bubble-panel rumor">
+          <div className="rag-large-bubble">
+            <span className="rag-question-mark" aria-hidden="true">?</span>
+            <p>{RUMOR_TEXT}</p>
           </div>
         </section>
       )
     }
 
     return (
-      <section className={`rag-scan-panel type-${selectedCard} phase-${scanPhase}`}>
-        <strong>{scanPhase === 'scanning-card' ? '찾아낸 카드에서 답을 읽는 중' : '카드 확인 완료'}</strong>
-        <article className="rag-scan-card">
-          {scanPhase === 'scanning-card' ? <span className="rag-scan-line" aria-hidden="true" /> : null}
-          <h2>{getCardTitle(selectedCard)}</h2>
-          {renderScannedCardContent()}
-        </article>
+      <section className="rag-answer-bubble-panel empty">
+        <div className="rag-large-bubble calm">
+          <p>
+            정보가 없어서
+            <br />
+            <span className="highlight-word">모르겠어요...</span>
+          </p>
+        </div>
       </section>
     )
   }
 
-  function renderScannedCardContent() {
+  function renderDocumentContent(isHighlighted: boolean) {
     if (selectedCard === 'resident') {
       return (
-        <dl className="rag-scan-fields">
+        <div className="rag-info-card-content">
+          <img src={tempUserSrc} alt="" aria-hidden="true" />
           <div>
-            <dt>검색된 대상</dt>
-            <dd>{residentProfile.nickname}</dd>
+            <strong>{residentProfile.nickname}</strong>
+            <p>
+              저는 <mark className={isHighlighted ? 'active' : ''}>{residentProfile.favoriteColor}</mark>을 좋아하고,
+              <br />
+              <mark className={isHighlighted ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
+            </p>
           </div>
-          <div className={scanPhase === 'done' ? 'highlighted' : ''}>
-            <dt>좋아하는 색</dt>
-            <dd>{residentProfile.favoriteColor}</dd>
-          </div>
-          <div className={scanPhase === 'done' ? 'highlighted' : ''}>
-            <dt>좋아하는 음식</dt>
-            <dd>{residentProfile.favoriteFood}</dd>
-          </div>
-          {scanPhase === 'done' && answer ? (
-            <div className="rag-scan-answer">
-              <dt>AI 답변</dt>
-              <dd>{answer}</dd>
-            </div>
-          ) : null}
-        </dl>
+        </div>
       )
     }
 
     if (selectedCard === 'rumor') {
-      return (
-        <p className={scanPhase === 'done' ? 'rag-scan-wrong-text highlighted' : 'rag-scan-wrong-text'}>
-          {FALLBACK_RUMOR_TEXT}
-        </p>
-      )
+      return <p className="rag-rumor-card-text">{RUMOR_TEXT}</p>
     }
 
     return (
-      <div className="rag-scan-empty-card">
-        <strong>정보 없음</strong>
-        <p>질문에 답할 자료가 없습니다.</p>
+      <div className="rag-empty-card-preview">
+        <span>정보 없음</span>
+        <span />
+        <span />
+      </div>
+    )
+  }
+
+  function renderAnswerBubble() {
+    return (
+      <div className="rag-large-bubble">
+        <p>{answer || createResidentAnswer(residentProfile)}</p>
       </div>
     )
   }
@@ -185,8 +231,9 @@ export default function RagCardFeedbackScreen({
 
     if (selectedCard === 'resident' && answerStatus === 'success') {
       return (
-        <button type="button" className="rag-action-button" onClick={onGoEvidence}>
-          다음
+        <button type="button" className="rag-action-button evidence-button" onClick={onGoEvidence}>
+          <span className="magnifier" aria-hidden="true" />
+          근거 보기
         </button>
       )
     }
@@ -204,18 +251,17 @@ function createDbPreviewCards(
   candidateCards: RagInputCard[],
 ) {
   if (candidateCards.length > 0) {
-    return candidateCards.map((card, index) => ({
-      name: card.ownerName || card.title || `후보 카드 ${index + 1}`,
-      description: card.rawText || card.title || '검색 후보',
+    return candidateCards.slice(0, 4).map((card, index) => ({
+      name: card.ownerName || card.title || `후보 ${index + 1}`,
       target: index === 0,
     }))
   }
 
   return [
-    { name: '김코딩', description: '데이터 부족', target: false },
-    { name: '박우주', description: '데이터 부족', target: false },
-    { name: residentProfile.nickname, description: '일치하는 정보', target: true },
-    { name: '이별빛', description: '데이터 부족', target: false },
+    { name: '주민 1', target: false },
+    { name: '주민 2', target: false },
+    { name: residentProfile.nickname, target: true },
+    { name: '주민 3', target: false },
   ]
 }
 
@@ -224,53 +270,45 @@ function getCardTitle(selectedCard: RagSourceCardType): string {
   return card?.title ?? '자료 카드'
 }
 
+function getSearchingTitle(selectedCard: RagSourceCardType): string {
+  if (selectedCard === 'resident') return '질문과 관련된 주민을 찾고 있어요!'
+  if (selectedCard === 'rumor') return '소문 카드를 확인하고 있어요'
+  return '빈 카드를 확인하고 있어요'
+}
+
+function createResidentAnswer(profile: RagResidentProfile): string {
+  return `주민등록 책에서 찾았어요! 당신은 ${profile.nickname}님이시고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이군요!`
+}
+
 function getDialogueSequence({
   selectedCard,
   scanPhase,
-  answer,
   answerStatus,
   errorMessage,
 }: {
   selectedCard: RagSourceCardType
   scanPhase: RagScanPhase
-  answer: string
   answerStatus: RagAnswerStatus
   errorMessage: string
 }): DialogueLine[] {
   if (scanPhase === 'searching-db') {
-    return [
-      {
-        speaker: 'office-ai',
-        text: '수많은 마을 자료 중에서 알맞은 카드를 찾고 있어요...',
-      },
-    ]
+    return [{ speaker: 'office-ai', text: 'AI가 자료를 읽는 중이에요.' }]
   }
 
   if (scanPhase === 'scanning-card') {
-    return [
-      {
-        speaker: 'office-ai',
-        text: '카드를 찾았어요. 이제 질문에 대한 답을 읽고 있어요...',
-      },
-    ]
+    return [{ speaker: 'office-ai', text: '카드에서 질문에 대한 답을 찾고 있어요.' }]
   }
 
   if (answerStatus === 'error') {
-    return [
-      {
-        speaker: 'office-ai',
-        text: errorMessage || 'RAG 답변을 불러오지 못했어요.',
-      },
-    ]
+    return [{ speaker: 'office-ai', text: errorMessage || 'RAG 답변을 불러오지 못했어요.' }]
   }
 
   if (selectedCard === 'resident') {
     return [
-      { speaker: 'office-ai', text: '이 카드에서 정답을 찾았어요!' },
-      { speaker: 'office-ai', text: answer },
+      { speaker: 'office-ai', text: '카드에서 답을 찾았어요!' },
       {
         speaker: 'hoho',
-        text: '수많은 정보 중에서 내 카드를 찾아내는 것, 이게 AI의 검색 능력이에요.',
+        text: 'AI가 어떤 자료를 보고 말했는지 확인해보자!',
       },
     ]
   }
@@ -278,32 +316,16 @@ function getDialogueSequence({
   if (selectedCard === 'rumor') {
     return [
       {
-        speaker: 'office-ai',
-        text: FALLBACK_RUMOR_TEXT,
-      },
-      {
-        speaker: 'ai',
-        text: '확인되지 않은 자료를 참고하면 답도 틀릴 수 있어요.',
-      },
-      {
         speaker: 'hoho',
-        text: '본인 확인에는 정확한 정보가 모여있는 주민 카드를 써야 해요.',
+        text: '확인되지 않은 자료를 사용하면 답이 틀릴 수 있어!',
       },
     ]
   }
 
   return [
     {
-      speaker: 'office-ai',
-      text: '빈 카드 더미를 다 찾아봤지만, 정보가 없어서 정확히 모르겠어요.',
-    },
-    {
-      speaker: 'ai',
-      text: '자료에 없으면 모른다고 말하는 것도 중요한 정확함이에요.',
-    },
-    {
       speaker: 'hoho',
-      text: '이제 진짜 정보가 적힌 카드를 넣어볼까요?',
+      text: '자료에 없으면 모른다고 말하는 것도 중요한 답이야!',
     },
   ]
 }

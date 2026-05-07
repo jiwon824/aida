@@ -19,7 +19,7 @@ describe('RagSourceCard', () => {
     expect(html).toContain(card.title)
     expect(html).toContain(card.description)
     expect(html).toContain(card.details[0])
-    expect(html).toContain(card.helperText)
+    expect(html).not.toContain('rag-source-card-helper')
   })
 
   it('marks selected state with class and aria-pressed', () => {

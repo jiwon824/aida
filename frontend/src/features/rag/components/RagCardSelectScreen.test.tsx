@@ -5,7 +5,7 @@ import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
 import RagCardSelectScreen from './RagCardSelectScreen'
 
 describe('RagCardSelectScreen', () => {
-  it('renders all source cards and disables confirm when nothing is selected', () => {
+  it('renders preview cards before selection is enabled', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard={null}
@@ -19,24 +19,17 @@ describe('RagCardSelectScreen', () => {
 
     for (const card of RAG_MISSION_CARDS) {
       expect(html).toContain(card.title)
-      expect(html).toContain(card.description)
     }
 
-    expect(html).toContain('자료 카드 목록')
+    expect(html).toContain('rag-card-select-grid is-preview')
     expect(html).toContain('disabled=""')
-    expect(html).toContain('story-character-dialogue left')
     expect(html).toContain('호호')
-    expect(html).toContain('사무소 AI가 참고할 자료가 세 장 있어요.')
-    expect(html).toContain('rag-card-select-dialogue')
-    expect(html).toContain('rag-source-card type-resident disabled')
+    expect(html).toContain('AI가 정확히 답하려면 어떤 자료가 필요할까요?')
     expect(html).toContain('다음')
-    expect(html).not.toContain('data-character="ai"')
-    expect(html).not.toContain('data-character="hoho"')
-    expect(html).not.toContain('data-character="cappy"')
-    expect(html).not.toContain('data-character="user"')
+    expect(html).not.toContain('rag-player-guide')
   })
 
-  it('marks the selected resident card and shows the ask action label', () => {
+  it('renders selectable cards without the player guide after selection is enabled', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
@@ -48,13 +41,15 @@ describe('RagCardSelectScreen', () => {
       />,
     )
 
+    expect(html).toContain('rag-card-select-grid is-selectable')
+    expect(html).not.toContain('rag-player-guide')
     expect(html).toContain('type-resident selected')
     expect(html).toContain('aria-pressed="true"')
-    expect(html).toContain('이 자료로 확인하기')
     expect(html).toContain('정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?')
+    expect(html).not.toContain('이 자료로 확인하기')
   })
 
-  it('shows the invalid-card confirm label for rumor and empty selections', () => {
+  it('marks rumor and empty selections without a separate confirm button', () => {
     const rumorHtml = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="rumor"
@@ -76,24 +71,25 @@ describe('RagCardSelectScreen', () => {
       />,
     )
 
-    expect(rumorHtml).toContain('이 자료로 확인하기')
-    expect(emptyHtml).toContain('이 자료로 확인하기')
+    expect(rumorHtml).toContain('type-rumor selected')
+    expect(emptyHtml).toContain('type-empty selected')
+    expect(rumorHtml).not.toContain('이 자료로 확인하기')
+    expect(emptyHtml).not.toContain('이 자료로 확인하기')
   })
 
-  it('disables cards and confirm button while submitting', () => {
+  it('disables cards while submitting', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
         isSelectionEnabled
-        onEnableSelection={vi.fn()}
         isSubmitting
+        onEnableSelection={vi.fn()}
         onSelectCard={vi.fn()}
         onConfirmInvalidCard={vi.fn()}
         onSelectResidentCardAndAsk={vi.fn()}
       />,
     )
 
-    expect(html).toContain('확인 중')
     expect(html).toContain('rag-source-card type-resident selected disabled')
     expect(html).toContain('disabled=""')
   })
