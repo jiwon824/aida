@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "convert:assets:webp": "node ../backend/scripts/convert_frontend_assets_to_webp.mjs",
+    "ensure:staged:webp": "node scripts/ensure-staged-webp-assets.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
