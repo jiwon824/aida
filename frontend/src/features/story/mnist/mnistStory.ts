@@ -135,7 +135,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "",
     body: "화면에 나오는 숫자를 보고 손글씨로 써주세요.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s133",
+    nextSceneId: "mnist-s190",
   },
 
   // ===== 문제 발견 (S133~S140) =====
@@ -515,7 +515,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "워니",
     body: "쓸 때마다 숫자 이름표도 같이 붙여줄게!",
     characters: [CHARACTER.wonni],
-    nextSceneId: "mnist-s164",
+    nextSceneId: "mnist-interaction",
   },
   {
     id: "mnist-s164",

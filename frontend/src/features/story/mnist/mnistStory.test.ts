@@ -5,6 +5,7 @@ import {
   getMnistDiscoveryHandwritingPhase,
   isMnistDiscoveryHandwritingScene,
   isMnistMiniChoiceScene,
+  isMnistStoryInteractionScene,
 } from './mnistStory'
 
 describe('MNIST discovery handwriting story mapping', () => {
@@ -30,5 +31,17 @@ describe('MNIST discovery handwriting story mapping', () => {
     expect(getMnistStoryScene('mnist-s148').nextSceneId).toBe('mnist-mini-choice')
     expect(getMnistStoryScene('mnist-mini-choice').nextSceneId).toBe('mnist-s160')
     expect(isMnistMiniChoiceScene('mnist-mini-choice')).toBe(true)
+  })
+
+  it('starts the S160-S189 learning mini-game after the setup dialogue', () => {
+    expect(getMnistStoryScene('mnist-s160').nextSceneId).toBe('mnist-s161')
+    expect(getMnistStoryScene('mnist-s161').nextSceneId).toBe('mnist-s162')
+    expect(getMnistStoryScene('mnist-s162').nextSceneId).toBe('mnist-s163')
+    expect(getMnistStoryScene('mnist-s163').nextSceneId).toBe('mnist-interaction')
+    expect(isMnistStoryInteractionScene('mnist-interaction')).toBe(true)
+  })
+
+  it('returns to the reward dialogue after the learning mini-game completes', () => {
+    expect(getMnistStoryScene('mnist-interaction').nextSceneId).toBe('mnist-s190')
   })
 })
