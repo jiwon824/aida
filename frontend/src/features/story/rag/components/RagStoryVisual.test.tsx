@@ -65,6 +65,24 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('rag-story-ledger')
   })
 
+  it('switches hoho to the plain idle sprite during the office-ai welcome lines', () => {
+    const html = renderVisual({
+      id: 'rag-s196',
+      sourceId: 'S196',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'office-ai-welcome',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s197',
+    })
+
+    expect(html).toContain('data-character-id="hoho"')
+    expect(html).toContain('data-sprite-key="hoho_plain_idle"')
+    expect(html).toContain('hoho-idle-1.webp')
+    expect(html).not.toContain('data-sprite-key="hoho_idle"')
+  })
+
   it('renders the cappy delivery idle sprite in delivery scenes', () => {
     const html = renderVisual({
       id: 'rag-s209',
@@ -120,6 +138,24 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-sprite-key="community_center_bot_idle"')
     expect(html).not.toContain('community_center_bot_holding_book_idle_1.webp')
+  })
+
+  it('keeps hoho on the holding-book sprite outside the office-ai welcome lines', () => {
+    const html = renderVisual({
+      id: 'rag-s198',
+      sourceId: 'S198',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'after-welcome',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s199',
+    })
+
+    expect(html).toContain('data-character-id="hoho"')
+    expect(html).toContain('data-sprite-key="hoho_idle"')
+    expect(html).toContain('hoho_holding_book_idle_1.webp')
+    expect(html).not.toContain('data-sprite-key="hoho_plain_idle"')
   })
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {

@@ -37,6 +37,10 @@ const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'community_center_bot_holding_book_idle',
   width: '10.7%',
 }
+const HOHO_PLAIN_IDLE_SCENE_IDS = new Set(['S196', 'S197'])
+const HOHO_PLAIN_IDLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
+  spriteKey: 'hoho_plain_idle',
+}
 
 /**
  * 특정 진행 단계에서만 추가로 노출되는 카피 캐릭터 배치를 반환합니다.
@@ -76,10 +80,13 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
             : 'intro'
   const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
   const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(scene.sourceId)
+  const shouldRenderHohoPlainIdle = HOHO_PLAIN_IDLE_SCENE_IDS.has(scene.sourceId ?? '')
   const resolvedCharacters = baseCharacters.map((character) =>
     character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
       ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
-      : character,
+      : character.id === 'hoho' && shouldRenderHohoPlainIdle
+        ? { ...character, ...HOHO_PLAIN_IDLE_CHARACTER }
+        : character,
   )
   const visualCharacters = [...resolvedCharacters, ...getCappyCharactersForPhase(phase)]
 

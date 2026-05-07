@@ -53,6 +53,26 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
+  it('renders the plain hoho idle sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'hoho',
+          spriteKey: 'hoho_plain_idle',
+          animation: 'idle',
+          x: '25%',
+          y: '25%',
+          width: '14%',
+          zIndex: 3,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="hoho"')
+    expect(html).toContain('data-sprite-key="hoho_plain_idle"')
+    expect(html).toContain('hoho-idle-1.webp')
+  })
+
   it('renders the office AI idle sprite frames', () => {
     const html = renderToStaticMarkup(
       <RagStoryCharacterSprite

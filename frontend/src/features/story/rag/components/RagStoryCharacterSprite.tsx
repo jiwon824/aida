@@ -14,6 +14,10 @@ import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
+import hohoIdleFrame1Src from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import hohoIdleFrame2Src from '@/assets/sprites/characters/hoho/hoho-idle-2.webp'
+import hohoIdleFrame3Src from '@/assets/sprites/characters/hoho/hoho-idle-3.webp'
+import hohoIdleFrame4Src from '@/assets/sprites/characters/hoho/hoho-idle-4.webp'
 import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_1.webp'
 import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.webp'
 import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.webp'
@@ -43,6 +47,17 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
       hohoHoldingBookIdleFrame2Src,
       hohoHoldingBookIdleFrame3Src,
       hohoHoldingBookIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '158 / 306',
+    durationMs: 1200,
+  },
+  hoho_plain_idle: {
+    frames: [
+      hohoIdleFrame1Src,
+      hohoIdleFrame2Src,
+      hohoIdleFrame3Src,
+      hohoIdleFrame4Src,
     ],
     frameCount: 4,
     aspectRatio: '158 / 306',
