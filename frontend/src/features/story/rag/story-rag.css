@@ -44,7 +44,6 @@
   pointer-events: none;
   --rag-character-left: 38% !important;
   --rag-character-bottom: 32% !important;
-  --rag-character-width: 10.2% !important;
 }
 
 .rag-story-character strong {
@@ -197,7 +196,6 @@
 @media (max-width: 1024px) {
   .rag-story-ai {
     --rag-character-left: 63% !important;
-    --rag-character-width: 11.8% !important;
   }
 
   .rag-story-hoho {
@@ -214,7 +212,6 @@
 @media (max-width: 720px) {
   .rag-story-ai {
     --rag-character-left: 73% !important;
-    --rag-character-width: 13% !important;
   }
 
   .rag-story-character {

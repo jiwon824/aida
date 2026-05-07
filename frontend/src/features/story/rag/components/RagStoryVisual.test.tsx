@@ -107,7 +107,6 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('@media (max-width: 1024px)')
     expect(css).toContain('.rag-story-ai')
     expect(css).toContain('--rag-character-left: 63% !important;')
-    expect(css).toContain('--rag-character-width: 11.8% !important;')
     expect(css).toContain('.rag-story-cappy')
     expect(css).toContain('transform:')
     expect(css).not.toContain('.rag-story-desk')
@@ -127,5 +126,14 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('object-fit: contain')
     expect(css).not.toContain('transform: translateY(0)')
     expect(css).toContain('translateX(')
+  })
+
+  it('does not hardcode office-ai width in rag story css so component width changes apply', () => {
+    const cssPath = resolve(__dirname, '../story-rag.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).not.toContain('--rag-character-width: 10.2% !important;')
+    expect(css).not.toContain('--rag-character-width: 11.8% !important;')
+    expect(css).not.toContain('--rag-character-width: 13% !important;')
   })
 })
