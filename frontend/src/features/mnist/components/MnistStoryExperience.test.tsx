@@ -83,11 +83,36 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain(AI_VERDICT_LABEL)
+    expect(html).toContain('mnist-story-experience test-result focused-test')
+    expect(html).toContain('mnist-story-focus-backdrop')
+    expect(html).toContain('mnist-story-verdict-card')
     expect(html).toContain('<strong>5</strong>')
     expect(html).toContain(NEXT_LABEL)
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('3\uC744 5\uB85C \uD5F7\uAC08\uB838\uC5B4\uC694')
     expect(html).not.toContain('\uC22B\uC790 \uCE74\uB4DC \uBAA8\uC73C\uAE30')
+  })
+
+  it('renders final test drawing as a focused coachmark experience', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'test-draw',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience test-draw focused-test')
+    expect(html).toContain('mnist-story-focus-backdrop')
+    expect(html).toContain('mnist-story-test-coachmark')
+    expect(html).toContain('AI\uAC00 \uBCFC \uC22B\uC790\uB97C \uC368\uC8FC\uC138\uC694')
   })
 
   it('keeps the collection step focused on progress, card slots, and save action', () => {

@@ -41,6 +41,7 @@ const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
 const TRAIN_READY_TITLE = '\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\uC5B4\uC694'
 const TRAIN_READY_HINT = 'AI\uAC00 \uC190\uAE00\uC528\uB97C \uBC30\uC6B8 \uC900\uBE44\uB97C \uB9C8\uCCE4\uC5B4\uC694'
 const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
+const TEST_COACHMARK_LABEL = 'AI\uAC00 \uBCFC \uC22B\uC790\uB97C \uC368\uC8FC\uC138\uC694'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 const CARD_COMPLETE_VISUAL_DURATION_MS = 560
 
@@ -109,6 +110,7 @@ export default function MnistStoryExperience({
   const showCards = isCardCollectionStep(state.step) || completedCardPreview !== null
   const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
+  const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
     : []
@@ -312,10 +314,20 @@ export default function MnistStoryExperience({
 
   return (
     <section
-      className={`mnist-story-experience${showAugmenting ? ' augmenting' : ''}`}
+      className={[
+        'mnist-story-experience',
+        state.step,
+        showFocusedTest ? 'focused-test' : '',
+        showAugmenting ? 'augmenting' : '',
+      ].filter(Boolean).join(' ')}
       aria-label={EXPERIENCE_LABEL}
     >
+      {showFocusedTest ? <div className="mnist-story-focus-backdrop" aria-hidden="true" /> : null}
       <div className="mnist-story-workspace">
+        {state.step === 'test-draw' ? (
+          <div className="mnist-story-test-coachmark">{TEST_COACHMARK_LABEL}</div>
+        ) : null}
+
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
@@ -352,7 +364,7 @@ export default function MnistStoryExperience({
         ) : null}
 
         {verdict !== null ? (
-          <div className="mnist-story-verdict" aria-label={AI_VERDICT_LABEL}>
+          <div className="mnist-story-verdict mnist-story-verdict-card" aria-label={AI_VERDICT_LABEL}>
             <span>{AI_VERDICT_LABEL}</span>
             <strong>{verdict}</strong>
           </div>
