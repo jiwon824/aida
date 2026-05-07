@@ -1080,12 +1080,15 @@
   image-rendering: pixelated;
 }
 
-/* 우체국 AI — 우체국 창 안쪽 (가운데 상단) */
+/* 우체국 AI — 우체국 창 안쪽 (가운데 상단)
+ * 실제 sprite는 1:1 정사각형 (250×250). div도 같은 비율로 맞춰야
+ * 자식 말풍선이 빈 공간 없이 로봇 머리 위에 붙음.
+ */
 .mnist-character-ai {
-  top: 18%;
+  top: 28%;
   left: 50%;
   width: 9%;
-  aspect-ratio: 1 / 2;
+  aspect-ratio: 1 / 1;
   transform: translateX(-50%);
 }
 
@@ -1135,12 +1138,32 @@
   animation: mnist-wonni-confused-frame-b 0.4s steps(1) infinite;
 }
 
-/* S128~S132 — 아이 옆에서 stop 두 프레임 반복 (설명하는 모션) */
+/* 화자가 워니일 때 — 아이 옆에서 stop ↔ stop-2 양팔 제스처 반복 */
 .mnist-character-wonni-talking .mnist-character-frame:nth-child(1) {
   animation: mnist-wonni-confused-frame-a 0.6s steps(1) infinite;
 }
 
 .mnist-character-wonni-talking .mnist-character-frame:nth-child(2) {
+  animation: mnist-wonni-confused-frame-b 0.6s steps(1) infinite;
+}
+
+/* 화자가 우체국 AI일 때 — obj1 ↔ obj2 양팔 제스처 반복 */
+.mnist-character-ai-talking .mnist-character-frame:nth-child(1) {
+  animation: mnist-wonni-confused-frame-a 0.6s steps(1) infinite;
+}
+
+.mnist-character-ai-talking .mnist-character-frame:nth-child(2) {
+  animation: mnist-wonni-confused-frame-b 0.6s steps(1) infinite;
+}
+
+/* 화자가 아이(가이드)일 때 — ai-idle-1 ↔ ai-idle-6 양팔 제스처 반복.
+ * idle-6 이미지를 사전에 161x210로 정규화(fit:cover)해서 본체 크기 통일됨.
+ */
+.mnist-character-guide-talking .mnist-character-frame:nth-child(1) {
+  animation: mnist-wonni-confused-frame-a 0.6s steps(1) infinite;
+}
+
+.mnist-character-guide-talking .mnist-character-frame:nth-child(2) {
   animation: mnist-wonni-confused-frame-b 0.6s steps(1) infinite;
 }
 
@@ -1155,8 +1178,12 @@
 }
 
 @keyframes mnist-wonni-walk-to-guide {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(65%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(65%);
+  }
 }
 
 /*
@@ -1250,7 +1277,9 @@
   }
   .mnist-character-wonni-confused .mnist-character-frame:nth-child(2),
   .mnist-character-wonni-walk-to-guide .mnist-character-frame:nth-child(2),
-  .mnist-character-wonni-talking .mnist-character-frame:nth-child(2) {
+  .mnist-character-wonni-talking .mnist-character-frame:nth-child(2),
+  .mnist-character-ai-talking .mnist-character-frame:nth-child(2),
+  .mnist-character-guide-talking .mnist-character-frame:nth-child(2) {
     opacity: 0;
   }
   .mnist-character-wonni-walk-to-guide {
@@ -1293,4 +1322,109 @@
   right: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
+}
+
+/* 말풍선 — 픽셀 아트 톤. 가장 가까운 positioned 조상(.mnist-stage 등) 기준 절대 배치.
+ * tail이 아래(bottom: -10px)에 있어 캐릭터 위에 띄우는 용도.
+ * 안의 내용물은 텍스트/이미지/JSX 자유롭게 삽입 가능.
+ */
+.mnist-speech-bubble {
+  position: absolute;
+  display: inline-block;
+  /* max-content: 부모(좁은 캐릭터 div) 폭에 영향받지 않게 콘텐츠 기반 폭. max-width로 상한 제한. */
+  width: max-content;
+  max-width: min(360px, 42vw);
+  padding: 10px 14px;
+
+  color: #3a2618;
+  background: #fff1c9;
+  border: 3px solid #3a2618;
+  border-radius: 12px;
+
+  font-size: 14px;
+  line-height: 1.45;
+  image-rendering: pixelated;
+  box-shadow:
+    inset -3px -3px 0 #e3bd78,
+    3px 3px 0 rgb(28 18 10 / 35%);
+}
+
+.mnist-speech-bubble::after {
+  position: absolute;
+  bottom: -10px;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: #fff1c9;
+  border-right: 3px solid #3a2618;
+  border-bottom: 3px solid #3a2618;
+  transform: rotate(45deg);
+}
+
+.mnist-speech-bubble-left::after {
+  left: 22px;
+}
+
+.mnist-speech-bubble-right::after {
+  right: 22px;
+}
+
+/* 꼬리를 말풍선 가로 중앙에 배치 */
+.mnist-speech-bubble-center::after {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* 꼬리를 말풍선 가로 40% 위치(가운데보다 살짝 왼쪽)에 배치 */
+.mnist-speech-bubble-tail-40::after {
+  left: 40%;
+  right: auto;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* S131 빨간 X — 한 획씩 그려지는 애니메이션
+ * pathLength="100"으로 정규화돼서 dasharray 100이 path 전체 길이.
+ * dashoffset 100 → 0으로 줄여 점진적으로 그려지는 효과.
+ */
+.mnist-x-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  /* 1s 딜레이 → 사용자가 3번 편지를 먼저 인식한 뒤 X 그어짐 */
+  animation: mnist-x-draw 0.4s ease-out 1s forwards;
+}
+
+/* 두 번째 획은 첫 획이 끝난 뒤 시작 (1s + 0.4s = 1.4s) */
+.mnist-x-stroke-2 {
+  animation-delay: 1.4s;
+}
+
+@keyframes mnist-x-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnist-x-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 말풍선 anchor — 캐릭터 div의 자식으로 둘 때 머리 바로 위로 따라옴.
+ * 캐릭터가 어디로 이동하든(translateX 애니메이션 포함) 자동으로 따라가는 게 핵심.
+ * 사용: <div className="mnist-character ..."><img/><div className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above">...</div></div>
+ */
+.mnist-bubble-anchor-above {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 아이가 좌향(scaleX -1)일 때 — 부모 flip을 자식 bubble이 counter-flip해서 글자 거꾸로 안 보이게 */
+.mnist-character-guide-facing-left .mnist-bubble-anchor-above {
+  transform: translateX(-50%) scaleX(-1);
 }
