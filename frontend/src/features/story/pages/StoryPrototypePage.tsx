@@ -29,8 +29,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
+  isMnistCorrectFeedbackScene,
+  isMnistCorrectOverlayScene,
+  isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
+  isMnistWrongFeedbackScene,
+  isMnistWrongOverlayScene,
 } from "../mnist/mnistStory";
+import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
+import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
+import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -506,6 +514,28 @@ export default function StoryPrototypePage({
 
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistCorrectFeedbackScene overlay />
+    </>
+  ) : isMnistScenario && isMnistWrongOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistWrongFeedbackScene overlay />
+    </>
   ) : isMnistScenario ? (
     <MnistStoryVisual
       scene={resolvedScene}
@@ -833,6 +863,32 @@ export default function StoryPrototypePage({
           <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
             {showDialoguePanel ? (
               isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
+              isMnistMiniChoiceScene(resolvedScene.id) ? (
+                <MnistMiniChoiceScene
+                  predictedDigit={mnistDiscoveryResultDigit}
+                  onComplete={(choiceId) => {
+                    if (choiceId === 'diverse') {
+                      setSceneId('mnist-correct-visual')
+                    } else if (choiceId === 'same-three') {
+                      setSceneId('mnist-s152')
+                    } else {
+                      setSceneId('mnist-s156')
+                    }
+                  }}
+                />
+              ) : isMnistScenario &&
+              isMnistCorrectFeedbackScene(resolvedScene.id) ? (
+                <MnistCorrectFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistCorrectOverlayScene(resolvedScene.id) ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
+              isMnistWrongFeedbackScene(resolvedScene.id) ? (
+                <MnistWrongFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistWrongOverlayScene(resolvedScene.id) ? (
                 renderStandardScenePanel()
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
