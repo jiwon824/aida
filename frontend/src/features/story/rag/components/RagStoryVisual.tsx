@@ -28,7 +28,7 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
     animation: 'idle',
     x: '38%',
     y: '32%',
-    width: '10.2%',
+    width: '8%',
     zIndex: 3,
   },
 ]
