@@ -22,6 +22,7 @@ describe('RagMissionFrame', () => {
     expect(html).toContain('story-scene-frame')
     expect(html).toContain('rag-mission-background')
     expect(html).toContain('rag-mission-background-image')
+    expect(html).toContain('community_center_bg_bigger.webp')
     expect(html).toContain('story-scene-content')
     expect(html).toContain('aria-label="RAG mission"')
     expect(html).toContain('rag-mission-title')

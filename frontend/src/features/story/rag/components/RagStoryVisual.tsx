@@ -1,9 +1,13 @@
-import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.webp'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 
+import { isOfficeAiHoldingBookScene } from '../../data/ragStory'
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
+/**
+ * 스토리 데이터의 sourceId에서 장면 번호를 추출합니다.
+ * 숫자 기준 분기에서만 사용하므로 S 접두사가 없으면 null을 반환합니다.
+ */
 function getSceneNumber(scene: StoryScene) {
   if (!scene.sourceId?.startsWith('S')) return null
   return Number(scene.sourceId.slice(1))
@@ -19,8 +23,24 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
     width: '9.8%',
     zIndex: 3,
   },
+  {
+    id: 'office-ai',
+    spriteKey: 'community_center_bot_idle',
+    animation: 'idle',
+    x: '38%',
+    y: '32%',
+    width: '8%',
+    zIndex: 3,
+  },
 ]
+const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
+  spriteKey: 'community_center_bot_holding_book_idle',
+  width: '10.7%',
+}
 
+/**
+ * 특정 진행 단계에서만 추가로 노출되는 카피 캐릭터 배치를 반환합니다.
+ */
 function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[] {
   if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
 
@@ -37,8 +57,13 @@ function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[]
   ]
 }
 
+/**
+ * RAG 스토리 장면 비주얼을 렌더링합니다.
+ * 배경 이미지는 별도 요소로 깔고, 벽/바닥 톤은 CSS 오버레이 레이어로 덧씌웁니다.
+ */
 export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
   const sceneNumber = getSceneNumber(scene)
+  /** sourceId 구간과 특수 scene id를 기준으로 비주얼 단계를 결정합니다. */
   const phase =
     scene.id === 'rag-handoff'
       ? 'handoff'
@@ -46,11 +71,17 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         ? 'ending'
         : sceneNumber && sceneNumber >= 209
           ? 'delivery'
-        : sceneNumber && sceneNumber >= 196
+          : sceneNumber && sceneNumber >= 196
             ? 'guess'
             : 'intro'
   const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
-  const visualCharacters = [...baseCharacters, ...getCappyCharactersForPhase(phase)]
+  const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(scene.sourceId)
+  const resolvedCharacters = baseCharacters.map((character) =>
+    character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
+      ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
+      : character,
+  )
+  const visualCharacters = [...resolvedCharacters, ...getCappyCharactersForPhase(phase)]
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
@@ -59,13 +90,12 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         aria-hidden="true"
         style={{ backgroundImage: `url(${communityCenterInsideBgSrc})` }}
       />
-      <div className="rag-story-wall" />
-      <div className="rag-story-floor" />
-      <div className="rag-story-ai" aria-hidden="true">
-        <img className="rag-story-ai-image" src={communityCenterBotSrc} alt="" />
-      </div>
       {visualCharacters.map((character) => (
-        <RagStoryCharacterSprite key={character.id} character={character} className={`rag-story-${character.id}`} />
+        <RagStoryCharacterSprite
+          key={character.id}
+          character={character}
+          className={character.id === 'office-ai' ? 'rag-story-ai' : `rag-story-${character.id}`}
+        />
       ))}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
