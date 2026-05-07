@@ -860,9 +860,9 @@ export default function StoryPrototypePage({
                     if (choiceId === 'diverse') {
                       setSceneId('mnist-correct-visual')
                     } else if (choiceId === 'same-three') {
-                      setSceneId('mnist-wrong-visual-same')
+                      setSceneId('mnist-s152')
                     } else {
-                      setSceneId('mnist-wrong-visual-pretty')
+                      setSceneId('mnist-s156')
                     }
                   }}
                 />
