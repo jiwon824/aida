@@ -19,6 +19,7 @@ import {
   usePetStorySession,
   usePetStorySessionDispatch,
 } from "@/features/story/pet/state/petStorySessionStore";
+import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -138,7 +139,9 @@ export default function PetIntroPage() {
     }
 
     const sceneRect = sceneBackgroundEl.getBoundingClientRect();
-    const targetLeft = sceneRect.left + (sceneRect.width * namiFinalPosX) / 100;
+    const targetLeft = namiFinalPosXRaw.endsWith("%")
+      ? sceneRect.left + (sceneRect.width * namiFinalPosX) / 100
+      : sceneRect.left + namiFinalPosX;
     const deltaX = Math.max(0, targetLeft - namiRect.left);
     const stepPx = 12;
     const totalSteps = Math.max(4, Math.ceil(deltaX / stepPx));
@@ -193,42 +196,44 @@ export default function PetIntroPage() {
     <main className="story-page">
       <StoryMiniGameShell>
         <section className="story-scene-frame dialogue pet-intro-scene">
-          <div
-            ref={sceneBackgroundRef}
-            className="story-scene-background pet-intro-background"
-            aria-hidden="true"
-          >
-            <img
-              className="pet-intro-background-image"
-              src={shelterBackground}
-              alt=""
-            />
-            <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
-              <img src={tempUserSrc} alt="플레이어" />
-            </div>
-            <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
-              <img src={aiIdleSrc} alt="아이" />
-            </div>
+          <PetFixedStage>
             <div
-              ref={namiActorRef}
-              className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066Walking ? " is-s066-walking" : ""}`}
-              style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) scale(1.2)` } : undefined}
-              aria-label="나미 위치"
+              ref={sceneBackgroundRef}
+              className="story-scene-background pet-intro-background"
+              aria-hidden="true"
             >
               <img
-                src={namiActorSrc}
-                alt="나미"
-                className={
-                  isNamiWorried
-                    ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
-                    : undefined
-                }
+                className="pet-intro-background-image"
+                src={shelterBackground}
+                alt=""
               />
+              <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
+                <img src={tempUserSrc} alt="플레이어" />
+              </div>
+              <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
+                <img src={aiIdleSrc} alt="아이" />
+              </div>
+              <div
+                ref={namiActorRef}
+                className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066Walking ? " is-s066-walking" : ""}`}
+                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) scale(1.2)` } : undefined}
+                aria-label="나미 위치"
+              >
+                <img
+                  src={namiActorSrc}
+                  alt="나미"
+                  className={
+                    isNamiWorried
+                      ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
+                      : undefined
+                  }
+                />
+              </div>
+              <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
+                <img src={shelterBotSrc} alt="AI" />
+              </div>
             </div>
-            <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
-              <img src={shelterBotSrc} alt="AI" />
-            </div>
-          </div>
+          </PetFixedStage>
 
           <div className="story-scene-content">
             {storySession.lastError ? <div className="pet-error">{storySession.lastError}</div> : null}

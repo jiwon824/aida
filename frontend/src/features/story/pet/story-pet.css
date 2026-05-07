@@ -1,8 +1,62 @@
 /* Pet-only story styles. Keep shared shell styles in story.css. */
 :root {
-  --nami-final-pos-x: 50%;
-  --nami-final-pos-y: calc(22% + 20px);
+  --nami-final-pos-x: 640px;
+  --nami-final-pos-y: 196px;
   --nami-final-scale: 1.18;
+  --nami-help-pos-x: 520px;
+  --nami-help-pos-y: 200px;
+  --nami-help-scale: 1.18;
+  --train1-bot-left: 780px;
+  --train1-bot-top: 216px;
+  --train1-bot-scale: 1.62;
+}
+
+.pet-stage-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.pet-stage-fixed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform-origin: center center;
+}
+
+.pet-stage-fixed .story-scene-background {
+  position: absolute;
+  inset: 0;
+}
+
+.pet-stage-fixed .pet-intro-actor {
+  width: 180px;
+  height: 180px;
+}
+
+.pet-stage-fixed .train-round1-player {
+  left: 256px;
+  top: 372px;
+}
+
+.pet-stage-fixed .train-round1-ai {
+  left: 128px;
+  top: 292px;
+}
+
+.pet-stage-fixed .train-round1-nami {
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
+}
+
+.pet-stage-fixed .train-round1-bot {
+  left: var(--train1-bot-left);
+  top: var(--train1-bot-top);
+  transform: scale(var(--train1-bot-scale));
 }
 
 .pet-intro-background {
@@ -130,6 +184,12 @@
   transform: scale(var(--nami-final-scale));
 }
 
+.train-round1-nami.is-nami-help-position {
+  left: var(--nami-help-pos-x);
+  top: var(--nami-help-pos-y);
+  transform: scale(var(--nami-help-scale));
+}
+
 .train-round1-bot {
   left: var(--train1-bot-left, 61%);
   top: var(--train1-bot-top, 27%);
@@ -171,8 +231,8 @@
 }
 
 .pet-train-round1-scene {
-  --train1-bot-left: 61%;
-  --train1-bot-top: 27%;
+  --train1-bot-left: 780px;
+  --train1-bot-top: 216px;
   --train1-bot-scale: 1.62;
 }
 
@@ -185,12 +245,6 @@
 }
 
 @media (max-width: 920px) {
-  .pet-train-round1-scene {
-    --train1-bot-left: 56%;
-    --train1-bot-top: 31%;
-    --train1-bot-scale: 1.42;
-  }
-
   .train-round1-player {
     left: 16%;
     top: 49%;
@@ -233,12 +287,6 @@
 }
 
 @media (max-width: 560px) {
-  .pet-train-round1-scene {
-    --train1-bot-left: 50%;
-    --train1-bot-top: 33%;
-    --train1-bot-scale: 1.22;
-  }
-
   .pet-intro-actor {
     width: clamp(110px, 32vw, 160px);
     height: clamp(110px, 32vw, 160px);
@@ -889,18 +937,3 @@
   }
 }
 
-@media (max-width: 920px) {
-  :root {
-    --nami-final-pos-x: 42%;
-    --nami-final-pos-y: 30%;
-    --nami-final-scale: 1.1;
-  }
-}
-
-@media (max-width: 560px) {
-  :root {
-    --nami-final-pos-x: 35%;
-    --nami-final-pos-y: 33%;
-    --nami-final-scale: 0.96;
-  }
-}

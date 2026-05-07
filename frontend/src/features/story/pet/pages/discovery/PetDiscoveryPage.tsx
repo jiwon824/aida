@@ -10,6 +10,7 @@ import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotWorriedSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_worried.png";
+import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGuard";
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
@@ -84,37 +85,39 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
       <main className="story-page">
         <StoryMiniGameShell>
           <section className="story-scene-frame dialogue pet-discovery-scene pet-train-round1-scene">
-            <div className="story-scene-background pet-intro-background" aria-hidden="true">
-              <img className="pet-intro-background-image" src={shelterBackground} alt="" />
-              <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
-                <img src={tempUserSrc} alt="플레이어" />
+            <PetFixedStage>
+              <div className="story-scene-background pet-intro-background" aria-hidden="true">
+                <img className="pet-intro-background-image" src={shelterBackground} alt="" />
+                <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
+                  <img src={tempUserSrc} alt="플레이어" />
+                </div>
+                <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
+                  <img src={aiIdleSrc} alt="아이" />
+                </div>
+                <div className="pet-intro-actor actor-nami train-round1-nami" aria-label="나미 위치">
+                  <img src={namiSadSrc} alt="나미" />
+                </div>
+                <div
+                  className="pet-intro-actor train-round1-animal-badge-size train-round1-nami-badge is-below"
+                  aria-hidden="true"
+                >
+                  <img src={namiCatSrc} alt="" />
+                </div>
+                <div
+                  className="pet-intro-actor train-round1-animal-badge-size train-round1-dog-badge is-lower"
+                  aria-hidden="true"
+                >
+                  <img src={namiDogSrc} alt="" />
+                </div>
+                <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
+                  <img
+                    src={botSceneSrc}
+                    alt="유치원 AI"
+                    className={`pet-discovery-bot-sprite${isBotWorriedScene ? " is-worried-size" : ""}${isBotFlickerScene ? " is-worried-flicker" : ""}`}
+                  />
+                </div>
               </div>
-              <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
-                <img src={aiIdleSrc} alt="아이" />
-              </div>
-              <div className="pet-intro-actor actor-nami train-round1-nami" aria-label="나미 위치">
-                <img src={namiSadSrc} alt="나미" />
-              </div>
-              <div
-                className="pet-intro-actor train-round1-animal-badge-size train-round1-nami-badge is-below"
-                aria-hidden="true"
-              >
-                <img src={namiCatSrc} alt="" />
-              </div>
-              <div
-                className="pet-intro-actor train-round1-animal-badge-size train-round1-dog-badge is-lower"
-                aria-hidden="true"
-              >
-                <img src={namiDogSrc} alt="" />
-              </div>
-              <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
-                <img
-                  src={botSceneSrc}
-                  alt="유치원 AI"
-                  className={`pet-discovery-bot-sprite${isBotWorriedScene ? " is-worried-size" : ""}${isBotFlickerScene ? " is-worried-flicker" : ""}`}
-                />
-              </div>
-            </div>
+            </PetFixedStage>
 
             <div className="story-scene-content">
               <PetDiscoverySceneRenderer

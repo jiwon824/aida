@@ -23,7 +23,10 @@ export default function PetFixedStage({ children }: { children: ReactNode }) {
 
   return (
     <div className="pet-stage-viewport">
-      <div className="pet-stage-fixed" style={{ transform: `scale(${scale})` }}>
+      <div
+        className="pet-stage-fixed"
+        style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+      >
         {children}
       </div>
     </div>
