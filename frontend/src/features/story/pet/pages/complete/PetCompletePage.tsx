@@ -19,7 +19,7 @@ import {
 } from "./complete.script";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/story-pet.css";
+import "@/features/story/pet/css/story-pet.css";
 
 const ZOOM_OUT_DURATION_MS = 900;
 
