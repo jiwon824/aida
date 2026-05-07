@@ -1,5 +1,6 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 
+import { isOfficeAiHoldingBookScene } from '../../data/ragStory'
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
@@ -32,6 +33,10 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
     zIndex: 3,
   },
 ]
+const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
+  spriteKey: 'community_center_bot_holding_book_idle',
+  width: '10.7%',
+}
 
 /**
  * 특정 진행 단계에서만 추가로 노출되는 카피 캐릭터 배치를 반환합니다.
@@ -70,7 +75,13 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
             ? 'guess'
             : 'intro'
   const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
-  const visualCharacters = [...baseCharacters, ...getCappyCharactersForPhase(phase)]
+  const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(scene.sourceId)
+  const resolvedCharacters = baseCharacters.map((character) =>
+    character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
+      ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
+      : character,
+  )
+  const visualCharacters = [...resolvedCharacters, ...getCappyCharactersForPhase(phase)]
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>

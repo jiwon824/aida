@@ -85,6 +85,7 @@
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
 }
 
 .rag-story-cappy {

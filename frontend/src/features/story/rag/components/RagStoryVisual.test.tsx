@@ -84,6 +84,44 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
+  it('switches the office AI to the holding-book sprite during the S197 to S205 range', () => {
+    const html = renderVisual({
+      id: 'rag-s198',
+      sourceId: 'S198',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'book-reading',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s199',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_holding_book_idle"')
+    expect(html).toContain('community_center_bot_holding_book_idle_1.webp')
+    expect(html).toContain('--rag-character-width:10.7%')
+    expect(html).toContain('--rag-character-left:38%')
+    expect(html).toContain('--rag-sprite-offset-x:-12%')
+    expect(html).not.toContain('data-sprite-key="community_center_bot_idle"')
+  })
+
+  it('keeps the office AI idle sprite outside the holding-book range', () => {
+    const html = renderVisual({
+      id: 'rag-s206',
+      sourceId: 'S206',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'after-range',
+      speaker: 'hoho',
+      body: '',
+      nextSceneId: 'rag-s207',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).not.toContain('community_center_bot_holding_book_idle_1.webp')
+  })
+
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {
     const html = renderVisual({
       id: 'rag-s191',
@@ -124,8 +162,7 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('overflow: hidden')
     expect(css).toContain('.rag-story-character-sprite-frame')
     expect(css).toContain('object-fit: contain')
-    expect(css).not.toContain('transform: translateY(0)')
-    expect(css).toContain('translateX(')
+    expect(css).toContain('transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y))')
   })
 
   it('does not hardcode office-ai width in rag story css so component width changes apply', () => {
