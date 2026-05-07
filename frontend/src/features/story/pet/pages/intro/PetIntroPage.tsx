@@ -42,8 +42,8 @@ export default function PetIntroPage() {
   const isLast = index === INTRO_SCENES.length - 1;
   const isNamiWorried = scene.id === "S061";
   const isS066 = scene.id === "S066";
+  const sceneBackgroundRef = useRef<HTMLDivElement | null>(null);
   const namiActorRef = useRef<HTMLDivElement | null>(null);
-  const botActorRef = useRef<HTMLDivElement | null>(null);
   const walkFrames = useMemo(() => [namiWalk1Src, namiWalk2Src], []);
   const namiActorSrc = isNamiWorried
     ? (isNamiFrameAlt ? namiDifficultyWorriedSrc : namiDifficultySrc)
@@ -122,14 +122,23 @@ export default function PetIntroPage() {
   const startS066WalkAndAdvance = () => {
     if (isS066Walking) return;
 
+    const sceneBackgroundEl = sceneBackgroundRef.current;
     const namiRect = namiActorRef.current?.getBoundingClientRect();
-    const botRect = botActorRef.current?.getBoundingClientRect();
-    if (!namiRect || !botRect) {
+    if (!sceneBackgroundEl || !namiRect) {
       setIsTrainReadyPhase(true);
       return;
     }
 
-    const targetLeft = botRect.left - 8 - namiRect.width;
+    const rootStyle = window.getComputedStyle(document.documentElement);
+    const namiFinalPosXRaw = rootStyle.getPropertyValue("--nami-final-pos-x").trim();
+    const namiFinalPosX = Number.parseFloat(namiFinalPosXRaw);
+    if (!Number.isFinite(namiFinalPosX)) {
+      setIsTrainReadyPhase(true);
+      return;
+    }
+
+    const sceneRect = sceneBackgroundEl.getBoundingClientRect();
+    const targetLeft = sceneRect.left + (sceneRect.width * namiFinalPosX) / 100;
     const deltaX = Math.max(0, targetLeft - namiRect.left);
     const stepPx = 12;
     const totalSteps = Math.max(4, Math.ceil(deltaX / stepPx));
@@ -185,6 +194,7 @@ export default function PetIntroPage() {
       <StoryMiniGameShell>
         <section className="story-scene-frame dialogue pet-intro-scene">
           <div
+            ref={sceneBackgroundRef}
             className="story-scene-background pet-intro-background"
             aria-hidden="true"
           >
@@ -215,7 +225,7 @@ export default function PetIntroPage() {
                 }
               />
             </div>
-            <div ref={botActorRef} className="pet-intro-actor actor-bot" aria-label="AI 위치">
+            <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
               <img src={shelterBotSrc} alt="AI" />
             </div>
           </div>

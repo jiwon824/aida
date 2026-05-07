@@ -1,4 +1,9 @@
 /* Pet-only story styles. Keep shared shell styles in story.css. */
+:root {
+  --nami-final-pos-x: 50%;
+  --nami-final-pos-y: calc(22% + 20px);
+  --nami-final-scale: 1.18;
+}
 
 .pet-intro-background {
   background: #1e2b24;
@@ -120,9 +125,9 @@
 }
 
 .train-round1-nami {
-  left: 50%;
-  top: calc(22% + 20px);
-  transform: scale(1.18);
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
 }
 
 .train-round1-bot {
@@ -197,9 +202,9 @@
   }
 
   .train-round1-nami {
-    left: 42%;
-    top: 30%;
-    transform: scale(1.1);
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .train-round1-nami-badge {
@@ -250,9 +255,9 @@
   }
 
   .train-round1-nami {
-    left: 35%;
-    top: 33%;
-    transform: scale(0.96);
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .train-round1-nami-badge {
@@ -610,15 +615,73 @@
 }
 
 .pet-discovery-nami {
-  left: 34%;
-  top: 23%;
-  transform: scale(1.1);
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
 }
 
 .pet-discovery-bot {
   left: 60%;
   top: 28%;
   transform: scale(1.52);
+}
+
+.pet-discovery-bot-sprite {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.pet-discovery-bot-sprite.is-worried-size {
+  width: 93%;
+  height: 93%;
+  transform: translate(-6px, -6px);
+}
+
+.pet-discovery-bot-sprite.is-worried-flicker {
+  animation: pet-bot-worried-flicker 0.9s steps(1, end) infinite;
+}
+
+@keyframes pet-bot-worried-flicker {
+  0% {
+    filter: brightness(1) contrast(1) saturate(1);
+    opacity: 1;
+  }
+  12% {
+    filter: brightness(0.58) contrast(1.25) saturate(0.8);
+    opacity: 0.96;
+  }
+  24% {
+    filter: brightness(1.02) contrast(1.05) saturate(1);
+    opacity: 1;
+  }
+  36% {
+    filter: brightness(0.52) contrast(1.35) saturate(0.72);
+    opacity: 0.93;
+  }
+  52% {
+    filter: brightness(0.95) contrast(1.08) saturate(0.95);
+    opacity: 1;
+  }
+  68% {
+    filter: brightness(0.5) contrast(1.4) saturate(0.68);
+    opacity: 0.9;
+  }
+  84% {
+    filter: brightness(0.9) contrast(1.1) saturate(0.9);
+    opacity: 1;
+  }
+  100% {
+    filter: brightness(0.62) contrast(1.2) saturate(0.82);
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-discovery-bot-sprite.is-worried-flicker {
+    animation: none;
+    filter: brightness(0.78) contrast(1.15) saturate(0.85);
+  }
 }
 
 .pet-discovery-choice-panel {
@@ -671,8 +734,9 @@
   }
 
   .pet-discovery-nami {
-    left: 26%;
-    top: 29%;
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .pet-discovery-bot {
@@ -694,9 +758,9 @@
   }
 
   .pet-discovery-nami {
-    left: 18%;
-    top: 34%;
-    transform: scale(0.96);
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .pet-discovery-bot {
@@ -738,9 +802,9 @@
 }
 
 .pet-train2-complete-nami {
-  left: 34%;
-  top: 23%;
-  transform: scale(1.1);
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
 }
 
 .pet-train2-complete-bot {
@@ -789,8 +853,9 @@
   }
 
   .pet-train2-complete-nami {
-    left: 26%;
-    top: 29%;
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .pet-train2-complete-bot {
@@ -812,14 +877,30 @@
   }
 
   .pet-train2-complete-nami {
-    left: 18%;
-    top: 34%;
-    transform: scale(0.96);
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
   }
 
   .pet-train2-complete-bot {
     left: 50%;
     top: 34%;
     transform: scale(1.2);
+  }
+}
+
+@media (max-width: 920px) {
+  :root {
+    --nami-final-pos-x: 42%;
+    --nami-final-pos-y: 30%;
+    --nami-final-scale: 1.1;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --nami-final-pos-x: 35%;
+    --nami-final-pos-y: 33%;
+    --nami-final-scale: 0.96;
   }
 }
