@@ -58,16 +58,21 @@ describe('story MNIST visual contract', () => {
 
   it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
     const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
-    const interactionFocusedOverlayBlock = cssBlock(
-      '.story-mnist-interaction-layer:has(.mnist-story-experience.focused-test)::before',
-    )
+    const interactionOverlayBlock = cssBlock('.story-mnist-interaction-layer::before')
     const interactionExperienceBlock = cssBlock('.story-mnist-interaction-layer .mnist-story-experience')
     const focusedTestOverlayBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-focus-backdrop')
 
     expect(miniChoiceOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
-    expect(interactionFocusedOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
-    expect(interactionFocusedOverlayBlock).toContain('z-index: 0')
+    expect(interactionOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(interactionOverlayBlock).toContain('z-index: 0')
     expect(interactionExperienceBlock).toContain('z-index: 1')
     expect(focusedTestOverlayBlock).toBe('')
+  })
+
+  it('keeps the S160 interaction cards free of extra highlight animations', () => {
+    const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
+
+    expect(filledSlotBlock).not.toContain('animation:')
+    expect(mnistStoryExperienceCss).not.toContain('@keyframes mnist-story-slot-pop')
   })
 })

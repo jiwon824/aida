@@ -79,7 +79,7 @@
   height: min(560px, 100%);
 }
 
-.story-mnist-interaction-layer:has(.mnist-story-experience.focused-test)::before {
+.story-mnist-interaction-layer::before {
   position: absolute;
   inset: calc(clamp(40px, 6vmin, 72px) * -1) calc(clamp(28px, 5vw, 72px) * -1)
     calc((clamp(144px, 20dvh, 176px) + clamp(16px, 3vmin, 28px)) * -1);
