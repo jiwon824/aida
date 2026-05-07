@@ -20,4 +20,28 @@ describe('story MNIST visual contract', () => {
     expect(interactionLayerBlock).toContain('right: clamp(28px, 5vw, 72px)')
     expect(interactionLayerBlock).toContain('bottom: calc(clamp(144px, 20dvh, 176px) + clamp(16px, 3vmin, 28px))')
   })
+
+  it('lets the mini choice title grow from its text plus side padding', () => {
+    const titleBlock = cssBlock('.story-mnist-mini-choice-question')
+    const titleBackgroundBlock = cssBlock('.story-mnist-mini-choice-title-bg')
+
+    expect(titleBlock).toContain('box-sizing: content-box')
+    expect(titleBlock).toContain('width: max-content')
+    expect(titleBlock).toContain('padding: clamp(12px, 1.8vmin, 18px) clamp(132px, 14vw, 220px)')
+    expect(titleBlock).toContain('isolation: isolate')
+    expect(titleBackgroundBlock).toContain('width: 100%')
+    expect(titleBackgroundBlock).toContain('height: 100%')
+    expect(titleBackgroundBlock).toContain('filter: drop-shadow')
+  })
+
+  it('sizes mini choice sample cards from their card container instead of the viewport', () => {
+    const cardFrontBlock = cssBlock('.story-mnist-choice-card-front')
+    const sampleRowBlock = cssBlock('.story-mnist-choice-card-samples')
+    const sampleCardBlock = cssBlock('.story-mnist-choice-card-samples span')
+
+    expect(cardFrontBlock).toContain('overflow: hidden')
+    expect(sampleRowBlock).toContain('--mnist-choice-sample-width: clamp(38px, 24%, 68px)')
+    expect(sampleCardBlock).toContain('width: var(--mnist-choice-sample-width)')
+    expect(sampleCardBlock).not.toContain('width: clamp(52px, 7vw, 68px)')
+  })
 })

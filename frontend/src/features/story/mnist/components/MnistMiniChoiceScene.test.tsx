@@ -8,20 +8,23 @@ describe('MnistMiniChoiceScene', () => {
     const html = renderToStaticMarkup(<MnistMiniChoiceScene onComplete={() => {}} />)
 
     expect(html).toContain('story-mnist-mini-choice-scene')
-    expect(html).toContain('우체국 AI가 3을 5로 헷갈렸어.')
     expect(html).toContain('어떤 숫자 카드를 보여줄까?')
-    expect(html).toContain('숫자를 조금씩 다른 모양으로 쓰고, 이름표를 맞게 붙인다.')
-    expect(html).toContain('3만 똑같은 모양으로 계속 쓴다.')
-    expect(html).toContain('가장 예쁘게 쓴 숫자만 보여준다.')
+    expect(html).not.toContain('우체국 AI가')
+    expect(html).not.toContain('숫자를 조금씩 다른 모양으로 쓰고')
+    expect(html).not.toContain('3만 똑같은 모양으로 계속 쓴다.')
+    expect(html).not.toContain('가장 예쁘게 쓴 숫자만 보여준다.')
     expect(html).toContain('story-mnist-choice-card-back')
+    expect(html).toContain('story-mnist-choice-card-front')
+    expect(html).not.toContain('story-blob-card')
   })
 
-  it('uses the previous AI prediction in the mini choice question', () => {
-    const html = renderToStaticMarkup(
-      <MnistMiniChoiceScene predictedDigit={8} onComplete={() => {}} />,
-    )
+  it('renders the mini choice title with a separate decorative background layer', () => {
+    const html = renderToStaticMarkup(<MnistMiniChoiceScene onComplete={() => {}} />)
 
-    expect(html).toContain('우체국 AI가 3을 8로 헷갈렸어.')
+    expect(html).toContain('story-mnist-mini-choice-title')
+    expect(html).toContain('story-mnist-mini-choice-title-bg')
+    expect(html).toContain('preserveAspectRatio="none"')
+    expect(html).not.toContain('story-blob-title')
   })
 
   it('calls onComplete with the selected choice id after a short delay', () => {
@@ -32,7 +35,7 @@ describe('MnistMiniChoiceScene', () => {
       <MnistMiniChoiceScene onComplete={onComplete} />,
     )
 
-    getByText('여러 모양 + 맞는 이름표').click()
+    getByText('다양한 숫자 손글씨에 이름표를 맞게 붙인 카드').click()
     expect(onComplete).not.toHaveBeenCalled()
 
     vi.advanceTimersByTime(500)

@@ -10,7 +10,6 @@ type MnistMiniChoiceSceneProps = {
 
 type MnistMiniChoiceOption = {
   id: MnistMiniChoiceId
-  label: string
   shortLabel: string
   samples: string[]
 }
@@ -18,21 +17,18 @@ type MnistMiniChoiceOption = {
 const OPTIONS: MnistMiniChoiceOption[] = [
   {
     id: 'diverse',
-    label: '숫자를 조금씩 다른 모양으로 쓰고, 이름표를 맞게 붙인다.',
-    shortLabel: '여러 모양 + 맞는 이름표',
-    samples: ['3', '3', '5', '0', '9'],
+    shortLabel: '다양한 숫자 손글씨에 이름표를 맞게 붙인 카드',
+    samples: ['3', '5', '9', '7', '1'],
   },
   {
     id: 'same-three',
-    label: '3만 똑같은 모양으로 계속 쓴다.',
-    shortLabel: '똑같은 3 반복',
+    shortLabel: '3만 똑같은 모양으로 계속 쓴 카드',
     samples: ['3', '3', '3', '3', '3'],
   },
   {
     id: 'pretty-only',
-    label: '가장 예쁘게 쓴 숫자만 보여준다.',
-    shortLabel: '예쁜 숫자만',
-    samples: ['3', '5', '7'],
+    shortLabel: '예쁘게 쓴 숫자만 있는 카드',
+    samples: ['3', '5', '7', '1', '9'],
   },
 ]
 
@@ -48,12 +44,30 @@ function getChoiceClassName(optionId: MnistMiniChoiceId, selectedId: MnistMiniCh
   return classNames.join(' ')
 }
 
-export default function MnistMiniChoiceScene({
-  predictedDigit = null,
-  onComplete,
-}: MnistMiniChoiceSceneProps) {
+function MnistMiniChoiceTitle() {
+  return (
+    <div className="story-mnist-mini-choice-question story-mnist-mini-choice-title">
+      <svg
+        className="story-mnist-mini-choice-title-bg"
+        viewBox="0 0 778 172"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M777.775 86.0203C774.95 199.342 777.775 164.863 395.444 170.621C13.1118 176.379 -28.9503 167.007 13.1119 86.0203C55.1742 5.03393 28.5571 -2.69787 395.444 1.41991C762.33 5.5377 780.6 -27.3011 777.775 86.0203Z"
+          fill="#fdf5df"
+          stroke="#c8a050"
+          strokeWidth="5"
+        />
+      </svg>
+      <h2>어떤 숫자 카드를 보여줄까?</h2>
+    </div>
+  )
+}
+
+export default function MnistMiniChoiceScene({ onComplete }: MnistMiniChoiceSceneProps) {
   const [selectedId, setSelectedId] = useState<MnistMiniChoiceId | null>(null)
-  const confusedDigit = typeof predictedDigit === 'number' && predictedDigit !== 3 ? predictedDigit : 5
 
   const handleSelect = (id: MnistMiniChoiceId) => {
     if (selectedId) return
@@ -63,10 +77,7 @@ export default function MnistMiniChoiceScene({
 
   return (
     <section className="story-mnist-mini-choice-scene" aria-label="MNIST 숫자 카드 선택지">
-      <div className="story-mnist-mini-choice-question">
-        <h2>어떤 숫자 카드를 보여줄까?</h2>
-        <p>우체국 AI가 3을 {confusedDigit}로 헷갈렸어.</p>
-      </div>
+      <MnistMiniChoiceTitle />
 
       <div className="story-mnist-choice-card-row" aria-label="숫자 카드 선택지">
         {OPTIONS.map((option, index) => (
@@ -77,7 +88,7 @@ export default function MnistMiniChoiceScene({
             style={{ '--choice-index': index } as CSSProperties}
             onClick={() => handleSelect(option.id)}
           >
-            <span className="story-mnist-choice-card-back">POST</span>
+            <span className="story-mnist-choice-card-back" />
             <span className="story-mnist-choice-card-front">
               <span className="story-mnist-choice-card-samples" aria-hidden="true">
                 {option.samples.map((sample, sampleIndex) => (
@@ -87,7 +98,6 @@ export default function MnistMiniChoiceScene({
                 ))}
               </span>
               <span className="story-mnist-choice-card-title">{option.shortLabel}</span>
-              <span className="story-mnist-choice-card-copy">{option.label}</span>
             </span>
           </button>
         ))}
