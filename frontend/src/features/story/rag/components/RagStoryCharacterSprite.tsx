@@ -2,6 +2,18 @@ import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_deliver
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
 import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
+import communityCenterBotHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_1.webp'
+import communityCenterBotHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_2.webp'
+import communityCenterBotHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_3.webp'
+import communityCenterBotHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_4.webp'
+import communityCenterBotHoldingBookIdleFrame5Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_5.webp'
+import communityCenterBotHoldingBookIdleFrame6Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_6.webp'
+import communityCenterBotHoldingBookIdleFrame7Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_7.webp'
+import communityCenterBotHoldingBookIdleFrame8Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_8.webp'
+import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
+import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
+import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
 import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_1.webp'
 import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.webp'
 import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.webp'
@@ -20,6 +32,8 @@ type RagSpriteConfig = {
   frameCount: number
   aspectRatio: string
   durationMs: number
+  offsetX?: string
+  offsetY?: string
 }
 
 const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
@@ -45,6 +59,34 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     aspectRatio: '160 / 226',
     durationMs: 1200,
   },
+  community_center_bot_idle: {
+    frames: [
+      communityCenterBotIdleFrame1Src,
+      communityCenterBotIdleFrame2Src,
+      communityCenterBotIdleFrame3Src,
+      communityCenterBotIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '129 / 250',
+    durationMs: 1200,
+  },
+  community_center_bot_holding_book_idle: {
+    frames: [
+      communityCenterBotHoldingBookIdleFrame1Src,
+      communityCenterBotHoldingBookIdleFrame2Src,
+      communityCenterBotHoldingBookIdleFrame3Src,
+      communityCenterBotHoldingBookIdleFrame4Src,
+      communityCenterBotHoldingBookIdleFrame5Src,
+      communityCenterBotHoldingBookIdleFrame6Src,
+      communityCenterBotHoldingBookIdleFrame7Src,
+      communityCenterBotHoldingBookIdleFrame8Src,
+    ],
+    frameCount: 8,
+    aspectRatio: '173 / 250',
+    durationMs: 1600,
+    offsetX: '-12%',
+    offsetY: '0%',
+  },
 }
 
 type SpriteStyle = CSSProperties & {
@@ -54,6 +96,8 @@ type SpriteStyle = CSSProperties & {
   '--rag-character-z-index': string
   '--rag-sprite-frame-count': string
   '--rag-sprite-aspect-ratio': string
+  '--rag-sprite-offset-x': string
+  '--rag-sprite-offset-y': string
 }
 
 export default function RagStoryCharacterSprite({ character, className }: RagStoryCharacterSpriteProps) {
@@ -80,6 +124,8 @@ export default function RagStoryCharacterSprite({ character, className }: RagSto
     '--rag-character-z-index': String(character.zIndex ?? 1),
     '--rag-sprite-frame-count': String(spriteConfig.frameCount),
     '--rag-sprite-aspect-ratio': spriteConfig.aspectRatio,
+    '--rag-sprite-offset-x': spriteConfig.offsetX ?? '0%',
+    '--rag-sprite-offset-y': spriteConfig.offsetY ?? '0%',
   }
 
   return (

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+if command -v pnpm >/dev/null 2>&1; then
+  pnpm --dir frontend run ensure:staged:webp
+elif command -v pnpm.cmd >/dev/null 2>&1; then
+  pnpm.cmd --dir frontend run ensure:staged:webp
+else
+  echo "pnpm을 찾을 수 없습니다. pnpm 또는 pnpm.cmd를 PATH에 등록해주세요."
+  exit 1
+fi

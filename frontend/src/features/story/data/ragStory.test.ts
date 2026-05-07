@@ -4,6 +4,7 @@ import {
   RAG_STORY_SCENES,
   getInitialRagStoryScene,
   getNextRagStorySceneId,
+  isOfficeAiHoldingBookScene,
   getPreviousRagStorySceneId,
   getRagStoryScene,
 } from './ragStory'
@@ -32,5 +33,14 @@ describe('ragStory', () => {
 
   it('falls back to the intro opening for unknown ids', () => {
     expect(getRagStoryScene('missing').id).toBe('rag-s191')
+  })
+
+  it('marks only the sourceId range from S197 through S205 for the office AI book animation', () => {
+    expect(isOfficeAiHoldingBookScene('S196')).toBe(false)
+    expect(isOfficeAiHoldingBookScene('S197')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S201')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S205')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S206')).toBe(false)
+    expect(isOfficeAiHoldingBookScene(undefined)).toBe(false)
   })
 })

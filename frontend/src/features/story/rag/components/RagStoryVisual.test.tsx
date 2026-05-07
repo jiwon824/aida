@@ -24,9 +24,10 @@ describe('RagStoryVisual', () => {
     })
 
     expect(html).not.toContain('rag-story-desk')
+    expect(html).toContain('community_center_bg_bigger.webp')
   })
 
-  it('renders the office AI sprite without the rounded rectangle frame', () => {
+  it('renders the office AI as a sprite without the rounded rectangle frame', () => {
     const html = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -39,8 +40,11 @@ describe('RagStoryVisual', () => {
     })
 
     expect(html).toContain('rag-story-ai')
-    expect(html).toContain('rag-story-ai-image')
-    expect(html).toContain('community_center_bot_pixel_obj1.webp')
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).toContain('community_center_bot_idle_1.webp')
+    expect(html).not.toContain('rag-story-ai-image')
+    expect(html).not.toContain('community_center_bot_pixel_obj1.webp')
   })
 
   it('renders the default hoho sprite component for rag scenes', () => {
@@ -74,9 +78,48 @@ describe('RagStoryVisual', () => {
     })
 
     expect(html).toContain('rag-story-cappy')
+    expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
     expect(html).toContain('cappy_delivery_idle_1.webp')
+  })
+
+  it('switches the office AI to the holding-book sprite during the S197 to S205 range', () => {
+    const html = renderVisual({
+      id: 'rag-s198',
+      sourceId: 'S198',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'book-reading',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s199',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_holding_book_idle"')
+    expect(html).toContain('community_center_bot_holding_book_idle_1.webp')
+    expect(html).toContain('--rag-character-width:10.7%')
+    expect(html).toContain('--rag-character-left:38%')
+    expect(html).toContain('--rag-sprite-offset-x:-12%')
+    expect(html).not.toContain('data-sprite-key="community_center_bot_idle"')
+  })
+
+  it('keeps the office AI idle sprite outside the holding-book range', () => {
+    const html = renderVisual({
+      id: 'rag-s206',
+      sourceId: 'S206',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'after-range',
+      speaker: 'hoho',
+      body: '',
+      nextSceneId: 'rag-s207',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).not.toContain('community_center_bot_holding_book_idle_1.webp')
   })
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {
@@ -101,10 +144,11 @@ describe('RagStoryVisual', () => {
 
     expect(css).toContain('@media (max-width: 1024px)')
     expect(css).toContain('.rag-story-ai')
-    expect(css).toContain('right: 22%')
+    expect(css).toContain('--rag-character-left: 63% !important;')
     expect(css).toContain('.rag-story-cappy')
     expect(css).toContain('transform:')
     expect(css).not.toContain('.rag-story-desk')
+    expect(css).not.toContain('.rag-story-ai-image')
   })
 
   it('keeps sprite layout and animation rules in rag story css', () => {
@@ -118,7 +162,15 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('overflow: hidden')
     expect(css).toContain('.rag-story-character-sprite-frame')
     expect(css).toContain('object-fit: contain')
-    expect(css).not.toContain('transform: translateY(0)')
-    expect(css).toContain('translateX(')
+    expect(css).toContain('transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y))')
+  })
+
+  it('does not hardcode office-ai width in rag story css so component width changes apply', () => {
+    const cssPath = resolve(__dirname, '../story-rag.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).not.toContain('--rag-character-width: 10.2% !important;')
+    expect(css).not.toContain('--rag-character-width: 11.8% !important;')
+    expect(css).not.toContain('--rag-character-width: 13% !important;')
   })
 })
