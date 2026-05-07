@@ -18,7 +18,7 @@ import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_s
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
 
-import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./train-ready.script";
+import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./intro.script";
 
 type PetTrainReadyPageProps = {
   onComplete?: () => void;
@@ -289,6 +289,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     </main>
   );
 }
+
 
 
 
