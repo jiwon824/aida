@@ -1,4 +1,5 @@
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
 
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
@@ -22,29 +23,19 @@ export default function RagCardSelectScreen({
   isSubmitting = false,
   onEnableSelection,
   onSelectCard,
-  onConfirmInvalidCard,
   onSelectResidentCardAndAsk,
 }: RagCardSelectScreenProps) {
-  const confirmLabel = '이 자료로 확인하기'
-  const isConfirmDisabled = isSelectionEnabled && !selectedCard
-  const dialogueCharacterName = '호호'
-  const dialogueCharacterImageSrc = hohoIdleSrc
   const dialogueText = isSelectionEnabled
     ? '정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?'
-    : '사무소 AI가 참고할 자료가 세 장 있어요.'
-  const advanceLabel = isSelectionEnabled
-    ? isSubmitting ? '확인 중' : confirmLabel
-    : '다음'
-
-  const handleConfirm = () => {
-    if (!isSelectionEnabled) {
-      onEnableSelection()
-      return
-    }
-
-    if (!selectedCard || isSubmitting) return
-    onConfirmInvalidCard()
-  }
+    : 'AI가 참고할 자료가 세 장 있어요.'
+  const previewCards = isSelectionEnabled
+    ? RAG_MISSION_CARDS
+    : RAG_MISSION_CARDS.map((card) => ({
+      ...card,
+      description: '',
+      details: [],
+      helperText: '',
+    }))
 
   const handleSelectCard = (cardType: RagSourceCardType) => {
     if (!isSelectionEnabled || isSubmitting) return
@@ -60,20 +51,38 @@ export default function RagCardSelectScreen({
   return (
     <RagMissionFrame
       title="자료 카드 선택"
-      progressLabel="2 / 6"
+      progressLabel="2 / 7"
       dialogue={(
         <StoryCharacterDialogueLeft
-          characterName={dialogueCharacterName}
-          characterImageSrc={dialogueCharacterImageSrc}
+          characterName="호호"
+          characterImageSrc={hohoIdleSrc}
           panelClassName="rag-character-dialogue-panel rag-card-select-dialogue"
         >
           <p className="story-dialogue-text">{dialogueText}</p>
+          {!isSelectionEnabled ? (
+            <button
+              type="button"
+              className="rag-dialogue-next-button"
+              onClick={onEnableSelection}
+            >
+              다음
+            </button>
+          ) : null}
         </StoryCharacterDialogueLeft>
       )}
     >
       <>
-        <section className="rag-card-select-grid" aria-label="자료 카드 목록">
-          {RAG_MISSION_CARDS.map((card) => (
+        {isSelectionEnabled ? (
+          <img className="rag-player-guide" src={tempUserSrc} alt="" aria-hidden="true" />
+        ) : null}
+        <section
+          className={[
+            'rag-card-select-grid',
+            isSelectionEnabled ? 'is-selectable' : 'is-preview',
+          ].join(' ')}
+          aria-label="자료 카드 목록"
+        >
+          {previewCards.map((card) => (
             <RagSourceCard
               key={card.id}
               card={card}
@@ -83,16 +92,6 @@ export default function RagCardSelectScreen({
             />
           ))}
         </section>
-        <div className="rag-card-select-main-actions">
-          <button
-            type="button"
-            className="rag-card-select-confirm-button"
-            disabled={isSelectionEnabled ? isConfirmDisabled || isSubmitting : false}
-            onClick={handleConfirm}
-          >
-            {advanceLabel}
-          </button>
-        </div>
       </>
     </RagMissionFrame>
   )

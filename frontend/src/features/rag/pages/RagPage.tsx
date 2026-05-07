@@ -31,6 +31,7 @@ export default function RagPage() {
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const fromStory = searchParams.get('fromStory') === '1'
+
   const askCandidateSearch = useCallback(async () => {
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
@@ -48,6 +49,7 @@ export default function RagPage() {
 
     return response
   }, [])
+
   const askRagMission = useCallback(async () => {
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
@@ -69,6 +71,7 @@ export default function RagPage() {
 
     return createRagMissionResponseFromAnswer(response)
   }, [])
+
   const {
     state,
     goIntroNext,
@@ -218,10 +221,6 @@ export default function RagPage() {
       )
 
     case 'done':
-      return (
-        <RagDoneScreen
-          onNext={goNextAfterComplete}
-        />
-      )
+      return <RagDoneScreen onNext={goNextAfterComplete} />
   }
 }

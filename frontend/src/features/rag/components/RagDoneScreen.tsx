@@ -22,10 +22,10 @@ export default function RagDoneScreen({ onNext }: RagDoneScreenProps) {
             size="md"
           />
           <RagCharacterSlot
-            name="cappy"
-            src={getRagCharacterImage('cappy', 'sitting')}
-            position="right"
-            size="md"
+            name="ai"
+            src={getRagCharacterImage('ai', 'idle')}
+            position="center"
+            size="lg"
           />
         </RagSceneLayer>
       )}
@@ -38,13 +38,13 @@ export default function RagDoneScreen({ onNext }: RagDoneScreenProps) {
             </button>
           )}
         >
-          <p>수고했어요! 모든 미션을 완료했습니다.</p>
+          <p>수고했어요! AI는 정확한 자료와 근거를 보고 답해야 해요.</p>
         </RagCharacterDialoguePanel>
       )}
     >
       <section className="rag-done-panel">
         <strong>미션 완료!</strong>
-        <p>AI는 정확한 자료를 바탕으로 대답해야 한다는 것을 배웠어요.</p>
+        <p>AI의 답을 볼 때는 근거를 확인해야 한다는 걸 배웠어요.</p>
       </section>
     </RagMissionFrame>
   )

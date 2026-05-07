@@ -6,12 +6,8 @@ type RagIntroScreenProps = {
 
 export default function RagIntroScreen({ onNext }: RagIntroScreenProps) {
   return (
-    <RagMissionFrame
-      title="자료 카드 선택 미션"
-      progressLabel="1 / 6"
-    >
-      <section className="rag-intro-wireframe" aria-label="RAG 자료 카드 선택 미션 안내">
-        <div className="rag-intro-game-title">[🎮 인터랙션 미니게임 — 어떤 자료를 넣어야 할까?]</div>
+    <RagMissionFrame title="자료 카드 미니게임" progressLabel="1 / 7">
+      <section className="rag-intro-wireframe" aria-label="RAG 자료 카드 미니게임 안내">
         <div className="rag-intro-start-panel">
           <span className="rag-intro-start-kicker">MISSION START</span>
           <strong>자료 카드 미니게임</strong>
@@ -20,10 +16,10 @@ export default function RagIntroScreen({ onNext }: RagIntroScreenProps) {
             <br />
             주민 등록에 넣을 수 있는 자료를 골라보세요.
           </p>
+          <button className="rag-intro-start-button" type="button" onClick={onNext}>
+            시작하기
+          </button>
         </div>
-        <button className="rag-intro-start-button" type="button" onClick={onNext}>
-          시작하기
-        </button>
       </section>
     </RagMissionFrame>
   )

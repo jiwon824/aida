@@ -1,3 +1,5 @@
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { RagResidentProfile } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
@@ -23,7 +25,7 @@ export default function RagRewardScreen({
           <RagCharacterSlot
             name="hoho"
             src={getRagCharacterImage('hoho', 'talking')}
-            position="left"
+            position="right"
             size="md"
           />
           <RagCharacterSlot
@@ -32,12 +34,6 @@ export default function RagRewardScreen({
             position="center"
             size="lg"
           />
-          <RagCharacterSlot
-            name="cappy"
-            src={getRagCharacterImage('cappy', 'sitting')}
-            position="right"
-            size="md"
-          />
         </RagSceneLayer>
       )}
       dialogue={(
@@ -45,7 +41,7 @@ export default function RagRewardScreen({
           speaker="hoho"
           action={(
             <button type="button" className="rag-action-button" onClick={onGoQuiz}>
-              퀴즈 풀기
+              학습 확인
             </button>
           )}
         >
@@ -54,12 +50,27 @@ export default function RagRewardScreen({
       )}
     >
       <section className="rag-reward-panel">
-        <article className="rag-reward-card">
-          <span>정식 마을 주민증</span>
-          <strong>{profile.nickname}</strong>
-          <p>{profile.favoriteColor} / {profile.favoriteFood}</p>
+        <article className="rag-resident-id-card">
+          <h2>{profile.nickname} 마을 주민증</h2>
+          <div className="rag-resident-id-body">
+            <img src={tempUserSrc} alt="" aria-hidden="true" />
+            <dl>
+              <div>
+                <dt>이름</dt>
+                <dd>{profile.nickname}</dd>
+              </div>
+              <div>
+                <dt>좋아하는 색</dt>
+                <dd>{profile.favoriteColor}</dd>
+              </div>
+              <div>
+                <dt>좋아하는 음식</dt>
+                <dd>{profile.favoriteFood}</dd>
+              </div>
+            </dl>
+          </div>
+          <strong className="rag-registration-stamp">등록 완료!</strong>
         </article>
-        <p>근거를 확인했으니 주민 등록이 완료됐어.</p>
       </section>
     </RagMissionFrame>
   )
