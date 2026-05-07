@@ -39,7 +39,16 @@ const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   width: '10.7%',
 }
 const HOHO_PLAIN_IDLE_SCENE_IDS = new Set(['S196', 'S197'])
-const HOHO_STARTLE_SOURCE_IDS = new Set(['S198', 'S199', 'S200'])
+const HOHO_STARTLE_SOURCE_IDS = new Set([
+  'S198',
+  'S199',
+  'S200',
+  'S201',
+  'S202',
+  'S203',
+  'S204',
+  'S205',
+])
 const HOHO_PLAIN_IDLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'hoho_plain_idle',
 }
