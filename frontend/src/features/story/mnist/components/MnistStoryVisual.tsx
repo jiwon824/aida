@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
