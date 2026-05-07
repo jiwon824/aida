@@ -25,6 +25,50 @@
   transform: scale(var(--nami-final-scale));
 }
 
+.pet-stage-fixed .pet-discovery-nami-s066-position {
+  left: var(--nami-help-pos-x);
+  top: var(--nami-help-pos-y);
+  transform: scale(var(--nami-help-scale));
+  transform-origin: 50% 100%;
+}
+
+.nami-actor-wrapper {
+  --nami-pose-offset-x: 0px;
+  --nami-pose-offset-y: 0px;
+  --nami-idle-x: -20px;
+  --nami-idle-y: -66px;
+  --nami-idle-scale: 0.75;
+}
+
+.pet-discovery-nami-image {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.pet-discovery-nami-image.is-idle1 {
+  transform: translate(
+      calc(var(--nami-pose-offset-x) + var(--nami-idle-x)),
+      calc(var(--nami-pose-offset-y) + var(--nami-idle-y))
+    )
+    scale(var(--nami-idle-scale));
+}
+
+.pet-discovery-nami-image.is-help-smile {
+  transform: translate(var(--nami-pose-offset-x), calc(var(--nami-pose-offset-y) + 10px));
+}
+
+.pet-discovery-nami-image.is-help {
+  transform: translate(var(--nami-pose-offset-x), calc(var(--nami-pose-offset-y) + 10px));
+}
+
+.pet-discovery-nami-image.is-help2 {
+  transform: translate(calc(var(--nami-pose-offset-x) - 8px), calc(var(--nami-pose-offset-y) + 12px)) scale(0.99);
+}
+
+.pet-discovery-nami-image.is-sad {
+  transform: translate(var(--nami-pose-offset-x), var(--nami-pose-offset-y));
+}
+
 .pet-discovery-bot {
   left: 60%;
   top: 28%;

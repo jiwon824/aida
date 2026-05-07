@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Pet Story CSS Entry
  * - 용도: pet 스토리 CSS 모듈의 import 허브 파일.
  * - 수정 원칙: 실제 스타일 규칙은 이 파일에 추가하지 말고, 하위 분리 파일에만 작성.
@@ -6,6 +6,7 @@
  */
 @import "./story-pet.tokens.css";
 @import "./story-pet.stage.css";
+@import "./story-pet.effects.css";
 @import "./story-pet.intro.css";
 @import "./story-pet.discovery.css";
 @import "./story-pet.complete.css";
