@@ -65,5 +65,6 @@ describe('story MNIST visual contract', () => {
 
     expect(miniChoiceOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
     expect(focusedTestOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(focusedTestOverlayBlock).toContain('z-index: 0')
   })
 })
