@@ -68,8 +68,6 @@ echo [warn] Auth, profile, DB-backed screens can run, but Pet image presigned UR
 echo [warn] The updated key names are in the Notion .env page. Do not commit secrets.
 echo.
 if /i "%~1"=="--check" goto check_done
-choice /c YN /n /m "Continue without full Pet S3 support? [Y/N] "
-if errorlevel 2 exit /b 1
 
 :after_aws_warning
 if /i "%~1"=="--check" goto check_done
@@ -181,8 +179,6 @@ echo [warn] Auth, profile, DB-backed screens can run, but Pet image presigned UR
 echo [warn] The updated key names are in the Notion .env page. Do not commit secrets.
 echo.
 if /i "%~1"=="--check" goto compose_check_done
-choice /c YN /n /m "Continue without full Pet S3 support? [Y/N] "
-if errorlevel 2 exit /b 1
 
 :compose_after_aws_warning
 if /i "%~1"=="--check" goto compose_check_done
