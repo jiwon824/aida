@@ -1,5 +1,11 @@
 import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 import type { RagInputCard } from '@/api/rag'
+import rag5Book1Src from '@/assets/images/story/rag/rag-5/book_1.webp'
+import rag5Book2Src from '@/assets/images/story/rag/rag-5/book_2.webp'
+import rag5Book3Src from '@/assets/images/story/rag/rag-5/book_3.webp'
+import rag5Book4Src from '@/assets/images/story/rag/rag-5/book_4.webp'
+import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
+import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
@@ -28,6 +34,8 @@ type DialogueLine = {
   speaker: 'hoho' | 'ai' | 'office-ai'
   text: string
 }
+
+const RAG5_BOOK_IMAGES = [rag5Book1Src, rag5Book2Src, rag5Book3Src, rag5Book4Src]
 
 const RUMOR_TEXT = '소문 카드에는 아이님이 당근케이크를 좋아한다고 적혀있어요...'
 
@@ -58,7 +66,7 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title="자료 확인"
       progressLabel="3 / 7"
-      scene={(
+      scene={scanPhase === 'searching-db' ? undefined : (
         <RagSceneLayer className={scanPhase === 'searching-db' ? 'rag-searching-scene' : undefined}>
           <RagCharacterSlot
             name="ai"
@@ -87,26 +95,39 @@ export default function RagCardFeedbackScreen({
 
   function renderFeedbackContent() {
     if (scanPhase === 'searching-db') {
+      const previewCards = createDbPreviewCards(residentProfile, candidateCards)
+
       return (
-        <section className="rag-ai-check-panel">
-          <h2>{getSearchingTitle(selectedCard)}</h2>
-          <div className="rag-ai-candidate-row" aria-label="AI가 확인 중인 후보 자료">
-            {createDbPreviewCards(residentProfile, candidateCards).map((card, index) => (
+        <section className="rag5-search-panel" aria-label={getSearchingTitle(selectedCard)}>
+          <img className="rag5-search-bot" src={rag5BotFindBookSrc} alt="" aria-hidden="true" />
+          <img className="rag5-twinkle left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+          <img className="rag5-twinkle right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+          <h2>
+            답하기 전에,
+            <br />
+            <span>먼저 자료</span>를 찾아보고 있어요!
+          </h2>
+          <div className="rag5-search-divider" aria-hidden="true">
+            <span />
+            <i />
+            <i />
+            <i />
+            <i />
+            <span />
+          </div>
+          <div className="rag5-book-row" aria-label="AI가 확인 중인 주민 기록">
+            {previewCards.map((card, index) => (
               <article
-                className={`rag-ai-candidate ${card.target ? 'target' : ''}`}
+                className={`rag5-book-card ${card.target ? 'target' : ''}`}
                 key={`${card.name}-${index}`}
-                style={{ animationDelay: `${index * 0.1}s` }}
               >
-                {card.name}
+                <img src={RAG5_BOOK_IMAGES[index % RAG5_BOOK_IMAGES.length]} alt="" aria-hidden="true" />
+                <strong>{card.target ? card.name : '주민 기록'}</strong>
               </article>
             ))}
           </div>
-          <div className="rag-ai-thinking">
-            <span className="rag-thinking-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+          <div className="rag5-search-note">
+            알맞은 자료를 선택하면, AI가 <span>근거</span>를 바탕으로 답할 수 있어요!
           </div>
         </section>
       )
@@ -250,7 +271,7 @@ function getCardTitle(selectedCard: RagSourceCardType): string {
 }
 
 function getSearchingTitle(selectedCard: RagSourceCardType): string {
-  if (selectedCard === 'resident') return '주민등록 책을 확인하고 있어요'
+  if (selectedCard === 'resident') return '질문과 관련된 주민을 찾고 있어요!'
   if (selectedCard === 'rumor') return '소문 카드를 확인하고 있어요'
   return '빈 카드를 확인하고 있어요'
 }
