@@ -24,10 +24,11 @@ import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
 
 import { INTRO_SCENES } from "./intro.script";
+import PetTrainReadyPage from "./PetTrainReadyPage";
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
-  const storySession = usePetStorySession();
+    const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
   const [isNamiFrameAlt, setIsNamiFrameAlt] = useState(false);
@@ -36,6 +37,7 @@ export default function PetIntroPage() {
   const [s066TotalSteps, setS066TotalSteps] = useState(4);
   const [s066WalkDeltaX, setS066WalkDeltaX] = useState(0);
   const [s066WalkFrameAlt, setS066WalkFrameAlt] = useState(false);
+  const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
   const isNamiWorried = scene.id === "S061";
@@ -57,6 +59,7 @@ export default function PetIntroPage() {
   }, [scene.speaker]);
 
   useEffect(() => {
+    if (isTrainReadyPhase) return;
     let cancelled = false;
     dispatch({ type: "clear" });
     dispatch({ type: "set-initializing", value: true });
@@ -92,7 +95,7 @@ export default function PetIntroPage() {
     return () => {
       cancelled = true;
     };
-  }, [dispatch, navigate]);
+  }, [dispatch, isTrainReadyPhase, navigate]);
 
   useEffect(() => {
     if (!isNamiWorried) {
@@ -122,7 +125,7 @@ export default function PetIntroPage() {
     const namiRect = namiActorRef.current?.getBoundingClientRect();
     const botRect = botActorRef.current?.getBoundingClientRect();
     if (!namiRect || !botRect) {
-      navigate("/story/pet/intro/train-ready");
+      setIsTrainReadyPhase(true);
       return;
     }
 
@@ -146,7 +149,7 @@ export default function PetIntroPage() {
       if (step >= totalSteps) {
         window.clearInterval(timer);
         setIsS066Walking(false);
-        navigate("/story/pet/intro/train-ready");
+        setIsTrainReadyPhase(true);
       }
     }, 150);
   };
@@ -157,7 +160,7 @@ export default function PetIntroPage() {
         startS066WalkAndAdvance();
         return;
       }
-      navigate("/story/pet/intro/train-ready");
+      setIsTrainReadyPhase(true);
       return;
     }
     setIndex((prev) => prev + 1);
@@ -166,6 +169,16 @@ export default function PetIntroPage() {
   const s066TranslateX = isS066Walking && s066TotalSteps > 0
     ? (s066WalkDeltaX * s066WalkStep) / s066TotalSteps
     : 0;
+
+  if (isTrainReadyPhase) {
+    return (
+      <PetTrainReadyPage
+        onComplete={() => {
+          navigate("/story/pet/train1/temp");
+        }}
+      />
+    );
+  }
 
   return (
     <main className="story-page">
@@ -247,6 +260,7 @@ export default function PetIntroPage() {
     </main>
   );
 }
+
 
 
 
