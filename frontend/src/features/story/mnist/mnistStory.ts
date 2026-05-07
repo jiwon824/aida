@@ -123,7 +123,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
         speaking: true,
       },
     ],
-    nextSceneId: "mnist-interaction",
+    nextSceneId: "mnist-s135",
   },
   {
     id: "mnist-interaction",
@@ -145,10 +145,10 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     chapter: CHAPTER,
     section: SECTION.discovery,
     kind: "dialogue",
-    title: "손글씨 입력 패드 등장",
-    speaker: "내레이션",
-    body: "손글씨 입력 패드 등장",
-    characters: [CHARACTER.narration],
+    title: "아이_진짜 3을 못 알아보는지 확인해보자",
+    speaker: "아이",
+    body: "진짜 3을 못 알아보는지 확인해보자",
+    characters: [CHARACTER.guide],
     nextSceneId: "mnist-s134",
   },
   {
@@ -157,10 +157,10 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     chapter: CHAPTER,
     section: SECTION.discovery,
     kind: "dialogue",
-    title: "화면 안내: 이번 숫자 — 3을 써보세요.",
-    speaker: "내레이션",
-    body: "화면 안내: 이번 숫자 — 3을 써보세요.",
-    characters: [CHARACTER.narration],
+    title: "아이_어제 편지가 잘못 갔던 숫자 3이야. 우체국 AI에게 보여줘 보자.",
+    speaker: "아이",
+    body: "어제 편지가 잘못 갔던 숫자 3이야. 우체국 AI에게 보여줘 보자.",
+    characters: [CHARACTER.guide],
     nextSceneId: "mnist-s135",
   },
   {
@@ -173,7 +173,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "내레이션",
     body: "플레이어가 3을 씀.",
     characters: [CHARACTER.narration],
-    nextSceneId: "mnist-s136",
+    nextSceneId: "mnist-s137",
   },
   {
     id: "mnist-s136",
@@ -868,4 +868,13 @@ export function getPreviousMnistStorySceneId(sceneId: string) {
 
 export function isMnistStoryInteractionScene(sceneId: string) {
   return sceneId === "mnist-interaction";
+}
+
+export function isMnistDiscoveryHandwritingScene(sceneId: string) {
+  return sceneId === "mnist-s135";
+}
+
+export function getMnistDiscoveryHandwritingPhase(sceneId: string) {
+  if (sceneId === "mnist-s135") return "write-test";
+  return null;
 }

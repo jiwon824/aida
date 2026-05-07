@@ -18,7 +18,7 @@ import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_s
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
 
-import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./train-ready.script";
+import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./intro.script";
 
 type PetTrainReadyPageProps = {
   onComplete?: () => void;
@@ -32,6 +32,9 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const [morphStyle, setMorphStyle] = useState<{ tx: number; ty: number; scale: number } | null>(null);
   const sourceStackRef = useRef<HTMLDivElement | null>(null);
   const targetStackRef = useRef<HTMLDivElement | null>(null);
+  const namiActorRef = useRef<HTMLDivElement | null>(null);
+  const botActorRef = useRef<HTMLDivElement | null>(null);
+  const [scene67GroupShiftPx, setScene67GroupShiftPx] = useState(0);
   const scene = TRAIN_ROUND1_SCENES[index];
   const isLast = index === TRAIN_ROUND1_SCENES.length - 1;
   const sceneNo = Number.parseInt(scene.id.slice(1), 10);
@@ -54,7 +57,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
     if (scene.speaker === "플레이어") return tempUserSrc;
-    if (scene.speaker === "동보 AI") return shelterBotBreakdownSrc;
+    if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
     return undefined;
   }, [scene.speaker, namiSceneSrc]);
 
@@ -112,6 +115,32 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     return () => window.clearTimeout(timer);
   }, [scene.kind]);
 
+  useEffect(() => {
+    if (sceneNo !== 67) return;
+
+    const measure = () => {
+      const namiRect = namiActorRef.current?.getBoundingClientRect();
+      const botRect = botActorRef.current?.getBoundingClientRect();
+      if (!namiRect || !botRect) return;
+
+      const currentGapPx = botRect.left - namiRect.right;
+      const extraRightPx = 12;
+      const neededShiftPx = Math.max(0, currentGapPx - 15 + extraRightPx);
+      setScene67GroupShiftPx(neededShiftPx);
+    };
+
+    const raf1 = window.requestAnimationFrame(measure);
+    const raf2 = window.requestAnimationFrame(() => window.requestAnimationFrame(measure));
+    const retryTimer = window.setTimeout(measure, 120);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(retryTimer);
+      window.removeEventListener("resize", measure);
+    };
+  }, [sceneNo]);
+
   const overlayMorphStyle: CSSProperties | undefined = morphStyle
     ? {
         ["--card-morph-tx" as string]: `${morphStyle.tx}px`,
@@ -132,7 +161,12 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
             <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
               <img src={aiIdleSrc} alt="아이" />
             </div>
-            <div className="pet-intro-actor actor-nami train-round1-nami" aria-label="나미 위치">
+            <div
+              ref={namiActorRef}
+              className="pet-intro-actor actor-nami train-round1-nami"
+              style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
+              aria-label="나미 위치"
+            >
               <img src={namiSceneSrc} alt="나미" />
             </div>
             {scene.kind !== "labeling-intro" && namiBadgeSrc ? (
@@ -140,6 +174,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 className={`pet-intro-actor train-round1-animal-badge-size train-round1-nami-badge ${
                   sceneNo >= 69 ? "is-below" : "is-default"
                 }`}
+                style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                 aria-hidden="true"
               >
                 <img src={namiBadgeSrc} alt="" />
@@ -150,13 +185,14 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 className={`pet-intro-actor train-round1-animal-badge-size train-round1-dog-badge ${
                   sceneNo >= 71 ? "is-lower" : "is-default"
                 }`}
+                style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                 aria-hidden="true"
               >
                 <img src={namiDogSrc} alt="" />
               </div>
             ) : null}
-            <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="동보 AI 위치">
-              <img src={shelterBotBreakdownSrc} alt="동보 AI" />
+            <div ref={botActorRef} className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
+              <img src={shelterBotBreakdownSrc} alt="유치원 AI" />
             </div>
           </div>
 
@@ -253,6 +289,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     </main>
   );
 }
+
+
 
 
 

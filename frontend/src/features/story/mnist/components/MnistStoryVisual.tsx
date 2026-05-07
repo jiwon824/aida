@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp";
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import aiIdle5Src from "@/assets/sprites/characters/ai/ai-idle-5.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
@@ -14,9 +14,22 @@ import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confu
 
 import type { StoryScene } from "../../types";
 import MnistSceneBackground from "./MnistSceneBackground";
+import type {
+  MnistDiscoveryHandwritingPhase,
+  MnistDiscoveryPostOfficeAiVariant,
+} from "./MnistDiscoveryHandwritingScene";
 
 type MnistStoryVisualProps = {
   scene?: StoryScene;
+  hideAmbientCharacters?: boolean;
+  discoveryPhase?: MnistDiscoveryHandwritingPhase | null;
+  discoveryResultDigit?: number | null;
+  discoveryDrawingDataUrl?: string | null;
+  discoveryShowAction?: boolean;
+  onDiscoveryComplete?: (
+    predictedDigit?: number,
+    drawingDataUrl?: string,
+  ) => void;
 };
 
 type WonniPhase = "walking" | "idle";
@@ -36,7 +49,15 @@ const WONNI_NEAR_GUIDE_FROM = 128;
 // 단 S148부터는 아이가 다시 우향 (선택지/피드백 단계에서 플레이어 쪽으로 돌아섬)
 const GUIDE_FACES_RIGHT_FROM = 148;
 
-export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
+export default function MnistStoryVisual({
+  scene,
+  hideAmbientCharacters = false,
+  discoveryPhase = null,
+  discoveryResultDigit = null,
+  discoveryDrawingDataUrl = null,
+  discoveryShowAction = true,
+  onDiscoveryComplete,
+}: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
   const sceneNumber = parseMnistSceneNumber(sceneSourceId);
   const isWonniConfused = sceneNumber === 127;
@@ -91,6 +112,11 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
+
+  // Discovery handwriting scene 관련 상태 (dev 머지로 들어온 기능)
+  const shouldShowDiscoveryResult = discoveryPhase === "result";
+  const postOfficeAiVariant: MnistDiscoveryPostOfficeAiVariant =
+    scene?.id === "mnist-s137" ? "fail" : "idle";
   // 아이 옆 정지 자세 — 화자가 워니면 talking, 아니면 static
   const inNearGuidePose = isWonniNearGuide && !showWalkToGuide;
   const showNearGuideTalking = inNearGuidePose && isWonniSpeaking;
@@ -400,7 +426,20 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   return (
     <div className="mnist-stage-wrapper" aria-hidden="true">
       <div className="mnist-stage">
-        <MnistSceneBackground />
+        <MnistSceneBackground
+          previewDiscovery={discoveryPhase ?? undefined}
+          discoveryResultDigit={
+            shouldShowDiscoveryResult ? discoveryResultDigit : null
+          }
+          discoveryDrawingDataUrl={
+            shouldShowDiscoveryResult ? discoveryDrawingDataUrl : null
+          }
+          discoveryShowAction={discoveryShowAction}
+          discoveryPostOfficeAiVariant={postOfficeAiVariant}
+          onDiscoveryComplete={onDiscoveryComplete}
+        />
+        {hideAmbientCharacters ? null : (
+          <>
         {isAiSpeaking ? (
           <div className="mnist-character mnist-character-ai mnist-character-ai-talking">
             <img
@@ -541,6 +580,8 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
         <div className="mnist-character mnist-character-player">
           <img className="mnist-character-image" src={tempUserSrc} alt="" />
         </div>
+          </>
+        )}
       </div>
     </div>
   );
