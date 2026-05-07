@@ -3,10 +3,21 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const storyMnistCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8')
+const mnistStoryExperienceCss = readFileSync(
+  'src/features/mnist/components/MnistStoryExperience.css',
+  'utf8',
+)
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const match = storyMnistCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
+
+  return match?.groups?.body ?? ''
+}
+
+function cssBlockFrom(css: string, selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
 
   return match?.groups?.body ?? ''
 }
@@ -43,5 +54,16 @@ describe('story MNIST visual contract', () => {
     expect(sampleRowBlock).toContain('--mnist-choice-sample-width: clamp(38px, 24%, 68px)')
     expect(sampleCardBlock).toContain('width: var(--mnist-choice-sample-width)')
     expect(sampleCardBlock).not.toContain('width: clamp(52px, 7vw, 68px)')
+  })
+
+  it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
+    const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
+    const focusedTestOverlayBlock = cssBlockFrom(
+      mnistStoryExperienceCss,
+      '.mnist-story-focus-backdrop',
+    )
+
+    expect(miniChoiceOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(focusedTestOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
   })
 })
