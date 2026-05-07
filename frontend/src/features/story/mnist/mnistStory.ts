@@ -348,6 +348,30 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     nextSceneId: "mnist-s150",
   },
   {
+    id: "mnist-wrong-visual-same",
+    sourceId: "WrongVisualSame",
+    chapter: CHAPTER,
+    section: SECTION.miniChoice,
+    kind: "interaction",
+    title: "오답 — 똑같은 3만 반복",
+    speaker: "아이",
+    body: "AI가 처음 보는 3을 모른다고 하는 장면",
+    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
+    nextSceneId: "mnist-s152",
+  },
+  {
+    id: "mnist-wrong-visual-pretty",
+    sourceId: "WrongVisualPretty",
+    chapter: CHAPTER,
+    section: SECTION.miniChoice,
+    kind: "interaction",
+    title: "오답 — 예쁜 숫자만",
+    speaker: "아이",
+    body: "AI가 처음 보는 3을 모른다고 하는 장면",
+    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
+    nextSceneId: "mnist-s156",
+  },
+  {
     id: "mnist-s149",
     sourceId: "S149",
     chapter: CHAPTER,
@@ -888,6 +912,10 @@ export function isMnistMiniChoiceScene(sceneId: string) {
 
 export function isMnistCorrectFeedbackScene(sceneId: string) {
   return sceneId === "mnist-correct-visual";
+}
+
+export function isMnistWrongFeedbackScene(sceneId: string) {
+  return sceneId === "mnist-wrong-visual-same" || sceneId === "mnist-wrong-visual-pretty";
 }
 
 export function isMnistDiscoveryHandwritingScene(sceneId: string) {

@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+
+import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
+import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
+import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
+import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
+
+type Props = {
+  onComplete: () => void
+}
+
+const FAIL_FRAMES = [
+  postOfficeBotPixelFail1Src,
+  postOfficeBotPixelFail2Src,
+  postOfficeBotPixelFail3Src,
+  postOfficeBotPixelFail4Src,
+]
+
+const LEARNED_THREES = [
+  { font: 'LXGW WenKai Mono TC', rotate: 0 },
+  { font: 'Yunji', rotate: -6 },
+]
+
+const UNUSUAL_THREE = { font: 'Ownglyph wiseelist', rotate: 14 }
+
+export default function MnistWrongFeedbackScene({ onComplete }: Props) {
+  const [phase, setPhase] = useState<'showing' | 'fail' | 'done'>('showing')
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase('fail'), 1000)
+    const t2 = setTimeout(() => setPhase('done'), 2400)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [])
+
+  return (
+    <section className="story-mnist-wrong-feedback-scene" aria-label="오답 피드백">
+      <div className="story-mnist-wrong-cards">
+        {LEARNED_THREES.map((item, i) => (
+          <span
+            key={i}
+            className="story-mnist-wrong-card is-learned"
+            style={{
+              '--card-index': i,
+              fontFamily: `'${item.font}', sans-serif`,
+              transform: `rotate(${item.rotate}deg)`,
+            } as CSSProperties}
+            aria-hidden="true"
+          >
+            3
+          </span>
+        ))}
+
+        <span
+          className={`story-mnist-wrong-card is-unusual ${phase !== 'showing' ? 'is-unknown' : ''}`}
+          style={{
+            fontFamily: `'${UNUSUAL_THREE.font}', sans-serif`,
+            transform: `rotate(${UNUSUAL_THREE.rotate}deg)`,
+          } as CSSProperties}
+          aria-hidden="true"
+        >
+          3
+          <span className="story-mnist-wrong-card-question" aria-hidden="true">?</span>
+        </span>
+      </div>
+
+      <div className="story-mnist-wrong-sprite-wrap">
+        <div
+          className={`mnist-story-postoffice-sprite ${phase !== 'showing' ? 'is-fail' : 'is-idle'}`}
+          aria-hidden="true"
+        >
+          {phase !== 'showing'
+            ? FAIL_FRAMES.map((src, i) => (
+                <img
+                  key={src}
+                  className={`mnist-story-postoffice-sprite-frame frame-${i + 1}`}
+                  src={src}
+                  alt=""
+                />
+              ))
+            : (
+                <img
+                  className="mnist-story-postoffice-sprite-frame frame-1"
+                  src={postOfficeBotPixelFail1Src}
+                  alt=""
+                />
+              )}
+        </div>
+      </div>
+
+      {phase !== 'showing' && (
+        <div className="mnist-story-postoffice-bubble story-mnist-wrong-bubble">
+          <strong>이런 3은... 처음 봐요!</strong>
+        </div>
+      )}
+
+      {phase === 'done' && (
+        <button
+          className="story-mnist-wrong-advance story-text-action"
+          type="button"
+          onClick={onComplete}
+        >
+          다음
+        </button>
+      )}
+    </section>
+  )
+}

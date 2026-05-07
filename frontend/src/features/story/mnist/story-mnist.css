@@ -545,6 +545,165 @@
   animation: story-mnist-action-enter 380ms 200ms ease both;
 }
 
+/* ── Wrong feedback scene ── */
+
+.story-mnist-wrong-feedback-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vh, 36px);
+  pointer-events: auto;
+}
+
+.story-mnist-wrong-feedback-scene::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  background: rgb(0 0 0 / 72%);
+  pointer-events: none;
+}
+
+.story-mnist-wrong-cards {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.story-mnist-wrong-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 8vw, 96px);
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgb(255 211 106 / 80%), 0 5px 0 rgb(28 21 16 / 22%);
+  font-size: clamp(1.8rem, 2.8vw, 3rem);
+  line-height: 1;
+  font-weight: 900;
+  color: #2f2924;
+  animation: story-mnist-wrong-card-in 400ms ease-out both;
+  animation-delay: calc(var(--card-index, 0) * 120ms);
+}
+
+.story-mnist-wrong-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  content: "";
+  background:
+    radial-gradient(circle at 0 10px, #ffd36a 0 6px, transparent 6.5px) left top / 14px 20px repeat-y,
+    radial-gradient(circle at 100% 10px, #ffd36a 0 6px, transparent 6.5px) right top / 14px 20px repeat-y,
+    radial-gradient(circle at 10px 0, #ffd36a 0 6px, transparent 6.5px) left top / 20px 14px repeat-x,
+    radial-gradient(circle at 10px 100%, #ffd36a 0 6px, transparent 6.5px) left bottom / 20px 14px repeat-x;
+  pointer-events: none;
+}
+
+.story-mnist-wrong-card.is-learned {
+  opacity: 0.48;
+  filter: grayscale(0.3);
+}
+
+.story-mnist-wrong-card.is-unusual {
+  animation-delay: 280ms;
+}
+
+.story-mnist-wrong-card.is-unusual.is-unknown {
+  animation: story-mnist-wrong-shake 420ms ease both;
+}
+
+.story-mnist-wrong-card-question {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e84040;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+  animation: story-mnist-wrong-qmark-pop 360ms 320ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+
+.story-mnist-wrong-sprite-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.story-mnist-wrong-sprite-wrap .mnist-story-postoffice-sprite {
+  position: relative;
+  width: clamp(150px, 19vw, 210px);
+  height: clamp(150px, 19vw, 210px);
+}
+
+.story-mnist-wrong-bubble.mnist-story-postoffice-bubble {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  z-index: 2;
+  width: min(300px, 80vw);
+  animation: story-mnist-correct-bubble-pop 400ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.story-mnist-wrong-bubble.mnist-story-postoffice-bubble::before {
+  top: -14px;
+  bottom: auto;
+  left: 50%;
+  margin-left: -11px;
+  border-top: 3px solid #2f2924;
+  border-left: 3px solid #2f2924;
+  border-bottom: none;
+  border-right: none;
+  transform: rotate(45deg);
+}
+
+.story-mnist-wrong-advance {
+  position: absolute;
+  right: clamp(40px, 6vw, 80px);
+  bottom: clamp(40px, 6dvh, 70px);
+  z-index: 4;
+  animation: story-mnist-action-enter 380ms 200ms ease both;
+}
+
+@keyframes story-mnist-wrong-card-in {
+  from {
+    transform: translateY(20px) scale(0.88);
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-wrong-shake {
+  0%, 100% { transform: rotate(14deg) translateX(0); }
+  20% { transform: rotate(14deg) translateX(-6px); }
+  40% { transform: rotate(14deg) translateX(6px); }
+  60% { transform: rotate(14deg) translateX(-4px); }
+  80% { transform: rotate(14deg) translateX(4px); }
+}
+
+@keyframes story-mnist-wrong-qmark-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
 @keyframes story-mnist-carousel-spin {
   from { transform: rotateY(0deg); }
   to   { transform: rotateY(360deg); }

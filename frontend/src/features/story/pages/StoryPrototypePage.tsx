@@ -32,9 +32,11 @@ import {
   isMnistCorrectFeedbackScene,
   isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
+  isMnistWrongFeedbackScene,
 } from "../mnist/mnistStory";
 import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
 import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
+import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -846,15 +848,18 @@ export default function StoryPrototypePage({
                     if (choiceId === 'diverse') {
                       setSceneId('mnist-correct-visual')
                     } else if (choiceId === 'same-three') {
-                      setSceneId('mnist-s152')
+                      setSceneId('mnist-wrong-visual-same')
                     } else {
-                      setSceneId('mnist-s156')
+                      setSceneId('mnist-wrong-visual-pretty')
                     }
                   }}
                 />
               ) : isMnistScenario &&
               isMnistCorrectFeedbackScene(resolvedScene.id) ? (
                 <MnistCorrectFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistWrongFeedbackScene(resolvedScene.id) ? (
+                <MnistWrongFeedbackScene onComplete={advanceStory} />
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
