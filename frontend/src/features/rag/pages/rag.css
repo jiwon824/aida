@@ -120,6 +120,15 @@
   width: clamp(150px, 18vw, 230px);
 }
 
+.rag-searching-scene .rag-character-slot.position-center {
+  bottom: clamp(-70px, -12dvh, -30px);
+  z-index: 4;
+}
+
+.rag-searching-scene .rag-character-slot.size-lg {
+  width: clamp(360px, 34vw, 520px);
+}
+
 .rag-character-image {
   display: block;
   width: 100%;
@@ -208,18 +217,6 @@
   margin-top: clamp(-12px, -1dvh, 0px);
 }
 
-.rag-card-select-grid .rag-source-card:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.rag-card-select-grid .rag-source-card:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.rag-card-select-grid .rag-source-card:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
 .rag-source-card {
   display: grid;
   gap: 16px;
@@ -233,7 +230,10 @@
   text-align: center;
   cursor: pointer;
   box-shadow: none;
-  animation: cardPop 0.35s ease-out both;
+  transition:
+    border-color 0.16s ease-out,
+    background-color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .rag-source-card-title {
@@ -269,12 +269,16 @@
 }
 
 .rag-source-card:hover:not(:disabled),
-.rag-source-card:focus-visible,
+.rag-source-card:focus-visible {
+  border-color: #12ff45;
+  background: #f2f2f2;
+  transform: scale(1.025);
+}
+
 .rag-source-card.selected {
   border-color: #12ff45;
   background: #f2f2f2;
-  transform: scale(1.04);
-  animation: selectedGlow 0.8s ease-in-out infinite alternate;
+  transform: scale(1.025);
 }
 
 .rag-source-card.disabled,
@@ -282,67 +286,6 @@
   cursor: default;
   opacity: 1;
   transform: none;
-}
-
-.rag-card-select-grid.is-selectable .rag-source-card:not(.selected):has(+ .rag-source-card.selected),
-.rag-card-select-grid.is-selectable:has(.rag-source-card.selected) .rag-source-card:not(.selected) {
-  filter: brightness(0.38);
-}
-
-.rag-player-guide {
-  position: absolute;
-  left: clamp(20px, 3vw, 58px);
-  bottom: clamp(132px, 18dvh, 188px);
-  z-index: 4;
-  width: clamp(130px, 16vw, 220px);
-  object-fit: contain;
-  image-rendering: pixelated;
-  pointer-events: none;
-  animation: guideStepIn 0.3s ease-out both;
-}
-
-.rag-character-dialogue-panel {
-  align-items: center;
-}
-
-.rag-character-dialogue-panel .story-character-dialogue.left,
-.rag-character-dialogue-panel .story-character-dialogue.right {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 100%;
-}
-
-.rag-character-dialogue-panel .story-character-dialogue-body {
-  align-content: center;
-}
-
-.rag-character-dialogue-panel .story-character-dialogue-body p {
-  margin: 0;
-}
-
-.rag-card-select-dialogue .story-character-dialogue.left {
-  padding-left: clamp(156px, 20vw, 286px);
-}
-
-.rag-card-select-dialogue .story-character-portrait img {
-  max-width: min(270px, 100%);
-  max-height: clamp(210px, 34dvh, 340px);
-}
-
-.rag-dialogue-next-button {
-  width: fit-content;
-  min-height: 42px;
-  margin-top: 18px;
-  padding: 8px 18px;
-  border: 3px solid #7b5027;
-  border-radius: 8px;
-  background: #fff2d2;
-  color: #4a2b12;
-  font: inherit;
-  font-size: clamp(16px, 1.4vw, 20px);
-  font-weight: 800;
-  cursor: pointer;
 }
 
 .rag-ai-check-panel,
@@ -363,8 +306,9 @@
   display: grid;
   gap: clamp(22px, 3dvh, 38px);
   justify-items: center;
-  min-height: min(570px, 65dvh);
-  padding: clamp(38px, 5vw, 70px);
+  align-self: start;
+  min-height: min(360px, 42dvh);
+  padding: clamp(30px, 4vw, 54px);
   text-align: center;
 }
 
@@ -410,8 +354,7 @@
 }
 
 .rag-thinking-dots {
-  position: absolute;
-  top: -8px;
+  position: relative;
   display: flex;
   gap: 8px;
 }
@@ -1071,20 +1014,6 @@
 
   .rag-source-card {
     min-height: 190px;
-  }
-
-  .rag-player-guide {
-    width: 110px;
-    bottom: 144px;
-  }
-
-  .rag-card-select-dialogue .story-character-dialogue.left {
-    padding-left: clamp(108px, 30vw, 160px);
-  }
-
-  .rag-card-select-dialogue .story-character-portrait img {
-    max-width: min(180px, 100%);
-    max-height: clamp(150px, 30dvh, 240px);
   }
 
   .rag-large-bubble {

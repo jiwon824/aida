@@ -29,7 +29,7 @@ describe('RagCardSelectScreen', () => {
     expect(html).not.toContain('rag-player-guide')
   })
 
-  it('renders selectable cards with the player guide after selection is enabled', () => {
+  it('renders selectable cards without the player guide after selection is enabled', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
@@ -42,7 +42,7 @@ describe('RagCardSelectScreen', () => {
     )
 
     expect(html).toContain('rag-card-select-grid is-selectable')
-    expect(html).toContain('rag-player-guide')
+    expect(html).not.toContain('rag-player-guide')
     expect(html).toContain('type-resident selected')
     expect(html).toContain('aria-pressed="true"')
     expect(html).toContain('정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?')

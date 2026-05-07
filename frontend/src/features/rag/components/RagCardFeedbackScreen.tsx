@@ -59,7 +59,7 @@ export default function RagCardFeedbackScreen({
       title="자료 확인"
       progressLabel="3 / 7"
       scene={(
-        <RagSceneLayer>
+        <RagSceneLayer className={scanPhase === 'searching-db' ? 'rag-searching-scene' : undefined}>
           <RagCharacterSlot
             name="ai"
             src={getRagCharacterImage('ai', scanPhase === 'searching-db' ? 'idle' : 'reading')}
@@ -68,7 +68,7 @@ export default function RagCardFeedbackScreen({
           />
         </RagSceneLayer>
       )}
-      dialogue={currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
@@ -102,7 +102,6 @@ export default function RagCardFeedbackScreen({
             ))}
           </div>
           <div className="rag-ai-thinking">
-            <img src={getRagCharacterImage('ai', 'idle')} alt="" aria-hidden="true" />
             <span className="rag-thinking-dots" aria-hidden="true">
               <i />
               <i />

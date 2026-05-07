@@ -37,7 +37,6 @@ export default function RagSourceCard({
           </span>
         ))}
       </span>
-      <span className="rag-source-card-helper">{card.helperText}</span>
     </button>
   )
 }
