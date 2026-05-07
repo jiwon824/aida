@@ -27,12 +27,17 @@ import "@/features/story/pet/css/story-pet.css";
 import { INTRO_SCENES } from "./intro.script";
 import PetTrainReadyPage from "./PetTrainReadyPage";
 
+const S066_WALK_STEP_PX = 18;
+const S066_WALK_TICK_MS = 150;
+
 export default function PetIntroPage() {
   const navigate = useNavigate();
     const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
+  const [isNamiWorried, setIsNamiWorried] = useState(false);
   const [isNamiFrameAlt, setIsNamiFrameAlt] = useState(false);
+  const [isNamiFlipped, setIsNamiFlipped] = useState(false);
   const [isS066Walking, setIsS066Walking] = useState(false);
   const [s066WalkStep, setS066WalkStep] = useState(0);
   const [s066TotalSteps, setS066TotalSteps] = useState(4);
@@ -41,7 +46,6 @@ export default function PetIntroPage() {
   const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
-  const isNamiWorried = scene.id === "S061";
   const isS066 = scene.id === "S066";
   const sceneBackgroundRef = useRef<HTMLDivElement | null>(null);
   const namiActorRef = useRef<HTMLDivElement | null>(null);
@@ -99,26 +103,44 @@ export default function PetIntroPage() {
   }, [dispatch, isTrainReadyPhase, navigate]);
 
   useEffect(() => {
-    if (!isNamiWorried) {
+    let frameTimer: NodeJS.Timeout | null = null;
+    let stopTimer: NodeJS.Timeout | null = null;
+
+    if (scene.id !== "S061") {
+      setIsNamiWorried(false);
       setIsNamiFrameAlt(false);
+      setIsNamiFlipped(false);
       return;
     }
 
-    let toggleCount = 0;
-    const timer = window.setInterval(() => {
-      if (toggleCount >= 6) {
-        window.clearInterval(timer);
-        setIsNamiFrameAlt(false);
-        return;
-      }
-      setIsNamiFrameAlt((prev) => !prev);
-      toggleCount += 1;
-    }, 300);
+    setIsNamiWorried(true);
+
+    const scheduleRandomToggle = () => {
+      const randomDelay = 200 + Math.floor(Math.random() * 501);
+      frameTimer = setTimeout(() => {
+        setIsNamiFrameAlt((prev) => !prev);
+        setIsNamiFlipped(Math.random() < 0.3);
+        scheduleRandomToggle();
+      }, randomDelay);
+    };
+
+    scheduleRandomToggle();
+
+    stopTimer = setTimeout(() => {
+      setIsNamiWorried(false);
+      setIsNamiFrameAlt(false);
+      setIsNamiFlipped(false);
+    }, 2400);
 
     return () => {
-      window.clearInterval(timer);
+      if (frameTimer) {
+        clearTimeout(frameTimer);
+      }
+      if (stopTimer) {
+        clearTimeout(stopTimer);
+      }
     };
-  }, [isNamiWorried]);
+  }, [scene.id]);
 
   useEffect(() => {
     if (!isS066Walking) {
@@ -128,7 +150,7 @@ export default function PetIntroPage() {
 
     const frameTimer = window.setInterval(() => {
       setS066WalkFrameAlt((prev) => !prev);
-    }, 110);
+    }, S066_WALK_TICK_MS);
 
     return () => {
       window.clearInterval(frameTimer);
@@ -158,11 +180,10 @@ export default function PetIntroPage() {
       ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
       : sceneRect.left + namiHelpPosX;
     const targetLeft = targetLeftBase;
-    const stepPx = 12;
     const stopEarlySteps = 5;
     const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
-    const deltaX = Math.max(0, deltaXRaw - stepPx * stopEarlySteps);
-    const totalSteps = Math.max(4, Math.ceil(deltaX / stepPx));
+    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps);
+    const totalSteps = Math.max(4, Math.ceil(deltaX / S066_WALK_STEP_PX));
     let step = 0;
 
     setS066WalkDeltaX(deltaX);
@@ -179,7 +200,7 @@ export default function PetIntroPage() {
         setIsS066Walking(false);
         setIsTrainReadyPhase(true);
       }
-    }, 150);
+    }, S066_WALK_TICK_MS);
   };
 
   const goNext = () => {
@@ -245,6 +266,10 @@ export default function PetIntroPage() {
                       ? "nami-walk-frame"
                     : undefined
                 }
+                  style={isNamiWorried ? {
+                    transform: `scaleX(${isNamiFlipped ? -1 : 1})`,
+                    transformOrigin: "50% 100%",
+                  } : undefined}
               />
               </div>
               <div className="pet-intro-actor actor-bot" aria-label="AI 위치">

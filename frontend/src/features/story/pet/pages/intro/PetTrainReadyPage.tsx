@@ -52,6 +52,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   }, [sceneNo]);
 
   const showDogBadge = useMemo(() => sceneNo >= 69, [sceneNo]);
+  const isCatBadgeHeld = sceneNo === 67;
+  const isDogBadgeHeld = sceneNo === 69;
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
 
   const speakerPortrait = useMemo(() => {
@@ -178,7 +180,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                   // - is-cat-lowered: "내렸을 때" 아래 위치 (S069+)
                   className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge ${
                     sceneNo >= 69 ? "is-cat-lowered" : "is-default"
-                  }`}
+                  } pet-scan-target${isCatBadgeHeld ? " is-scan-active" : ""}`}
                   style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                   aria-hidden="true"
                 >
@@ -189,7 +191,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                 <div
                   className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge ${
                     sceneNo >= 71 ? "is-dog-lowered" : "is-default"
-                  }`}
+                  } pet-scan-target${isDogBadgeHeld ? " is-scan-active" : ""}`}
                   style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                   aria-hidden="true"
                 >

@@ -39,7 +39,7 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S079");
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === "S088";
-  const isLastScene = currentSceneId === "S103";
+  const isLastScene = currentSceneId === "S104";
   const isBotObj1Scene = currentSceneId === "S079" || currentSceneId === "S080" || currentSceneId === "S081";
   const isBotWorriedScene = currentSceneId === "S082" || currentSceneId === "S083" || currentSceneId === "S084" || currentSceneId === "S085";
   const isBotFlickerScene = currentSceneId === "S085";
@@ -81,7 +81,7 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
   };
 
   const handleAdvance = () => {
-    if (currentSceneId === "S103") {
+    if (currentSceneId === "S104") {
       if (onComplete) {
         onComplete();
       } else {
