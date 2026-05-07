@@ -44,4 +44,45 @@ describe('MNIST discovery handwriting story mapping', () => {
   it('returns to the reward dialogue after the learning mini-game completes', () => {
     expect(getMnistStoryScene('mnist-interaction').nextSceneId).toBe('mnist-s190')
   })
+
+  it('keeps the full reward and lesson dialogue after the learning mini-game', () => {
+    expect(getMnistStoryScene('mnist-s190')).toMatchObject({
+      section: '6:00 ~ 6:30 | 보상 + 교훈',
+      body: '우체국 광장 색이 돌아옴 ✨',
+      nextSceneId: 'mnist-s190-thanks',
+    })
+    expect(getMnistStoryScene('mnist-s190-thanks')).toMatchObject({
+      speaker: '워니',
+      body: '이제 편지가 엉뚱한 곳으로 갈 일이 줄어들겠어! 정말 고마워!',
+      nextSceneId: 'mnist-s190-lesson-quantity',
+    })
+    expect(getMnistStoryScene('mnist-s190-lesson-quantity')).toMatchObject({
+      speaker: '아이',
+      body: '오늘 중요한 건 숫자를 그냥 많이 보여주는 게 아니야.',
+      nextSceneId: 'mnist-s190-lesson-variety',
+    })
+    expect(getMnistStoryScene('mnist-s190-lesson-variety')).toMatchObject({
+      speaker: '아이',
+      body: '같은 숫자도 여러 모습으로 보여주면, 우체국 AI가 처음 보는 손글씨를 덜 헷갈릴 수 있어.',
+      nextSceneId: 'mnist-s190-lesson-cause',
+    })
+    expect(getMnistStoryScene('mnist-s190-lesson-cause')).toMatchObject({
+      speaker: '워니',
+      body: '그러니까 AI가 틀리면, 왜 헷갈렸는지 먼저 살펴봐야 하는구나!',
+      nextSceneId: 'mnist-s190-lesson-human-check',
+    })
+    expect(getMnistStoryScene('mnist-s190-lesson-human-check')).toMatchObject({
+      speaker: '아이',
+      body: '맞아. 그리고 중요한 주소는 사람이 한 번 더 확인해야 해.',
+      nextSceneId: 'mnist-s190-map',
+    })
+    expect(getMnistStoryScene('mnist-s190-map')).toMatchObject({
+      body: '지도 — 우체국 광장 색 돌아옴',
+      nextSceneId: 'mnist-s190-next',
+    })
+    expect(getMnistStoryScene('mnist-s190-next')).toMatchObject({
+      speaker: '아이',
+      body: '이제 마을사무소만 남았네. 슬슬 가볼까?',
+    })
+  })
 })
