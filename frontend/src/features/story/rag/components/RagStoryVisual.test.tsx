@@ -83,8 +83,8 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="hoho_idle"')
   })
 
-  it('uses the hoho startle sprite throughout the S198 to S200 range', () => {
-    for (const sourceId of ['S198', 'S199', 'S200']) {
+  it('uses the hoho startle sprite throughout the S198 to S205 range', () => {
+    for (const sourceId of ['S198', 'S199', 'S200', 'S201', 'S202', 'S203', 'S204', 'S205']) {
       const html = renderVisual({
         id: `rag-${sourceId.toLowerCase()}`,
         sourceId,
@@ -159,16 +159,85 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('community_center_bot_holding_book_idle_1.webp')
   })
 
+  it('switches the office AI to the failure sprite starting at S207', () => {
+    const html = renderVisual({
+      id: 'rag-s207',
+      sourceId: 'S207',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'failure-start',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s208',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_failure"')
+    expect(html).toContain('community_center_bot_failure_1.webp')
+    expect(html).not.toContain('data-sprite-key="community_center_bot_holding_book_idle"')
+  })
+
+  it('keeps the office AI on the failure sprite through S218', () => {
+    const html = renderVisual({
+      id: 'rag-s218',
+      sourceId: 'S218',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'failure-end',
+      speaker: 'guide',
+      body: '',
+      nextSceneId: 'rag-s219',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_failure"')
+    expect(html).toContain('community_center_bot_failure_1.webp')
+  })
+
+  it('returns the office AI to the idle sprite after S218', () => {
+    const html = renderVisual({
+      id: 'rag-s219',
+      sourceId: 'S219',
+      chapter: 'Ch.03',
+      kind: 'ui',
+      title: 'after-failure',
+      speaker: 'hoho',
+      body: '',
+      nextSceneId: 'rag-handoff',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
+    expect(html).not.toContain('community_center_bot_failure_1.webp')
+  })
+
+  it('prioritizes the failure sprite over the holding-book sprite when ranges overlap', () => {
+    const html = renderVisual({
+      id: 'rag-s207',
+      sourceId: 'S207',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'failure-over-book',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s208',
+    })
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_failure"')
+    expect(html).not.toContain('data-sprite-key="community_center_bot_holding_book_idle"')
+  })
+
   it('keeps hoho on the holding-book sprite after the startle range ends', () => {
     const html = renderVisual({
-      id: 'rag-s201',
-      sourceId: 'S201',
+      id: 'rag-s206',
+      sourceId: 'S206',
       chapter: 'Ch.03',
       kind: 'dialogue',
       title: 'after-startle',
       speaker: 'player',
       body: '',
-      nextSceneId: 'rag-s202',
+      nextSceneId: 'rag-s207',
     })
 
     expect(html).toContain('data-character-id="hoho"')
@@ -177,7 +246,7 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="hoho_plain_idle"')
   })
 
-  it('does not use the hoho startle sprite outside the S198 to S200 range', () => {
+  it('does not use the hoho startle sprite outside the S198 to S205 range', () => {
     const beforeRangeHtml = renderVisual({
       id: 'rag-s197',
       sourceId: 'S197',
@@ -194,14 +263,14 @@ describe('RagStoryVisual', () => {
     expect(beforeRangeHtml).not.toContain('data-sprite-key="hoho_startle"')
 
     const afterRangeHtml = renderVisual({
-      id: 'rag-s201',
-      sourceId: 'S201',
+      id: 'rag-s206',
+      sourceId: 'S206',
       chapter: 'Ch.03',
       kind: 'dialogue',
       title: 'after-startle',
       speaker: 'player',
       body: '',
-      nextSceneId: 'rag-s202',
+      nextSceneId: 'rag-s207',
     })
 
     expect(afterRangeHtml).toContain('data-character-id="hoho"')

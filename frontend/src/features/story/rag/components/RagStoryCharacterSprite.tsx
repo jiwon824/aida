@@ -2,6 +2,12 @@ import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_deliver
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
 import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
+import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
+import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
+import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
+import communityCenterBotFailureFrame4Src from '@/assets/sprites/story/rag/community_center_bot_failure_4.webp'
+import communityCenterBotFailureFrame5Src from '@/assets/sprites/story/rag/community_center_bot_failure_5.webp'
+import communityCenterBotFailureFrame6Src from '@/assets/sprites/story/rag/community_center_bot_failure_6.webp'
 import communityCenterBotHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_1.webp'
 import communityCenterBotHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_2.webp'
 import communityCenterBotHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_holding_book_idle_3.webp'
@@ -95,6 +101,19 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
       communityCenterBotIdleFrame4Src,
     ],
     frameCount: 4,
+    aspectRatio: '129 / 250',
+    durationMs: 1200,
+  },
+  community_center_bot_failure: {
+    frames: [
+      communityCenterBotFailureFrame1Src,
+      communityCenterBotFailureFrame2Src,
+      communityCenterBotFailureFrame3Src,
+      communityCenterBotFailureFrame4Src,
+      communityCenterBotFailureFrame5Src,
+      communityCenterBotFailureFrame6Src,
+    ],
+    frameCount: 6,
     aspectRatio: '129 / 250',
     durationMs: 1200,
   },

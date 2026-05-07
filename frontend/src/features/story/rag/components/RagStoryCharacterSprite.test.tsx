@@ -134,4 +134,24 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('--rag-sprite-offset-x:-12%')
     expect(html).toContain('--rag-sprite-offset-y:0%')
   })
+
+  it('renders the office AI failure sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'office-ai',
+          spriteKey: 'community_center_bot_failure',
+          animation: 'idle',
+          x: '50%',
+          y: '32%',
+          width: '15%',
+          zIndex: 3,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="office-ai"')
+    expect(html).toContain('data-sprite-key="community_center_bot_failure"')
+    expect(html).toContain('community_center_bot_failure_1.webp')
+  })
 })

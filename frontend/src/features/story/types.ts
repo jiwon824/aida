@@ -29,6 +29,7 @@ export type RagStoryCharacterSpriteKey =
   | 'hoho_startle'
   | 'cappy_delivery_idle'
   | 'community_center_bot_idle'
+  | 'community_center_bot_failure'
   | 'community_center_bot_holding_book_idle'
 
 export type RagStoryCharacterAnimation = 'idle'

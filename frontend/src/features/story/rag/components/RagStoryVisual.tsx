@@ -1,6 +1,6 @@
 import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 
-import { isOfficeAiHoldingBookScene } from '../../data/ragStory'
+import { isOfficeAiFailureScene, isOfficeAiHoldingBookScene } from '../../data/ragStory'
 import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
@@ -37,6 +37,9 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
 const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'community_center_bot_holding_book_idle',
   width: '10.7%',
+}
+const OFFICE_AI_FAILURE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
+  spriteKey: 'community_center_bot_failure',
 }
 const HOHO_PLAIN_IDLE_SCENE_IDS = new Set(['S196', 'S197'])
 const HOHO_STARTLE_SOURCE_IDS = new Set([
@@ -94,11 +97,14 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
             ? 'guess'
             : 'intro'
   const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
+  const shouldRenderOfficeAiFailure = isOfficeAiFailureScene(sceneSourceId)
   const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(sceneSourceId)
   const shouldRenderHohoStartle = HOHO_STARTLE_SOURCE_IDS.has(sceneSourceId)
   const shouldRenderHohoPlainIdle = HOHO_PLAIN_IDLE_SCENE_IDS.has(sceneSourceId)
   const resolvedCharacters = baseCharacters.map((character) =>
-    character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
+    character.id === 'office-ai' && shouldRenderOfficeAiFailure
+      ? { ...character, ...OFFICE_AI_FAILURE_CHARACTER }
+      : character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
       ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
       : character.id === 'hoho' && shouldRenderHohoStartle
         ? { ...character, ...HOHO_STARTLE_CHARACTER }

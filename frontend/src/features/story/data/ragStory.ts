@@ -506,6 +506,8 @@ const INTRO_INITIAL_SCENE_ID = 'rag-s191'
 const ENDING_INITIAL_SCENE_ID = 'rag-s245'
 const OFFICE_AI_HOLDING_BOOK_START = 197
 const OFFICE_AI_HOLDING_BOOK_END = 205
+const OFFICE_AI_FAILURE_START = 207
+const OFFICE_AI_FAILURE_END = 218
 
 /**
  * 현재 RAG 단계에 맞는 첫 장면을 반환합니다.
@@ -557,6 +559,19 @@ export function isOfficeAiHoldingBookScene(sourceId?: string) {
   return Number.isFinite(sceneNumber)
     && sceneNumber >= OFFICE_AI_HOLDING_BOOK_START
     && sceneNumber <= OFFICE_AI_HOLDING_BOOK_END
+}
+
+export function isOfficeAiFailureScene(sourceId?: string) {
+  if (!sourceId) return false
+
+  const match = sourceId.match(/^S(\d+)$/)
+  if (!match) return false
+
+  const sceneNumber = Number(match[1])
+
+  return Number.isFinite(sceneNumber)
+    && sceneNumber >= OFFICE_AI_FAILURE_START
+    && sceneNumber <= OFFICE_AI_FAILURE_END
 }
 
 /**
