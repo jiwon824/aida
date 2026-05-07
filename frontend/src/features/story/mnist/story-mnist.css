@@ -556,7 +556,20 @@
   align-items: center;
   justify-content: center;
   gap: clamp(20px, 3vh, 36px);
+  pointer-events: none;
+}
+
+.story-mnist-wrong-feedback-scene:not(.is-overlay) {
   pointer-events: auto;
+  padding-bottom: clamp(144px, 20dvh, 176px);
+}
+
+.story-mnist-wrong-feedback-scene:not(.is-overlay) .story-mnist-wrong-bubble.mnist-story-postoffice-bubble {
+  bottom: calc(clamp(120px, 20vh, 180px) + clamp(144px, 20dvh, 176px));
+}
+
+.story-mnist-wrong-feedback-scene.is-overlay {
+  bottom: clamp(144px, 20dvh, 176px);
 }
 
 .story-mnist-wrong-feedback-scene::before {
@@ -652,24 +665,63 @@
 }
 
 .story-mnist-wrong-bubble.mnist-story-postoffice-bubble {
-  position: relative;
-  bottom: auto;
+  position: absolute;
+  right: clamp(100px, 16vw, 200px);
+  bottom: clamp(120px, 20vh, 180px);
+  top: auto;
   left: auto;
-  z-index: 2;
-  width: min(300px, 80vw);
+  z-index: 3;
+  width: min(260px, 48vw);
   animation: story-mnist-correct-bubble-pop 400ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .story-mnist-wrong-bubble.mnist-story-postoffice-bubble::before {
-  top: -14px;
+  top: 50%;
   bottom: auto;
-  left: 50%;
-  margin-left: -11px;
-  border-top: 3px solid #2f2924;
-  border-left: 3px solid #2f2924;
-  border-bottom: none;
+  left: -14px;
+  margin-left: 0;
+  margin-top: -11px;
+  border-top: none;
   border-right: none;
+  border-bottom: 3px solid #2f2924;
+  border-left: 3px solid #2f2924;
   transform: rotate(45deg);
+}
+
+.story-mnist-wrong-overlay-coachmark {
+  position: absolute;
+  bottom: clamp(36px, 7vh, 72px);
+  left: clamp(28px, 5vw, 60px);
+  z-index: 10;
+  max-width: min(340px, 46vw);
+  padding: 14px 18px 14px 16px;
+  background: #fff7df;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 8px 0 rgb(47 41 36 / 18%);
+  pointer-events: auto;
+  animation: story-mnist-coachmark-pop 400ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.story-mnist-wrong-overlay-speaker {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: #7a4d1f;
+}
+
+.story-mnist-wrong-overlay-text {
+  margin: 0 0 12px;
+  font-size: clamp(0.92rem, 1.4vw, 1.08rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: #2f2924;
+}
+
+.story-mnist-wrong-overlay-next {
+  display: block;
+  margin-left: auto;
+  animation: none;
 }
 
 .story-mnist-wrong-advance {

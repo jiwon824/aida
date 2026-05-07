@@ -372,18 +372,6 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     nextSceneId: "mnist-s156",
   },
   {
-    id: "mnist-s149",
-    sourceId: "S149",
-    chapter: CHAPTER,
-    section: SECTION.miniChoice,
-    kind: "dialogue",
-    title: "정답 선택 시",
-    speaker: "내레이션",
-    body: "정답 선택 시",
-    characters: [CHARACTER.narration],
-    nextSceneId: "mnist-s150",
-  },
-  {
     id: "mnist-s150",
     sourceId: "S150",
     chapter: CHAPTER,
@@ -393,19 +381,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "맞아.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s151",
-  },
-  {
-    id: "mnist-s151",
-    sourceId: "S151",
-    chapter: CHAPTER,
-    section: SECTION.miniChoice,
-    kind: "dialogue",
-    title: "오답 선택 시 — ② 선택",
-    speaker: "내레이션",
-    body: "오답 선택 시 — ② 선택",
-    characters: [CHARACTER.narration],
-    nextSceneId: "mnist-s152",
+    nextSceneId: "mnist-s160",
   },
   {
     id: "mnist-s152",
@@ -441,19 +417,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "같은 3도 여러 모습으로 써서 알려주는 게 좋아.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s155",
-  },
-  {
-    id: "mnist-s155",
-    sourceId: "S155",
-    chapter: CHAPTER,
-    section: SECTION.miniChoice,
-    kind: "dialogue",
-    title: "오답 선택 시 — ③ 선택",
-    speaker: "내레이션",
-    body: "오답 선택 시 — ③ 선택",
-    characters: [CHARACTER.narration],
-    nextSceneId: "mnist-s156",
+    nextSceneId: "mnist-s160",
   },
   {
     id: "mnist-s156",
@@ -916,6 +880,10 @@ export function isMnistCorrectFeedbackScene(sceneId: string) {
 
 export function isMnistWrongFeedbackScene(sceneId: string) {
   return sceneId === "mnist-wrong-visual-same" || sceneId === "mnist-wrong-visual-pretty";
+}
+
+export function isMnistWrongOverlayScene(sceneId: string) {
+  return ["mnist-s152", "mnist-s153", "mnist-s154", "mnist-s156", "mnist-s157", "mnist-s158", "mnist-s159"].includes(sceneId);
 }
 
 export function isMnistDiscoveryHandwritingScene(sceneId: string) {

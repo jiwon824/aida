@@ -7,7 +7,8 @@ import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 
 type Props = {
-  onComplete: () => void
+  overlay?: boolean
+  onComplete?: () => void
 }
 
 const FAIL_FRAMES = [
@@ -24,17 +25,18 @@ const LEARNED_THREES = [
 
 const UNUSUAL_THREE = { font: 'Ownglyph wiseelist', rotate: 14 }
 
-export default function MnistWrongFeedbackScene({ onComplete }: Props) {
-  const [phase, setPhase] = useState<'showing' | 'fail' | 'done'>('showing')
+export default function MnistWrongFeedbackScene({ overlay = false, onComplete }: Props) {
+  const [phase, setPhase] = useState<'showing' | 'fail' | 'done'>(overlay ? 'fail' : 'showing')
 
   useEffect(() => {
+    if (overlay) return
     const t1 = setTimeout(() => setPhase('fail'), 1000)
     const t2 = setTimeout(() => setPhase('done'), 2400)
     return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [])
+  }, [overlay])
 
   return (
-    <section className="story-mnist-wrong-feedback-scene" aria-label="오답 피드백">
+    <section className={`story-mnist-wrong-feedback-scene${overlay ? ' is-overlay' : ''}`} aria-label="오답 피드백">
       <div className="story-mnist-wrong-cards">
         {LEARNED_THREES.map((item, i) => (
           <span
@@ -94,7 +96,7 @@ export default function MnistWrongFeedbackScene({ onComplete }: Props) {
         </div>
       )}
 
-      {phase === 'done' && (
+      {phase === 'done' && !overlay && (
         <button
           className="story-mnist-wrong-advance story-text-action"
           type="button"

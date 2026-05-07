@@ -33,6 +33,7 @@ import {
   isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
   isMnistWrongFeedbackScene,
+  isMnistWrongOverlayScene,
 } from "../mnist/mnistStory";
 import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
 import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
@@ -512,6 +513,17 @@ export default function StoryPrototypePage({
 
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario && isMnistWrongOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistWrongFeedbackScene overlay />
+    </>
   ) : isMnistScenario ? (
     <MnistStoryVisual
       scene={resolvedScene}
@@ -860,6 +872,9 @@ export default function StoryPrototypePage({
               ) : isMnistScenario &&
               isMnistWrongFeedbackScene(resolvedScene.id) ? (
                 <MnistWrongFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistWrongOverlayScene(resolvedScene.id) ? (
+                renderStandardScenePanel()
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
