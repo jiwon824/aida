@@ -18,26 +18,43 @@ const SCAN_FRAMES = [
   postOfficeBotPixelScan4Src,
 ]
 
-const DIVERSE_SAMPLES = [
-  { digit: '3', variant: 1 },
-  { digit: '3', variant: 2 },
-  { digit: '3', variant: 3 },
-  { digit: '5', variant: 1 },
-  { digit: '0', variant: 1 },
+const ORBIT_ITEMS = [
+  { digit: '0', font: 'HakgyoansimNalgae' },
+  { digit: '1', font: 'Ownglyph wiseelist' },
+  { digit: '2', font: 'LXGW WenKai Mono TC' },
+  { digit: '3', font: 'Yunji' },
+  { digit: '4', font: 'HakgyoansimNalgae' },
+  { digit: '5', font: 'Ownglyph wiseelist' },
+  { digit: '6', font: 'LXGW WenKai Mono TC' },
+  { digit: '7', font: 'Yunji' },
+  { digit: '8', font: 'HakgyoansimNalgae' },
+  { digit: '9', font: 'Ownglyph wiseelist' },
 ]
 
 export default function MnistCorrectFeedbackScene({ onComplete }: Props) {
   const [phase, setPhase] = useState<'scanning' | 'done'>('scanning')
 
   useEffect(() => {
-    const timer = setTimeout(() => setPhase('done'), 2400)
+    const timer = setTimeout(() => setPhase('done'), 2600)
     return () => clearTimeout(timer)
   }, [])
 
   return (
     <section className="story-mnist-correct-feedback-scene" aria-label="정답 피드백">
-      <div className="story-mnist-correct-main">
-        <div className="mnist-story-postoffice-ai">
+      <div className="story-mnist-correct-orbit-stage">
+        <div className="story-mnist-correct-orbit-ring" aria-hidden="true">
+          {ORBIT_ITEMS.map((item, i) => (
+            <span
+              key={item.digit}
+              className="story-mnist-correct-orbit-digit"
+              style={{ '--i': i, fontFamily: `'${item.font}', sans-serif` } as CSSProperties}
+            >
+              {item.digit}
+            </span>
+          ))}
+        </div>
+
+        <div className="story-mnist-correct-sprite-wrap">
           <div
             className={`mnist-story-postoffice-sprite ${phase === 'scanning' ? 'is-scanning' : 'is-idle'}`}
             aria-hidden="true"
@@ -59,26 +76,15 @@ export default function MnistCorrectFeedbackScene({ onComplete }: Props) {
                   />
                 )}
           </div>
-          <div className={`mnist-story-postoffice-bubble ${phase === 'scanning' ? 'is-scanning' : ''}`}>
-            <strong>
-              {phase === 'scanning'
-                ? '오, 3이 이렇게 다양한 모양이군요...'
-                : '이제 3을 더 잘 알 것 같아요!'}
-            </strong>
-          </div>
         </div>
+      </div>
 
-        <div className="story-mnist-correct-samples" aria-hidden="true">
-          {DIVERSE_SAMPLES.map((sample, i) => (
-            <span
-              key={i}
-              className={`correct-sample-${sample.variant}`}
-              style={{ '--sample-index': i } as CSSProperties}
-            >
-              {sample.digit}
-            </span>
-          ))}
-        </div>
+      <div className={`mnist-story-postoffice-bubble story-mnist-correct-bubble ${phase === 'scanning' ? 'is-scanning' : ''}`}>
+        <strong>
+          {phase === 'scanning'
+            ? '오, 숫자가 이렇게 다양한 모양이군요...'
+            : '이제 숫자를 더 잘 알 것 같아요!'}
+        </strong>
       </div>
 
       {phase === 'done' && (
