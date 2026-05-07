@@ -98,13 +98,13 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
                   <img src={namiSadSrc} alt="나미" />
                 </div>
                 <div
-                  className="pet-intro-actor train-round1-animal-badge-size train-round1-nami-badge is-below"
+                  className="pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge is-cat-lowered"
                   aria-hidden="true"
                 >
                   <img src={namiCatSrc} alt="" />
                 </div>
                 <div
-                  className="pet-intro-actor train-round1-animal-badge-size train-round1-dog-badge is-lower"
+                  className="pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge is-dog-lowered"
                   aria-hidden="true"
                 >
                   <img src={namiDogSrc} alt="" />

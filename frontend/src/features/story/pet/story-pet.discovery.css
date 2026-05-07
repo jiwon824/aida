@@ -1,8 +1,8 @@
-/*
- * Pet Discovery Styles
- * - 용도: discovery 씬 전용 배치, 선택 패널, 봇 상태(이미지/깜빡임) 스타일.
- * - 수정 원칙: 씬별 봇 상태 분기는 TSX에서 제어, CSS는 클래스별 표현만 담당.
- * - 주의사항: is-worried-size(크기)와 is-worried-flicker(효과)는 분리 유지.
+﻿/*
+ * Pet Discovery 전용 스타일
+ * - 용도: discovery 씬 배치, 선택 패널, 봇 상태 효과를 관리합니다.
+ * - 수정 원칙: 씬 상태 분기는 TSX에서 제어하고 CSS는 클래스 표현만 담당합니다.
+ * - 주의사항: is-worried-size(크기)와 is-worried-flicker(효과)는 분리 유지하세요.
  */
 .pet-discovery-scene .story-scene-content {
   z-index: 2;

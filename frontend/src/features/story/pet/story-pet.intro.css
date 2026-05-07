@@ -1,8 +1,8 @@
-/*
- * Pet Intro/Train Styles
- * - 용도: intro + train-round1 씬 전용 배치/카드/이름표 UI.
- * - 수정 원칙: 나미 위치는 tokens 변수(--nami-final-pos-*, --nami-help-pos-*) 우선 조정.
- * - 주의사항: S067~S070(is-nami-help-position), S066 이동 연출과의 연결성 확인 필수.
+﻿/*
+ * Pet Intro/Train 전용 스타일
+ * - 용도: intro + train-round1 씬의 배치/배지 UI를 관리합니다.
+ * - 수정 원칙: 나미 위치는 토큰 변수(--nami-final-*, --nami-help-*)를 우선 조정합니다.
+ * - 주의사항: 수정 후 S066 종료와 S067 시작 좌표 연속성을 확인하세요.
  */
 .pet-train-round1-scene .pet-intro-background-image {
   transform: scale(1);
@@ -37,33 +37,35 @@
   transform: scale(var(--train1-bot-scale, 1.62));
 }
 
-.train-round1-animal-badge-size {
+.train-round1-pet-badge-size {
   width: clamp(117px, 10.4vw, 169px);
   height: clamp(117px, 10.4vw, 169px);
 }
 
-.train-round1-nami-badge {
-  left: 50%;
-  top: calc(35% + 20px);
+.train-round1-cat-badge {
+  /* cat badge default position (held) */
+  left: var(--cat-badge-held-x);
+  top: var(--cat-badge-held-y);
   transform: translate(-50%, -50%);
   z-index: 1;
 }
 
-.train-round1-nami-badge.is-below {
-  left: 54%;
-  top: 50%;
+.train-round1-cat-badge.is-cat-lowered {
+  /* cat badge lowered position */
+  left: var(--cat-badge-lowered-x);
+  top: var(--cat-badge-lowered-y);
 }
 
 .train-round1-dog-badge {
-  left: 50%;
-  top: calc(35% + 20px);
+  left: var(--dog-badge-held-x);
+  top: var(--dog-badge-held-y);
   transform: translate(-50%, -50%);
   z-index: 1;
 }
 
-.train-round1-dog-badge.is-lower {
-  top: 50%;
-  left: 50%;
+.train-round1-dog-badge.is-dog-lowered {
+  left: var(--dog-badge-lowered-x);
+  top: var(--dog-badge-lowered-y);
 }
 
 .pet-train-round1-scene .story-scene-content {
@@ -72,7 +74,7 @@
 }
 
 .pet-train-round1-scene {
-  --train1-bot-left: 780px;
+  --train1-bot-left: 880px;
   --train1-bot-top: 216px;
   --train1-bot-scale: 1.62;
 }
@@ -102,26 +104,7 @@
     transform: scale(var(--nami-final-scale));
   }
 
-  .train-round1-nami-badge {
-    left: 48%;
-    top: 41%;
-  }
-
-  .train-round1-nami-badge.is-below {
-    left: 35%;
-    top: 38%;
-  }
-
-  .train-round1-dog-badge {
-    left: 48%;
-    top: 41%;
-  }
-
-  .train-round1-dog-badge.is-lower {
-    top: 50%;
-  }
-
-  .train-round1-animal-badge-size {
+  .train-round1-pet-badge-size {
     width: clamp(96px, 13vw, 140px);
     height: clamp(96px, 13vw, 140px);
   }
@@ -149,26 +132,7 @@
     transform: scale(var(--nami-final-scale));
   }
 
-  .train-round1-nami-badge {
-    left: 43%;
-    top: 45%;
-  }
-
-  .train-round1-nami-badge.is-below {
-    left: 28%;
-    top: 42%;
-  }
-
-  .train-round1-dog-badge {
-    left: 43%;
-    top: 45%;
-  }
-
-  .train-round1-dog-badge.is-lower {
-    top: 54%;
-  }
-
-  .train-round1-animal-badge-size {
+  .train-round1-pet-badge-size {
     width: clamp(85px, 20.8vw, 112px);
     height: clamp(85px, 20.8vw, 112px);
   }

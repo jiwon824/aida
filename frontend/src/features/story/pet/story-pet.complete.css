@@ -1,8 +1,8 @@
-/*
- * Pet Complete Styles
- * - 용도: complete 씬 전용 배치와 줌아웃 연출 스타일.
- * - 수정 원칙: 기본 좌표는 tokens 변수 재사용, complete 특화 연출만 이 파일에서 수정.
- * - 주의사항: zoom-out 타이밍은 TSX의 duration과 맞춰야 부자연스러운 컷이 없음.
+﻿/*
+ * Pet Complete 전용 스타일
+ * - 용도: complete 씬 배치와 줌아웃 연출을 관리합니다.
+ * - 수정 원칙: 좌표는 토큰 변수를 재사용하고 complete 전용 효과만 이 파일에서 수정합니다.
+ * - 주의사항: 줌아웃 CSS 타이밍은 TSX duration과 맞춰야 자연스럽습니다.
  */
 .pet-train2-complete-scene .story-scene-content {
   z-index: 2;

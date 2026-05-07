@@ -165,7 +165,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               </div>
               <div
                 ref={namiActorRef}
-                className={`pet-intro-actor actor-nami train-round1-nami${sceneNo >= 67 && sceneNo <= 70 ? " is-nami-help-position" : ""}`}
+                className={`pet-intro-actor actor-nami train-round1-nami${sceneNo >= 67 && sceneNo <= 78 ? " is-nami-help-position" : ""}`}
                 style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                 aria-label="나미 위치"
               >
@@ -173,8 +173,11 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               </div>
               {scene.kind !== "labeling-intro" && namiBadgeSrc ? (
                 <div
-                  className={`pet-intro-actor train-round1-animal-badge-size train-round1-nami-badge ${
-                    sceneNo >= 69 ? "is-below" : "is-default"
+                  // namis-cat 위치 전환:
+                  // - is-default: "들었을 때" 기본 위치
+                  // - is-cat-lowered: "내렸을 때" 아래 위치 (S069+)
+                  className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge ${
+                    sceneNo >= 69 ? "is-cat-lowered" : "is-default"
                   }`}
                   style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                   aria-hidden="true"
@@ -184,8 +187,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               ) : null}
               {scene.kind !== "labeling-intro" && showDogBadge ? (
                 <div
-                  className={`pet-intro-actor train-round1-animal-badge-size train-round1-dog-badge ${
-                    sceneNo >= 71 ? "is-lower" : "is-default"
+                  className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge ${
+                    sceneNo >= 71 ? "is-dog-lowered" : "is-default"
                   }`}
                   style={sceneNo >= 67 && scene67GroupShiftPx > 0 ? { marginLeft: `${scene67GroupShiftPx}px` } : undefined}
                   aria-hidden="true"

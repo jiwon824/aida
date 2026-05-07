@@ -131,17 +131,18 @@ export default function PetIntroPage() {
     }
 
     const rootStyle = window.getComputedStyle(document.documentElement);
-    const namiFinalPosXRaw = rootStyle.getPropertyValue("--nami-final-pos-x").trim();
-    const namiFinalPosX = Number.parseFloat(namiFinalPosXRaw);
-    if (!Number.isFinite(namiFinalPosX)) {
+    const namiHelpPosXRaw = rootStyle.getPropertyValue("--nami-help-pos-x").trim();
+    const namiHelpPosX = Number.parseFloat(namiHelpPosXRaw);
+    if (!Number.isFinite(namiHelpPosX)) {
       setIsTrainReadyPhase(true);
       return;
     }
 
     const sceneRect = sceneBackgroundEl.getBoundingClientRect();
-    const targetLeft = namiFinalPosXRaw.endsWith("%")
-      ? sceneRect.left + (sceneRect.width * namiFinalPosX) / 100
-      : sceneRect.left + namiFinalPosX;
+    const targetLeftBase = namiHelpPosXRaw.endsWith("%")
+      ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
+      : sceneRect.left + namiHelpPosX;
+    const targetLeft = targetLeftBase;
     const deltaX = Math.max(0, targetLeft - namiRect.left);
     const stepPx = 12;
     const totalSteps = Math.max(4, Math.ceil(deltaX / stepPx));
@@ -215,19 +216,21 @@ export default function PetIntroPage() {
               </div>
               <div
                 ref={namiActorRef}
-                className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066Walking ? " is-s066-walking" : ""}`}
-                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) scale(1.2)` } : undefined}
+                className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066 ? " is-s066-anchor" : ""}${isS066Walking ? " is-s066-walking" : ""}`}
+                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) scale(1.1)` } : undefined}
                 aria-label="나미 위치"
               >
                 <img
                   src={namiActorSrc}
                   alt="나미"
-                  className={
-                    isNamiWorried
-                      ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
-                      : undefined
-                  }
-                />
+                className={
+                  isNamiWorried
+                    ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
+                    : isS066Walking
+                      ? "nami-walk-frame"
+                    : undefined
+                }
+              />
               </div>
               <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
                 <img src={shelterBotSrc} alt="AI" />

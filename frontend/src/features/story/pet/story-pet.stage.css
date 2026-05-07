@@ -1,8 +1,8 @@
-/*
- * Pet Story Stage/Base
- * - 용도: 고정 스테이지(1280x800), 공통 배경/배우 기본 스타일.
- * - 수정 원칙: F11/창모드 일관성 관련 규칙은 이 파일에서만 관리.
- * - 주의사항: .pet-stage-fixed 크기/스케일 기준을 바꾸면 전체 씬 좌표가 함께 달라짐.
+﻿/*
+ * Pet Story 스테이지/공통
+ * - 용도: 고정 스테이지(1280x800)와 공통 배경/배우 스타일을 관리합니다.
+ * - 수정 원칙: 전체화면(F11)/창모드 일관성 관련 규칙은 여기서만 관리합니다.
+ * - 주의사항: .pet-stage-fixed 크기/기준점을 바꾸면 모든 씬 좌표에 영향이 갑니다.
  */
 .pet-stage-viewport {
   position: absolute;
@@ -84,13 +84,13 @@
 }
 
 .pet-intro-actor.actor-player {
-  left: 28%;
+  left: calc(28% - 50px);
   top: 48%;
   background: transparent;
 }
 
 .pet-intro-actor.actor-ai {
-  left: 18%;
+  left: calc(18% - 50px);
   top: 40%;
   background: transparent;
 }
@@ -101,8 +101,8 @@
 }
 
 .pet-intro-actor.actor-nami {
-  left: 40%;
-  top: calc(22% + 30px);
+  left: calc(var(--nami-help-pos-x) - 150px);
+  top: var(--nami-help-pos-y);
   transform: scale(1.2); 
   background: transparent;
 }
@@ -132,19 +132,23 @@
   transform: translateY(-2px) scale(1.1);
 }
 
-.pet-intro-scene .pet-intro-actor.actor-nami.is-s066-walking img {
-  transform: scale(1.0);
+.pet-intro-scene .pet-intro-actor.actor-nami.is-s066-anchor {
+  transform: translateY(-2px) scale(1.1);
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-walk-frame {
+  transform: scale(1.1);
   transform-origin: 50% 100%;
 }
 
 /* Normalize S061 two-frame sprite size so moving and idle look identical. */
 .pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-alt-frame {
-  transform: scale(0.92);
+  transform: scale(0.94);
   transform-origin: 50% 100%;
 }
 
 .pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-base-frame {
-  transform: scale(0.9);
+  transform: scale(0.92);
   transform-origin: 50% 100%;
 }
 
