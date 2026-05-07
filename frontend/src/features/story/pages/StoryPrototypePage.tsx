@@ -27,7 +27,10 @@ import {
 } from "@/features/profile/utils/profileForm";
 import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
-import { isMnistStoryInteractionScene } from "../mnist/mnistStory";
+import {
+  getMnistDiscoveryHandwritingPhase,
+  isMnistStoryInteractionScene,
+} from "../mnist/mnistStory";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -132,6 +135,14 @@ export default function StoryPrototypePage({
   const [searchParams] = useSearchParams();
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
+  const mnistPreviewSceneId =
+    requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "pad-intro"
+      ? "mnist-s134"
+      : requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "write-test"
+        ? "mnist-s135"
+        : requestedScenarioCode === "MNIST" && searchParams.get("mnistScene") === "mnist-s133"
+      ? "mnist-s133"
+      : null;
   const ragPhase =
     phaseParam === "complete"
       ? "complete"
@@ -146,8 +157,14 @@ export default function StoryPrototypePage({
   );
   const [savingCompletion, setSavingCompletion] = useState(false);
   const [sceneId, setSceneId] = useState(
-    getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
+    mnistPreviewSceneId ??
+      getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
   );
+  const [mnistDiscoveryResultDigit, setMnistDiscoveryResultDigit] = useState<
+    number | null
+  >(null);
+  const [mnistDiscoveryDrawingDataUrl, setMnistDiscoveryDrawingDataUrl] =
+    useState<string | null>(null);
   const [lastFeedback, setLastFeedback] = useState("");
   const [registrationForm, setRegistrationForm] = useState(
     initialRegistrationForm,
@@ -172,21 +189,32 @@ export default function StoryPrototypePage({
     () => createVisibleCharacters(characters, null),
     [characters],
   );
+  const isMnistDiscoveryPreview =
+    requestedScenarioCode === "MNIST" && searchParams.has("mnistDiscovery");
   const showDialoguePanel = resolvedScene.kind !== "stage";
+  const isRagScenario = scenarioCode === "RAG";
+  const isMnistScenario = scenarioCode === "MNIST";
+  const isRagEnding = isRagScenario && ragPhase === "complete";
+  const mnistDiscoveryPhase = isMnistScenario
+    ? getMnistDiscoveryHandwritingPhase(resolvedScene.id)
+    : null;
+  const mnistVisualDiscoveryPhase =
+    mnistDiscoveryPhase ??
+    (isMnistScenario &&
+    resolvedScene.id === "mnist-s137" &&
+    mnistDiscoveryResultDigit !== null
+      ? "result"
+      : null);
+  const isMnistDiscoveryScene = mnistDiscoveryPhase !== null;
   const showPlaceholder =
     resolvedScene.placeholder ||
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
   const canAdvanceDialogue =
-    !registrationStep && !resolvedScene.choices && !showPlaceholder;
-  const isRagScenario = scenarioCode === "RAG";
-  const isMnistScenario = scenarioCode === "MNIST";
-  const isRagEnding = isRagScenario && ragPhase === "complete";
-  const sceneVisual = isRagScenario ? (
-    <RagStoryVisual scene={resolvedScene} />
-  ) : isMnistScenario ? (
-    <MnistStoryVisual scene={resolvedScene} />
-  ) : undefined;
+    !isMnistDiscoveryScene &&
+    !registrationStep &&
+    !resolvedScene.choices &&
+    !showPlaceholder;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -229,13 +257,17 @@ export default function StoryPrototypePage({
   }, [loadScenario]);
 
   useEffect(() => {
-    const nextSceneId = getInitialSceneIdForScenario(
-      requestedScenarioCode ?? scenarioCode,
-      ragPhase,
-    );
+    const nextSceneId =
+      mnistPreviewSceneId ??
+      getInitialSceneIdForScenario(
+        requestedScenarioCode ?? scenarioCode,
+        ragPhase,
+      );
     setSceneId(nextSceneId);
     setLastFeedback("");
-  }, [ragPhase, requestedScenarioCode, scenarioCode]);
+    setMnistDiscoveryResultDigit(null);
+    setMnistDiscoveryDrawingDataUrl(null);
+  }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
 
   useEffect(() => {
     const loadedDraft = loadStoryProfileDraft();
@@ -456,7 +488,14 @@ export default function StoryPrototypePage({
     navigate(destination, { replace: entryMode === "authenticated" });
   };
 
-  const advanceStory = () => {
+  const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    if (typeof predictedDigit === "number") {
+      setMnistDiscoveryResultDigit(predictedDigit);
+    }
+    if (drawingDataUrl) {
+      setMnistDiscoveryDrawingDataUrl(drawingDataUrl);
+    }
+
     if (resolvedScene.nextSceneId) {
       goNext();
       return;
@@ -464,6 +503,24 @@ export default function StoryPrototypePage({
 
     void finishStory();
   };
+
+  const sceneVisual = isRagScenario ? (
+    <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario ? (
+    <MnistStoryVisual
+      scene={resolvedScene}
+      hideAmbientCharacters={
+        isMnistDiscoveryPreview ||
+        isMnistDiscoveryScene ||
+        mnistVisualDiscoveryPhase === "result"
+      }
+      discoveryPhase={mnistVisualDiscoveryPhase}
+      discoveryResultDigit={mnistDiscoveryResultDigit}
+      discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+      discoveryShowAction={resolvedScene.id !== "mnist-s137"}
+      onDiscoveryComplete={advanceStory}
+    />
+  ) : undefined;
 
   useEffect(() => {
     if (!canAdvanceDialogue) return undefined;
@@ -775,7 +832,9 @@ export default function StoryPrototypePage({
         ) : (
           <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
             {showDialoguePanel ? (
-              isMnistScenario &&
+              isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
               ) : isRagScenario ? (

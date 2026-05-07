@@ -12,9 +12,19 @@ import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confu
 
 import type { StoryScene } from "../../types";
 import MnistSceneBackground from "./MnistSceneBackground";
+import type {
+  MnistDiscoveryHandwritingPhase,
+  MnistDiscoveryPostOfficeAiVariant,
+} from "./MnistDiscoveryHandwritingScene";
 
 type MnistStoryVisualProps = {
   scene?: StoryScene;
+  hideAmbientCharacters?: boolean;
+  discoveryPhase?: MnistDiscoveryHandwritingPhase | null;
+  discoveryResultDigit?: number | null;
+  discoveryDrawingDataUrl?: string | null;
+  discoveryShowAction?: boolean;
+  onDiscoveryComplete?: (predictedDigit?: number, drawingDataUrl?: string) => void;
 };
 
 type WonniPhase = "walking" | "idle";
@@ -22,20 +32,25 @@ type WonniPhase = "walking" | "idle";
 const WONNI_CONFUSED_PACE_ANIMATION = "mnist-wonni-confused-pace";
 const WONNI_WALK_TO_GUIDE_ANIMATION = "mnist-wonni-walk-to-guide";
 
-// MNIST 씬의 sourceId(예: 'S128')에서 숫자만 추출
 function parseMnistSceneNumber(sourceId: string | undefined): number | null {
   if (!sourceId?.startsWith("S")) return null;
   const n = Number(sourceId.slice(1));
   return Number.isNaN(n) ? null : n;
 }
 
-// S128 이후로는 워니가 아이 옆에 위치, 아이는 좌향.
-// S128~S131은 talking 모션(stop ↔ stop-2 반복), S132 이후는 stop 한 장 정지.
 const WONNI_NEAR_GUIDE_FROM = 128;
 const WONNI_TALKING_FROM = 128;
 const WONNI_TALKING_TO = 131;
 
-export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
+export default function MnistStoryVisual({
+  scene,
+  hideAmbientCharacters = false,
+  discoveryPhase = null,
+  discoveryResultDigit = null,
+  discoveryDrawingDataUrl = null,
+  discoveryShowAction = true,
+  onDiscoveryComplete,
+}: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
   const sceneNumber = parseMnistSceneNumber(sceneSourceId);
   const isWonniConfused = sceneNumber === 127;
@@ -58,114 +73,132 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
-  // S128 도착 이후 + S129~S131 — 아이 옆에서 stop ↔ stop-2 두 프레임 반복
   const showTalkingNearGuide = isWonniTalking && !showWalkToGuide;
-  // S132 — 아이 옆에서 stop 한 장으로 정지
   const showStillNearGuide =
     isWonniNearGuide && !isWonniTalking && !showWalkToGuide;
+  const shouldShowDiscoveryResult = discoveryPhase === "result";
+  const postOfficeAiVariant: MnistDiscoveryPostOfficeAiVariant =
+    scene?.id === "mnist-s137" ? "fail" : "idle";
 
   return (
     <div className="mnist-stage-wrapper" aria-hidden="true">
       <div className="mnist-stage">
-        <MnistSceneBackground />
-        <div className="mnist-character mnist-character-ai">
-          <img
-            className="mnist-character-image"
-            src={postOfficeBotSrc}
-            alt=""
-          />
-        </div>
-        {showConfusedWalk ? (
-          <div
-            className="mnist-character mnist-character-wonni mnist-character-wonni-confused"
-            onAnimationEnd={(event) => {
-              if (event.animationName === WONNI_CONFUSED_PACE_ANIMATION) {
-                setWonniPhase("idle");
-              }
-            }}
-          >
-            <div className="mnist-character-wonni-direction">
+        <MnistSceneBackground
+          previewDiscovery={discoveryPhase ?? undefined}
+          discoveryResultDigit={
+            shouldShowDiscoveryResult ? discoveryResultDigit : null
+          }
+          discoveryDrawingDataUrl={
+            shouldShowDiscoveryResult ? discoveryDrawingDataUrl : null
+          }
+          discoveryShowAction={discoveryShowAction}
+          discoveryPostOfficeAiVariant={postOfficeAiVariant}
+          onDiscoveryComplete={onDiscoveryComplete}
+        />
+        {hideAmbientCharacters ? null : (
+          <>
+            <div className="mnist-character mnist-character-ai">
               <img
-                className="mnist-character-frame"
-                src={wonniConfusedWalk1Src}
-                alt=""
-              />
-              <img
-                className="mnist-character-frame"
-                src={wonniConfusedWalk2Src}
+                className="mnist-character-image"
+                src={postOfficeBotSrc}
                 alt=""
               />
             </div>
-          </div>
-        ) : showWalkToGuide ? (
-          <div
-            className="mnist-character mnist-character-wonni mnist-character-wonni-walk-to-guide"
-            onAnimationEnd={(event) => {
-              if (event.animationName === WONNI_WALK_TO_GUIDE_ANIMATION) {
-                setWonniPhase("idle");
-              }
-            }}
-          >
-            <img
-              className="mnist-character-frame"
-              src={wonniConfusedWalk1Src}
-              alt=""
-            />
-            <img
-              className="mnist-character-frame"
-              src={wonniConfusedWalk2Src}
-              alt=""
-            />
-          </div>
-        ) : showTalkingNearGuide ? (
-          <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide mnist-character-wonni-talking">
-            <img
-              className="mnist-character-frame"
-              src={wonniConfusedStopSrc}
-              alt=""
-            />
-            <img
-              className="mnist-character-frame"
-              src={wonniConfusedStop2Src}
-              alt=""
-            />
-          </div>
-        ) : showStillNearGuide ? (
-          <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide">
-            <img
-              className="mnist-character-image"
-              src={wonniConfusedStopSrc}
-              alt=""
-            />
-          </div>
-        ) : isWonniConfused ? (
-          <div className="mnist-character mnist-character-wonni">
-            <img
-              className="mnist-character-image"
-              src={wonniConfusedStopSrc}
-              alt=""
-            />
-          </div>
-        ) : (
-          <div className="mnist-character mnist-character-wonni">
-            <img className="mnist-character-image" src={wonniIdleSrc} alt="" />
-          </div>
+            {showConfusedWalk ? (
+              <div
+                className="mnist-character mnist-character-wonni mnist-character-wonni-confused"
+                onAnimationEnd={(event) => {
+                  if (event.animationName === WONNI_CONFUSED_PACE_ANIMATION) {
+                    setWonniPhase("idle");
+                  }
+                }}
+              >
+                <div className="mnist-character-wonni-direction">
+                  <img
+                    className="mnist-character-frame"
+                    src={wonniConfusedWalk1Src}
+                    alt=""
+                  />
+                  <img
+                    className="mnist-character-frame"
+                    src={wonniConfusedWalk2Src}
+                    alt=""
+                  />
+                </div>
+              </div>
+            ) : showWalkToGuide ? (
+              <div
+                className="mnist-character mnist-character-wonni mnist-character-wonni-walk-to-guide"
+                onAnimationEnd={(event) => {
+                  if (event.animationName === WONNI_WALK_TO_GUIDE_ANIMATION) {
+                    setWonniPhase("idle");
+                  }
+                }}
+              >
+                <img
+                  className="mnist-character-frame"
+                  src={wonniConfusedWalk1Src}
+                  alt=""
+                />
+                <img
+                  className="mnist-character-frame"
+                  src={wonniConfusedWalk2Src}
+                  alt=""
+                />
+              </div>
+            ) : showTalkingNearGuide ? (
+              <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide mnist-character-wonni-talking">
+                <img
+                  className="mnist-character-frame"
+                  src={wonniConfusedStopSrc}
+                  alt=""
+                />
+                <img
+                  className="mnist-character-frame"
+                  src={wonniConfusedStop2Src}
+                  alt=""
+                />
+              </div>
+            ) : showStillNearGuide ? (
+              <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide">
+                <img
+                  className="mnist-character-image"
+                  src={wonniConfusedStopSrc}
+                  alt=""
+                />
+              </div>
+            ) : isWonniConfused ? (
+              <div className="mnist-character mnist-character-wonni">
+                <img
+                  className="mnist-character-image"
+                  src={wonniConfusedStopSrc}
+                  alt=""
+                />
+              </div>
+            ) : (
+              <div className="mnist-character mnist-character-wonni">
+                <img className="mnist-character-image" src={wonniIdleSrc} alt="" />
+              </div>
+            )}
+            <div className="mnist-prop mnist-prop-letter-pile">
+              <img
+                className="mnist-character-image"
+                src={wonniLetterPileSrc}
+                alt=""
+              />
+            </div>
+            <div
+              className={`mnist-character mnist-character-guide${
+                isGuideFacingLeft ? " mnist-character-guide-facing-left" : ""
+              }`}
+            >
+              <img className="mnist-character-image" src={aiIdleSrc} alt="" />
+            </div>
+            <div className="mnist-character mnist-character-player">
+              <img className="mnist-character-image" src={tempUserSrc} alt="" />
+            </div>
+          </>
         )}
-        <div className="mnist-prop mnist-prop-letter-pile">
-          <img
-            className="mnist-character-image"
-            src={wonniLetterPileSrc}
-            alt=""
-          />
-        </div>
-        <div
-          className={`mnist-character mnist-character-guide${isGuideFacingLeft ? " mnist-character-guide-facing-left" : ""}`}
-        >
-          <img className="mnist-character-image" src={aiIdleSrc} alt="" />
-        </div>
-        <div className="mnist-character mnist-character-player">
-          <img className="mnist-character-image" src={tempUserSrc} alt="" />
-        </div>
       </div>
     </div>
   );
