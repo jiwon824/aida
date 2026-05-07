@@ -59,6 +59,31 @@ const HOHO_STARTLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'hoho_startle',
 }
 
+function getAmbientCharactersForSceneNumber(sceneNumber: number | null): RagStoryCharacterPlacement[] {
+  if (!sceneNumber || sceneNumber < 191 || sceneNumber > 218) return []
+
+  return [
+    {
+      id: 'guide-ai',
+      spriteKey: 'guide_ai_idle',
+      animation: 'idle',
+      x: '60%',
+      y: '30%',
+      width: '10.8%',
+      zIndex: 2,
+    },
+    {
+      id: 'player',
+      spriteKey: 'player_idle',
+      animation: 'idle',
+      x: '72%',
+      y: '15%',
+      width: '11.6%',
+      zIndex: 2,
+    },
+  ]
+}
+
 /**
  * 특정 진행 단계에서만 추가로 노출되는 카피 캐릭터 배치를 반환합니다.
  */
@@ -105,14 +130,18 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
     character.id === 'office-ai' && shouldRenderOfficeAiFailure
       ? { ...character, ...OFFICE_AI_FAILURE_CHARACTER }
       : character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
-      ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
-      : character.id === 'hoho' && shouldRenderHohoStartle
-        ? { ...character, ...HOHO_STARTLE_CHARACTER }
-        : character.id === 'hoho' && shouldRenderHohoPlainIdle
-          ? { ...character, ...HOHO_PLAIN_IDLE_CHARACTER }
-        : character,
+        ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
+        : character.id === 'hoho' && shouldRenderHohoStartle
+          ? { ...character, ...HOHO_STARTLE_CHARACTER }
+          : character.id === 'hoho' && shouldRenderHohoPlainIdle
+            ? { ...character, ...HOHO_PLAIN_IDLE_CHARACTER }
+            : character,
   )
-  const visualCharacters = [...resolvedCharacters, ...getCappyCharactersForPhase(phase)]
+  const visualCharacters = [
+    ...resolvedCharacters,
+    ...getAmbientCharactersForSceneNumber(sceneNumber),
+    ...getCappyCharactersForPhase(phase),
+  ]
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>

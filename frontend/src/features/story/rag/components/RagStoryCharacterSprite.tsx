@@ -20,6 +20,7 @@ import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
+import aiIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import hohoIdleFrame1Src from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import hohoIdleFrame2Src from '@/assets/sprites/characters/hoho/hoho-idle-2.webp'
 import hohoIdleFrame3Src from '@/assets/sprites/characters/hoho/hoho-idle-3.webp'
@@ -31,6 +32,7 @@ import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holdin
 import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
 import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
 import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
+import playerIdleFrame1Src from '@/assets/sprites/characters/temp_user.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { RagStoryCharacterPlacement, RagStoryCharacterSpriteKey } from '../../types'
@@ -50,6 +52,18 @@ type RagSpriteConfig = {
 }
 
 const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
+  guide_ai_idle: {
+    frames: [aiIdleFrame1Src],
+    frameCount: 1,
+    aspectRatio: '204 / 286',
+    durationMs: 1000,
+  },
+  player_idle: {
+    frames: [playerIdleFrame1Src],
+    frameCount: 1,
+    aspectRatio: '228 / 336',
+    durationMs: 1000,
+  },
   hoho_idle: {
     frames: [
       hohoHoldingBookIdleFrame1Src,

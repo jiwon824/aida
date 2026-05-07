@@ -294,6 +294,58 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="cappy_delivery_idle"')
   })
 
+  it('keeps the guide child and player visible from S191 through S218 only', () => {
+    const introHtml = renderVisual({
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    })
+
+    expect(introHtml).toContain('data-character-id="guide-ai"')
+    expect(introHtml).toContain('data-character-id="player"')
+    expect(introHtml).toContain('data-sprite-key="guide_ai_idle"')
+    expect(introHtml).toContain('data-sprite-key="player_idle"')
+    expect(introHtml).toContain('ai-idle-1.webp')
+    expect(introHtml).toContain('temp_user.webp')
+
+    const s218Html = renderVisual({
+      id: 'rag-s218',
+      sourceId: 'S218',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'still-visible',
+      speaker: 'guide',
+      body: '',
+      nextSceneId: 'rag-s219',
+    })
+
+    expect(s218Html).toContain('data-character-id="guide-ai"')
+    expect(s218Html).toContain('data-character-id="player"')
+    expect(s218Html).toContain('data-sprite-key="guide_ai_idle"')
+    expect(s218Html).toContain('data-sprite-key="player_idle"')
+
+    const s219Html = renderVisual({
+      id: 'rag-s219',
+      sourceId: 'S219',
+      chapter: 'Ch.03',
+      kind: 'ui',
+      title: 'hidden-after-range',
+      speaker: 'hoho',
+      body: '',
+      nextSceneId: 'rag-handoff',
+    })
+
+    expect(s219Html).not.toContain('data-character-id="guide-ai"')
+    expect(s219Html).not.toContain('data-character-id="player"')
+    expect(s219Html).not.toContain('data-sprite-key="guide_ai_idle"')
+    expect(s219Html).not.toContain('data-sprite-key="player_idle"')
+  })
+
   it('keeps the existing rag object layout rules alongside sprite styles', () => {
     const cssPath = resolve(__dirname, '../story-rag.css')
     const css = readFileSync(cssPath, 'utf8')
