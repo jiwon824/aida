@@ -22,6 +22,12 @@ import hohoHoldingBookIdleFrame1Src from '@/assets/sprites/story/rag/hoho_holdin
 import hohoHoldingBookIdleFrame2Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_2.webp'
 import hohoHoldingBookIdleFrame3Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_3.webp'
 import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holding_book_idle_4.webp'
+import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
+import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
+import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
+import hohoStartleFrame4Src from '@/assets/sprites/story/rag/hoho_startle_4.webp'
+import hohoStartleFrame5Src from '@/assets/sprites/story/rag/hoho_startle_5.webp'
+import hohoStartleFrame6Src from '@/assets/sprites/story/rag/hoho_startle_6.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { RagStoryCharacterPlacement, RagStoryCharacterSpriteKey } from '../../types'
@@ -62,6 +68,19 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 4,
     aspectRatio: '158 / 306',
     durationMs: 1200,
+  },
+  hoho_startle: {
+    frames: [
+      hohoStartleFrame1Src,
+      hohoStartleFrame2Src,
+      hohoStartleFrame3Src,
+      hohoStartleFrame4Src,
+      hohoStartleFrame5Src,
+      hohoStartleFrame6Src,
+    ],
+    frameCount: 6,
+    aspectRatio: '158 / 306',
+    durationMs: 900,
   },
   cappy_delivery_idle: {
     frames: [

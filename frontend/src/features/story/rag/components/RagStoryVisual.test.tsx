@@ -83,6 +83,25 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="hoho_idle"')
   })
 
+  it('uses the hoho startle sprite throughout the S198 to S200 range', () => {
+    for (const sourceId of ['S198', 'S199', 'S200']) {
+      const html = renderVisual({
+        id: `rag-${sourceId.toLowerCase()}`,
+        sourceId,
+        chapter: 'Ch.03',
+        kind: 'dialogue',
+        title: 'hoho-startle',
+        speaker: 'office-ai',
+        body: '',
+        nextSceneId: 'rag-next',
+      })
+
+      expect(html).toContain('data-character-id="hoho"')
+      expect(html).toContain('data-sprite-key="hoho_startle"')
+      expect(html).not.toContain('data-sprite-key="hoho_plain_idle"')
+    }
+  })
+
   it('renders the cappy delivery idle sprite in delivery scenes', () => {
     const html = renderVisual({
       id: 'rag-s209',
@@ -140,22 +159,54 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('community_center_bot_holding_book_idle_1.webp')
   })
 
-  it('keeps hoho on the holding-book sprite outside the office-ai welcome lines', () => {
+  it('keeps hoho on the holding-book sprite after the startle range ends', () => {
     const html = renderVisual({
-      id: 'rag-s198',
-      sourceId: 'S198',
+      id: 'rag-s201',
+      sourceId: 'S201',
       chapter: 'Ch.03',
       kind: 'dialogue',
-      title: 'after-welcome',
-      speaker: 'office-ai',
+      title: 'after-startle',
+      speaker: 'player',
       body: '',
-      nextSceneId: 'rag-s199',
+      nextSceneId: 'rag-s202',
     })
 
     expect(html).toContain('data-character-id="hoho"')
     expect(html).toContain('data-sprite-key="hoho_idle"')
     expect(html).toContain('hoho_holding_book_idle_1.webp')
     expect(html).not.toContain('data-sprite-key="hoho_plain_idle"')
+  })
+
+  it('does not use the hoho startle sprite outside the S198 to S200 range', () => {
+    const beforeRangeHtml = renderVisual({
+      id: 'rag-s197',
+      sourceId: 'S197',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'before-startle',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s198',
+    })
+
+    expect(beforeRangeHtml).toContain('data-character-id="hoho"')
+    expect(beforeRangeHtml).toContain('data-sprite-key="hoho_plain_idle"')
+    expect(beforeRangeHtml).not.toContain('data-sprite-key="hoho_startle"')
+
+    const afterRangeHtml = renderVisual({
+      id: 'rag-s201',
+      sourceId: 'S201',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'after-startle',
+      speaker: 'player',
+      body: '',
+      nextSceneId: 'rag-s202',
+    })
+
+    expect(afterRangeHtml).toContain('data-character-id="hoho"')
+    expect(afterRangeHtml).toContain('data-sprite-key="hoho_idle"')
+    expect(afterRangeHtml).not.toContain('data-sprite-key="hoho_startle"')
   })
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {

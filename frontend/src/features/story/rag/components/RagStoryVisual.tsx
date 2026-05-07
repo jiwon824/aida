@@ -9,8 +9,9 @@ import RagStoryCharacterSprite from './RagStoryCharacterSprite'
  * 숫자 기준 분기에서만 사용하므로 S 접두사가 없으면 null을 반환합니다.
  */
 function getSceneNumber(scene: StoryScene) {
-  if (!scene.sourceId?.startsWith('S')) return null
-  return Number(scene.sourceId.slice(1))
+  const sceneSourceId = scene.sourceId ?? scene.id
+  if (!sceneSourceId.startsWith('S')) return null
+  return Number(sceneSourceId.slice(1))
 }
 
 const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
@@ -38,8 +39,12 @@ const OFFICE_AI_HOLDING_BOOK_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   width: '10.7%',
 }
 const HOHO_PLAIN_IDLE_SCENE_IDS = new Set(['S196', 'S197'])
+const HOHO_STARTLE_SOURCE_IDS = new Set(['S198', 'S199', 'S200'])
 const HOHO_PLAIN_IDLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'hoho_plain_idle',
+}
+const HOHO_STARTLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
+  spriteKey: 'hoho_startle',
 }
 
 /**
@@ -66,6 +71,7 @@ function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[]
  * 배경 이미지는 별도 요소로 깔고, 벽/바닥 톤은 CSS 오버레이 레이어로 덧씌웁니다.
  */
 export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
+  const sceneSourceId = scene.sourceId ?? scene.id
   const sceneNumber = getSceneNumber(scene)
   /** sourceId 구간과 특수 scene id를 기준으로 비주얼 단계를 결정합니다. */
   const phase =
@@ -79,13 +85,16 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
             ? 'guess'
             : 'intro'
   const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
-  const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(scene.sourceId)
-  const shouldRenderHohoPlainIdle = HOHO_PLAIN_IDLE_SCENE_IDS.has(scene.sourceId ?? '')
+  const shouldAnimateOfficeAiWithBook = isOfficeAiHoldingBookScene(sceneSourceId)
+  const shouldRenderHohoStartle = HOHO_STARTLE_SOURCE_IDS.has(sceneSourceId)
+  const shouldRenderHohoPlainIdle = HOHO_PLAIN_IDLE_SCENE_IDS.has(sceneSourceId)
   const resolvedCharacters = baseCharacters.map((character) =>
     character.id === 'office-ai' && shouldAnimateOfficeAiWithBook
       ? { ...character, ...OFFICE_AI_HOLDING_BOOK_CHARACTER }
-      : character.id === 'hoho' && shouldRenderHohoPlainIdle
-        ? { ...character, ...HOHO_PLAIN_IDLE_CHARACTER }
+      : character.id === 'hoho' && shouldRenderHohoStartle
+        ? { ...character, ...HOHO_STARTLE_CHARACTER }
+        : character.id === 'hoho' && shouldRenderHohoPlainIdle
+          ? { ...character, ...HOHO_PLAIN_IDLE_CHARACTER }
         : character,
   )
   const visualCharacters = [...resolvedCharacters, ...getCappyCharactersForPhase(phase)]
