@@ -120,6 +120,21 @@ export default function PetIntroPage() {
     };
   }, [isNamiWorried]);
 
+  useEffect(() => {
+    if (!isS066Walking) {
+      setS066WalkFrameAlt(false);
+      return;
+    }
+
+    const frameTimer = window.setInterval(() => {
+      setS066WalkFrameAlt((prev) => !prev);
+    }, 110);
+
+    return () => {
+      window.clearInterval(frameTimer);
+    };
+  }, [isS066Walking]);
+
   const startS066WalkAndAdvance = () => {
     if (isS066Walking) return;
 
@@ -143,8 +158,10 @@ export default function PetIntroPage() {
       ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
       : sceneRect.left + namiHelpPosX;
     const targetLeft = targetLeftBase;
-    const deltaX = Math.max(0, targetLeft - namiRect.left);
     const stepPx = 12;
+    const stopEarlySteps = 5;
+    const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
+    const deltaX = Math.max(0, deltaXRaw - stepPx * stopEarlySteps);
     const totalSteps = Math.max(4, Math.ceil(deltaX / stepPx));
     let step = 0;
 
@@ -157,8 +174,6 @@ export default function PetIntroPage() {
     const timer = window.setInterval(() => {
       step += 1;
       setS066WalkStep(step);
-      setS066WalkFrameAlt((prev) => !prev);
-
       if (step >= totalSteps) {
         window.clearInterval(timer);
         setIsS066Walking(false);
@@ -217,7 +232,7 @@ export default function PetIntroPage() {
               <div
                 ref={namiActorRef}
                 className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066 ? " is-s066-anchor" : ""}${isS066Walking ? " is-s066-walking" : ""}`}
-                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) scale(1.1)` } : undefined}
+                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) translateY(-130px) scale(var(--nami-help-scale))` } : undefined}
                 aria-label="나미 위치"
               >
                 <img

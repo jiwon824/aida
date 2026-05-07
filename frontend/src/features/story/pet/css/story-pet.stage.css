@@ -137,8 +137,18 @@
 }
 
 .pet-intro-scene .pet-intro-actor.actor-nami img.nami-walk-frame {
-  transform: scale(1.1);
+  transform: scale(0.65);
   transform-origin: 50% 100%;
+  animation: nami-walk-bob 0.22s ease-in-out infinite;
+}
+
+@keyframes nami-walk-bob {
+  0%, 100% {
+    transform: translateY(0) scale(0.65);
+  }
+  50% {
+    transform: translateY(-2px) scale(0.65);
+  }
 }
 
 /* Normalize S061 two-frame sprite size so moving and idle look identical. */
