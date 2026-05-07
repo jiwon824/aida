@@ -7,8 +7,8 @@ import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/featu
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
-import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.png";
-import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.png";
+import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
+import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
@@ -260,6 +260,7 @@ export default function PetIntroPage() {
     </main>
   );
 }
+
 
 
 
