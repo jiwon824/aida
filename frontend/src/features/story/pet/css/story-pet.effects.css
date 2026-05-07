@@ -1,0 +1,55 @@
+﻿/*
+ * Pet Story Effects
+ * - 용도: 라우트 간 재사용되는 시각 효과(스캔, 글로우 등)를 모아둡니다.
+ */
+
+.pet-scan-target {
+  position: absolute;
+  overflow: hidden;
+}
+
+.pet-scan-target.is-scan-active::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  width: 68%;
+  height: 11px;
+  top: -14px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 255, 204, 0) 0%,
+    rgba(0, 255, 204, 0.88) 48%,
+    rgba(185, 255, 247, 0.95) 50%,
+    rgba(0, 255, 204, 0.88) 52%,
+    rgba(0, 255, 204, 0) 100%
+  );
+  box-shadow:
+    0 0 8px rgba(0, 255, 204, 0.65),
+    0 0 16px rgba(102, 255, 237, 0.5);
+  animation: pet-scan-line 1.7s linear infinite;
+}
+
+@keyframes pet-scan-line {
+  0% {
+    top: -10px;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(78%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-scan-target.is-scan-active::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}

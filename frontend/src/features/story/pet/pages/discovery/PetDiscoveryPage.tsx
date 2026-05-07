@@ -4,8 +4,17 @@ import shelterBackground from "@/assets/images/story/pet/animal_shelter_backgrou
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
+import namiIdle1Src from "@/assets/sprites/characters/nami/nami-idle-1.webp";
+import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.webp";
+import namiHelpSrc from "@/assets/sprites/characters/nami/nami-help.webp";
+import namiHelp2Src from "@/assets/sprites/characters/nami/nami-help2.webp";
+import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
+import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
+import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
+import shelterBotWorriedSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_worried.webp";
+import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGuard";
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
@@ -19,7 +28,7 @@ import {
 } from "@/features/story/pet/pages/discovery/discovery.script";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/story-pet.css";
+import "@/features/story/pet/css/story-pet.css";
 
 type PetDiscoveryPageProps = {
   onComplete?: () => void;
@@ -30,23 +39,49 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S079");
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === "S088";
-  const isLastScene = currentSceneId === "S103";
+  const isLastScene = currentSceneId === "S104";
+  const isBotObj1Scene = currentSceneId === "S079" || currentSceneId === "S080" || currentSceneId === "S081";
+  const isBotWorriedScene = currentSceneId === "S082" || currentSceneId === "S083" || currentSceneId === "S084" || currentSceneId === "S085";
+  const isBotFlickerScene = currentSceneId === "S085";
+  const isCatBadgeHeldScene = ["S080", "S081", "S082", "S083"].includes(currentSceneId);
+  const isDogBadgeHeldScene = ["S084", "S085", "S086"].includes(currentSceneId);
+  const isCatScanScene = currentSceneId === "S080";
+  const isDogScanScene = currentSceneId === "S084";
+  const botSceneSrc = isBotObj1Scene
+    ? shelterBotObj1Src
+    : isBotWorriedScene
+      ? shelterBotWorriedSrc
+      : shelterBotBreakdownSrc;
+  const namiSceneSrc = useMemo(() => {
+    if (currentSceneId === "S079") return namiIdle1Src;
+    if (currentSceneId === "S080") return namiHelpSmileSrc;
+    if (["S081", "S082", "S083", "S084"].includes(currentSceneId)) return namiHelpSrc;
+    if (["S085", "S086"].includes(currentSceneId)) return namiHelp2Src;
+    return namiSadSrc;
+  }, [currentSceneId]);
+  const namiSceneClassName = useMemo(() => {
+    if (currentSceneId === "S079") return "pet-discovery-nami-image is-idle1";
+    if (currentSceneId === "S080") return "pet-discovery-nami-image is-help-smile";
+    if (["S081", "S082", "S083", "S084"].includes(currentSceneId)) return "pet-discovery-nami-image is-help";
+    if (["S085", "S086"].includes(currentSceneId)) return "pet-discovery-nami-image is-help2";
+    return "pet-discovery-nami-image is-sad";
+  }, [currentSceneId]);
 
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "아이"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
-    if (scene.speaker === "나미" || scene.speaker === null) return namiSadSrc;
+    if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
     if (scene.speaker === "플레이어") return tempUserSrc;
-    if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
+    if (scene.speaker === "유치원 AI") return botSceneSrc;
     return undefined;
-  }, [scene.speaker]);
+  }, [botSceneSrc, namiSceneSrc, scene.speaker]);
 
   const handleSelectChoice = (choice: Choice) => {
     setCurrentSceneId(CHOICE_START[choice]);
   };
 
   const handleAdvance = () => {
-    if (currentSceneId === "S103") {
+    if (currentSceneId === "S104") {
       if (onComplete) {
         onComplete();
       } else {
@@ -71,22 +106,40 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
     <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
       <main className="story-page">
         <StoryMiniGameShell>
-          <section className="story-scene-frame dialogue pet-discovery-scene">
-          <div className="story-scene-background pet-intro-background" aria-hidden="true">
-            <img className="pet-intro-background-image" src={shelterBackground} alt="" />
-            <div className="pet-intro-actor actor-player pet-discovery-player" aria-label="플레이어 위치">
-              <img src={tempUserSrc} alt="플레이어" />
-            </div>
-            <div className="pet-intro-actor actor-ai pet-discovery-ai" aria-label="아이 위치">
-              <img src={aiIdleSrc} alt="아이" />
-            </div>
-            <div className="pet-intro-actor actor-nami pet-discovery-nami" aria-label="나미 위치">
-              <img src={namiSadSrc} alt="나미" />
-            </div>
-            <div className="pet-intro-actor actor-bot pet-discovery-bot" aria-label="유치원 AI 위치">
-              <img src={shelterBotBreakdownSrc} alt="유치원 AI" />
-            </div>
-          </div>
+          <section className="story-scene-frame dialogue pet-discovery-scene pet-train-round1-scene">
+            <PetFixedStage>
+              <div className="story-scene-background pet-intro-background" aria-hidden="true">
+                <img className="pet-intro-background-image" src={shelterBackground} alt="" />
+                <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
+                  <img src={tempUserSrc} alt="플레이어" />
+                </div>
+                <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
+                  <img src={aiIdleSrc} alt="아이" />
+                </div>
+                <div className="pet-intro-actor actor-nami train-round1-nami pet-discovery-nami-s066-position nami-actor-wrapper" aria-label="나미 위치">
+                  <img src={namiSceneSrc} alt="나미" className={namiSceneClassName} />
+                </div>
+                <div
+                  className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge pet-scan-target${isCatBadgeHeldScene ? "" : " is-cat-lowered"}${isCatScanScene ? " is-scan-active" : ""}`}
+                  aria-hidden="true"
+                >
+                  <img src={namiCatSrc} alt="" />
+                </div>
+                <div
+                  className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge pet-scan-target${isDogBadgeHeldScene ? "" : " is-dog-lowered"}${isDogScanScene ? " is-scan-active" : ""}`}
+                  aria-hidden="true"
+                >
+                  <img src={namiDogSrc} alt="" />
+                </div>
+                <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
+                  <img
+                    src={botSceneSrc}
+                    alt="유치원 AI"
+                    className={`pet-discovery-bot-sprite${isBotWorriedScene ? " is-worried-size" : ""}${isBotFlickerScene ? " is-worried-flicker" : ""}`}
+                  />
+                </div>
+              </div>
+            </PetFixedStage>
 
             <div className="story-scene-content">
               <PetDiscoverySceneRenderer
@@ -100,6 +153,39 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
               />
 
               {isChoiceScene ? <PetDiscoveryChoicePanel onSelect={handleSelectChoice} /> : null}
+
+              <aside className="train-round1-side-card-popup" aria-hidden="true">
+                <div className="train-round1-side-card-stack">
+                  <article className="sample-card sample-card-1">
+                    <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                  <article className="sample-card sample-card-2">
+                    <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                  <article className="sample-card sample-card-3">
+                    <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                  <article className="sample-card sample-card-4">
+                    <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                  <article className="sample-card sample-card-5">
+                    <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                  <article className="sample-card sample-card-6">
+                    <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
+                    <div className="sample-card-nameplate" aria-hidden="true">?????</div>
+                  </article>
+                </div>
+                <div className="train-round1-side-label-buttons">
+                  <button type="button" className="train-round1-label-button is-dog">강아지 이름표</button>
+                  <button type="button" className="train-round1-label-button is-cat">고양이 이름표</button>
+                </div>
+              </aside>
             </div>
           </section>
         </StoryMiniGameShell>

@@ -40,14 +40,14 @@ export const INTRO_SCENES: IntroScene[] = [
     subtitle: "그럼 우리가 한번 도와볼까?",
   },
   {
-    id: "S065",
+    id: "S065A",
     speaker: "플레이어",
     subtitle: "응, 좋아!",
   },
   {
-    id: "S065",
+    id: "S065B",
     speaker: "플레이어",
-    subtitle: "정확히 어떻게 헷갈리는 건데?",
+    subtitle: "지금 어떻게 헷갈려하는데?",
   },
   {
     id: "S066",
@@ -67,7 +67,7 @@ export const TRAIN_ROUND1_SCENES: TrainRound1Scene[] = [
   { id: "S074", speaker: "플레이어", subtitle: "선생님?" },
   { id: "S074A", speaker: null, subtitle: "", kind: "labeling-intro" },
   { id: "S075", speaker: "아이", subtitle: "응. 유치원 AI는 사진 속 동물이 뭔지 아직 모르거든." },
-  { id: "S075", speaker: "아이", subtitle: "우리가 정답 이름표를 골라서 가르쳐주자." },
+  { id: "S075A", speaker: "아이", subtitle: "우리가 정답 이름표를 골라서 가르쳐주자." },
   { id: "S076", speaker: "플레이어", subtitle: "이름표를 붙이면 유치원 AI가 배울 수 있어?" },
   { id: "S077", speaker: "아이", subtitle: "응. 우리가 알려준 사진과 이름표를 보고 배우는 거야." },
   { id: "S078", speaker: "아이", subtitle: "시작해볼까?" },
