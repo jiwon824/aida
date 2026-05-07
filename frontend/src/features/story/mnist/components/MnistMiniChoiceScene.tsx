@@ -94,9 +94,8 @@ export default function MnistMiniChoiceScene({
   return (
     <section className="story-mnist-mini-choice-scene" aria-label="MNIST 숫자 카드 선택지">
       <div className="story-mnist-mini-choice-question">
-        <span>미니 선택지</span>
-        <h2>어떤 숫자 카드가 도움이 될까?</h2>
-        <p>우체국 AI가 3을 5로 헷갈렸어. 어떤 숫자 카드를 보여주면 도움이 될까?</p>
+        <h2>어떤 숫자 카드를 보여줄까?</h2>
+        <p>우체국 AI가 3을 5로 헷갈렸어.</p>
       </div>
 
       <div className="story-mnist-choice-card-row" aria-label="숫자 카드 선택지">
@@ -110,7 +109,6 @@ export default function MnistMiniChoiceScene({
           >
             <span className="story-mnist-choice-card-back">POST</span>
             <span className="story-mnist-choice-card-front">
-              <strong>{index + 1}</strong>
               <span className="story-mnist-choice-card-samples" aria-hidden="true">
                 {option.samples.map((sample, sampleIndex) => (
                   <span key={`${option.id}-${sampleIndex}`} className={`sample-${sampleIndex + 1}`}>

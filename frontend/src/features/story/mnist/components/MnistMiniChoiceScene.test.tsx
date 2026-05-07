@@ -9,7 +9,7 @@ describe('MnistMiniChoiceScene', () => {
 
     expect(html).toContain('story-mnist-mini-choice-scene')
     expect(html).toContain('우체국 AI가 3을 5로 헷갈렸어.')
-    expect(html).toContain('어떤 숫자 카드를 보여주면 도움이 될까?')
+    expect(html).toContain('어떤 숫자 카드를 보여줄까?')
     expect(html).toContain('숫자를 조금씩 다른 모양으로 쓰고, 이름표를 맞게 붙인다.')
     expect(html).toContain('3만 똑같은 모양으로 계속 쓴다.')
     expect(html).toContain('가장 예쁘게 쓴 숫자만 보여준다.')
