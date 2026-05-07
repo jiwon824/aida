@@ -21,7 +21,7 @@ export default function PetStoryNextPage() {
           <div className="story-scene-content">
             <StoryDialoguePanel>
               <p className="story-dialogue-text">
-                동보 AI가 왜 헷갈렸는지 이제 감이 잡혔어요.
+                유치원 AI가 왜 헷갈렸는지 이제 감이 잡혔어요.
               </p>
               <p className="story-dialogue-text">
                 다음 파트는 아직 이어서 구현 중이지만, 바로 넘어갈 수 있는 길은 열어둘게요.

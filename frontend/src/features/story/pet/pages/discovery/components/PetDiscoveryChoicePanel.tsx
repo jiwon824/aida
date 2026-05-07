@@ -7,7 +7,7 @@ type PetDiscoveryChoicePanelProps = {
 export default function PetDiscoveryChoicePanel({ onSelect }: PetDiscoveryChoicePanelProps) {
   return (
     <div className="pet-discovery-choice-panel" role="group" aria-label="원인 선택">
-      <p className="pet-discovery-choice-title">동보 AI가 헷갈린 원인은?</p>
+      <p className="pet-discovery-choice-title">유치원 AI가 헷갈린 원인은?</p>
       <button type="button" className="pet-discovery-choice-button" onClick={() => onSelect(1)}>
         1. 사진 크기가 제각각이라서
       </button>
@@ -20,5 +20,6 @@ export default function PetDiscoveryChoicePanel({ onSelect }: PetDiscoveryChoice
     </div>
   );
 }
+
 
 

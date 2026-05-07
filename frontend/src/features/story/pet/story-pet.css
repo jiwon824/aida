@@ -32,27 +32,74 @@
 }
 
 .pet-intro-actor.actor-player {
-  left: 25%;
-  top: 40%;
+  left: 28%;
+  top: 48%;
   background: transparent;
 }
 
 .pet-intro-actor.actor-ai {
-  left: 14%;
-  top: 33%;
+  left: 18%;
+  top: 40%;
   background: transparent;
 }
 
 .pet-intro-actor.actor-nami {
   left: 40%;
-  top: 22%;
+  top: calc(22% + 30px);
   transform: scale(1.2); 
   background: transparent;
 }
 
+@keyframes nami-worried {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg) scale(1.2);
+  }
+  20% {
+    transform: translateX(-1px) rotate(-1deg) scale(1.2);
+  }
+  50% {
+    transform: translateX(0) rotate(0deg) scale(1.2);
+  }
+  80% {
+    transform: translateX(1px) rotate(1deg) scale(1.2);
+  }
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-worried {
+  transform-origin: 50% 86%;
+  animation: nami-worried 0.8s 3 ease-in-out;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-calm {
+  transform: translateY(-2px) scale(1.1);
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-s066-walking img {
+  transform: scale(1.0);
+  transform-origin: 50% 100%;
+}
+
+/* Normalize S061 two-frame sprite size so moving and idle look identical. */
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-alt-frame {
+  transform: scale(0.92);
+  transform-origin: 50% 100%;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-base-frame {
+  transform: scale(0.9);
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-intro-scene .pet-intro-actor.actor-nami.is-worried {
+    animation: none;
+  }
+}
+
 .pet-intro-actor.actor-bot {
   left: 63%;
-  top: 30%;
+  top: calc(30% + 20px);
   transform: scale(1.5); 
   background: transparent;
 }
@@ -64,17 +111,17 @@
 
 .train-round1-player {
   left: 20%;
-  top: 44%;
+  top: calc(44% + 20px);
 }
 
 .train-round1-ai {
   left: 10%;
-  top: 34%;
+  top: calc(34% + 20px);
 }
 
 .train-round1-nami {
-  left: 36%;
-  top: 22%;
+  left: 50%;
+  top: calc(22% + 20px);
   transform: scale(1.18);
 }
 
@@ -91,26 +138,26 @@
 
 .train-round1-nami-badge {
   left: 50%;
-  top: 35%;
+  top: calc(35% + 20px);
   transform: translate(-50%, -50%);
   z-index: 1;
 }
 
 .train-round1-nami-badge.is-below {
-  left: 58%;
-  top: 42%;
+  left: 54%;
+  top: 50%;
 }
 
 .train-round1-dog-badge {
   left: 50%;
-  top: 35%;
+  top: calc(35% + 20px);
   transform: translate(-50%, -50%);
   z-index: 1;
 }
 
 .train-round1-dog-badge.is-lower {
-  top: 48%;
-  left: 53%;
+  top: 50%;
+  left: 50%;
 }
 
 .pet-train-round1-scene .story-scene-content {
@@ -150,7 +197,7 @@
   }
 
   .train-round1-nami {
-    left: 29%;
+    left: 42%;
     top: 30%;
     transform: scale(1.1);
   }
@@ -203,7 +250,7 @@
   }
 
   .train-round1-nami {
-    left: 19%;
+    left: 35%;
     top: 33%;
     transform: scale(0.96);
   }
