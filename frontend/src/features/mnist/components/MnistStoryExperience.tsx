@@ -322,7 +322,6 @@ export default function MnistStoryExperience({
       ].filter(Boolean).join(' ')}
       aria-label={EXPERIENCE_LABEL}
     >
-      {showFocusedTest ? <div className="mnist-story-focus-backdrop" aria-hidden="true" /> : null}
       <div className="mnist-story-workspace">
         {state.step === 'test-draw' ? (
           <div className="mnist-story-test-coachmark">{TEST_COACHMARK_LABEL}</div>

@@ -50,14 +50,6 @@
   place-items: center;
 }
 
-.mnist-story-focus-backdrop {
-  position: absolute;
-  inset: -999px;
-  z-index: 0;
-  background: rgb(0 0 0 / 72%);
-  pointer-events: none;
-}
-
 .mnist-story-workspace {
   position: relative;
   z-index: 1;

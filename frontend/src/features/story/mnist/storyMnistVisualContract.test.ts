@@ -58,13 +58,16 @@ describe('story MNIST visual contract', () => {
 
   it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
     const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
-    const focusedTestOverlayBlock = cssBlockFrom(
-      mnistStoryExperienceCss,
-      '.mnist-story-focus-backdrop',
+    const interactionFocusedOverlayBlock = cssBlock(
+      '.story-mnist-interaction-layer:has(.mnist-story-experience.focused-test)::before',
     )
+    const interactionExperienceBlock = cssBlock('.story-mnist-interaction-layer .mnist-story-experience')
+    const focusedTestOverlayBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-focus-backdrop')
 
     expect(miniChoiceOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
-    expect(focusedTestOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
-    expect(focusedTestOverlayBlock).toContain('z-index: 0')
+    expect(interactionFocusedOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(interactionFocusedOverlayBlock).toContain('z-index: 0')
+    expect(interactionExperienceBlock).toContain('z-index: 1')
+    expect(focusedTestOverlayBlock).toBe('')
   })
 })

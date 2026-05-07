@@ -84,7 +84,6 @@ describe('MnistStoryExperience', () => {
 
     expect(html).toContain(AI_VERDICT_LABEL)
     expect(html).toContain('mnist-story-experience test-result focused-test')
-    expect(html).toContain('mnist-story-focus-backdrop')
     expect(html).toContain('mnist-story-verdict-card')
     expect(html).toContain('<strong>5</strong>')
     expect(html).toContain(NEXT_LABEL)
@@ -110,7 +109,6 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-experience test-draw focused-test')
-    expect(html).toContain('mnist-story-focus-backdrop')
     expect(html).toContain('mnist-story-test-coachmark')
     expect(html).toContain('AI\uAC00 \uBCFC \uC22B\uC790\uB97C \uC368\uC8FC\uC138\uC694')
   })
