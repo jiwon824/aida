@@ -54,6 +54,48 @@ function collectSourceFiles(root: string): string[] {
   return results.sort()
 }
 
+function collectMissingAssetReferences(root: string): Array<{
+  file: string
+  reference: string
+  resolved: string
+}> {
+  const missing: Array<{ file: string; reference: string; resolved: string }> = []
+  const sourceFiles = collectSourceFiles(root)
+  const assetAliasPattern = /['"]@\/assets\/([^'")]+)['"]/g
+  const cssUrlPattern = /url\((['"]?)(\.\/assets\/[^'")\s]+)\1\)/g
+
+  for (const filePath of sourceFiles) {
+    const content = readFileSync(filePath, 'utf-8')
+    let match: RegExpExecArray | null
+
+    while ((match = assetAliasPattern.exec(content))) {
+      const reference = `@/assets/${match[1]}`
+      const resolved = path.join(frontendRoot, 'src', 'assets', ...match[1].split('/'))
+      if (!existsSync(resolved)) {
+        missing.push({
+          file: path.relative(frontendRoot, filePath),
+          reference,
+          resolved: path.relative(frontendRoot, resolved),
+        })
+      }
+    }
+
+    while ((match = cssUrlPattern.exec(content))) {
+      const reference = match[2]
+      const resolved = path.join(frontendRoot, 'src', ...match[2].replace(/^\.\//, '').split('/'))
+      if (!existsSync(resolved)) {
+        missing.push({
+          file: path.relative(frontendRoot, filePath),
+          reference,
+          resolved: path.relative(frontendRoot, resolved),
+        })
+      }
+    }
+  }
+
+  return missing
+}
+
 describe('asset webp migration', () => {
   it('exposes a frontend conversion script for the asset migration', () => {
     const packageJsonPath = path.join(frontendRoot, 'package.json')
@@ -155,5 +197,11 @@ describe('asset webp migration', () => {
     }
 
     expect(pngReferences).toEqual([])
+  })
+
+  it('keeps local asset references aligned with existing files', () => {
+    const missingReferences = collectMissingAssetReferences(path.join(frontendRoot, 'src'))
+
+    expect(missingReferences).toEqual([])
   })
 })
