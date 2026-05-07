@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp";
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
-import aiIdle5Src from "@/assets/sprites/characters/ai/ai-idle-5.webp";
+import aiIdle6Src from "@/assets/sprites/characters/ai/ai-idle-6.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
@@ -318,57 +318,13 @@ export default function MnistStoryVisual({
     </div>
   ) : null;
 
-  // S161, S162, S181, S186 아이 위 — "써보자/써봐" 안내 시 연필 아이콘
+  // S161, S162, S181, S186 아이 위 — "써보자/써봐" 안내 시 연필 이모지
   const guidePencilBubble = showGuidePencilBubble ? (
     <div
       className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
       aria-hidden="true"
     >
-      <svg viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
-        <g transform="rotate(-15 28 18)">
-          {/* 지우개 */}
-          <rect
-            x="4"
-            y="14"
-            width="6"
-            height="8"
-            rx="1"
-            fill="#f48fb1"
-            stroke="#3a2618"
-            strokeWidth="1.5"
-          />
-          {/* 메탈 밴드 */}
-          <rect
-            x="10"
-            y="14"
-            width="2"
-            height="8"
-            fill="#a8a8a8"
-            stroke="#3a2618"
-            strokeWidth="1.5"
-          />
-          {/* 본체 (노랑) */}
-          <rect
-            x="12"
-            y="14"
-            width="28"
-            height="8"
-            fill="#f5d56b"
-            stroke="#3a2618"
-            strokeWidth="1.5"
-          />
-          {/* 나무 팁 */}
-          <polygon
-            points="40,14 40,22 50,18"
-            fill="#deb887"
-            stroke="#3a2618"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          {/* 연필심 */}
-          <polygon points="47,16.5 47,19.5 50,18" fill="#222" />
-        </g>
-      </svg>
+      <span style={{ fontSize: 32, lineHeight: 1 }}>✏️</span>
     </div>
   ) : null;
 
@@ -567,7 +523,7 @@ export default function MnistStoryVisual({
           {isGuideSpeaking ? (
             <>
               <img className="mnist-character-frame" src={aiIdleSrc} alt="" />
-              <img className="mnist-character-frame" src={aiIdle5Src} alt="" />
+              <img className="mnist-character-frame" src={aiIdle6Src} alt="" />
             </>
           ) : (
             <img className="mnist-character-image" src={aiIdleSrc} alt="" />
