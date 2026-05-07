@@ -1,0 +1,112 @@
+/*
+ * Pet Complete Styles
+ * - 용도: complete 씬 전용 배치와 줌아웃 연출 스타일.
+ * - 수정 원칙: 기본 좌표는 tokens 변수 재사용, complete 특화 연출만 이 파일에서 수정.
+ * - 주의사항: zoom-out 타이밍은 TSX의 duration과 맞춰야 부자연스러운 컷이 없음.
+ */
+.pet-train2-complete-scene .story-scene-content {
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.pet-train2-complete-scene {
+  position: relative;
+}
+
+.pet-train2-complete-player {
+  left: 18%;
+  top: 46%;
+}
+
+.pet-train2-complete-ai {
+  left: 8%;
+  top: 35%;
+}
+
+.pet-train2-complete-nami {
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
+}
+
+.pet-train2-complete-bot {
+  left: 60%;
+  top: 28%;
+  transform: scale(1.52);
+}
+
+.pet-train2-complete-scene .story-scene-background,
+.pet-train2-complete-scene .story-scene-content {
+  transform-origin: center center;
+  transition: transform 900ms ease, opacity 900ms ease, filter 900ms ease;
+}
+
+.pet-train2-complete-scene::before {
+  content: "";
+  position: absolute;
+  inset: clamp(30px, 4.2vmin, 46px);
+  z-index: 1;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.pet-train2-complete-scene.is-zooming-out .story-scene-background,
+.pet-train2-complete-scene.is-zooming-out .story-scene-content {
+  transform: scale(0.84);
+  opacity: 0.15;
+  filter: blur(2px) brightness(0.35);
+}
+
+.pet-train2-complete-scene.is-zooming-out::before {
+  opacity: 0.6;
+}
+
+@media (max-width: 920px) {
+  .pet-train2-complete-player {
+    left: 14%;
+    top: 50%;
+  }
+
+  .pet-train2-complete-ai {
+    left: 4%;
+    top: 40%;
+  }
+
+  .pet-train2-complete-nami {
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
+  }
+
+  .pet-train2-complete-bot {
+    left: 54%;
+    top: 31%;
+    transform: scale(1.38);
+  }
+}
+
+@media (max-width: 560px) {
+  .pet-train2-complete-player {
+    left: 8%;
+    top: 54%;
+  }
+
+  .pet-train2-complete-ai {
+    left: -1%;
+    top: 44%;
+  }
+
+  .pet-train2-complete-nami {
+    left: var(--nami-final-pos-x);
+    top: var(--nami-final-pos-y);
+    transform: scale(var(--nami-final-scale));
+  }
+
+  .pet-train2-complete-bot {
+    left: 50%;
+    top: 34%;
+    transform: scale(1.2);
+  }
+}

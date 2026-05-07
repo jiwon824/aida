@@ -1,0 +1,30 @@
+/*
+ * Pet Story Tokens
+ * - 용도: 전역 좌표/스케일/크기 변수 정의.
+ * - 수정 원칙: 캐릭터 위치(나미/로봇)와 공통 크기 값은 여기서만 조정.
+ * - 주의사항: 값 단위(px/%) 변경 시 intro 이동 로직(S066)과 시각 정합성 함께 확인.
+ */
+:root {
+  --nami-final-pos-x: 640px;
+  --nami-final-pos-y: 196px;
+  --nami-final-scale: 1.18;
+  --nami-help-pos-x: 520px;
+  --nami-help-pos-y: 200px;
+  --nami-help-scale: 1.18;
+  --train1-bot-left: 780px;
+  --train1-bot-top: 216px;
+  --train1-bot-scale: 1.62;
+  --pet-ai-sprite-size: 90%;
+}
+
+@media (max-width: 920px) {
+  :root {
+    --nami-final-pos-x: 580px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --nami-final-pos-x: 540px;
+  }
+}
