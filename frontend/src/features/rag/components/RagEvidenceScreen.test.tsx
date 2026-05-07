@@ -5,7 +5,7 @@ import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import RagEvidenceScreen from './RagEvidenceScreen'
 
 describe('RagEvidenceScreen', () => {
-  it('renders answer and evidence fields', () => {
+  it('renders the hidden evidence prompt with the answer bubble', () => {
     const html = renderToStaticMarkup(
       <RagEvidenceScreen
         answer={MOCK_RAG_MISSION_RESPONSE.answer}
@@ -18,8 +18,8 @@ describe('RagEvidenceScreen', () => {
     )
 
     expect(html).toContain(MOCK_RAG_MISSION_RESPONSE.answer)
-    expect(html).toContain('근거 자료가 아직 가려져 있어')
-    expect(html).toContain('이 답변의 근거 보기')
+    expect(html).toContain('AI가 어떤 자료를 보고 말했는지 확인해보자!')
+    expect(html).toContain('근거 보기')
     expect(html).not.toContain('rag-evidence-field highlighted')
   })
 
@@ -41,8 +41,8 @@ describe('RagEvidenceScreen', () => {
       expect(html).toContain(field.value)
     }
     expect(html).toContain('rag-evidence-field highlighted')
+    expect(html).toContain('저는 이 자료를 보고 답했어요.')
     expect(html).toContain('다음')
-    expect(html).not.toContain('data-character="user"')
   })
 
   it('renders fallback when evidence is missing', () => {
@@ -60,7 +60,6 @@ describe('RagEvidenceScreen', () => {
     expect(html).toContain('근거 자료가 없어')
     expect(html).toContain('자료를 다시 선택해줘.')
     expect(html).toContain('자료 다시 선택하기')
-    expect(html).not.toContain('이 답변의 근거 보기')
-    expect(html).not.toContain('data-character="user"')
+    expect(html).not.toContain('evidence-button')
   })
 })

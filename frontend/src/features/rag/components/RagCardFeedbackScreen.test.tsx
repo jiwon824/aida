@@ -29,9 +29,11 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('이 카드에서 정답을 찾았어요!')
+    expect(html).toContain('카드에서 답을 찾았어요!')
     expect(html).toContain('story-text-action')
     expect(html).toContain('다음')
+    expect(html).toContain('파란색')
+    expect(html).toContain('샌드위치')
   })
 
   it('shows the evidence action on the final resident-card dialogue', () => {
@@ -44,7 +46,7 @@ describe('RagCardFeedbackScreen', () => {
         answerStatus="success"
         answer={MOCK_RAG_MISSION_RESPONSE.answer}
         errorMessage=""
-        dialogIndex={2}
+        dialogIndex={1}
         onAdvanceDialog={vi.fn()}
         onGoEvidence={vi.fn()}
         onRetryAsk={vi.fn()}
@@ -52,9 +54,9 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('수많은 정보 중에서 내 카드를 찾아내는 것')
-    expect(html).toContain('rag-action-button')
-    expect(html).toContain('다음')
+    expect(html).toContain('AI가 어떤 자료를 보고 말했는지 확인해보자!')
+    expect(html).toContain('rag-action-button evidence-button')
+    expect(html).toContain('근거 보기')
   })
 
   it('renders real candidate cards in the database search phase', () => {
@@ -85,7 +87,31 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
+    expect(html).toContain('주민등록 책을 확인하고 있어요')
     expect(html).toContain('민준')
-    expect(html).toContain('민준이는 김치볶음밥을 보면 기분이 좋아져.')
+    expect(html).toContain('rag-ai-candidate target')
+  })
+
+  it('renders invalid-card feedback for rumor cards', () => {
+    const html = renderToStaticMarkup(
+      <RagCardFeedbackScreen
+        selectedCard="rumor"
+        scanPhase="done"
+        residentProfile={residentProfile}
+        candidateCards={[]}
+        answerStatus="idle"
+        answer=""
+        errorMessage=""
+        dialogIndex={0}
+        onAdvanceDialog={vi.fn()}
+        onGoEvidence={vi.fn()}
+        onRetryAsk={vi.fn()}
+        onRetrySelection={vi.fn()}
+      />,
+    )
+
+    expect(html).toContain('소문 카드에는')
+    expect(html).toContain('확인되지 않은 자료를 사용하면 답이 틀릴 수 있어!')
+    expect(html).toContain('다시 고르기')
   })
 })
