@@ -80,7 +80,7 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     ],
     frameCount: 6,
     aspectRatio: '158 / 306',
-    durationMs: 900,
+    durationMs: 1200,
   },
   cappy_delivery_idle: {
     frames: [
@@ -165,9 +165,8 @@ export default function RagStoryCharacterSprite({ character, className }: RagSto
   return (
     <div
       aria-hidden="true"
-      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${
-        className ? ` ${className}` : ''
-      }`}
+      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${className ? ` ${className}` : ''
+        }`}
       data-character-id={character.id}
       data-sprite-key={character.spriteKey}
       style={style}
