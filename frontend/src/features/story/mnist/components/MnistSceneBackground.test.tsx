@@ -101,7 +101,7 @@ describe('MnistSceneBackground', () => {
       /\.mnist-story-postoffice-sprite\.is-idle\s*{[^}]*story-mnist-guide-child-enter 560ms cubic-bezier/s,
     )
     expect(css).toMatch(
-      /\.mnist-story-postoffice-sprite\.is-idle \.mnist-story-postoffice-sprite-frame\s*{[^}]*animation:\s*story-mnist-postoffice-idle-frame-a 1400ms steps\(1\) infinite/s,
+      /\.mnist-story-postoffice-sprite\.is-idle \.mnist-story-postoffice-sprite-frame\s*{[^}]*opacity:\s*1;/s,
     )
   })
 

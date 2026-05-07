@@ -330,7 +330,7 @@
 }
 
 .mnist-story-postoffice-sprite.is-idle .mnist-story-postoffice-sprite-frame {
-  animation: story-mnist-postoffice-idle-frame-a 1400ms steps(1) infinite;
+  opacity: 1;
 }
 
 .mnist-story-postoffice-sprite.is-idle .frame-2 {

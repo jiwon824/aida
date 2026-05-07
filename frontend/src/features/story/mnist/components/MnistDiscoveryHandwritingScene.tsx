@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
-import postOfficeBotPixelIdle2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_2.webp'
-import postOfficeBotPixelIdle3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_3.webp'
-import postOfficeBotPixelIdle4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_4.webp'
 import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
 import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
 import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
@@ -159,9 +156,6 @@ export default function MnistDiscoveryHandwritingScene({
         ]
       : [
           postOfficeBotPixelIdle1Src,
-          postOfficeBotPixelIdle2Src,
-          postOfficeBotPixelIdle3Src,
-          postOfficeBotPixelIdle4Src,
         ]
   const postOfficeAiClassName = isAnalyzing ? 'is-scanning' : `is-${postOfficeAiVariant}`
   const actionLabel =
