@@ -4,6 +4,7 @@ import {
   getMnistStoryScene,
   getMnistDiscoveryHandwritingPhase,
   isMnistDiscoveryHandwritingScene,
+  isMnistMiniChoiceScene,
 } from './mnistStory'
 
 describe('MNIST discovery handwriting story mapping', () => {
@@ -23,5 +24,11 @@ describe('MNIST discovery handwriting story mapping', () => {
 
   it('skips the old AI dialogue scene after the handwriting test result', () => {
     expect(getMnistStoryScene('mnist-s135').nextSceneId).toBe('mnist-s137')
+  })
+
+  it('routes the mini choice prompt into the interactive MNIST card choice scene', () => {
+    expect(getMnistStoryScene('mnist-s148').nextSceneId).toBe('mnist-mini-choice')
+    expect(getMnistStoryScene('mnist-mini-choice').nextSceneId).toBe('mnist-s160')
+    expect(isMnistMiniChoiceScene('mnist-mini-choice')).toBe(true)
   })
 })

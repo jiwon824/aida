@@ -29,8 +29,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
+  isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
 } from "../mnist/mnistStory";
+import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -834,6 +836,9 @@ export default function StoryPrototypePage({
             {showDialoguePanel ? (
               isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
                 renderStandardScenePanel()
+              ) : isMnistScenario &&
+              isMnistMiniChoiceScene(resolvedScene.id) ? (
+                <MnistMiniChoiceScene onComplete={advanceStory} />
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />

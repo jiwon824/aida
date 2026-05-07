@@ -320,7 +320,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     title: "아이_우체국 AI가 3을 5로 헷갈렸어.",
     speaker: "아이",
     body: "우체국 AI가 3을 5로 헷갈렸어.",
-    characters: [CHARACTER.guide],
+    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
     nextSceneId: "mnist-s148",
   },
   {
@@ -333,7 +333,19 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "[닉네임], 그러면 어떤 숫자 카드를 보여주면 도움이 될까?",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s149",
+    nextSceneId: "mnist-mini-choice",
+  },
+  {
+    id: "mnist-mini-choice",
+    sourceId: "S149",
+    chapter: CHAPTER,
+    section: SECTION.miniChoice,
+    kind: "interaction",
+    title: "어떤 숫자 카드가 도움이 될까?",
+    speaker: "아이",
+    body: "숫자 카드 세 장 중 우체국 AI에게 가장 도움이 되는 카드를 골라보자.",
+    characters: [CHARACTER.guide],
+    nextSceneId: "mnist-s160",
   },
   {
     id: "mnist-s149",
@@ -868,6 +880,10 @@ export function getPreviousMnistStorySceneId(sceneId: string) {
 
 export function isMnistStoryInteractionScene(sceneId: string) {
   return sceneId === "mnist-interaction";
+}
+
+export function isMnistMiniChoiceScene(sceneId: string) {
+  return sceneId === "mnist-mini-choice";
 }
 
 export function isMnistDiscoveryHandwritingScene(sceneId: string) {
