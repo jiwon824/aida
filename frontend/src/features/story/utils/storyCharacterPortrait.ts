@@ -1,4 +1,4 @@
-import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
+import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'

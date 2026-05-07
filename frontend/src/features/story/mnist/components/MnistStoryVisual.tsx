@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
-import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
+import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp";
+import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle.webp";
+import aiIdle5Src from "@/assets/sprites/characters/ai/ai-idle-5.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
@@ -30,10 +32,7 @@ function parseMnistSceneNumber(sourceId: string | undefined): number | null {
 }
 
 // S128 이후로는 워니가 아이 옆에 위치, 아이는 좌향.
-// S128~S131은 talking 모션(stop ↔ stop-2 반복), S132 이후는 stop 한 장 정지.
 const WONNI_NEAR_GUIDE_FROM = 128;
-const WONNI_TALKING_FROM = 128;
-const WONNI_TALKING_TO = 131;
 
 export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
@@ -42,11 +41,15 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   const isWonniWalkingToGuide = sceneNumber === 128;
   const isWonniNearGuide =
     sceneNumber !== null && sceneNumber >= WONNI_NEAR_GUIDE_FROM;
-  const isWonniTalking =
-    sceneNumber !== null &&
-    sceneNumber >= WONNI_TALKING_FROM &&
-    sceneNumber <= WONNI_TALKING_TO;
   const isGuideFacingLeft = isWonniNearGuide;
+  // S136 — 우체국 AI가 "3"을 "5"로 잘못 인식한 순간을 시각화
+  const showAiMisreadBubble = sceneNumber === 136;
+
+  // 화자 기반 talking 제스처: 본인이 대사 중일 때만 양팔 번갈아 모션
+  const currentSpeaker = scene?.speaker;
+  const isWonniSpeaking = currentSpeaker === "워니";
+  const isAiSpeaking = currentSpeaker === "우체국 AI";
+  const isGuideSpeaking = currentSpeaker === "아이";
 
   const [wonniPhase, setWonniPhase] = useState<WonniPhase>("walking");
 
@@ -58,23 +61,87 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
-  // S128 도착 이후 + S129~S131 — 아이 옆에서 stop ↔ stop-2 두 프레임 반복
-  const showTalkingNearGuide = isWonniTalking && !showWalkToGuide;
-  // S132 — 아이 옆에서 stop 한 장으로 정지
-  const showStillNearGuide =
-    isWonniNearGuide && !isWonniTalking && !showWalkToGuide;
+  // 아이 옆 정지 자세 — 화자가 워니면 talking, 아니면 static
+  const inNearGuidePose = isWonniNearGuide && !showWalkToGuide;
+  const showNearGuideTalking = inNearGuidePose && isWonniSpeaking;
+  const showNearGuideStill = inNearGuidePose && !isWonniSpeaking;
+
+  // 캐릭터별 말풍선 — 캐릭터 div의 자식으로 들어가 위치 자동 따라감
+  // TODO[debug]: 4인 위치 확인용 디버그 라벨. 끝나면 각 캐릭터의 디버그 라벨 줄 삭제.
+  const aiDebugBubble = (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      AI
+    </div>
+  );
+  const wonniDebugBubble = (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      워니
+    </div>
+  );
+  const guideDebugBubble = (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      아이
+    </div>
+  );
+  const playerDebugBubble = (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-right mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      나
+    </div>
+  );
+  // /TODO[debug]
+
+  // S136 우체국 AI 위 "5?" 말풍선 (production 콘텐츠)
+  const aiMisreadBubble = showAiMisreadBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <strong style={{ fontSize: 22, fontWeight: 800 }}>5?</strong>
+    </div>
+  ) : null;
 
   return (
     <div className="mnist-stage-wrapper" aria-hidden="true">
       <div className="mnist-stage">
         <MnistSceneBackground />
-        <div className="mnist-character mnist-character-ai">
-          <img
-            className="mnist-character-image"
-            src={postOfficeBotSrc}
-            alt=""
-          />
-        </div>
+        {isAiSpeaking ? (
+          <div className="mnist-character mnist-character-ai mnist-character-ai-talking">
+            <img
+              className="mnist-character-frame"
+              src={postOfficeBotObj1Src}
+              alt=""
+            />
+            <img
+              className="mnist-character-frame"
+              src={postOfficeBotObj2Src}
+              alt=""
+            />
+            {aiDebugBubble}
+            {aiMisreadBubble}
+          </div>
+        ) : (
+          <div className="mnist-character mnist-character-ai">
+            <img
+              className="mnist-character-image"
+              src={postOfficeBotObj1Src}
+              alt=""
+            />
+            {aiDebugBubble}
+            {aiMisreadBubble}
+          </div>
+        )}
         {showConfusedWalk ? (
           <div
             className="mnist-character mnist-character-wonni mnist-character-wonni-confused"
@@ -96,6 +163,7 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
                 alt=""
               />
             </div>
+            {wonniDebugBubble}
           </div>
         ) : showWalkToGuide ? (
           <div
@@ -116,8 +184,9 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedWalk2Src}
               alt=""
             />
+            {wonniDebugBubble}
           </div>
-        ) : showTalkingNearGuide ? (
+        ) : showNearGuideTalking ? (
           <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide mnist-character-wonni-talking">
             <img
               className="mnist-character-frame"
@@ -129,14 +198,16 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedStop2Src}
               alt=""
             />
+            {wonniDebugBubble}
           </div>
-        ) : showStillNearGuide ? (
+        ) : showNearGuideStill ? (
           <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide">
             <img
               className="mnist-character-image"
               src={wonniConfusedStopSrc}
               alt=""
             />
+            {wonniDebugBubble}
           </div>
         ) : isWonniConfused ? (
           <div className="mnist-character mnist-character-wonni">
@@ -145,10 +216,12 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedStopSrc}
               alt=""
             />
+            {wonniDebugBubble}
           </div>
         ) : (
           <div className="mnist-character mnist-character-wonni">
             <img className="mnist-character-image" src={wonniIdleSrc} alt="" />
+            {wonniDebugBubble}
           </div>
         )}
         <div className="mnist-prop mnist-prop-letter-pile">
@@ -159,12 +232,21 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
           />
         </div>
         <div
-          className={`mnist-character mnist-character-guide${isGuideFacingLeft ? " mnist-character-guide-facing-left" : ""}`}
+          className={`mnist-character mnist-character-guide${isGuideFacingLeft ? " mnist-character-guide-facing-left" : ""}${isGuideSpeaking ? " mnist-character-guide-talking" : ""}`}
         >
-          <img className="mnist-character-image" src={aiIdleSrc} alt="" />
+          {isGuideSpeaking ? (
+            <>
+              <img className="mnist-character-frame" src={aiIdleSrc} alt="" />
+              <img className="mnist-character-frame" src={aiIdle5Src} alt="" />
+            </>
+          ) : (
+            <img className="mnist-character-image" src={aiIdleSrc} alt="" />
+          )}
+          {guideDebugBubble}
         </div>
         <div className="mnist-character mnist-character-player">
           <img className="mnist-character-image" src={tempUserSrc} alt="" />
+          {playerDebugBubble}
         </div>
       </div>
     </div>
