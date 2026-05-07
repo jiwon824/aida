@@ -307,29 +307,17 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "워니",
     body: "좋아! 쓸 때마다 숫자 이름표도 맞게 붙여줄게.",
     characters: [CHARACTER.wonni],
-    nextSceneId: "mnist-s147",
-  },
-
-  // ===== 미니 선택지 (S147~S159) =====
-  {
-    id: "mnist-s147",
-    sourceId: "S147",
-    chapter: CHAPTER,
-    section: SECTION.miniChoice,
-    kind: "dialogue",
-    title: "아이_우체국 AI가 3을 5로 헷갈렸어.",
-    speaker: "아이",
-    body: "우체국 AI가 3을 5로 헷갈렸어.",
-    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
     nextSceneId: "mnist-s148",
   },
+
+  // ===== 미니 선택지 (S148~S159) =====
   {
     id: "mnist-s148",
     sourceId: "S148",
     chapter: CHAPTER,
     section: SECTION.miniChoice,
     kind: "dialogue",
-    title: "아이_어떤 숫자 카드를 보여주면 도움이 될까?",
+    title: "아이_[닉네임], 한번 골라봐봐. 어떤 카드가 좋을 것 같아?",
     speaker: "아이",
     body: "[닉네임], 그러면 어떤 숫자 카드를 보여주면 도움이 될까?",
     characters: [CHARACTER.guide],
@@ -346,6 +334,18 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     body: "숫자 카드 세 장 중 우체국 AI에게 가장 도움이 되는 카드를 골라보자.",
     characters: [CHARACTER.guide],
     nextSceneId: "mnist-s160",
+  },
+  {
+    id: "mnist-correct-visual",
+    sourceId: "S149",
+    chapter: CHAPTER,
+    section: SECTION.miniChoice,
+    kind: "interaction",
+    title: "정답! 다양한 카드를 보여주는 게 맞아.",
+    speaker: "아이",
+    body: "우체국 AI가 다양한 숫자 카드를 학습하는 모습",
+    characters: [CHARACTER.guide],
+    nextSceneId: "mnist-s150",
   },
   {
     id: "mnist-s149",
@@ -884,6 +884,10 @@ export function isMnistStoryInteractionScene(sceneId: string) {
 
 export function isMnistMiniChoiceScene(sceneId: string) {
   return sceneId === "mnist-mini-choice";
+}
+
+export function isMnistCorrectFeedbackScene(sceneId: string) {
+  return sceneId === "mnist-correct-visual";
 }
 
 export function isMnistDiscoveryHandwritingScene(sceneId: string) {

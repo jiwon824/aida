@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import MnistMiniChoiceScene from './MnistMiniChoiceScene'
 
@@ -16,28 +16,28 @@ describe('MnistMiniChoiceScene', () => {
     expect(html).toContain('story-mnist-choice-card-back')
   })
 
-  it('can render the correct choice as selected with the diversity explanation', () => {
+  it('uses the previous AI prediction in the mini choice question', () => {
     const html = renderToStaticMarkup(
-      <MnistMiniChoiceScene selectedChoiceId="diverse" onComplete={() => {}} />,
+      <MnistMiniChoiceScene predictedDigit={8} onComplete={() => {}} />,
     )
 
-    expect(html).toContain('is-selected')
-    expect(html).toContain('맞아.')
-    expect(html).toContain('한 가지 모양만 보면')
-    expect(html).toContain('같은 숫자도 여러 모습으로 써서 숫자 카드를 만들어보자.')
+    expect(html).toContain('우체국 AI가 3을 8로 헷갈렸어.')
   })
 
-  it('can render each wrong choice with its own feedback copy', () => {
-    const sameThreeHtml = renderToStaticMarkup(
-      <MnistMiniChoiceScene selectedChoiceId="same-three" onComplete={() => {}} />,
-    )
-    const prettyOnlyHtml = renderToStaticMarkup(
-      <MnistMiniChoiceScene selectedChoiceId="pretty-only" onComplete={() => {}} />,
+  it('calls onComplete with the selected choice id after a short delay', () => {
+    vi.useFakeTimers()
+    const onComplete = vi.fn()
+
+    const { getByText } = require('@testing-library/react').render(
+      <MnistMiniChoiceScene onComplete={onComplete} />,
     )
 
-    expect(sameThreeHtml).toContain('똑같은 3만 계속 보여주면')
-    expect(sameThreeHtml).toContain('같은 3도 여러 모습으로 써서 알려주는 게 좋아.')
-    expect(prettyOnlyHtml).toContain('편지 주소가 항상 예쁘게 쓰여 있지는 않아.')
-    expect(prettyOnlyHtml).toContain('급하게 쓴 글씨도 있고, 삐뚤게 쓴 글씨도 있지.')
+    getByText('여러 모양 + 맞는 이름표').click()
+    expect(onComplete).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(500)
+    expect(onComplete).toHaveBeenCalledWith('diverse')
+
+    vi.useRealTimers()
   })
 })

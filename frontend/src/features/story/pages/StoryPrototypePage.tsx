@@ -29,9 +29,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
+  isMnistCorrectFeedbackScene,
   isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
 } from "../mnist/mnistStory";
+import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
 import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
@@ -838,7 +840,21 @@ export default function StoryPrototypePage({
                 renderStandardScenePanel()
               ) : isMnistScenario &&
               isMnistMiniChoiceScene(resolvedScene.id) ? (
-                <MnistMiniChoiceScene onComplete={advanceStory} />
+                <MnistMiniChoiceScene
+                  predictedDigit={mnistDiscoveryResultDigit}
+                  onComplete={(choiceId) => {
+                    if (choiceId === 'diverse') {
+                      setSceneId('mnist-correct-visual')
+                    } else if (choiceId === 'same-three') {
+                      setSceneId('mnist-s152')
+                    } else {
+                      setSceneId('mnist-s156')
+                    }
+                  }}
+                />
+              ) : isMnistScenario &&
+              isMnistCorrectFeedbackScene(resolvedScene.id) ? (
+                <MnistCorrectFeedbackScene onComplete={advanceStory} />
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
