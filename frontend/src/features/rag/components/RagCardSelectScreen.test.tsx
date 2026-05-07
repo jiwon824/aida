@@ -24,7 +24,7 @@ describe('RagCardSelectScreen', () => {
     expect(html).toContain('rag-card-select-grid is-preview')
     expect(html).toContain('disabled=""')
     expect(html).toContain('호호')
-    expect(html).toContain('AI가 참고할 자료가 세 장 있어요.')
+    expect(html).toContain('AI가 정확히 답하려면 어떤 자료가 필요할까요?')
     expect(html).toContain('다음')
     expect(html).not.toContain('rag-player-guide')
   })

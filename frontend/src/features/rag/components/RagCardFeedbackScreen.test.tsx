@@ -87,9 +87,10 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('주민등록 책을 확인하고 있어요')
+    expect(html).toContain('답하기 전에')
+    expect(html).toContain('먼저 자료')
     expect(html).toContain('민준')
-    expect(html).toContain('rag-ai-candidate target')
+    expect(html).toContain('rag5-book-card target')
   })
 
   it('renders invalid-card feedback for rumor cards', () => {

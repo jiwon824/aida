@@ -67,10 +67,10 @@ export default function RagCardFeedbackScreen({
       title="자료 확인"
       progressLabel="3 / 7"
       scene={scanPhase === 'searching-db' ? undefined : (
-        <RagSceneLayer className={scanPhase === 'searching-db' ? 'rag-searching-scene' : undefined}>
+        <RagSceneLayer>
           <RagCharacterSlot
             name="ai"
-            src={getRagCharacterImage('ai', scanPhase === 'searching-db' ? 'idle' : 'reading')}
+            src={getRagCharacterImage('ai', 'reading')}
             position="center"
             size="lg"
           />
