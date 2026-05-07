@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react'
 
 export type MnistMiniChoiceId = 'diverse' | 'same-three' | 'pretty-only'
 
+export const MNIST_MINI_CHOICE_COMPLETE_DELAY_MS = 420
+
 type MnistMiniChoiceSceneProps = {
   predictedDigit?: number | null
   onComplete: (choiceId: MnistMiniChoiceId) => void
@@ -66,13 +68,23 @@ function MnistMiniChoiceTitle() {
   )
 }
 
+export function scheduleMnistMiniChoiceComplete(
+  choiceId: MnistMiniChoiceId,
+  onComplete: (choiceId: MnistMiniChoiceId) => void,
+) {
+  return setTimeout(
+    () => onComplete(choiceId),
+    MNIST_MINI_CHOICE_COMPLETE_DELAY_MS,
+  )
+}
+
 export default function MnistMiniChoiceScene({ onComplete }: MnistMiniChoiceSceneProps) {
   const [selectedId, setSelectedId] = useState<MnistMiniChoiceId | null>(null)
 
   const handleSelect = (id: MnistMiniChoiceId) => {
     if (selectedId) return
     setSelectedId(id)
-    setTimeout(() => onComplete(id), 420)
+    scheduleMnistMiniChoiceComplete(id, onComplete)
   }
 
   return (

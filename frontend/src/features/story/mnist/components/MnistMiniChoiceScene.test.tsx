@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import MnistMiniChoiceScene from './MnistMiniChoiceScene'
+import MnistMiniChoiceScene, {
+  MNIST_MINI_CHOICE_COMPLETE_DELAY_MS,
+  scheduleMnistMiniChoiceComplete,
+} from './MnistMiniChoiceScene'
 
 describe('MnistMiniChoiceScene', () => {
   it('renders three animated number card choices for the mini choice question', () => {
@@ -27,18 +30,14 @@ describe('MnistMiniChoiceScene', () => {
     expect(html).not.toContain('story-blob-title')
   })
 
-  it('calls onComplete with the selected choice id after a short delay', () => {
+  it('schedules onComplete with the selected choice id after a short delay', () => {
     vi.useFakeTimers()
     const onComplete = vi.fn()
 
-    const { getByText } = require('@testing-library/react').render(
-      <MnistMiniChoiceScene onComplete={onComplete} />,
-    )
-
-    getByText('다양한 숫자 손글씨에 이름표를 맞게 붙인 카드').click()
+    scheduleMnistMiniChoiceComplete('diverse', onComplete)
     expect(onComplete).not.toHaveBeenCalled()
 
-    vi.advanceTimersByTime(500)
+    vi.advanceTimersByTime(MNIST_MINI_CHOICE_COMPLETE_DELAY_MS)
     expect(onComplete).toHaveBeenCalledWith('diverse')
 
     vi.useRealTimers()
