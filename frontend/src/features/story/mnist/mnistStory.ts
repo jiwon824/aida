@@ -379,7 +379,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     kind: "dialogue",
     title: "아이_맞아.",
     speaker: "아이",
-    body: "맞아.",
+    body: "맞아. 다양한 모양의 숫자를 많이 볼수록 AI가 더 잘 배울 수 있어.",
     characters: [CHARACTER.guide],
     nextSceneId: "mnist-s160",
   },
@@ -876,6 +876,10 @@ export function isMnistMiniChoiceScene(sceneId: string) {
 
 export function isMnistCorrectFeedbackScene(sceneId: string) {
   return sceneId === "mnist-correct-visual";
+}
+
+export function isMnistCorrectOverlayScene(sceneId: string) {
+  return sceneId === "mnist-s150";
 }
 
 export function isMnistWrongFeedbackScene(sceneId: string) {

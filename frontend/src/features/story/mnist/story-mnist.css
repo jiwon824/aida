@@ -500,7 +500,7 @@
 
 .story-mnist-correct-bubble.mnist-story-postoffice-bubble {
   position: absolute;
-  top: clamp(90px, 14vh, 160px);
+  top: clamp(40px, 7vh, 72px);
   left: calc(50% - min(160px, 36vw));
   bottom: auto;
   z-index: 10;

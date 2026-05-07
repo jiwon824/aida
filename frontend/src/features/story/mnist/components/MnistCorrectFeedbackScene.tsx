@@ -8,7 +8,8 @@ import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 
 type Props = {
-  onComplete: () => void
+  overlay?: boolean
+  onComplete?: () => void
 }
 
 const SCAN_FRAMES = [
@@ -31,16 +32,17 @@ const ORBIT_ITEMS = [
   { digit: '9', font: 'Ownglyph wiseelist' },
 ]
 
-export default function MnistCorrectFeedbackScene({ onComplete }: Props) {
-  const [phase, setPhase] = useState<'scanning' | 'done'>('scanning')
+export default function MnistCorrectFeedbackScene({ overlay = false, onComplete }: Props) {
+  const [phase, setPhase] = useState<'scanning' | 'done'>(overlay ? 'done' : 'scanning')
 
   useEffect(() => {
+    if (overlay) return
     const timer = setTimeout(() => setPhase('done'), 2600)
     return () => clearTimeout(timer)
-  }, [])
+  }, [overlay])
 
   return (
-    <section className="story-mnist-correct-feedback-scene" aria-label="정답 피드백">
+    <section className={`story-mnist-correct-feedback-scene${overlay ? ' is-overlay' : ''}`} aria-label="정답 피드백" style={overlay ? { pointerEvents: 'none' } : undefined}>
       <div className="story-mnist-correct-orbit-stage">
         <div className="story-mnist-correct-orbit-ring" aria-hidden="true">
           {ORBIT_ITEMS.map((item, i) => (
@@ -87,7 +89,7 @@ export default function MnistCorrectFeedbackScene({ onComplete }: Props) {
         </strong>
       </div>
 
-      {phase === 'done' && (
+      {phase === 'done' && !overlay && (
         <button
           className="story-mnist-correct-advance story-text-action"
           type="button"

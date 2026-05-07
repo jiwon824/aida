@@ -30,6 +30,7 @@ import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
   isMnistCorrectFeedbackScene,
+  isMnistCorrectOverlayScene,
   isMnistMiniChoiceScene,
   isMnistStoryInteractionScene,
   isMnistWrongFeedbackScene,
@@ -513,6 +514,17 @@ export default function StoryPrototypePage({
 
   const sceneVisual = isRagScenario ? (
     <RagStoryVisual scene={resolvedScene} />
+  ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistCorrectFeedbackScene overlay />
+    </>
   ) : isMnistScenario && isMnistWrongOverlayScene(resolvedScene.id) ? (
     <>
       <MnistStoryVisual
@@ -869,6 +881,9 @@ export default function StoryPrototypePage({
               ) : isMnistScenario &&
               isMnistCorrectFeedbackScene(resolvedScene.id) ? (
                 <MnistCorrectFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistCorrectOverlayScene(resolvedScene.id) ? (
+                renderStandardScenePanel()
               ) : isMnistScenario &&
               isMnistWrongFeedbackScene(resolvedScene.id) ? (
                 <MnistWrongFeedbackScene onComplete={advanceStory} />
