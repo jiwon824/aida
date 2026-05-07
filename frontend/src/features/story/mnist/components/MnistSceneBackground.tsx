@@ -1,5 +1,6 @@
 import postOfficeBackground from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import MnistDiscoveryHandwritingScene, {
+  type MnistDiscoveryPostOfficeAiVariant,
   type MnistDiscoveryHandwritingPhase,
 } from './MnistDiscoveryHandwritingScene'
 import MnistStoryScenePanel, { type MnistStoryPreviewStep } from './MnistStoryScenePanel'
@@ -10,6 +11,7 @@ type MnistSceneBackgroundProps = {
   discoveryResultDigit?: number | null
   discoveryDrawingDataUrl?: string | null
   discoveryShowAction?: boolean
+  discoveryPostOfficeAiVariant?: MnistDiscoveryPostOfficeAiVariant
   onDiscoveryComplete?: (predictedDigit?: number, drawingDataUrl?: string) => void
 }
 
@@ -36,6 +38,7 @@ export default function MnistSceneBackground({
   discoveryResultDigit,
   discoveryDrawingDataUrl,
   discoveryShowAction = true,
+  discoveryPostOfficeAiVariant = 'idle',
   onDiscoveryComplete,
 }: MnistSceneBackgroundProps) {
   const resolvedPreviewStep = previewStep ?? getPreviewStepFromUrl()
@@ -62,6 +65,7 @@ export default function MnistSceneBackground({
             predictedDigit={discoveryResultDigit}
             drawingDataUrl={discoveryDrawingDataUrl}
             showAction={discoveryShowAction}
+            postOfficeAiVariant={discoveryPostOfficeAiVariant}
             onComplete={onDiscoveryComplete ?? (() => {})}
           />
         </div>

@@ -132,6 +132,7 @@
 .story-mnist-discovery-story-ui .mnist-story-pad {
   width: min(330px, 100%, 42dvh);
   aspect-ratio: 0.82 / 1;
+  user-select: none;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 0 0 999px rgb(0 0 0 / 0%),
@@ -158,6 +159,24 @@
   pointer-events: none;
 }
 
+.story-mnist-discovery-story-ui .mnist-story-pad.is-scanning::after {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  z-index: 4;
+  height: 6px;
+  content: "";
+  background: rgb(72 190 255 / 88%);
+  border-radius: 999px;
+  box-shadow:
+    0 0 10px rgb(72 190 255 / 84%),
+    0 0 22px rgb(135 206 235 / 64%);
+  mix-blend-mode: normal;
+  pointer-events: none;
+  animation: story-mnist-card-scan-sweep 3000ms 260ms ease-in-out infinite;
+}
+
 .story-mnist-discovery-story-ui .mnist-story-canvas {
   z-index: 2;
 }
@@ -180,6 +199,7 @@
 .story-mnist-discovery-story-ui .mnist-story-pad-placeholder {
   z-index: 2;
   display: grid;
+  user-select: none;
 }
 
 .story-mnist-discovery-story-ui .mnist-story-pad-placeholder strong {
@@ -281,20 +301,99 @@
   min-height: 250px;
 }
 
-.mnist-story-postoffice-ai img {
+.mnist-story-postoffice-sprite {
   position: absolute;
   bottom: 0;
   left: 0;
   z-index: 2;
   width: clamp(112px, 13vw, 150px);
+  aspect-ratio: 1 / 1;
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
   animation: story-mnist-guide-child-enter 560ms 120ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
+.mnist-story-postoffice-sprite-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+.mnist-story-postoffice-sprite.is-idle {
+  animation:
+    story-mnist-guide-child-enter 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both,
+    story-mnist-postoffice-idle-breathe 2200ms 560ms ease-in-out infinite;
+}
+
+.mnist-story-postoffice-sprite.is-idle .mnist-story-postoffice-sprite-frame {
+  animation: story-mnist-postoffice-idle-frame-a 1400ms steps(1) infinite;
+}
+
+.mnist-story-postoffice-sprite.is-idle .frame-2 {
+  animation-name: story-mnist-postoffice-idle-frame-b;
+}
+
+.mnist-story-postoffice-sprite.is-idle .frame-3 {
+  animation-name: story-mnist-postoffice-idle-frame-c;
+}
+
+.mnist-story-postoffice-sprite.is-idle .frame-4 {
+  animation-name: story-mnist-postoffice-idle-frame-d;
+}
+
+.mnist-story-postoffice-sprite.is-fail {
+  animation:
+    story-mnist-guide-child-enter 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both,
+    story-mnist-postoffice-idle-breathe 1800ms 560ms ease-in-out infinite;
+}
+
+.mnist-story-postoffice-sprite.is-fail .mnist-story-postoffice-sprite-frame {
+  animation: story-mnist-postoffice-fail-frame-a 1600ms steps(1) infinite;
+}
+
+.mnist-story-postoffice-sprite.is-fail .frame-2 {
+  animation-name: story-mnist-postoffice-fail-frame-b;
+}
+
+.mnist-story-postoffice-sprite.is-fail .frame-3 {
+  animation-name: story-mnist-postoffice-fail-frame-c;
+}
+
+.mnist-story-postoffice-sprite.is-fail .frame-4 {
+  animation-name: story-mnist-postoffice-fail-frame-d;
+}
+
+.mnist-story-postoffice-sprite.is-scanning {
+  animation:
+    story-mnist-guide-child-enter 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both,
+    story-mnist-postoffice-scan-bob 720ms 360ms ease-in-out infinite,
+    story-mnist-postoffice-scan-glow 720ms 360ms ease-in-out infinite;
+}
+
+.mnist-story-postoffice-sprite.is-scanning .mnist-story-postoffice-sprite-frame {
+  animation: story-mnist-postoffice-scan-frame-a 1800ms steps(1) 360ms infinite;
+}
+
+.mnist-story-postoffice-sprite.is-scanning .frame-2 {
+  animation-name: story-mnist-postoffice-scan-frame-b;
+}
+
+.mnist-story-postoffice-sprite.is-scanning .frame-3 {
+  animation-name: story-mnist-postoffice-scan-frame-c;
+}
+
+.mnist-story-postoffice-sprite.is-scanning .frame-4 {
+  animation-name: story-mnist-postoffice-scan-frame-d;
+}
+
 .mnist-story-postoffice-bubble {
   position: absolute;
-  top: 8px;
-  left: 92px;
+  bottom: clamp(104px, 11vw, 132px);
+  left: clamp(104px, 12vw, 138px);
   z-index: 3;
   width: min(230px, 100%);
   padding: 14px 16px;
@@ -303,7 +402,11 @@
   background: #fff7df;
   color: #2f2924;
   box-shadow: 0 8px 0 rgb(47 41 36 / 18%);
-  animation: story-mnist-coachmark-pop 560ms 120ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-postoffice-bubble.is-scanning {
+  animation: story-mnist-coachmark-pop 360ms 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-postoffice-bubble::before {
@@ -446,6 +549,206 @@
   }
 }
 
+@keyframes story-mnist-card-scan-sweep {
+  0% {
+    top: -8px;
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% + 8px);
+    opacity: 0;
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-frame-a {
+  0%,
+  24.99% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-frame-b {
+  0%,
+  24.99%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  49.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-frame-c {
+  0%,
+  49.99%,
+  75%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  74.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-frame-d {
+  0%,
+  74.99% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-idle-frame-a {
+  0%,
+  39.99% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-mnist-postoffice-idle-frame-b {
+  0%,
+  39.99%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  59.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-idle-frame-c {
+  0%,
+  59.99%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+  60%,
+  79.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-idle-frame-d {
+  0%,
+  79.99% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-fail-frame-a {
+  0%,
+  34.99% {
+    opacity: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-mnist-postoffice-fail-frame-b {
+  0%,
+  34.99%,
+  55%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  54.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-fail-frame-c {
+  0%,
+  54.99%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  55%,
+  77.99% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-fail-frame-d {
+  0%,
+  77.99% {
+    opacity: 0;
+  }
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-postoffice-idle-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.015);
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-5px) rotate(-1.5deg) scale(1.02);
+  }
+  50% {
+    transform: translateY(1px) rotate(1.2deg) scale(0.995);
+  }
+  75% {
+    transform: translateY(-4px) rotate(1deg) scale(1.015);
+  }
+}
+
+@keyframes story-mnist-postoffice-scan-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%)) brightness(1);
+  }
+  50% {
+    filter:
+      drop-shadow(0 10px 10px rgb(0 0 0 / 30%))
+      drop-shadow(0 0 12px rgb(94 204 255 / 58%))
+      brightness(1.12);
+  }
+}
+
 @keyframes story-mnist-action-pulse {
   0%,
   100% {
@@ -525,6 +828,7 @@
 @media (prefers-reduced-motion: reduce) {
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad,
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad::after,
+  .story-mnist-discovery-story-ui .mnist-story-pad.is-scanning::after,
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad-placeholder strong,
   .story-mnist-discovery-story-ui.pad-intro .story-mnist-discovery-guide img,
   .story-mnist-discovery-story-ui.pad-intro .story-mnist-discovery-coachmark,
@@ -533,6 +837,8 @@
   .story-mnist-discovery-story-ui.write-test .mnist-story-pad-placeholder strong,
   .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-guide img,
   .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-coachmark,
+  .story-mnist-discovery-story-ui .mnist-story-postoffice-sprite,
+  .story-mnist-discovery-story-ui .mnist-story-postoffice-sprite-frame,
   .story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner .mnist-story-action,
   .story-mnist-discovery-story-ui .mnist-story-actions.is-visible {
     animation: none;

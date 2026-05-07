@@ -1,11 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
+import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotPixelIdle2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_2.webp'
+import postOfficeBotPixelIdle3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_3.webp'
+import postOfficeBotPixelIdle4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_4.webp'
+import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
+import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
+import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
+import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
+import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp'
+import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
+import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
+import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import { predictMnist } from '@/features/mnist/utils/mnistModel'
 import './../../../mnist/components/MnistStoryExperience.css'
 
 export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test' | 'result'
+export type MnistDiscoveryPostOfficeAiVariant = 'idle' | 'fail'
 
 type MnistDiscoveryHandwritingSceneProps = {
   phase: MnistDiscoveryHandwritingPhase
@@ -13,18 +25,26 @@ type MnistDiscoveryHandwritingSceneProps = {
   predictedDigit?: number | null
   drawingDataUrl?: string | null
   showAction?: boolean
+  postOfficeAiVariant?: MnistDiscoveryPostOfficeAiVariant
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
 
 const TARGET_DIGIT = 3
 const CANVAS_SIZE = 320
 const STROKE_WIDTH = 16
+const MIN_ANALYSIS_DURATION_MS = 3400
 const coachmarkText = '회색 3을 따라 써보자.'
 
 async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
   const topDigit = result.topCandidates[0]?.digit
   return topDigit === undefined ? null : Number(topDigit)
+}
+
+function wait(milliseconds: number) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, milliseconds)
+  })
 }
 
 function prepareCanvas(canvas: HTMLCanvasElement) {
@@ -45,6 +65,7 @@ export default function MnistDiscoveryHandwritingScene({
   predictedDigit: externalPredictedDigit = null,
   drawingDataUrl = null,
   showAction = true,
+  postOfficeAiVariant = 'idle',
   predictDigit = predictDiscoveryDigit,
 }: MnistDiscoveryHandwritingSceneProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
@@ -119,17 +140,36 @@ export default function MnistDiscoveryHandwritingScene({
     setPredictedDigit(null)
   }
 
-  const showActions = phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult
-  const shouldRenderActions = showAction || phase !== 'result'
-  const showPostOfficeAi = phase === 'result' || hasResult
+  const showActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const shouldRenderActions = !isAnalyzing && (showAction || phase !== 'result')
+  const showPostOfficeAi = phase === 'result' || hasResult || isAnalyzing
+  const postOfficeAiFrameSources = isAnalyzing
+    ? [
+        postOfficeBotPixelScan1Src,
+        postOfficeBotPixelScan2Src,
+        postOfficeBotPixelScan3Src,
+        postOfficeBotPixelScan4Src,
+      ]
+    : postOfficeAiVariant === 'fail'
+      ? [
+          postOfficeBotPixelFail1Src,
+          postOfficeBotPixelFail2Src,
+          postOfficeBotPixelFail3Src,
+          postOfficeBotPixelFail4Src,
+        ]
+      : [
+          postOfficeBotPixelIdle1Src,
+          postOfficeBotPixelIdle2Src,
+          postOfficeBotPixelIdle3Src,
+          postOfficeBotPixelIdle4Src,
+        ]
+  const postOfficeAiClassName = isAnalyzing ? 'is-scanning' : `is-${postOfficeAiVariant}`
   const actionLabel =
     phase === 'pad-intro'
       ? '3 써보기'
       : hasResult || phase === 'result'
         ? '다음'
-        : isAnalyzing
-          ? '살펴보는 중...'
-          : 'AI에게 보여주기'
+        : 'AI에게 보여주기'
 
   const handlePrimaryAction = async () => {
     if (phase === 'pad-intro') {
@@ -147,7 +187,10 @@ export default function MnistDiscoveryHandwritingScene({
 
     setIsAnalyzing(true)
     try {
-      const nextPredictedDigit = await predictDigit(canvas)
+      const [nextPredictedDigit] = await Promise.all([
+        predictDigit(canvas),
+        wait(MIN_ANALYSIS_DURATION_MS),
+      ])
       if (nextPredictedDigit === null) {
         setIsAnalyzing(false)
         return
@@ -166,7 +209,10 @@ export default function MnistDiscoveryHandwritingScene({
     >
       <div className="mnist-story-experience">
         <div className="mnist-story-workspace">
-          <div className="mnist-story-pad" aria-label="손글씨 입력 영역">
+          <div
+            className={`mnist-story-pad${isAnalyzing ? ' is-scanning' : ''}`}
+            aria-label="손글씨 입력 영역"
+          >
             {phase === 'write-test' ? (
               <canvas
                 ref={setCanvasNode}
@@ -207,9 +253,27 @@ export default function MnistDiscoveryHandwritingScene({
         <aside className="mnist-story-guide">
           {showPostOfficeAi ? (
             <div className="mnist-story-postoffice-ai">
-              <img src={postOfficeBotSrc} alt="" aria-hidden="true" />
-              <div className="mnist-story-postoffice-bubble" role="status">
-                <strong>이건 {predictedDigit ?? TARGET_DIGIT}입니다</strong>
+              <div
+                className={`mnist-story-postoffice-sprite ${postOfficeAiClassName}`}
+                aria-hidden="true"
+              >
+                {postOfficeAiFrameSources.map((source, index) => (
+                  <img
+                    key={source}
+                    className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                    src={source}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <div
+                className={`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`}
+                role="status"
+              >
+                <strong>
+                  {isAnalyzing ? '살펴보는 중입니다.' : `이건 ${predictedDigit ?? TARGET_DIGIT}입니다`}
+                </strong>
               </div>
             </div>
           ) : (

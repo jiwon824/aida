@@ -12,7 +12,10 @@ import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confu
 
 import type { StoryScene } from "../../types";
 import MnistSceneBackground from "./MnistSceneBackground";
-import type { MnistDiscoveryHandwritingPhase } from "./MnistDiscoveryHandwritingScene";
+import type {
+  MnistDiscoveryHandwritingPhase,
+  MnistDiscoveryPostOfficeAiVariant,
+} from "./MnistDiscoveryHandwritingScene";
 
 type MnistStoryVisualProps = {
   scene?: StoryScene;
@@ -74,6 +77,8 @@ export default function MnistStoryVisual({
   const showStillNearGuide =
     isWonniNearGuide && !isWonniTalking && !showWalkToGuide;
   const shouldShowDiscoveryResult = discoveryPhase === "result";
+  const postOfficeAiVariant: MnistDiscoveryPostOfficeAiVariant =
+    scene?.id === "mnist-s137" ? "fail" : "idle";
 
   return (
     <div className="mnist-stage-wrapper" aria-hidden="true">
@@ -87,6 +92,7 @@ export default function MnistStoryVisual({
             shouldShowDiscoveryResult ? discoveryDrawingDataUrl : null
           }
           discoveryShowAction={discoveryShowAction}
+          discoveryPostOfficeAiVariant={postOfficeAiVariant}
           onDiscoveryComplete={onDiscoveryComplete}
         />
         {hideAmbientCharacters ? null : (

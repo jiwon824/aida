@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { MNIST_STORY_SCENES } from '../mnistStory'
 import MnistStoryVisual from './MnistStoryVisual'
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -52,5 +53,26 @@ describe('MnistStoryVisual', () => {
     expect(html).toContain('story-mnist-discovery-guide')
     expect(html).not.toContain('mnist-story-postoffice-ai')
     expect(html).not.toContain('mnist-story-submitted-drawing')
+  })
+
+  it('uses the fail robot asset during the player correction result scene', () => {
+    const correctionScene = MNIST_STORY_SCENES.find((scene) => scene.id === 'mnist-s137')
+
+    const html = renderToStaticMarkup(
+      <MnistStoryVisual
+        scene={correctionScene}
+        discoveryPhase="result"
+        discoveryResultDigit={9}
+        discoveryDrawingDataUrl="data:image/png;base64,submitted"
+        discoveryShowAction={false}
+        hideAmbientCharacters
+      />,
+    )
+
+    expect(html).toContain('mnist-story-postoffice-sprite is-fail')
+    expect(html).toContain('postoffice_bot_pixel_fail_1.webp')
+    expect(html).toContain('postoffice_bot_pixel_fail_2.webp')
+    expect(html).toContain('postoffice_bot_pixel_fail_3.webp')
+    expect(html).toContain('postoffice_bot_pixel_fail_4.webp')
   })
 })

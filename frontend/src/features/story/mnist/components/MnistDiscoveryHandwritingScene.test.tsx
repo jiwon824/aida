@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -54,6 +56,11 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('mnist-story-canvas is-locked')
     expect(html).toContain('aria-disabled="true"')
     expect(html).toContain('mnist-story-postoffice-ai')
+    expect(html).toContain('mnist-story-postoffice-sprite is-idle')
+    expect(html).toContain('postoffice_bot_pixel_idle_1.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_2.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_3.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_4.webp')
     expect(html).not.toContain('story-mnist-discovery-guide')
     expect(html).not.toContain('mnist-story-ai-result')
     expect(html).toContain('이건 5입니다')
@@ -91,5 +98,17 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('mnist-story-postoffice-ai')
     expect(html).not.toContain('mnist-story-actions')
     expect(html).not.toContain('mnist-story-action')
+  })
+
+  it('shows the analyzing state through the post office AI bubble instead of action buttons', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistDiscoveryHandwritingScene.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain("isAnalyzing ? '살펴보는 중입니다.' :")
+    expect(source).toContain("`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
+    expect(source).toContain("const shouldRenderActions = !isAnalyzing &&")
+    expect(source).not.toContain("'살펴보는 중...'")
   })
 })
