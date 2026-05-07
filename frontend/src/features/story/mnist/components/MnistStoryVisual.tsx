@@ -33,6 +33,8 @@ function parseMnistSceneNumber(sourceId: string | undefined): number | null {
 
 // S128 이후로는 워니가 아이 옆에 위치, 아이는 좌향.
 const WONNI_NEAR_GUIDE_FROM = 128;
+// 단 S148부터는 아이가 다시 우향 (선택지/피드백 단계에서 플레이어 쪽으로 돌아섬)
+const GUIDE_FACES_RIGHT_FROM = 148;
 
 export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
@@ -41,9 +43,37 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   const isWonniWalkingToGuide = sceneNumber === 128;
   const isWonniNearGuide =
     sceneNumber !== null && sceneNumber >= WONNI_NEAR_GUIDE_FROM;
-  const isGuideFacingLeft = isWonniNearGuide;
+  // 워니 옆 구간(S128+) 중 S147까지만 좌향 → S148+는 다시 기본 우향
+  const isGuideFacingLeft =
+    isWonniNearGuide &&
+    sceneNumber !== null &&
+    sceneNumber < GUIDE_FACES_RIGHT_FROM;
   // S136 — 우체국 AI가 "3"을 "5"로 잘못 인식한 순간을 시각화
   const showAiMisreadBubble = sceneNumber === 136;
+  // S131 — 3번 편지가 5번지로 잘못 간 사례 (3번 편지 + 빨간 X)
+  const showWonniWrongLetterBubble = sceneNumber === 131;
+  // S143 — 워니가 "어떻게 보여줘야 해?" 묻는 순간
+  const showWonniQuestionBubble = sceneNumber === 143;
+  // S145 — 아이가 "주소엔 3만 있는 게 아니니까…" 0~9 모든 숫자 강조
+  const showGuideAllDigitsBubble = sceneNumber === 145;
+  // S150, S178 — 아이 "맞아." 정답 피드백 (빨간 원)
+  const showGuideCorrectBubble = sceneNumber === 150 || sceneNumber === 178;
+  // S152, S156 — 아이가 오답 선택에 답해주는 순간 (빨간 X)
+  const showGuideIncorrectBubble = sceneNumber === 152 || sceneNumber === 156;
+  // S161, S162, S181, S186 — 아이가 "써보자/써봐" 안내 시 연필
+  const showGuidePencilBubble =
+    sceneNumber === 161 ||
+    sceneNumber === 162 ||
+    sceneNumber === 181 ||
+    sceneNumber === 186;
+  // S177 — 우체국 AI "이번엔 3 같아요!" (3!)
+  const showAi3Bubble = sceneNumber === 177;
+  // S179 — 워니 놀람/감탄 (!!)
+  const showWonniExclamationBubble = sceneNumber === 179;
+  // S183, S188 — 워니 "잘 알아봤어/잘 맞혔네" 정답 (빨간 원)
+  const showWonniCircleBubble = sceneNumber === 183 || sceneNumber === 188;
+  // S184 — 워니 "아직 헷갈리나 봐" 오답 (빨간 X)
+  const showWonniXBubble = sceneNumber === 184;
 
   // 화자 기반 talking 제스처: 본인이 대사 중일 때만 양팔 번갈아 모션
   const currentSpeaker = scene?.speaker;
@@ -66,42 +96,6 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
   const showNearGuideTalking = inNearGuidePose && isWonniSpeaking;
   const showNearGuideStill = inNearGuidePose && !isWonniSpeaking;
 
-  // 캐릭터별 말풍선 — 캐릭터 div의 자식으로 들어가 위치 자동 따라감
-  // TODO[debug]: 4인 위치 확인용 디버그 라벨. 끝나면 각 캐릭터의 디버그 라벨 줄 삭제.
-  const aiDebugBubble = (
-    <div
-      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
-      aria-hidden="true"
-    >
-      AI
-    </div>
-  );
-  const wonniDebugBubble = (
-    <div
-      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
-      aria-hidden="true"
-    >
-      워니
-    </div>
-  );
-  const guideDebugBubble = (
-    <div
-      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
-      aria-hidden="true"
-    >
-      아이
-    </div>
-  );
-  const playerDebugBubble = (
-    <div
-      className="mnist-speech-bubble mnist-speech-bubble-right mnist-bubble-anchor-above"
-      aria-hidden="true"
-    >
-      나
-    </div>
-  );
-  // /TODO[debug]
-
   // S136 우체국 AI 위 "5?" 말풍선 (production 콘텐츠)
   const aiMisreadBubble = showAiMisreadBubble ? (
     <div
@@ -109,6 +103,297 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
       aria-hidden="true"
     >
       <strong style={{ fontSize: 22, fontWeight: 800 }}>5?</strong>
+    </div>
+  ) : null;
+
+  // S177 우체국 AI 위 "3!" — 정답 인식 순간
+  const ai3Bubble = showAi3Bubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <strong style={{ fontSize: 28, fontWeight: 900 }}>3!</strong>
+    </div>
+  ) : null;
+
+  // S127 워니 위 — 어지러운 선이 꼬인 낙서 덩어리 (당황/혼란 시각화)
+  const wonniDizzyBubble = isWonniConfused ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-left mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 64 48"
+        width="64"
+        height="48"
+        fill="none"
+        stroke="#0f0a07"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {/*
+         * 한붓그리기 — 단일 path에 cubic 곡선 24개 체인.
+         * 펜 한 번도 떼지 않고 가운데 영역을 24번 가로지르며
+         * 자기 자신과 다중 교차해 빽빽한 매듭 형성.
+         */}
+        <path
+          d="M 10 30
+             C 4 16, 14 4, 28 6
+             C 42 8, 56 12, 50 26
+             C 44 40, 22 42, 18 28
+             C 14 14, 30 8, 40 18
+             C 50 28, 38 38, 28 32
+             C 18 26, 16 14, 30 14
+             C 44 14, 50 26, 42 32
+             C 34 38, 22 32, 28 22
+             C 34 12, 46 18, 44 28
+             C 42 38, 28 42, 22 36
+             C 16 30, 22 22, 32 26
+             C 42 30, 38 40, 30 40
+             C 36 32, 24 28, 20 22
+             C 16 14, 30 6, 40 14
+             C 50 22, 50 36, 44 30
+             C 38 24, 30 28, 24 28
+             C 18 28, 28 14, 32 12
+             C 36 10, 50 14, 48 22
+             C 46 30, 38 42, 38 36
+             C 38 32, 24 38, 18 32
+             C 12 26, 22 12, 26 16
+             C 32 20, 38 22, 42 24
+             C 46 28, 38 38, 32 34
+             C 26 30, 28 36, 28 38"
+        />
+      </svg>
+    </div>
+  ) : null;
+
+  // S131 워니 위 — "3번 편지가 5번지로" 잘못 간 사례 시각화 (3 봉투 + 빨간 X)
+  const wonniWrongLetterBubble = showWonniWrongLetterBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 56 50" width="56" height="50" aria-hidden="true">
+        {/* 봉투 본체 — viewBox 정중앙에 배치 (좌우/상하 대칭 여백) */}
+        <rect
+          x="4"
+          y="9"
+          width="48"
+          height="32"
+          rx="2"
+          fill="#fff8e6"
+          stroke="#3a2618"
+          strokeWidth="2"
+        />
+        {/* 봉투 덮개 V자 */}
+        <path
+          d="M 4 9 L 28 25 L 52 9"
+          fill="none"
+          stroke="#3a2618"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* 숫자 3 — 봉투 높이(32)에 맞춰 fontSize 32. X 위로도 보이게. */}
+        <text
+          x="28"
+          y="25"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize="32"
+          fontWeight="900"
+          fill="#3a2618"
+        >
+          3
+        </text>
+        {/* 빨간 X — 봉투 밖으로 확장 + 한 획씩 그려지는 애니메이션
+         * pathLength="100"으로 길이 정규화 → CSS dasharray 100으로 깔끔하게 제어.
+         * 첫 획 → 두 번째 획 순차 진행.
+         */}
+        <path
+          className="mnist-x-stroke mnist-x-stroke-1"
+          pathLength="100"
+          d="M 1 5 Q 28 25, 55 45"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <path
+          className="mnist-x-stroke mnist-x-stroke-2"
+          pathLength="100"
+          d="M 55 5 Q 28 25, 1 45"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  ) : null;
+
+  // S143 워니 위 — "어떻게 보여줘야 해?" 묻는 순간 (큰 물음표)
+  const wonniQuestionBubble = showWonniQuestionBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <strong style={{ fontSize: 28, fontWeight: 900 }}>?</strong>
+    </div>
+  ) : null;
+
+  // S145 아이 위 — "주소엔 3만 있는 게 아니니까…" 0~9 전체 숫자 시각화
+  const guideAllDigitsBubble = showGuideAllDigitsBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <strong style={{ fontSize: 20, fontWeight: 900, letterSpacing: "6px" }}>
+        0~9
+      </strong>
+    </div>
+  ) : null;
+
+  // S150 아이 위 — 정답 피드백 (빨간 원 ○). 꼬리는 살짝 왼쪽(40%)
+  const guideCorrectBubble = showGuideCorrectBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-tail-40 mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
+        <circle
+          cx="25"
+          cy="25"
+          r="18"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="5"
+        />
+      </svg>
+    </div>
+  ) : null;
+
+  // S152, S156 아이 위 — 오답 피드백 (빨간 X). 꼬리는 살짝 왼쪽(40%)
+  const guideIncorrectBubble = showGuideIncorrectBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-tail-40 mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
+        <path
+          d="M 8 8 Q 25 25, 42 42 M 42 8 Q 25 25, 8 42"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  ) : null;
+
+  // S161, S162, S181, S186 아이 위 — "써보자/써봐" 안내 시 연필 아이콘
+  const guidePencilBubble = showGuidePencilBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 56 36" width="56" height="36" aria-hidden="true">
+        <g transform="rotate(-15 28 18)">
+          {/* 지우개 */}
+          <rect
+            x="4"
+            y="14"
+            width="6"
+            height="8"
+            rx="1"
+            fill="#f48fb1"
+            stroke="#3a2618"
+            strokeWidth="1.5"
+          />
+          {/* 메탈 밴드 */}
+          <rect
+            x="10"
+            y="14"
+            width="2"
+            height="8"
+            fill="#a8a8a8"
+            stroke="#3a2618"
+            strokeWidth="1.5"
+          />
+          {/* 본체 (노랑) */}
+          <rect
+            x="12"
+            y="14"
+            width="28"
+            height="8"
+            fill="#f5d56b"
+            stroke="#3a2618"
+            strokeWidth="1.5"
+          />
+          {/* 나무 팁 */}
+          <polygon
+            points="40,14 40,22 50,18"
+            fill="#deb887"
+            stroke="#3a2618"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          {/* 연필심 */}
+          <polygon points="47,16.5 47,19.5 50,18" fill="#222" />
+        </g>
+      </svg>
+    </div>
+  ) : null;
+
+  // S179 워니 위 — 놀람/감탄 "!!"
+  const wonniExclamationBubble = showWonniExclamationBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <strong
+        style={{ fontSize: 32, fontWeight: 900, color: "#d92e2e" }}
+      >
+        !!
+      </strong>
+    </div>
+  ) : null;
+
+  // S183, S188 워니 위 — 정답 인식 (빨간 원)
+  const wonniCircleBubble = showWonniCircleBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
+        <circle
+          cx="25"
+          cy="25"
+          r="18"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="5"
+        />
+      </svg>
+    </div>
+  ) : null;
+
+  // S184 워니 위 — 오답 (빨간 X)
+  const wonniXBubble = showWonniXBubble ? (
+    <div
+      className="mnist-speech-bubble mnist-speech-bubble-center mnist-bubble-anchor-above"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
+        <path
+          d="M 8 8 Q 25 25, 42 42 M 42 8 Q 25 25, 8 42"
+          fill="none"
+          stroke="#d92e2e"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </svg>
     </div>
   ) : null;
 
@@ -128,8 +413,8 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={postOfficeBotObj2Src}
               alt=""
             />
-            {aiDebugBubble}
             {aiMisreadBubble}
+            {ai3Bubble}
           </div>
         ) : (
           <div className="mnist-character mnist-character-ai">
@@ -138,8 +423,8 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={postOfficeBotObj1Src}
               alt=""
             />
-            {aiDebugBubble}
             {aiMisreadBubble}
+            {ai3Bubble}
           </div>
         )}
         {showConfusedWalk ? (
@@ -163,7 +448,7 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
                 alt=""
               />
             </div>
-            {wonniDebugBubble}
+            {wonniDizzyBubble}
           </div>
         ) : showWalkToGuide ? (
           <div
@@ -184,7 +469,6 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedWalk2Src}
               alt=""
             />
-            {wonniDebugBubble}
           </div>
         ) : showNearGuideTalking ? (
           <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide mnist-character-wonni-talking">
@@ -198,7 +482,11 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedStop2Src}
               alt=""
             />
-            {wonniDebugBubble}
+            {wonniWrongLetterBubble}
+            {wonniQuestionBubble}
+            {wonniExclamationBubble}
+            {wonniCircleBubble}
+            {wonniXBubble}
           </div>
         ) : showNearGuideStill ? (
           <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide">
@@ -207,7 +495,11 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedStopSrc}
               alt=""
             />
-            {wonniDebugBubble}
+            {wonniWrongLetterBubble}
+            {wonniQuestionBubble}
+            {wonniExclamationBubble}
+            {wonniCircleBubble}
+            {wonniXBubble}
           </div>
         ) : isWonniConfused ? (
           <div className="mnist-character mnist-character-wonni">
@@ -216,12 +508,11 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
               src={wonniConfusedStopSrc}
               alt=""
             />
-            {wonniDebugBubble}
+            {wonniDizzyBubble}
           </div>
         ) : (
           <div className="mnist-character mnist-character-wonni">
             <img className="mnist-character-image" src={wonniIdleSrc} alt="" />
-            {wonniDebugBubble}
           </div>
         )}
         <div className="mnist-prop mnist-prop-letter-pile">
@@ -242,11 +533,13 @@ export default function MnistStoryVisual({ scene }: MnistStoryVisualProps) {
           ) : (
             <img className="mnist-character-image" src={aiIdleSrc} alt="" />
           )}
-          {guideDebugBubble}
+          {guideAllDigitsBubble}
+          {guideCorrectBubble}
+          {guideIncorrectBubble}
+          {guidePencilBubble}
         </div>
         <div className="mnist-character mnist-character-player">
           <img className="mnist-character-image" src={tempUserSrc} alt="" />
-          {playerDebugBubble}
         </div>
       </div>
     </div>
