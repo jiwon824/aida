@@ -1,0 +1,169 @@
+﻿/*
+ * Pet Story 스테이지/공통
+ * - 용도: 고정 스테이지(1280x800)와 공통 배경/배우 스타일을 관리합니다.
+ * - 수정 원칙: 전체화면(F11)/창모드 일관성 관련 규칙은 여기서만 관리합니다.
+ * - 주의사항: .pet-stage-fixed 크기/기준점을 바꾸면 모든 씬 좌표에 영향이 갑니다.
+ */
+.pet-stage-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.pet-stage-fixed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform-origin: center center;
+}
+
+.pet-stage-fixed .story-scene-background {
+  position: absolute;
+  inset: 0;
+}
+
+.pet-stage-fixed .pet-intro-actor {
+  width: 180px;
+  height: 180px;
+}
+
+.pet-stage-fixed .train-round1-player {
+  left: 256px;
+  top: 372px;
+}
+
+.pet-stage-fixed .train-round1-ai {
+  left: 128px;
+  top: 292px;
+}
+
+.pet-stage-fixed .train-round1-nami {
+  left: var(--nami-final-pos-x);
+  top: var(--nami-final-pos-y);
+  transform: scale(var(--nami-final-scale));
+}
+
+.pet-stage-fixed .train-round1-bot {
+  left: var(--train1-bot-left);
+  top: var(--train1-bot-top);
+  transform: scale(var(--train1-bot-scale));
+}
+
+.pet-intro-background {
+  background: #1e2b24;
+}
+
+.pet-intro-background-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.pet-intro-actor {
+  position: absolute;
+  border-radius: 0;
+  opacity: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 12vw, 200px);
+  height: clamp(150px, 12vw, 200px);
+  overflow: visible;
+}
+
+.pet-intro-actor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pet-intro-actor.actor-player {
+  left: calc(28% - 50px);
+  top: 48%;
+  background: transparent;
+}
+
+.pet-intro-actor.actor-ai {
+  left: calc(18% - 50px);
+  top: 40%;
+  background: transparent;
+}
+
+.pet-intro-actor.actor-ai img {
+  width: var(--pet-ai-sprite-size);
+  height: var(--pet-ai-sprite-size);
+}
+
+.pet-intro-actor.actor-nami {
+  left: calc(var(--nami-help-pos-x) - 150px);
+  top: var(--nami-help-pos-y);
+  transform: scale(1.2); 
+  background: transparent;
+}
+
+@keyframes nami-worried-complex {
+  0%   { transform: translateX(0) translateY(-2px) scale(1.1); }
+  15%  { transform: translateX(-1px) translateY(-2px) scale(1.1); }
+  35%  { transform: translateX(1px) translateY(-2px) scale(1.1); }
+  55%  { transform: translateX(-1px) translateY(-2px) scale(1.1); }
+  75%  { transform: translateX(1px) translateY(-2px) scale(1.1); }
+  100% { transform: translateX(0) translateY(-2px) scale(1.1); }
+}
+
+.actor-nami.is-worried {
+  animation: nami-worried-complex 5s infinite ease-in-out;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-calm {
+  transform: translateY(-2px) scale(1.1);
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami.is-s066-anchor {
+  transform: translateY(-2px) scale(1.1);
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-walk-frame {
+  transform: scale(0.65);
+  transform-origin: 50% 100%;
+  animation: nami-walk-bob 0.22s ease-in-out infinite;
+}
+
+@keyframes nami-walk-bob {
+  0%, 100% {
+    transform: translateY(0) scale(0.65);
+  }
+  50% {
+    transform: translateY(-2px) scale(0.65);
+  }
+}
+
+/* Normalize S061 two-frame sprite size so moving and idle look identical. */
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-alt-frame {
+  transform: scale(1);
+  transform-origin: 50% 100%;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-nami img.nami-worried-base-frame {
+  transform: scale(1);
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-intro-scene .pet-intro-actor.actor-nami.is-worried {
+    animation: none;
+  }
+}
+
+.pet-intro-actor.actor-bot {
+  left: 63%;
+  top: calc(30% + 20px);
+  transform: scale(1.5); 
+  background: transparent;
+}

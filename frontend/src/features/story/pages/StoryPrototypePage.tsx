@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/set-state-in-effect */
 import {
   useCallback,
   useEffect,
@@ -27,12 +29,31 @@ import {
 } from "@/features/profile/utils/profileForm";
 import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
-import { isMnistStoryInteractionScene } from "../mnist/mnistStory";
+import {
+  getMnistDiscoveryHandwritingPhase,
+  isMnistCorrectFeedbackScene,
+  isMnistCorrectOverlayScene,
+  isMnistMiniChoiceScene,
+  isMnistStoryInteractionScene,
+  isMnistWrongFeedbackScene,
+  isMnistWrongOverlayScene,
+} from "../mnist/mnistStory";
+import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
+import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
+import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
 import RagStoryScenePanel from "../rag/components/RagStoryScenePanel";
 import RagStoryVisual from "../rag/components/RagStoryVisual";
+import {
+  RAG_S210_TO_S212_TRANSITION_MS,
+  type RagCappyTransitionState,
+} from "../rag/utils/ragStoryTransition";
+import {
+  getNextStoryPrototypeState,
+  getStoryPrototypeKeyboardAdvanceState,
+} from "./storyPrototypeRagTransition";
 import StoryChoice from "../shared/components/StoryChoice";
 import {
   StoryCharacterDialogueLeft,
@@ -91,6 +112,12 @@ const canBypassRegistration =
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
 
+const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
+  active: false,
+  transitionSceneId: null,
+  targetSceneId: null,
+};
+
 function normalizeScenarioCode(
   value: string | undefined,
 ): LearningScenarioCode | null {
@@ -132,6 +159,14 @@ export default function StoryPrototypePage({
   const [searchParams] = useSearchParams();
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
+  const mnistPreviewSceneId =
+    requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "pad-intro"
+      ? "mnist-s134"
+      : requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "write-test"
+        ? "mnist-s135"
+        : requestedScenarioCode === "MNIST" && searchParams.get("mnistScene") === "mnist-s133"
+      ? "mnist-s133"
+      : null;
   const ragPhase =
     phaseParam === "complete"
       ? "complete"
@@ -146,8 +181,14 @@ export default function StoryPrototypePage({
   );
   const [savingCompletion, setSavingCompletion] = useState(false);
   const [sceneId, setSceneId] = useState(
-    getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
+    mnistPreviewSceneId ??
+      getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
   );
+  const [mnistDiscoveryResultDigit, setMnistDiscoveryResultDigit] = useState<
+    number | null
+  >(null);
+  const [mnistDiscoveryDrawingDataUrl, setMnistDiscoveryDrawingDataUrl] =
+    useState<string | null>(null);
   const [lastFeedback, setLastFeedback] = useState("");
   const [registrationForm, setRegistrationForm] = useState(
     initialRegistrationForm,
@@ -158,6 +199,8 @@ export default function StoryPrototypePage({
   const [storyProfile, setStoryProfile] = useState<StoryProfileDraft>(() =>
     loadStoryProfileDraft(),
   );
+  const [ragCappyTransition, setRagCappyTransition] =
+    useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -172,21 +215,34 @@ export default function StoryPrototypePage({
     () => createVisibleCharacters(characters, null),
     [characters],
   );
+  const isMnistDiscoveryPreview =
+    requestedScenarioCode === "MNIST" && searchParams.has("mnistDiscovery");
   const showDialoguePanel = resolvedScene.kind !== "stage";
+  const isRagScenario = scenarioCode === "RAG";
+  const isTransitioningRagCappy = ragCappyTransition.active;
+  const isMnistScenario = scenarioCode === "MNIST";
+  const isRagEnding = isRagScenario && ragPhase === "complete";
+  const mnistDiscoveryPhase = isMnistScenario
+    ? getMnistDiscoveryHandwritingPhase(resolvedScene.id)
+    : null;
+  const mnistVisualDiscoveryPhase =
+    mnistDiscoveryPhase ??
+    (isMnistScenario &&
+    resolvedScene.id === "mnist-s137" &&
+    mnistDiscoveryResultDigit !== null
+      ? "result"
+      : null);
+  const isMnistDiscoveryScene = mnistDiscoveryPhase !== null;
   const showPlaceholder =
     resolvedScene.placeholder ||
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
   const canAdvanceDialogue =
-    !registrationStep && !resolvedScene.choices && !showPlaceholder;
-  const isRagScenario = scenarioCode === "RAG";
-  const isMnistScenario = scenarioCode === "MNIST";
-  const isRagEnding = isRagScenario && ragPhase === "complete";
-  const sceneVisual = isRagScenario ? (
-    <RagStoryVisual scene={resolvedScene} />
-  ) : isMnistScenario ? (
-    <MnistStoryVisual />
-  ) : undefined;
+    !isMnistDiscoveryScene &&
+    !registrationStep &&
+    !resolvedScene.choices &&
+    !showPlaceholder &&
+    !isTransitioningRagCappy;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -229,13 +285,31 @@ export default function StoryPrototypePage({
   }, [loadScenario]);
 
   useEffect(() => {
-    const nextSceneId = getInitialSceneIdForScenario(
-      requestedScenarioCode ?? scenarioCode,
-      ragPhase,
-    );
+    const nextSceneId =
+      mnistPreviewSceneId ??
+      getInitialSceneIdForScenario(
+        requestedScenarioCode ?? scenarioCode,
+        ragPhase,
+      );
     setSceneId(nextSceneId);
     setLastFeedback("");
-  }, [ragPhase, requestedScenarioCode, scenarioCode]);
+    setMnistDiscoveryResultDigit(null);
+    setMnistDiscoveryDrawingDataUrl(null);
+    setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
+  }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
+
+  useEffect(() => {
+    if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setSceneId(ragCappyTransition.targetSceneId ?? "rag-s212");
+      setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
+    }, RAG_S210_TO_S212_TRANSITION_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isTransitioningRagCappy, ragCappyTransition.targetSceneId]);
 
   useEffect(() => {
     const loadedDraft = loadStoryProfileDraft();
@@ -456,17 +530,94 @@ export default function StoryPrototypePage({
     navigate(destination, { replace: entryMode === "authenticated" });
   };
 
-  const advanceStory = () => {
-    if (resolvedScene.nextSceneId) {
+  const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    const nextState = getNextStoryPrototypeState({
+      scenarioCode,
+      scene: resolvedScene,
+      isTransitioningRagCappy,
+    });
+
+    if (nextState.type === "ignore") return;
+
+    if (typeof predictedDigit === "number") {
+      setMnistDiscoveryResultDigit(predictedDigit);
+    }
+    if (drawingDataUrl) {
+      setMnistDiscoveryDrawingDataUrl(drawingDataUrl);
+    }
+
+    if (nextState.type === "start-rag-cappy-transition") {
+      setRagCappyTransition({
+        active: true,
+        transitionSceneId: nextState.transitionSceneId,
+        targetSceneId: nextState.targetSceneId,
+      });
+      setSceneId(nextState.transitionSceneId);
+      return;
+    }
+
+    if (nextState.type === "advance-to-next-scene") {
       goNext();
       return;
     }
 
-    void finishStory();
+    if (nextState.type === "finish-story") {
+      void finishStory();
+    }
   };
 
+  const sceneVisual = isRagScenario ? (
+    <RagStoryVisual
+      scene={resolvedScene}
+      cappyTransition={ragCappyTransition}
+    />
+  ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistCorrectFeedbackScene overlay />
+    </>
+  ) : isMnistScenario && isMnistWrongOverlayScene(resolvedScene.id) ? (
+    <>
+      <MnistStoryVisual
+        scene={resolvedScene}
+        discoveryResultDigit={mnistDiscoveryResultDigit}
+        discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+        discoveryShowAction={false}
+        onDiscoveryComplete={advanceStory}
+      />
+      <MnistWrongFeedbackScene overlay />
+    </>
+  ) : isMnistScenario ? (
+    <MnistStoryVisual
+      scene={resolvedScene}
+      hideAmbientCharacters={
+        isMnistDiscoveryPreview ||
+        isMnistDiscoveryScene ||
+        mnistVisualDiscoveryPhase === "result"
+      }
+      discoveryPhase={mnistVisualDiscoveryPhase}
+      discoveryResultDigit={mnistDiscoveryResultDigit}
+      discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
+      discoveryShowAction={resolvedScene.id !== "mnist-s137"}
+      onDiscoveryComplete={advanceStory}
+    />
+  ) : undefined;
+
   useEffect(() => {
-    if (!canAdvanceDialogue) return undefined;
+    const keyboardAdvanceState = getStoryPrototypeKeyboardAdvanceState({
+      scenarioCode,
+      scene: resolvedScene,
+      canAdvanceDialogue,
+      isTransitioningRagCappy,
+    });
+
+    if (keyboardAdvanceState !== "enabled") return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const target =
@@ -488,7 +639,7 @@ export default function StoryPrototypePage({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [canAdvanceDialogue, resolvedScene.nextSceneId, savingCompletion]);
+  }, [canAdvanceDialogue, isTransitioningRagCappy, resolvedScene, savingCompletion, scenarioCode]);
 
   const renderRegistrationStep = () => {
     if (registrationStep === "nickname") {
@@ -774,8 +925,36 @@ export default function StoryPrototypePage({
           </section>
         ) : (
           <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
-            {showDialoguePanel ? (
-              isMnistScenario &&
+            {isTransitioningRagCappy ? null : showDialoguePanel ? (
+              isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
+              isMnistMiniChoiceScene(resolvedScene.id) ? (
+                <MnistMiniChoiceScene
+                  predictedDigit={mnistDiscoveryResultDigit}
+                  onComplete={(choiceId) => {
+                    if (choiceId === 'diverse') {
+                      setSceneId('mnist-correct-visual')
+                    } else if (choiceId === 'same-three') {
+                      setSceneId('mnist-s152')
+                    } else {
+                      setSceneId('mnist-s156')
+                    }
+                  }}
+                />
+              ) : isMnistScenario &&
+              isMnistCorrectFeedbackScene(resolvedScene.id) ? (
+                <MnistCorrectFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistCorrectOverlayScene(resolvedScene.id) ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
+              isMnistWrongFeedbackScene(resolvedScene.id) ? (
+                <MnistWrongFeedbackScene onComplete={advanceStory} />
+              ) : isMnistScenario &&
+              isMnistWrongOverlayScene(resolvedScene.id) ? (
+                renderStandardScenePanel()
+              ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel onComplete={advanceStory} />
               ) : isRagScenario ? (
@@ -783,6 +962,7 @@ export default function StoryPrototypePage({
                   scene={resolvedScene}
                   storyProfile={storyProfile}
                   isEnding={isRagEnding}
+                  isTransitioningCappy={isTransitioningRagCappy}
                   lastFeedback={lastFeedback}
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}

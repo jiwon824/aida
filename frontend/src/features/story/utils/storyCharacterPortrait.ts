@@ -1,13 +1,13 @@
-import postOfficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.png'
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle.png'
-import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.png'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.png'
-import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.png'
+import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import cappyIdleSrc from "@/assets/sprites/characters/cappy/cappy-idle.webp";
+import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 
 type ResolveStoryCharacterPortraitParams = {
-  portraitKey?: string
-  characterName: string
-}
+  portraitKey?: string;
+  characterName: string;
+};
 
 const STORY_CHARACTER_PORTRAITS_BY_KEY: Partial<Record<string, string>> = {
   aiIdle: aiIdleSrc,
@@ -15,20 +15,23 @@ const STORY_CHARACTER_PORTRAITS_BY_KEY: Partial<Record<string, string>> = {
   wonniIdle: wonniIdleSrc,
   postOfficeBot: postOfficeBotSrc,
   tempUser: tempUserSrc,
-}
+};
 
 const STORY_CHARACTER_PORTRAITS_BY_NAME: Partial<Record<string, string>> = {
   아이: aiIdleSrc,
   카피: cappyIdleSrc,
   워니: wonniIdleSrc,
-  '우체국 AI': postOfficeBotSrc,
+  "우체국 AI": postOfficeBotSrc,
   플레이어: tempUserSrc,
-}
+};
 
-export function resolveStoryCharacterPortrait({ portraitKey, characterName }: ResolveStoryCharacterPortraitParams) {
+export function resolveStoryCharacterPortrait({
+  portraitKey,
+  characterName,
+}: ResolveStoryCharacterPortraitParams) {
   if (portraitKey && STORY_CHARACTER_PORTRAITS_BY_KEY[portraitKey]) {
-    return STORY_CHARACTER_PORTRAITS_BY_KEY[portraitKey]
+    return STORY_CHARACTER_PORTRAITS_BY_KEY[portraitKey];
   }
 
-  return STORY_CHARACTER_PORTRAITS_BY_NAME[characterName]
+  return STORY_CHARACTER_PORTRAITS_BY_NAME[characterName];
 }

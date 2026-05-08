@@ -1,0 +1,38 @@
+﻿/*
+ * Pet Story 토큰
+ * - 용도: 전역 좌표/스케일/크기 변수를 정의합니다.
+ * - 수정 원칙: 공통 캐릭터 위치와 크기는 이 파일에서 먼저 조정합니다.
+ * - 주의사항: 단위(px/%)를 바꾸면 S066 이동 연속성을 반드시 확인하세요.
+ */
+:root {
+  --nami-final-pos-x: 640px;
+  --nami-final-pos-y: 196px;
+  --nami-final-scale: 1.18;
+  --nami-help-pos-x: 630px;
+  --nami-help-pos-y: 250px;
+  --nami-help-scale: 1.18;
+  --train1-bot-left: 780px;
+  --train1-bot-top: 216px;
+  --train1-bot-scale: 1.62;
+  --pet-ai-sprite-size: 90%;
+  --cat-badge-held-x: 772px;
+  --cat-badge-held-y: 337px;
+  --cat-badge-lowered-x: 790px;
+  --cat-badge-lowered-y: 540px;
+  --dog-badge-held-x: 785px;
+  --dog-badge-held-y: 337px;
+  --dog-badge-lowered-x: 690px;
+  --dog-badge-lowered-y: 530px;
+}
+
+@media (max-width: 920px) {
+  :root {
+    --nami-final-pos-x: 580px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --nami-final-pos-x: 540px;
+  }
+}

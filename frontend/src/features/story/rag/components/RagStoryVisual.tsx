@@ -1,56 +1,83 @@
-import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_inside_bigger.png'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.png'
+import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
+import { useEffect, useState } from 'react'
 
-import type { RagStoryCharacterPlacement, StoryScene } from '../../types'
+import { getRagViewport, resolveRagStoryVisualCharacters, type RagViewport } from '../data/ragCharacterLayouts'
+import {
+  getRagCappyTransitionTargetPlacement,
+  isRagCappyTransitionActive,
+  RAG_S210_TO_S212_TRANSITION_MS,
+  type RagCappyTransitionState,
+} from '../utils/ragStoryTransition'
+import type { StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
+/**
+ * 스토리 씬 식별자에서 숫자 구간만 추출해 단계 판정에 사용한다.
+ */
 function getSceneNumber(scene: StoryScene) {
-  if (!scene.sourceId?.startsWith('S')) return null
-  return Number(scene.sourceId.slice(1))
+  const sceneSourceId = scene.sourceId ?? scene.id
+  if (!sceneSourceId.startsWith('S')) return null
+  return Number(sceneSourceId.slice(1))
 }
 
-const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
-  {
-    id: 'hoho',
-    spriteKey: 'hoho_idle',
-    animation: 'idle',
-    x: '25%',
-    y: '25%',
-    width: '9.8%',
-    zIndex: 3,
-  },
-]
-
-function getCappyCharactersForPhase(phase: string): RagStoryCharacterPlacement[] {
-  if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
-
-  return [
-    {
-      id: 'cappy',
-      spriteKey: 'cappy_delivery_idle',
-      animation: 'idle',
-      x: '46%',
-      y: '18%',
-      width: '14%',
-      zIndex: 3,
-    },
-  ]
+/**
+ * SSR 환경에서는 기본 데스크톱 배치를 사용하고,
+ * 브라우저에서는 현재 화면 너비를 기준으로 초기 뷰포트를 계산한다.
+ */
+function getInitialViewport(): RagViewport {
+  if (typeof window === 'undefined') return 'desktop'
+  return getRagViewport(window.innerWidth)
 }
 
-export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
+/**
+ * 브라우저 리사이즈에 따라 RAG 스토리 뷰포트 구간을 동기화한다.
+ * 캐릭터 위치와 크기는 CSS가 아니라 TS resolver가 다시 계산한다.
+ */
+function useRagViewport(): RagViewport {
+  const [viewport, setViewport] = useState<RagViewport>(getInitialViewport)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setViewport(getRagViewport(window.innerWidth))
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [])
+
+  return viewport
+}
+
+/**
+ * RAG 스토리 시각 레이어를 렌더링한다.
+ * 캐릭터 배치는 viewport 기반 resolver가 계산하고, 이 컴포넌트는 그 결과를 배치만 한다.
+ */
+export default function RagStoryVisual({
+  scene,
+  cappyTransition = { active: false, transitionSceneId: null, targetSceneId: null },
+}: {
+  scene: StoryScene
+  cappyTransition?: RagCappyTransitionState
+}) {
+  const viewport = useRagViewport()
   const sceneNumber = getSceneNumber(scene)
   const phase =
     scene.id === 'rag-handoff'
       ? 'handoff'
       : sceneNumber && sceneNumber >= 245
         ? 'ending'
-        : sceneNumber && sceneNumber >= 209
+        : sceneNumber && sceneNumber >= 212
           ? 'delivery'
-        : sceneNumber && sceneNumber >= 196
+          : sceneNumber && sceneNumber >= 196
             ? 'guess'
             : 'intro'
-  const baseCharacters = scene.visualCharacters ?? DEFAULT_RAG_CHARACTERS
-  const visualCharacters = [...baseCharacters, ...getCappyCharactersForPhase(phase)]
+  const visualCharacters = resolveRagStoryVisualCharacters(scene, viewport)
+  const showCappyTransition = isRagCappyTransitionActive(cappyTransition)
+  const cappyTransitionTarget = getRagCappyTransitionTargetPlacement(viewport)
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
@@ -59,14 +86,37 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
         aria-hidden="true"
         style={{ backgroundImage: `url(${communityCenterInsideBgSrc})` }}
       />
-      <div className="rag-story-wall" />
-      <div className="rag-story-floor" />
-      <div className="rag-story-ai" aria-hidden="true">
-        <img className="rag-story-ai-image" src={communityCenterBotSrc} alt="" />
-      </div>
       {visualCharacters.map((character) => (
-        <RagStoryCharacterSprite key={character.id} character={character} className={`rag-story-${character.id}`} />
+        <RagStoryCharacterSprite
+          key={character.id}
+          character={character}
+          className={character.id === 'office-ai' ? 'rag-story-ai' : `rag-story-${character.id}`}
+        />
       ))}
+      {showCappyTransition ? (
+        <div className="rag-story-cappy-transition-layer" aria-hidden="true">
+          <div
+            className="rag-story-cappy-transition-anchor"
+            style={{
+              left: cappyTransitionTarget.x,
+              bottom: cappyTransitionTarget.y,
+              width: cappyTransitionTarget.width,
+              zIndex: (cappyTransitionTarget.zIndex ?? 3) + 1,
+              animationDuration: `${RAG_S210_TO_S212_TRANSITION_MS}ms`,
+            }}
+          >
+            <RagStoryCharacterSprite
+              character={{
+                ...cappyTransitionTarget,
+                id: 'cappy-transition',
+                spriteKey: 'cappy_delivery_run',
+                animation: 'run',
+              }}
+              className="rag-story-cappy-transition-sprite"
+            />
+          </div>
+        </div>
+      ) : null}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
         <div className="rag-story-card-row" aria-hidden="true">
@@ -77,7 +127,7 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
       ) : null}
       {phase === 'ending' ? (
         <div className="rag-story-evidence-glow" aria-hidden="true">
-          증거 확인
+          근거 확인
         </div>
       ) : null}
     </div>

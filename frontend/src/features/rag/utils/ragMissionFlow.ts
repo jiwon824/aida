@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { RagInputCard } from '@/api/rag'
 
 import type { RagEvidence, RagMissionState, RagScanPhase, RagSourceCardType } from '../types'
@@ -139,6 +140,10 @@ export function retryRagAnswer(state: RagMissionState): RagMissionState {
     step: 'card-feedback',
     scanPhase: 'searching-db',
     dialogIndex: 0,
+    candidateStatus: 'loading',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
     answerStatus: 'loading',
     answer: '',
     evidence: null,

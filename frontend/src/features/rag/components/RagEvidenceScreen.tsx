@@ -1,3 +1,5 @@
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import type { RagEvidence } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
@@ -26,17 +28,7 @@ export default function RagEvidenceScreen({
     return (
       <RagMissionFrame
         title="근거 보기"
-        progressLabel="5 / 6"
-        scene={(
-          <RagSceneLayer>
-            <RagCharacterSlot
-              name="ai"
-              src={getRagCharacterImage('ai', 'idle')}
-              position="center"
-              size="lg"
-            />
-          </RagSceneLayer>
-        )}
+        progressLabel="4 / 7"
         dialogue={(
           <RagCharacterDialoguePanel
             speaker="ai"
@@ -61,7 +53,7 @@ export default function RagEvidenceScreen({
   return (
     <RagMissionFrame
       title="근거 보기"
-      progressLabel="5 / 6"
+      progressLabel="4 / 7"
       scene={(
         <RagSceneLayer>
           <RagCharacterSlot
@@ -84,37 +76,36 @@ export default function RagEvidenceScreen({
           action={(
             <button
               type="button"
-              className="rag-action-button"
+              className={showEvidence ? 'rag-action-button' : 'rag-action-button evidence-button'}
               onClick={showEvidence ? onGoReward : onRevealEvidence}
             >
-              {showEvidence ? '다음' : '이 답변의 근거 보기'}
+              {!showEvidence ? <span className="magnifier" aria-hidden="true" /> : null}
+              {showEvidence ? '다음' : '근거 보기'}
             </button>
           )}
         >
           <p>
             {showEvidence
-              ? '내 답변은 주민 카드의 표시된 정보에서 찾았어.'
-              : 'AI가 어떤 자료를 보고 정확하게 말했는지 확인해보자.'}
+              ? '저는 이 자료를 보고 답했어요.'
+              : 'AI가 어떤 자료를 보고 말했는지 확인해보자!'}
           </p>
         </RagCharacterDialoguePanel>
       )}
     >
-      <section className="rag-evidence-panel">
-        <div className="rag-evidence-answer">
-          <strong>AI 답변</strong>
-          <p>{answer}</p>
-        </div>
-        {showEvidence ? (
-          <div className="rag-evidence-source">
-            <strong>{evidence.title}</strong>
+      {showEvidence ? (
+        <section className="rag-document-panel evidence-open">
+          <h2>{evidence.title}</h2>
+          <div className="rag-info-card-content">
+            <img src={tempUserSrc} alt="" aria-hidden="true" />
             <dl className="rag-evidence-fields">
-              {evidence.fields.map((field) => (
+              {evidence.fields.map((field, index) => (
                 <div
                   className={[
                     'rag-evidence-field',
                     field.highlighted ? 'highlighted' : '',
                   ].filter(Boolean).join(' ')}
                   key={field.key}
+                  style={{ animationDelay: `${index * 0.16}s` }}
                 >
                   <dt>{field.label}</dt>
                   <dd>{field.value}</dd>
@@ -122,13 +113,14 @@ export default function RagEvidenceScreen({
               ))}
             </dl>
           </div>
-        ) : (
-          <div className="rag-evidence-reveal">
-            <strong>근거 자료가 아직 가려져 있어</strong>
-            <p>버튼을 누르면 AI가 참고한 주민 카드 항목을 확인할 수 있어.</p>
+        </section>
+      ) : (
+        <section className="rag-answer-bubble-panel">
+          <div className="rag-large-bubble">
+            <p>{answer}</p>
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </RagMissionFrame>
   )
 }

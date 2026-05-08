@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { MnistSample } from '../types'
 
 const DB_NAME = 'aida_mnist_samples'

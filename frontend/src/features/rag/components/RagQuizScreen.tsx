@@ -24,12 +24,6 @@ export default function RagQuizScreen({
       scene={(
         <RagSceneLayer>
           <RagCharacterSlot
-            name="ai"
-            src={getRagCharacterImage('ai', 'idle')}
-            position="center"
-            size="lg"
-          />
-          <RagCharacterSlot
             name="hoho"
             src={getRagCharacterImage('hoho', 'sitting')}
             position="left"
@@ -39,7 +33,7 @@ export default function RagQuizScreen({
       )}
       dialogue={(
         <RagCharacterDialoguePanel
-          speaker={quizAnswered ? 'hoho' : 'ai'}
+          speaker="hoho"
           action={quizAnswered && (
             <button type="button" className="rag-action-button" onClick={onGoDone}>
               미션 종료
@@ -48,14 +42,13 @@ export default function RagQuizScreen({
         >
           <p>
             {quizAnswered
-              ? '정답이에요! AI에게 올바른 자료를 주는 것이 아주 중요하답니다.'
-              : '마지막으로 오늘 배운 걸 확인해볼까?'}
+              ? '정답이에요! AI의 답을 볼 때는 근거를 확인해야 해.'
+              : 'AI가 정확하게 답하려면 가장 중요한 건 뭐였지?'}
           </p>
         </RagCharacterDialoguePanel>
       )}
     >
       <section className="rag-quiz-panel">
-        <strong>AI가 정확하게 답하려면 가장 중요한 건 무엇일까요?</strong>
         <div className="rag-quiz-options">
           <button
             type="button"
@@ -71,7 +64,7 @@ export default function RagQuizScreen({
             disabled={quizAnswered}
             onClick={() => onChooseAnswer(true)}
           >
-            정확한 자료를 주고 보고 답하게 하기
+            정확한 자료를 주고 답하게 하기
           </button>
           <button
             type="button"

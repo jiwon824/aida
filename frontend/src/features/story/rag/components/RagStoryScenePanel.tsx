@@ -24,6 +24,7 @@ type RagStoryScenePanelProps = {
   scene: StoryScene
   storyProfile: StoryProfileDraft
   isEnding: boolean
+  isTransitioningCappy?: boolean
   lastFeedback: string
   savingCompletion: boolean
   entryMode: StoryEntryMode
@@ -46,6 +47,7 @@ export default function RagStoryScenePanel({
   scene,
   storyProfile,
   isEnding,
+  isTransitioningCappy = false,
   lastFeedback,
   savingCompletion,
   entryMode,
@@ -53,6 +55,7 @@ export default function RagStoryScenePanel({
   onMoveToRagExperience,
   onSelectChoice,
 }: RagStoryScenePanelProps) {
+  if (isTransitioningCappy) return null
   /**
    * `placeholder`, `ui`, `interaction` 장면은
    * 일반 대화 본문 대신 "전용 UI로 이어진다"는 안내 블록을 보여줍니다.

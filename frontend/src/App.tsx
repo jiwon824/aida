@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Routes, Route } from "react-router-dom";
+﻿import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
@@ -11,13 +11,22 @@ import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
 import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
-import PetTrainReadyPage from "@/features/story/pet/pages/intro/PetTrainReadyPage";
 import PetTrain1PlaceholderPage from "@/features/story/pet/pages/train1-temp/PetTrain1PlaceholderPage";
 import PetTrain2PlaceholderPage from "@/features/story/pet/pages/train2-temp/PetTrain2PlaceholderPage";
 import PetCompletePage from "@/features/story/pet/pages/complete/PetCompletePage";
 import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
+import PetStoryNextPage from "@/features/story/pet/pages/next/PetStoryNextPage";
+import { PetStorySessionProvider } from "@/features/story/pet/state/petStorySessionStore";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
+
+function PetStorySessionLayout() {
+  return (
+    <PetStorySessionProvider>
+      <Outlet />
+    </PetStorySessionProvider>
+  );
+}
 
 function App() {
   return (
@@ -31,12 +40,18 @@ function App() {
               path="/story/onboarding"
               element={<StoryPrototypePage entryMode="onboarding" />}
             />
-            <Route path="/story/pet/intro" element={<PetIntroPage />} />
-            <Route path="/story/pet/intro/train-ready" element={<PetTrainReadyPage />} />
-            <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
-            <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
-            <Route path="/story/pet/train2/temp" element={<PetTrain2PlaceholderPage />} />
-            <Route path="/story/pet/complete" element={<PetCompletePage />} />
+            <Route element={<PetStorySessionLayout />}>
+              <Route path="/story/pet/intro" element={<PetIntroPage />} />
+              <Route
+                path="/story/pet/intro/train-ready"
+                element={<Navigate to="/story/pet/intro" replace />}
+              />
+              <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
+              <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
+              <Route path="/story/pet/train2/temp" element={<PetTrain2PlaceholderPage />} />
+              <Route path="/story/pet/complete" element={<PetCompletePage />} />
+              <Route path="/story/pet/next" element={<PetStoryNextPage />} />
+            </Route>
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
@@ -67,5 +82,6 @@ function App() {
 }
 
 export default App;
+
 
 

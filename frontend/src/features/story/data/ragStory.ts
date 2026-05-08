@@ -58,17 +58,6 @@ export const RAG_STORY_SCENES: StoryScene[] = [
     title: '사무소 AI 소개',
     speaker: '호호',
     body: '마을사무소 AI 친구가 이 책을 보고 주민들을 알아본답니다.',
-    nextSceneId: 'rag-s195',
-  },
-  {
-    id: 'rag-s195',
-    sourceId: 'S195',
-    chapter: 'Ch.03',
-    section: '6:30 ~ 7:00 | 도착 + 호호 등장',
-    kind: 'dialogue',
-    title: 'AI에게 인사해보자',
-    speaker: '아이',
-    body: '한번 마을사무소 AI한테 인사받아볼까?',
     nextSceneId: 'rag-s196',
   },
   {
@@ -200,7 +189,7 @@ export const RAG_STORY_SCENES: StoryScene[] = [
     kind: 'dialogue',
     title: 'AI가 추측이었다고 말한다',
     speaker: '사무소 AI',
-    body: '정보가 없어서 그냥 추측했어요.',
+    body: '정보가 없어서 그냥 추측했어요',
     nextSceneId: 'rag-s208',
   },
   {
@@ -211,7 +200,7 @@ export const RAG_STORY_SCENES: StoryScene[] = [
     kind: 'dialogue',
     title: '학습 포인트 제시',
     speaker: '아이',
-    body: '자료도 없는데 계속 맞는 척 말하고 있어.',
+    body: '자료가 없는데 계속 맞는 척 말하고 있어',
     nextSceneId: 'rag-s209',
   },
   {
@@ -515,6 +504,10 @@ export const RAG_STORY_SCENES: StoryScene[] = [
 
 const INTRO_INITIAL_SCENE_ID = 'rag-s191'
 const ENDING_INITIAL_SCENE_ID = 'rag-s245'
+const OFFICE_AI_HOLDING_BOOK_START = 197
+const OFFICE_AI_HOLDING_BOOK_END = 205
+const OFFICE_AI_FAILURE_START = 207
+const OFFICE_AI_FAILURE_END = 218
 
 /**
  * 현재 RAG 단계에 맞는 첫 장면을 반환합니다.
@@ -556,6 +549,29 @@ export function getPreviousRagStorySceneId(sceneId: string) {
   if (sceneId === ENDING_INITIAL_SCENE_ID) return null
 
   return RAG_STORY_SCENES[index - 1]?.id ?? null
+}
+
+export function isOfficeAiHoldingBookScene(sourceId?: string) {
+  if (!sourceId?.startsWith('S')) return false
+
+  const sceneNumber = Number(sourceId.slice(1))
+
+  return Number.isFinite(sceneNumber)
+    && sceneNumber >= OFFICE_AI_HOLDING_BOOK_START
+    && sceneNumber <= OFFICE_AI_HOLDING_BOOK_END
+}
+
+export function isOfficeAiFailureScene(sourceId?: string) {
+  if (!sourceId) return false
+
+  const match = sourceId.match(/^S(\d+)$/)
+  if (!match) return false
+
+  const sceneNumber = Number(match[1])
+
+  return Number.isFinite(sceneNumber)
+    && sceneNumber >= OFFICE_AI_FAILURE_START
+    && sceneNumber <= OFFICE_AI_FAILURE_END
 }
 
 /**

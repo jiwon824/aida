@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
 
 import {
   RAG_STORY_SCENES,
   getInitialRagStoryScene,
   getNextRagStorySceneId,
+  isOfficeAiHoldingBookScene,
   getPreviousRagStorySceneId,
   getRagStoryScene,
 } from './ragStory'
@@ -32,5 +34,29 @@ describe('ragStory', () => {
 
   it('falls back to the intro opening for unknown ids', () => {
     expect(getRagStoryScene('missing').id).toBe('rag-s191')
+  })
+
+  it('marks only the sourceId range from S197 through S205 for the office AI book animation', () => {
+    expect(isOfficeAiHoldingBookScene('S196')).toBe(false)
+    expect(isOfficeAiHoldingBookScene('S197')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S201')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S205')).toBe(true)
+    expect(isOfficeAiHoldingBookScene('S206')).toBe(false)
+    expect(isOfficeAiHoldingBookScene(undefined)).toBe(false)
+  })
+
+  it('keeps hoho startle animation through S205 in the office guess sequence', async () => {
+    const { default: RagStoryVisual } = await import('../rag/components/RagStoryVisual')
+    const { renderToStaticMarkup } = await import('react-dom/server')
+
+    const startledHtml = renderToStaticMarkup(
+      createElement(RagStoryVisual, { scene: getRagStoryScene('rag-s205') }),
+    )
+    const calmHtml = renderToStaticMarkup(
+      createElement(RagStoryVisual, { scene: getRagStoryScene('rag-s206') }),
+    )
+
+    expect(startledHtml).toContain('hoho_startle')
+    expect(calmHtml).not.toContain('hoho_startle')
   })
 })

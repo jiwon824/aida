@@ -43,7 +43,7 @@ describe('RagResidentStoryScreen', () => {
     expect(html).toContain('rag-resident-story-card-item')
     expect(html).toContain('rag-resident-story-hoho-writing')
     expect(html).toContain(MOCK_RESIDENT_PROFILE.nickname)
-    expect(html).toContain('호호')
+    expect(html).toContain('닉네임')
   })
 
   it('renders profile values in AI confirmation scenes', () => {

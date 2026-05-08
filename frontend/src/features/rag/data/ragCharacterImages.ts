@@ -1,12 +1,11 @@
-import aiIdle from '@/assets/sprites/characters/ai/ai-idle-1.png'
-import aiReading from '@/assets/sprites/characters/ai/ai-reading.png'
-import aiSitting from '@/assets/sprites/characters/ai/ai-sitting.png'
-import cappyIdle from '@/assets/sprites/characters/cappy/cappy-idle-1.png'
-import cappyLetter from '@/assets/sprites/characters/cappy/cappy-letter.png'
-import cappySitting from '@/assets/sprites/characters/cappy/cappy-sitting.png'
-import hohoIdle from '@/assets/sprites/characters/hoho/hoho-idle-1.png'
-import hohoSitting from '@/assets/sprites/characters/hoho/hoho-sitting.png'
-import hohoTalking from '@/assets/sprites/characters/hoho/hoho-talking.png'
+import aiIdle from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import aiReading from '@/assets/sprites/characters/ai/ai-idle-2.webp'
+import aiSitting from '@/assets/sprites/characters/ai/ai-idle-3.webp'
+// import cappyIdle from '@/assets/sprites/characters/cappy/cappy-idle-1.webp'
+// import cappyLetter from '@/assets/sprites/characters/cappy/cappy-letter.webp'
+// import cappySitting from '@/assets/sprites/characters/cappy/cappy-sitting.webp'
+import hohoIdle from '@/assets/sprites/characters/hoho/hoho-idle.webp'
+import tempUser from '@/assets/sprites/characters/temp_user.webp'
 
 export type RagCharacterName = 'ai' | 'hoho' | 'cappy'
 
@@ -25,13 +24,13 @@ export const RAG_CHARACTER_IMAGES: RagCharacterImageMap = {
   },
   hoho: {
     idle: hohoIdle,
-    talking: hohoTalking,
-    sitting: hohoSitting,
+    talking: hohoIdle,
+    sitting: hohoIdle,
   },
   cappy: {
-    idle: cappyIdle,
-    letter: cappyLetter,
-    sitting: cappySitting,
+    idle: tempUser,
+    letter: tempUser,
+    sitting: tempUser,
   },
 }
 

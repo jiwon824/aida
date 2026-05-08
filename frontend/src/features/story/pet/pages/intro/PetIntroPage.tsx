@@ -1,24 +1,61 @@
-﻿import { useMemo, useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.png";
+import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.png";
-import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.png";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.png";
-import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.png";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
+import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
+import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
+import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
+import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
+import {
+  ensureStoryPetSession,
+  shouldRedirectToLogin,
+} from "@/features/story/pet/services/petStoryBridge";
+import {
+  usePetStorySession,
+  usePetStorySessionDispatch,
+} from "@/features/story/pet/state/petStorySessionStore";
+import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/story-pet.css";
+import "@/features/story/pet/css/story-pet.css";
 
 import { INTRO_SCENES } from "./intro.script";
+import PetTrainReadyPage from "./PetTrainReadyPage";
+
+const S066_WALK_STEP_PX = 18;
+const S066_WALK_TICK_MS = 150;
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
+    const storySession = usePetStorySession();
+  const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
+  const [isNamiWorried, setIsNamiWorried] = useState(false);
+  const [isNamiFrameAlt, setIsNamiFrameAlt] = useState(false);
+  const [isNamiFlipped, setIsNamiFlipped] = useState(false);
+  const [isS066Walking, setIsS066Walking] = useState(false);
+  const [s066WalkStep, setS066WalkStep] = useState(0);
+  const [s066TotalSteps, setS066TotalSteps] = useState(4);
+  const [s066WalkDeltaX, setS066WalkDeltaX] = useState(0);
+  const [s066WalkFrameAlt, setS066WalkFrameAlt] = useState(false);
+  const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
+  const isS066 = scene.id === "S066";
+  const sceneBackgroundRef = useRef<HTMLDivElement | null>(null);
+  const namiActorRef = useRef<HTMLDivElement | null>(null);
+  const walkFrames = useMemo(() => [namiWalk1Src, namiWalk2Src], []);
+  const namiActorSrc = isNamiWorried
+    ? (isNamiFrameAlt ? namiDifficultyWorriedSrc : namiDifficultySrc)
+    : isS066Walking
+      ? (s066WalkFrameAlt ? walkFrames[1] : walkFrames[0])
+      : namiDifficultySrc;
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
@@ -27,42 +64,223 @@ export default function PetIntroPage() {
     return undefined;
   }, [scene.speaker]);
 
+  useEffect(() => {
+    if (isTrainReadyPhase) return;
+    let cancelled = false;
+    dispatch({ type: "clear" });
+    dispatch({ type: "set-initializing", value: true });
+
+    void ensureStoryPetSession()
+      .then((bootstrap) => {
+        if (cancelled) return;
+
+        dispatch({
+          type: "bootstrap",
+          payload: {
+            ...bootstrap,
+            currentStep: "intro",
+            round1Labels: new Array(bootstrap.biasedData.length).fill(null),
+            round2Labels: new Array(bootstrap.diverseData.length).fill(null),
+          },
+        });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+
+        if (shouldRedirectToLogin(error)) {
+          navigate("/login", { replace: true, state: { from: { pathname: "/story/pet/intro" } } });
+          return;
+        }
+
+        dispatch({
+          type: "set-error",
+          message: error instanceof Error ? error.message : "pet 스토리를 준비하지 못했어요.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, isTrainReadyPhase, navigate]);
+
+  useEffect(() => {
+    let frameTimer: NodeJS.Timeout | null = null;
+    let stopTimer: NodeJS.Timeout | null = null;
+
+    if (scene.id !== "S061") {
+      setIsNamiWorried(false);
+      setIsNamiFrameAlt(false);
+      setIsNamiFlipped(false);
+      return;
+    }
+
+    setIsNamiWorried(true);
+
+    const scheduleRandomToggle = () => {
+      const randomDelay = 200 + Math.floor(Math.random() * 501);
+      frameTimer = setTimeout(() => {
+        setIsNamiFrameAlt((prev) => !prev);
+        setIsNamiFlipped(Math.random() < 0.3);
+        scheduleRandomToggle();
+      }, randomDelay);
+    };
+
+    scheduleRandomToggle();
+
+    stopTimer = setTimeout(() => {
+      setIsNamiWorried(false);
+      setIsNamiFrameAlt(false);
+      setIsNamiFlipped(false);
+    }, 2400);
+
+    return () => {
+      if (frameTimer) {
+        clearTimeout(frameTimer);
+      }
+      if (stopTimer) {
+        clearTimeout(stopTimer);
+      }
+    };
+  }, [scene.id]);
+
+  useEffect(() => {
+    if (!isS066Walking) {
+      setS066WalkFrameAlt(false);
+      return;
+    }
+
+    const frameTimer = window.setInterval(() => {
+      setS066WalkFrameAlt((prev) => !prev);
+    }, S066_WALK_TICK_MS);
+
+    return () => {
+      window.clearInterval(frameTimer);
+    };
+  }, [isS066Walking]);
+
+  const startS066WalkAndAdvance = () => {
+    if (isS066Walking) return;
+
+    const sceneBackgroundEl = sceneBackgroundRef.current;
+    const namiRect = namiActorRef.current?.getBoundingClientRect();
+    if (!sceneBackgroundEl || !namiRect) {
+      setIsTrainReadyPhase(true);
+      return;
+    }
+
+    const rootStyle = window.getComputedStyle(document.documentElement);
+    const namiHelpPosXRaw = rootStyle.getPropertyValue("--nami-help-pos-x").trim();
+    const namiHelpPosX = Number.parseFloat(namiHelpPosXRaw);
+    if (!Number.isFinite(namiHelpPosX)) {
+      setIsTrainReadyPhase(true);
+      return;
+    }
+
+    const sceneRect = sceneBackgroundEl.getBoundingClientRect();
+    const targetLeftBase = namiHelpPosXRaw.endsWith("%")
+      ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
+      : sceneRect.left + namiHelpPosX;
+    const targetLeft = targetLeftBase;
+    const stopEarlySteps = 5;
+    const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
+    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps);
+    const totalSteps = Math.max(4, Math.ceil(deltaX / S066_WALK_STEP_PX));
+    let step = 0;
+
+    setS066WalkDeltaX(deltaX);
+    setS066WalkStep(0);
+    setS066TotalSteps(totalSteps);
+    setS066WalkFrameAlt(false);
+    setIsS066Walking(true);
+
+    const timer = window.setInterval(() => {
+      step += 1;
+      setS066WalkStep(step);
+      if (step >= totalSteps) {
+        window.clearInterval(timer);
+        setIsS066Walking(false);
+        setIsTrainReadyPhase(true);
+      }
+    }, S066_WALK_TICK_MS);
+  };
+
   const goNext = () => {
     if (isLast) {
-      navigate("/story/pet/intro/train-ready");
+      if (isS066) {
+        startS066WalkAndAdvance();
+        return;
+      }
+      setIsTrainReadyPhase(true);
       return;
     }
     setIndex((prev) => prev + 1);
   };
 
+  const s066TranslateX = isS066Walking && s066TotalSteps > 0
+    ? (s066WalkDeltaX * s066WalkStep) / s066TotalSteps
+    : 0;
+
+  if (isTrainReadyPhase) {
+    return (
+      <PetTrainReadyPage
+        onComplete={() => {
+          navigate("/story/pet/train1/temp");
+        }}
+      />
+    );
+  }
+
   return (
     <main className="story-page">
       <StoryMiniGameShell>
         <section className="story-scene-frame dialogue pet-intro-scene">
-          <div
-            className="story-scene-background pet-intro-background"
-            aria-hidden="true"
-          >
-            <img
-              className="pet-intro-background-image"
-              src={shelterBackground}
-              alt=""
-            />
-            <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
-              <img src={tempUserSrc} alt="플레이어" />
+          <PetFixedStage>
+            <div
+              ref={sceneBackgroundRef}
+              className="story-scene-background pet-intro-background"
+              aria-hidden="true"
+            >
+              <img
+                className="pet-intro-background-image"
+                src={shelterBackground}
+                alt=""
+              />
+              <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
+                <img src={tempUserSrc} alt="플레이어" />
+              </div>
+              <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
+                <img src={aiIdleSrc} alt="아이" />
+              </div>
+              <div
+                ref={namiActorRef}
+                className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066 ? " is-s066-anchor" : ""}${isS066Walking ? " is-s066-walking" : ""}`}
+                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) translateY(-130px) scale(var(--nami-help-scale))` } : undefined}
+                aria-label="나미 위치"
+              >
+                <img
+                  src={namiActorSrc}
+                  alt="나미"
+                className={
+                  isNamiWorried
+                    ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
+                    : isS066Walking
+                      ? "nami-walk-frame"
+                    : undefined
+                }
+                  style={isNamiWorried ? {
+                    transform: `scaleX(${isNamiFlipped ? -1 : 1})`,
+                    transformOrigin: "50% 100%",
+                  } : undefined}
+              />
+              </div>
+              <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
+                <img src={shelterBotSrc} alt="AI" />
+              </div>
             </div>
-            <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
-              <img src={aiIdleSrc} alt="아이" />
-            </div>
-            <div className="pet-intro-actor actor-nami" aria-label="나미 위치">
-              <img src={namiDifficultySrc} alt="나미" />
-            </div>
-            <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
-              <img src={shelterBotSrc} alt="AI" />
-            </div>
-          </div>
+          </PetFixedStage>
 
           <div className="story-scene-content">
+            {storySession.lastError ? <div className="pet-error">{storySession.lastError}</div> : null}
             {scene.speaker === null ? (
               <StoryDialoguePanel
                 canAdvance
@@ -101,6 +319,9 @@ export default function PetIntroPage() {
     </main>
   );
 }
+
+
+
 
 
 

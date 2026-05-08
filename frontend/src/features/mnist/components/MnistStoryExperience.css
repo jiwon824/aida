@@ -29,6 +29,7 @@
 }
 
 .mnist-story-experience {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(340px, 1fr) minmax(240px, 0.5fr);
   gap: clamp(18px, 3vw, 34px);
@@ -40,18 +41,38 @@
   color: #252019;
 }
 
+.mnist-story-experience.focused-test {
+  isolation: isolate;
+}
+
 .mnist-story-experience.augmenting {
   grid-template-columns: 1fr;
   place-items: center;
 }
 
 .mnist-story-workspace {
+  position: relative;
+  z-index: 1;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: clamp(12px, 2dvh, 18px);
   min-height: 0;
   padding: clamp(8px, 1.5dvh, 16px);
+}
+
+.mnist-story-test-coachmark {
+  width: min(340px, 100%, 42dvh);
+  padding: 12px 16px;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  background: #fff7df;
+  box-shadow: 0 7px 0 rgb(47 41 36 / 20%);
+  color: #2f2924;
+  font-size: clamp(0.92rem, 2dvh, 1.05rem);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .mnist-story-target,
@@ -106,6 +127,10 @@
 .mnist-story-target strong {
   font-size: clamp(2.6rem, 6dvh, 3.7rem);
   line-height: 1;
+}
+
+.mnist-story-target-digit {
+  font-family: 'HakgyoansimNalgae', 'DungGeunMo', cursive;
 }
 
 .mnist-story-pad {
@@ -339,6 +364,7 @@
   }
 }
 
+
 .mnist-story-card-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(64px, 1fr));
@@ -365,41 +391,61 @@
   border-style: solid;
   background: #f5c85f;
   color: #342719;
-  animation: mnist-story-slot-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes mnist-story-slot-pop {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 184, 77, 0);
-  }
-  35% {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 6px rgba(255, 184, 77, 0.45);
-  }
-  70% {
-    transform: scale(0.96);
-    box-shadow: 0 0 0 3px rgba(255, 184, 77, 0.18);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 184, 77, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mnist-story-card-slot.filled {
-    animation: none;
-  }
 }
 
 .mnist-story-guide {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 18px;
   min-height: 0;
   padding: 0;
+}
+
+.mnist-story-total-progress {
+  display: grid;
+  gap: 6px;
+}
+
+.mnist-story-total-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.mnist-story-total-progress-header span {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5d4c37;
+}
+
+.mnist-story-total-progress-header strong {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #2f2924;
+}
+
+.mnist-story-total-progress-track {
+  height: 10px;
+  border: 2px solid #2f2924;
+  border-radius: 999px;
+  background: rgb(255 249 231 / 80%);
+  overflow: hidden;
+}
+
+.mnist-story-total-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ffb84d;
+  transition: width 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnist-story-total-progress-fill {
+    transition: none;
+  }
 }
 
 .mnist-story-mission {

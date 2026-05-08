@@ -41,23 +41,12 @@
 }
 
 .rag-story-ai {
-  position: absolute;
-  right: 50%;
-  bottom: 32%;
-  width: 15%;
-  aspect-ratio: 1;
+  pointer-events: none;
 }
 
 .rag-story-character strong {
   font-size: clamp(13px, 1.2vw, 16px);
   font-weight: 700;
-}
-
-.rag-story-ai-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .rag-story-character {
@@ -69,6 +58,11 @@
 }
 
 .rag-story-hoho {
+  pointer-events: none;
+}
+
+.rag-story-guide-ai,
+.rag-story-player {
   pointer-events: none;
 }
 
@@ -94,6 +88,44 @@
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
+}
+
+.rag-story-cappy-transition-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.rag-story-cappy-transition-anchor {
+  position: absolute;
+  animation-name: rag-story-cappy-arrive;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.rag-story-cappy-transition-anchor .rag-story-character-sprite {
+  position: relative;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.rag-story-character-sprite--run .rag-story-character-sprite-frame {
+  will-change: transform;
+}
+
+@keyframes rag-story-cappy-arrive {
+  0% {
+    opacity: 0.92;
+    transform: translate(220px, 240px) scale(0.94);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
 }
 
 .rag-story-cappy {
@@ -203,36 +235,14 @@
 }
 
 @media (max-width: 1024px) {
-  .rag-story-ai {
-    width: 18%;
-    right: 22%;
-  }
-
-  .rag-story-hoho {
-    --rag-character-width: 11.2%;
-    --rag-character-left: 21%;
-    --rag-character-bottom: 24%;
-  }
-
   .rag-story-cappy {
     transform: translateX(-6%);
   }
 }
 
 @media (max-width: 720px) {
-  .rag-story-ai {
-    width: 20%;
-    right: 10%;
-  }
-
   .rag-story-character {
     width: 18%;
-  }
-
-  .rag-story-hoho {
-    --rag-character-width: 12.6%;
-    --rag-character-left: 21%;
-    --rag-character-bottom: 24%;
   }
 
   .rag-story-cappy {

@@ -16,6 +16,8 @@ import {
   type PetLabel,
 } from '@/api/pet'
 import PetLabelingScreen from '../components/PetLabelingScreen'
+import PetIntroScreen from '../components/PetIntroScreen'
+import PetSharedBoardLayout from '../components/PetSharedBoardLayout'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
 import PetStageBar from '../components/PetStageBar'
 import PetTrainingScreen from '../components/PetTrainingScreen'
@@ -425,45 +427,35 @@ export default function PetPage() {
     setStep('labeling-1')
   }, [biasedData.length, busy, resetExperience])
 
+  const handleReflectOneContinue = useCallback(() => {
+    resetSecondRound()
+    setStep('labeling-2')
+  }, [resetSecondRound])
+
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
-  const introCounts = [
-    { value: biasedData.length, label: '1차 라벨링' },
-    { value: diverseData.length, label: '2차 라벨링' },
-    { value: testData.length, label: '테스트 사진' },
-  ]
-  const introNotes = [
+  const introNotes: Array<{ title: string; tone: 'warm' | 'cool' | 'plain'; body: string }> = [
     {
-      title: '1차',
+      title: '먼저',
       tone: 'warm',
-      icon: 'leaf',
-      body: '배경이 치우친 사진으로 먼저 라벨링하고 AI가 잡는 단서를 봐요.',
+      body: '편향 사진으로 먼저 이름표를 붙여요.',
     },
     {
-      title: '2차',
+      title: '다음',
       tone: 'cool',
-      icon: 'flower',
-      body: '다양한 사진을 더해 다시 학습시키고 결과를 비교해요.',
+      body: '다양한 사진을 더 보고 다시 가르쳐요.',
     },
     {
-      title: '포인트',
+      title: '비교',
       tone: 'plain',
-      icon: 'bulb',
-      body: '숫자뿐 아니라 흔들리는 사진까지 보면 편향이 더 잘 보여요.',
+      body: '초록과 빨강 마당으로 결과 차이를 봐요.',
     },
   ]
 
   return (
     <section className="pet-main">
-      <div className={`modal-9slice pet-frame${step === 'intro' ? ' intro-active' : ''}`}>
-        {/* label-header: modal-9slice 안에 있어야 absolute 위치 정상 동작 */}
-        <div className="label-header">
-          <div className="lh-left" />
-          <div className="lh-mid">{step === 'intro' ? 'AI 데이터 실험실' : '동물 친구 실험실'}</div>
-          <div className="lh-right" />
-        </div>
-
-        {/* 내부 콘텐츠 래퍼 — overflow 클리핑은 여기서만  */}
-        <div className="pet-inner">
+      <PetSharedBoardLayout showHeader={step === 'intro'}>
+        {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
+        <div className="pet-intro-stage-area">
           <PetStageBar
             steps={PET_FLOW_STEPS}
             currentIndex={currentStageIndex}
@@ -474,145 +466,112 @@ export default function PetPage() {
             canGoBack={canGoBack}
             disabled={busy}
           />
-
-          {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
-
-          <div className="pet-body">
-            {step === 'intro' && biasedData.length > 0 && (
-              <>
-                <div className="pet-top pet-intro-top">
-                  <span className="pet-stage-badge pet-intro-stage-badge">사진을 고르고 AI 결과를 비교해요.</span>
-                  <h2>사진 순서에 따라 AI 배움이 달라져요</h2>
-                  <p className="pet-intro-flow-note"><span className="pet-intro-flow-text"><strong>실험 흐름</strong> 편향 사진으로 먼저 배우고, 다양한 사진을 더해 결과 변화를 비교해요.</span></p>
-                </div>
-
-                <div className="pet-intro-shell">
-                  <div className="pet-intro-hero-card">
-                    <div className="pet-intro-counts">
-                      {introCounts.map((item) => (
-                        <div key={item.label} className="pet-intro-count-box">
-                          <span className="pet-intro-count-text">
-                            <strong>{item.value}장</strong>
-                            <span>{item.label}</span>
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="pet-intro-copy-grid">
-                      {introNotes.map((item) => (
-                        <article key={item.title} className={`pet-intro-note-card ${item.tone}`}>
-                          <div className="pet-intro-note-textbox">
-                            <div className="pet-intro-note-head">
-                              <span className={`pet-intro-note-icon ${item.icon}`} aria-hidden="true" />
-                              <h3>{item.title}</h3>
-                            </div>
-                            <p>{item.body}</p>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pet-bottom">
-                  <button type="button" className="pet-btn" onClick={handleStart} disabled={!biasedData.length}>
-                    <span className="pet-btn-label">실험 시작하기</span>
-                  </button>
-                </div>
-              </>
-            )}
-
-            {step === 'intro' && biasedData.length === 0 && !datasetError && (
-              <div className="pet-center">
-                <h2>AI 두뇌를 준비하고 있어요</h2>
-                <p>처음에는 조금 시간이 걸려요. 잠시만 기다려 주세요!</p>
-                <div className="pet-loader" />
-              </div>
-            )}
-
-            {step === 'training-1' && (
-              <PetTrainingScreen
-                round="round1"
-                title="AI가 첫 기준을 배우고 있어요"
-                description="방금 고른 사진을 보며 고양이와 강아지를 구분하는 단서를 찾고 있어요."
-                imageCount={biasedData.length}
-                progress={progress}
-              />
-            )}
-
-            {step === 'training-2' && (
-              <PetTrainingScreen
-                round="round2"
-                title="더 다양한 사진으로 다시 배우는 중이에요"
-                description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
-                imageCount={biasedData.length + diverseData.length}
-                progress={progress}
-              />
-            )}
-
-            {step === 'labeling-1' && (
-              <PetLabelingScreen
-                stageLabel="1차 라벨링"
-                title="사진을 한 장씩 보고 직접 분류해요"
-                description="직접 고른 라벨이 AI의 첫인상을 만듭니다. 마지막 장을 고르면 바로 학습이 시작돼요."
-                item={currentBiasedItem}
-                currentIndex={biasedIndex}
-                total={biasedData.length}
-                disabled={busy}
-                onPick={handleBiasedPick}
-              />
-            )}
-
-            {step === 'reflect-1' && (
-              <PetReflectionScreen
-                stageLabel="1차 결과"
-                title="첫 번째 시험 결과를 살펴봐요"
-                description="처음 학습한 AI가 시험 사진을 어떻게 읽었는지 확인해 보세요. 높은 점수여도 잘못 배운 단서를 따라갔을 수 있어요."
-                accuracy={firstAcc}
-                results={firstResults}
-                currentLabel="1차 시험"
-                ctaLabel="2차 라벨링으로 넘어가기"
-                onContinue={() => {
-                  resetSecondRound()
-                  setStep('labeling-2')
-                }}
-              />
-            )}
-
-            {step === 'labeling-2' && (
-              <PetLabelingScreen
-                stageLabel="2차 라벨링"
-                title="더 다양한 사진도 같은 방식으로 분류해요"
-                description="배경과 색이 달라도 같은 기준을 유지해 주세요. 마지막 장을 고르면 전체 데이터를 다시 학습해요."
-                item={currentDiverseItem}
-                currentIndex={diverseIndex}
-                total={diverseData.length}
-                disabled={busy}
-                onPick={handleDiversePick}
-              />
-            )}
-
-            {step === 'reflect-2' && (
-              <PetReflectionScreen
-                stageLabel="최종 반영"
-                title="다시 학습한 뒤 결과가 이렇게 바뀌었어요"
-                description="같은 시험 사진 기준으로 1차와 2차를 비교해 보세요. 점수보다 어떤 장면에서 덜 흔들렸는지가 더 중요해요."
-                accuracy={secondAcc}
-                results={secondResults}
-                currentLabel="2차 시험"
-                comparison={{
-                  label: '1차 시험',
-                  accuracy: firstAcc,
-                  results: firstResults,
-                }}
-              />
-            )}
-          </div>
-
-          {showBusyOverlay && <div className="pet-busy">잠시만 기다려 주세요...</div>}
         </div>
-      </div>
+
+        {/* ── INTRO: 화면 ── */}
+        {step === 'intro' && biasedData.length > 0 && (
+          <PetIntroScreen
+            onStart={handleStart}
+            biasedCount={biasedData.length}
+            introNotes={introNotes}
+          />
+        )}
+
+        {step === 'intro' && biasedData.length === 0 && !datasetError && (
+          <div className="pet-center">
+            <h2>AI 두뇌를 준비하고 있어요</h2>
+            <p>처음에는 조금 시간이 걸려요. 잠시만 기다려 주세요!</p>
+            <div className="pet-loader" />
+          </div>
+        )}
+
+        {/* ── 2~7단계: 공통 콘텐츠 영역 ── */}
+        {step !== 'intro' && (
+          <div className="pet-intro-content">
+            {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
+
+            <div className="pet-body">
+              {step === 'training-1' && (
+                <PetTrainingScreen
+                  round="round1"
+                  title="동보 AI가 이름표를 배우고 있어요"
+                  description="방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요."
+                  imageCount={biasedData.length}
+                  progress={progress}
+                />
+              )}
+
+              {step === 'training-2' && (
+                <PetTrainingScreen
+                  round="round2"
+                  title="다양한 사진으로 다시 배우는 중이에요"
+                  description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
+                  imageCount={biasedData.length + diverseData.length}
+                  progress={progress}
+                />
+              )}
+
+              {step === 'labeling-1' && (
+                <PetLabelingScreen
+                  stageLabel="1차 선택"
+                  title="사진 속 친구에게 이름표를 붙여요"
+                  description="마지막 장까지 고르면 동보 AI가 네 이름표를 보고 배워요."
+                  item={currentBiasedItem}
+                  currentIndex={biasedIndex}
+                  total={biasedData.length}
+                  disabled={busy}
+                  onPick={handleBiasedPick}
+                />
+              )}
+
+              {step === 'reflect-1' && (
+                <PetReflectionScreen
+                  stageLabel="1차 결과"
+                  title="첫 결과를 마당으로 볼게요"
+                  description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
+                  accuracy={firstAcc}
+                  results={firstResults}
+                  currentLabel="1차 시험"
+                  ctaLabel="다양한 사진 붙이기"
+                  onContinue={handleReflectOneContinue}
+                />
+              )}
+
+              {step === 'labeling-2' && (
+                <PetLabelingScreen
+                  stageLabel="2차 선택"
+                  title="다양한 사진에도 이름표를 붙여요"
+                  description="배경이 달라도 사진 속 친구를 보고 같은 기준으로 골라 주세요."
+                  item={currentDiverseItem}
+                  currentIndex={diverseIndex}
+                  total={diverseData.length}
+                  disabled={busy}
+                  onPick={handleDiversePick}
+                />
+              )}
+
+              {step === 'reflect-2' && (
+                <PetReflectionScreen
+                  stageLabel="비교 결과"
+                  title="두 결과를 바꿔 보며 비교해요"
+                  description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
+                  accuracy={secondAcc}
+                  results={secondResults}
+                  currentLabel="2차 시험"
+                  comparison={{
+                    label: '1차 시험',
+                    accuracy: firstAcc,
+                    results: firstResults,
+                  }}
+                />
+              )}
+            </div>
+
+            {showBusyOverlay && <div className="pet-busy">잠시만 기다려 주세요...</div>}
+          </div>
+        )}
+      </PetSharedBoardLayout>
     </section>
   )
 }
+

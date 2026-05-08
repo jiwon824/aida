@@ -10,13 +10,22 @@ vi.mock('@/hooks/useAuth', () => ({
 }))
 
 describe('MnistStoryScenePanel', () => {
-  it('renders the MNIST interaction inside a story-frame layer without dialogue chrome', () => {
+  it('renders the MNIST interaction inside a story-frame layer with an AI character coaching panel', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-mnist-interaction-layer')
     expect(html).toContain('mnist-story-experience')
-    expect(html).not.toContain('story-scene-dialogue-panel')
+    expect(html).toContain('story-scene-dialogue-panel')
+    expect(html).toContain('story-dialogue-speaker')
+    expect(html).toContain('아이')
     expect(html).not.toContain('mnist-story-page')
+  })
+
+  it('shows coaching message as the AI guide character dialogue in the lower area', () => {
+    const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
+
+    expect(html).toContain('story-character-dialogue')
+    expect(html).toContain('회색 숫자를 따라 써봐!')
   })
 
   it('connects collection and training handlers for the story-frame experience', () => {
