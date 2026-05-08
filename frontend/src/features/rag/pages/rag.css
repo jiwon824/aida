@@ -68,8 +68,7 @@
 
 .rag-mission-main {
   position: absolute;
-  inset: clamp(76px, 10dvh, 104px) clamp(24px, 5vw, 72px)
-    clamp(168px, 22dvh, 238px);
+  inset: clamp(76px, 10dvh, 104px) clamp(24px, 5vw, 72px) clamp(168px, 22dvh, 238px);
   z-index: 2;
   display: grid;
   place-items: center;
@@ -137,6 +136,11 @@
   image-rendering: pixelated;
   user-select: none;
   animation: characterStepIn 0.35s ease-out both;
+}
+
+.rag-resident-story-registration-scene .rag-resident-story-hoho-writing {
+  transform: scale(0.5);
+  transform-origin: center bottom;
 }
 
 .rag-intro-wireframe {
@@ -461,7 +465,7 @@
   animation: candidateBorderScan 4.8s linear infinite;
 }
 
-.rag5-book-card + .rag5-book-card {
+.rag5-book-card+.rag5-book-card {
   margin-left: -16px;
 }
 
@@ -1040,6 +1044,7 @@
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1047,10 +1052,12 @@
 }
 
 @keyframes buttonPulse {
+
   0%,
   100% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(1.025);
   }
@@ -1061,6 +1068,7 @@
     opacity: 0;
     transform: translateY(12px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -1068,6 +1076,7 @@
 }
 
 @keyframes candidateBorderScan {
+
   0%,
   24% {
     border-color: #3148ff;
@@ -1086,6 +1095,7 @@
     opacity: 0;
     transform: scale(0.92);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -1096,26 +1106,31 @@
   from {
     box-shadow: 0 0 0 rgba(80, 255, 120, 0);
   }
+
   to {
     box-shadow: 0 0 18px rgba(80, 255, 120, 0.8);
   }
 }
 
 @keyframes tinyFloat {
+
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-4px);
   }
 }
 
 @keyframes blinkDot {
+
   0%,
   100% {
     opacity: 0.28;
   }
+
   50% {
     opacity: 1;
   }
@@ -1126,6 +1141,7 @@
     opacity: 0;
     transform: scaleY(0.9);
   }
+
   to {
     opacity: 1;
     transform: scaleY(1);
@@ -1137,6 +1153,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1148,10 +1165,12 @@
     top: 42px;
     opacity: 0;
   }
+
   10%,
   90% {
     opacity: 1;
   }
+
   100% {
     top: calc(100% - 42px);
     opacity: 0;
@@ -1159,13 +1178,16 @@
 }
 
 @keyframes rumorShake {
+
   0%,
   100% {
     transform: translateX(0);
   }
+
   25% {
     transform: translateX(-5px);
   }
+
   75% {
     transform: translateX(5px);
   }
@@ -1175,6 +1197,7 @@
   from {
     opacity: 0.45;
   }
+
   to {
     opacity: 0.85;
   }
@@ -1184,6 +1207,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1193,16 +1217,19 @@
   from {
     background-size: 0 100%;
   }
+
   to {
     background-size: 100% 100%;
   }
 }
 
 @keyframes wobble {
+
   0%,
   100% {
     transform: rotate(0deg);
   }
+
   50% {
     transform: rotate(8deg);
   }
@@ -1213,6 +1240,7 @@
     opacity: 0;
     transform: translateX(-14px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -1220,10 +1248,12 @@
 }
 
 @keyframes tinyBounce {
+
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-3px);
   }
@@ -1234,6 +1264,7 @@
     opacity: 0;
     transform: translateY(12px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1245,6 +1276,7 @@
     opacity: 0;
     transform: scale(0.72);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -1255,6 +1287,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1265,10 +1298,12 @@
     opacity: 0;
     transform: translate(-50%, -50%) scale(1.8) rotate(-12deg);
   }
+
   65% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(0.92) rotate(-12deg);
   }
+
   100% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1) rotate(-12deg);
@@ -1280,6 +1315,7 @@
     opacity: 0;
     transform: translateX(-12px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);

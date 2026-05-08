@@ -254,9 +254,9 @@ describe('RagStoryVisual', () => {
       (character) => character.id === 'hoho',
     )
 
-    expect(desktopHoho).toMatchObject({ x: '20%', y: '17%', width: '15%' })
-    expect(tabletHoho).toMatchObject({ x: '21%', y: '24%', width: '11.2%' })
-    expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '12.6%' })
+    expect(desktopHoho).toMatchObject({ x: '20%', y: '17%', width: '13.5%' })
+    expect(tabletHoho).toMatchObject({ x: '21%', y: '24%', width: '10.08%' })
+    expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '11.34%' })
   })
 
   it('keeps the player near the guide-ai on tablet and mobile after the desktop move', () => {

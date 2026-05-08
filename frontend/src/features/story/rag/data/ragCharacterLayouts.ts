@@ -24,9 +24,9 @@ const PLAYER_ANIMATED_START = 191
 const PLAYER_ANIMATED_END = 219
 
 const HOHO_LAYOUTS: CharacterLayoutMap = {
-  desktop: { x: '20%', y: '17%', width: '15%', zIndex: 3 },
-  tablet: { x: '21%', y: '24%', width: '11.2%', zIndex: 3 },
-  mobile: { x: '21%', y: '24%', width: '12.6%', zIndex: 3 },
+  desktop: { x: '20%', y: '17%', width: '13.5%', zIndex: 3 },
+  tablet: { x: '21%', y: '24%', width: '10.08%', zIndex: 3 },
+  mobile: { x: '21%', y: '24%', width: '11.34%', zIndex: 3 },
 }
 
 const OFFICE_AI_LAYOUTS: CharacterLayoutMap = {
