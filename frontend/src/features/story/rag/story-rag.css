@@ -42,7 +42,7 @@
 
 .rag-story-ai {
   pointer-events: none;
-  --rag-character-left: 38% !important;
+  --rag-character-left: 35% !important;
   --rag-character-bottom: 32% !important;
 }
 

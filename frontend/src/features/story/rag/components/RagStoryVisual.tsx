@@ -19,18 +19,18 @@ const DEFAULT_RAG_CHARACTERS: RagStoryCharacterPlacement[] = [
     id: 'hoho',
     spriteKey: 'hoho_idle',
     animation: 'idle',
-    x: '25%',
-    y: '25%',
-    width: '9.8%',
+    x: '20%',
+    y: '17%',
+    width: '15%',
     zIndex: 3,
   },
   {
     id: 'office-ai',
     spriteKey: 'community_center_bot_idle',
     animation: 'idle',
-    x: '38%',
+    x: '35%',
     y: '32%',
-    width: '8%',
+    width: '10%',
     zIndex: 3,
   },
 ]
@@ -54,7 +54,7 @@ const HOHO_STARTLE_SOURCE_IDS = new Set([
 ])
 const HOHO_PLAIN_IDLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'hoho_plain_idle',
-  x: '24.5%',
+  x: '19.5%',
 }
 const HOHO_STARTLE_CHARACTER: Partial<RagStoryCharacterPlacement> = {
   spriteKey: 'hoho_startle',
