@@ -1,4 +1,4 @@
-import aiGuideSrc from '@/assets/sprites/characters/ai/ai-sitting.png'
+import aiGuideSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 
 interface PetGuideCompanionProps {
   title?: string
