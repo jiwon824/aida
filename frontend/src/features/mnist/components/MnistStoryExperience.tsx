@@ -1,6 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import aiIdle6Src from '@/assets/sprites/characters/ai/ai-idle-6.webp'
+import envelopeEmptySrc from '@/assets/images/story/mnist/envelope-empty.webp'
+import envelopeSealedSrc from '@/assets/images/story/mnist/envelope-sealed.webp'
+
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
@@ -46,7 +50,7 @@ const TRAIN_READY_HINT = '이제 AI가 여러 모양의 손글씨 숫자를 배�
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
 const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
-const CARD_COMPLETE_VISUAL_DURATION_MS = 560
+const CARD_COMPLETE_VISUAL_DURATION_MS = 1400
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -417,6 +421,32 @@ export default function MnistStoryExperience({
                 {getMnistStoryExperienceRewardSlotLabel(filled, index, cardSlotDigit)}
               </div>
             ))}
+          </div>
+        ) : null}
+
+        {completedCardPreview !== null ? (
+          <div className="mnist-story-envelope-reward" aria-live="polite">
+            <img
+              className="mnist-story-envelope-img empty"
+              src={envelopeEmptySrc}
+              alt=""
+              aria-hidden="true"
+            />
+            <img
+              className="mnist-story-envelope-img sealed"
+              src={envelopeSealedSrc}
+              alt=""
+              aria-hidden="true"
+            />
+            <p className="mnist-story-envelope-label">
+              {completedCardPreview.digit} 카드 완성!
+            </p>
+            <img
+              className="mnist-story-envelope-character"
+              src={aiIdle6Src}
+              alt=""
+              aria-hidden="true"
+            />
           </div>
         ) : null}
       </div>
