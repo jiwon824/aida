@@ -283,3 +283,12 @@ export function getMnistStoryExperienceTotalProgress(
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
   return { collected, total };
 }
+
+export function getMnistStoryExperienceCoachingMessage(
+  state: MnistStoryExperienceState,
+): string | null {
+  if (state.step !== "collect-cards") return null;
+  if (state.collectedCount === 0) return "회색 숫자를 따라 써봐요";
+  if (state.collectedCount === 1) return "조금 다른 모양으로 써볼까요?";
+  return "이번엔 예시 없이, 네 손글씨로 써봐요!";
+}

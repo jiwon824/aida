@@ -4,6 +4,7 @@ import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
   createMnistStoryExperienceTestDigits,
+  getMnistStoryExperienceCoachingMessage,
   getMnistStoryExperienceCollectionSummary,
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceDigitFontClass,
@@ -207,6 +208,18 @@ describe("mnistStoryExperience", () => {
   it("returns null total progress outside of card collection", () => {
     const state = { ...createInitialMnistStoryExperienceState(), step: "ready-to-train" as const };
     expect(getMnistStoryExperienceTotalProgress(state)).toBeNull();
+  });
+
+  it("returns a different coaching message for each of the three collection slots", () => {
+    const base = createInitialMnistStoryExperienceState();
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 })).toBe("회색 숫자를 따라 써봐요");
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 })).toBe("조금 다른 모양으로 써볼까요?");
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 })).toBe("이번엔 예시 없이, 네 손글씨로 써봐요!");
+  });
+
+  it("returns null coaching message outside of card collection", () => {
+    const state = { ...createInitialMnistStoryExperienceState(), step: "test-draw" as const };
+    expect(getMnistStoryExperienceCoachingMessage(state)).toBeNull();
   });
 
   it("creates a digit 3 test followed by two extra random digits without duplicates", () => {

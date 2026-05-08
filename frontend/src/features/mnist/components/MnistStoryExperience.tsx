@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceCoachingMessage,
   getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceRewardSlotLabel,
@@ -107,7 +108,9 @@ export default function MnistStoryExperience({
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
+  const coachingMessage = getMnistStoryExperienceCoachingMessage(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
+  const isThirdCard = isCardCollectionStep(state.step) && state.collectedCount === state.requiredCount - 1
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
@@ -336,6 +339,10 @@ export default function MnistStoryExperience({
           <div className="mnist-story-test-coachmark">{TEST_COACHMARK_LABEL}</div>
         ) : null}
 
+        {isThirdCard ? (
+          <div className="mnist-story-third-card-hint">{coachingMessage}</div>
+        ) : null}
+
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
@@ -442,6 +449,9 @@ export default function MnistStoryExperience({
             ) : progressLabel ? (
               <strong className="mnist-story-progress">{progressLabel}</strong>
             ) : null
+          ) : null}
+          {coachingMessage !== null && !isThirdCard ? (
+            <p className="mnist-story-coaching">{coachingMessage}</p>
           ) : null}
           <button
             className="mnist-story-action"

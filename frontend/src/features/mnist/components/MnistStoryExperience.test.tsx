@@ -201,6 +201,32 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('10/30')
   })
 
+  it('shows first-card coaching message in the guide panel', () => {
+    const html = renderToStaticMarkup(<MnistStoryExperience />)
+    expect(html).toContain('mnist-story-coaching')
+    expect(html).toContain('회색 숫자를 따라 써봐요')
+  })
+
+  it('shows third-card hint above the canvas and no coaching message in guide', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 2,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+    expect(html).toContain('mnist-story-third-card-hint')
+    expect(html).toContain('이번엔 예시 없이, 네 손글씨로 써봐요!')
+    expect(html).not.toContain('mnist-story-coaching')
+  })
+
   it('hides total progress gauge outside of collection step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
