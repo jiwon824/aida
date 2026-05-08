@@ -79,6 +79,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).toContain('data-character-id="hoho"')
     expect(html).toContain('data-sprite-key="hoho_plain_idle"')
+    expect(html).toContain('--rag-character-left:24.5%')
     expect(html).toContain('hoho-idle-1.webp')
     expect(html).not.toContain('data-sprite-key="hoho_idle"')
   })
