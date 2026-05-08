@@ -154,4 +154,24 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('data-sprite-key="community_center_bot_failure"')
     expect(html).toContain('community_center_bot_failure_1.webp')
   })
+
+  it('renders the cappy delivery run sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'cappy-transition',
+          spriteKey: 'cappy_delivery_run',
+          animation: 'idle',
+          x: '10%',
+          y: '-12%',
+          width: '14%',
+          zIndex: 4,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="cappy-transition"')
+    expect(html).toContain('data-sprite-key="cappy_delivery_run"')
+    expect(html).toContain('cappy_delivery_run_1.webp')
+  })
 })

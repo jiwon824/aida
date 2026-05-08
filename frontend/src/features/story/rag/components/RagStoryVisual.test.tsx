@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { resolveRagStoryVisualCharacters } from '../data/ragCharacterLayouts'
 import type { StoryScene } from '../../types'
 import RagStoryVisual from './RagStoryVisual'
 
@@ -79,7 +80,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).toContain('data-character-id="hoho"')
     expect(html).toContain('data-sprite-key="hoho_plain_idle"')
-    expect(html).toContain('--rag-character-left:24.5%')
+    expect(html).toContain('--rag-character-left:19.5%')
     expect(html).toContain('hoho-idle-1.webp')
     expect(html).not.toContain('data-sprite-key="hoho_idle"')
   })
@@ -103,16 +104,16 @@ describe('RagStoryVisual', () => {
     }
   })
 
-  it('renders the cappy delivery idle sprite in delivery scenes', () => {
+  it('renders the cappy delivery idle sprite from s212 onward', () => {
     const html = renderVisual({
-      id: 'rag-s209',
-      sourceId: 'S209',
+      id: 'rag-s212',
+      sourceId: 'S212',
       chapter: 'Ch.03',
-      kind: 'stage',
+      kind: 'dialogue',
       title: 'delivery',
-      speaker: '',
+      speaker: 'cappy',
       body: '',
-      nextSceneId: 'rag-s210',
+      nextSceneId: 'rag-s213',
     })
 
     expect(html).toContain('rag-story-cappy')
@@ -120,6 +121,33 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
     expect(html).toContain('cappy_delivery_idle_1.webp')
+  })
+
+  it('renders the transition cappy overlay when the s210 to s212 transition is active on s211', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryVisual
+        scene={{
+          id: 'rag-s211',
+          sourceId: 'S211',
+          chapter: 'Ch.03',
+          kind: 'stage',
+          title: 'delivery-transition',
+          speaker: '',
+          body: '',
+          nextSceneId: 'rag-s212',
+        }}
+        cappyTransition={{
+          active: true,
+          transitionSceneId: 'rag-s211',
+          targetSceneId: 'rag-s212',
+        }}
+      />,
+    )
+
+    expect(html).toContain('rag-story-cappy-transition-layer')
+    expect(html).toContain('data-character-id="cappy-transition"')
+    expect(html).toContain('data-sprite-key="cappy_delivery_run"')
+    expect(html).toContain('cappy_delivery_run_1.webp')
   })
 
   it('switches the office AI to the holding-book sprite during the S197 to S205 range', () => {
@@ -137,10 +165,64 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-sprite-key="community_center_bot_holding_book_idle"')
     expect(html).toContain('community_center_bot_holding_book_idle_1.webp')
-    expect(html).toContain('--rag-character-width:10.7%')
-    expect(html).toContain('--rag-character-left:38%')
+    expect(html).toContain('--rag-character-width:12.5%')
+    expect(html).toContain('--rag-character-left:35%')
     expect(html).toContain('--rag-sprite-offset-x:-12%')
     expect(html).not.toContain('data-sprite-key="community_center_bot_idle"')
+  })
+
+  it('resolves responsive office-ai placement from TypeScript layout data instead of css overrides', () => {
+    const scene: StoryScene = {
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    }
+
+    const desktopOfficeAi = resolveRagStoryVisualCharacters(scene, 'desktop').find(
+      (character) => character.id === 'office-ai',
+    )
+    const tabletOfficeAi = resolveRagStoryVisualCharacters(scene, 'tablet').find(
+      (character) => character.id === 'office-ai',
+    )
+    const mobileOfficeAi = resolveRagStoryVisualCharacters(scene, 'mobile').find(
+      (character) => character.id === 'office-ai',
+    )
+
+    expect(desktopOfficeAi).toMatchObject({ x: '35%', y: '32%', width: '10%' })
+    expect(tabletOfficeAi).toMatchObject({ x: '63%', y: '32%', width: '10%' })
+    expect(mobileOfficeAi).toMatchObject({ x: '73%', y: '32%', width: '10%' })
+  })
+
+  it('resolves responsive hoho placement from TypeScript layout data instead of css overrides', () => {
+    const scene: StoryScene = {
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    }
+
+    const desktopHoho = resolveRagStoryVisualCharacters(scene, 'desktop').find(
+      (character) => character.id === 'hoho',
+    )
+    const tabletHoho = resolveRagStoryVisualCharacters(scene, 'tablet').find(
+      (character) => character.id === 'hoho',
+    )
+    const mobileHoho = resolveRagStoryVisualCharacters(scene, 'mobile').find(
+      (character) => character.id === 'hoho',
+    )
+
+    expect(desktopHoho).toMatchObject({ x: '20%', y: '17%', width: '15%' })
+    expect(tabletHoho).toMatchObject({ x: '21%', y: '24%', width: '11.2%' })
+    expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '12.6%' })
   })
 
   it('keeps the office AI idle sprite outside the holding-book range', () => {
@@ -281,14 +363,14 @@ describe('RagStoryVisual', () => {
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {
     const html = renderVisual({
-      id: 'rag-s191',
-      sourceId: 'S191',
+      id: 'rag-s210',
+      sourceId: 'S210',
       chapter: 'Ch.03',
-      kind: 'stage',
-      title: 'intro',
-      speaker: '',
+      kind: 'dialogue',
+      title: 'pre-delivery',
+      speaker: 'cappy',
       body: '',
-      nextSceneId: 'rag-s192',
+      nextSceneId: 'rag-s211',
     })
 
     expect(html).not.toContain('data-character-id="cappy"')
@@ -347,13 +429,11 @@ describe('RagStoryVisual', () => {
     expect(s219Html).not.toContain('data-sprite-key="player_idle"')
   })
 
-  it('keeps the existing rag object layout rules alongside sprite styles', () => {
+  it('keeps non-character rag object layout rules alongside sprite styles', () => {
     const cssPath = resolve(__dirname, '../story-rag.css')
     const css = readFileSync(cssPath, 'utf8')
 
     expect(css).toContain('@media (max-width: 1024px)')
-    expect(css).toContain('.rag-story-ai')
-    expect(css).toContain('--rag-character-left: 63% !important;')
     expect(css).toContain('.rag-story-cappy')
     expect(css).toContain('transform:')
     expect(css).not.toContain('.rag-story-desk')
@@ -381,5 +461,7 @@ describe('RagStoryVisual', () => {
     expect(css).not.toContain('--rag-character-width: 10.2% !important;')
     expect(css).not.toContain('--rag-character-width: 11.8% !important;')
     expect(css).not.toContain('--rag-character-width: 13% !important;')
+    expect(css).not.toContain('--rag-character-left: 63% !important;')
+    expect(css).not.toContain('--rag-character-left: 73% !important;')
   })
 })
