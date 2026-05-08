@@ -117,7 +117,6 @@ export default function RagStoryVisual({
           </div>
         </div>
       ) : null}
-      {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
         <div className="rag-story-card-row" aria-hidden="true">
           <div className="rag-story-card resident">주민 카드</div>

@@ -66,6 +66,21 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('rag-story-ledger')
   })
 
+  it('does not render the question-mark bubble during the mid-story guess range', () => {
+    const html = renderVisual({
+      id: 'rag-s206',
+      sourceId: 'S206',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'guess-range',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s207',
+    })
+
+    expect(html).not.toContain('rag-story-bubble')
+  })
+
   it('switches hoho to the plain idle sprite during the office-ai welcome lines', () => {
     const html = renderVisual({
       id: 'rag-s196',
