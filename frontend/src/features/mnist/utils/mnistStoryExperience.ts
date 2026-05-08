@@ -286,9 +286,12 @@ export function getMnistStoryExperienceTotalProgress(
 
 export function getMnistStoryExperienceCoachingMessage(
   state: MnistStoryExperienceState,
+  nickname?: string,
 ): string | null {
   if (state.step !== "collect-cards") return null;
-  if (state.collectedCount === 0) return "회색 숫자를 따라 써봐요";
-  if (state.collectedCount === 1) return "조금 다른 모양으로 써볼까요?";
-  return "이번엔 예시 없이, 네 손글씨로 써봐요!";
+  if (state.collectedCount === 0) return "회색 숫자를 따라 써봐!";
+  if (state.collectedCount === 1) return "이번엔 조금 다른 모양으로 써볼까?";
+  return nickname
+    ? `이번엔 예시 없이, ${nickname}의 손글씨로 써봐!`
+    : "이번엔 예시 없이 써봐!";
 }

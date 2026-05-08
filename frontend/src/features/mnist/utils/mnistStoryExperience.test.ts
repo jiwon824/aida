@@ -212,9 +212,14 @@ describe("mnistStoryExperience", () => {
 
   it("returns a different coaching message for each of the three collection slots", () => {
     const base = createInitialMnistStoryExperienceState();
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 })).toBe("회색 숫자를 따라 써봐요");
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 })).toBe("조금 다른 모양으로 써볼까요?");
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 })).toBe("이번엔 예시 없이, 네 손글씨로 써봐요!");
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 })).toBe("회색 숫자를 따라 써봐!");
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 })).toBe("이번엔 조금 다른 모양으로 써볼까?");
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 })).toBe("이번엔 예시 없이 써봐!");
+  });
+
+  it("includes the player nickname in the third-card coaching message when provided", () => {
+    const base = createInitialMnistStoryExperienceState();
+    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 }, "혜진")).toBe("이번엔 예시 없이, 혜진의 손글씨로 써봐!");
   });
 
   it("returns null coaching message outside of card collection", () => {

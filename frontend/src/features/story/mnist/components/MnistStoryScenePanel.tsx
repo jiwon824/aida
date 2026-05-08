@@ -61,8 +61,9 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
   const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
+  const nickname = user?.nickname
   const [coachingMessage, setCoachingMessage] = useState<string | null>(
-    () => getMnistStoryExperienceCoachingMessage(createInitialMnistStoryExperienceState()),
+    () => getMnistStoryExperienceCoachingMessage(createInitialMnistStoryExperienceState(), nickname),
   )
   const previewSamples = useMemo(() => (previewStep ? createPreviewSamples() : []), [previewStep])
   const visibleSamples = previewStep ? previewSamples : collectedSamples
@@ -101,7 +102,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             setCollectedSamples((prev) => [...prev, savedSample])
             return savedSample
           }}
-          onStateChange={(s) => setCoachingMessage(getMnistStoryExperienceCoachingMessage(s))}
+          onStateChange={(s) => setCoachingMessage(getMnistStoryExperienceCoachingMessage(s, nickname))}
           onTrainSamples={
             previewStep
               ? async () => new Promise<void>(() => {})

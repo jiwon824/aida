@@ -222,7 +222,7 @@ describe('MnistStoryExperience', () => {
       />,
     )
     expect(html).toContain('mnist-story-third-card-hint')
-    expect(html).toContain('이번엔 예시 없이, 네 손글씨로 써봐요!')
+    expect(html).toContain('이번엔 예시 없이 써봐!')
     expect(html).not.toContain('mnist-story-coaching')
   })
 

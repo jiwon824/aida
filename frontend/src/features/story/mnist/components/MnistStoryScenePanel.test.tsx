@@ -25,7 +25,7 @@ describe('MnistStoryScenePanel', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-character-dialogue')
-    expect(html).toContain('회색 숫자를 따라 써봐요')
+    expect(html).toContain('회색 숫자를 따라 써봐!')
   })
 
   it('connects collection and training handlers for the story-frame experience', () => {
