@@ -73,8 +73,20 @@
 }
 
 .story-mnist-interaction-layer .mnist-story-experience {
+  position: relative;
+  z-index: 1;
   width: min(860px, 100%);
   height: min(560px, 100%);
+}
+
+.story-mnist-interaction-layer::before {
+  position: absolute;
+  inset: calc(clamp(40px, 6vmin, 72px) * -1) calc(clamp(28px, 5vw, 72px) * -1)
+    calc((clamp(144px, 20dvh, 176px) + clamp(16px, 3vmin, 28px)) * -1);
+  z-index: 0;
+  content: "";
+  background: rgb(0 0 0 / 72%);
+  pointer-events: none;
 }
 
 .story-mnist-mini-choice-scene {

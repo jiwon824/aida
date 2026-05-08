@@ -3,10 +3,21 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const storyMnistCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8')
+const mnistStoryExperienceCss = readFileSync(
+  'src/features/mnist/components/MnistStoryExperience.css',
+  'utf8',
+)
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const match = storyMnistCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
+
+  return match?.groups?.body ?? ''
+}
+
+function cssBlockFrom(css: string, selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
 
   return match?.groups?.body ?? ''
 }
@@ -43,5 +54,25 @@ describe('story MNIST visual contract', () => {
     expect(sampleRowBlock).toContain('--mnist-choice-sample-width: clamp(38px, 24%, 68px)')
     expect(sampleCardBlock).toContain('width: var(--mnist-choice-sample-width)')
     expect(sampleCardBlock).not.toContain('width: clamp(52px, 7vw, 68px)')
+  })
+
+  it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
+    const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
+    const interactionOverlayBlock = cssBlock('.story-mnist-interaction-layer::before')
+    const interactionExperienceBlock = cssBlock('.story-mnist-interaction-layer .mnist-story-experience')
+    const focusedTestOverlayBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-focus-backdrop')
+
+    expect(miniChoiceOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(interactionOverlayBlock).toContain('background: rgb(0 0 0 / 72%)')
+    expect(interactionOverlayBlock).toContain('z-index: 0')
+    expect(interactionExperienceBlock).toContain('z-index: 1')
+    expect(focusedTestOverlayBlock).toBe('')
+  })
+
+  it('keeps the S160 interaction cards free of extra highlight animations', () => {
+    const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
+
+    expect(filledSlotBlock).not.toContain('animation:')
+    expect(mnistStoryExperienceCss).not.toContain('@keyframes mnist-story-slot-pop')
   })
 })
