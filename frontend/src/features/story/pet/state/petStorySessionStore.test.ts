@@ -10,7 +10,7 @@ import {
 const sampleItem: DatasetItem = {
   id: 1,
   label: 1,
-  path: '/dog.png',
+  path: '/dog.webp',
   note: 'dog',
 }
 

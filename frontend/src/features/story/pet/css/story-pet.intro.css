@@ -56,6 +56,18 @@
   top: var(--cat-badge-lowered-y);
 }
 
+.train-round1-cat2-badge {
+  left: var(--cat-badge-held-x);
+  top: var(--cat-badge-held-y);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.train-round1-cat2-badge.is-cat-lowered {
+  left: var(--cat2-badge-lowered-x);
+  top: var(--cat2-badge-lowered-y);
+}
+
 .train-round1-dog-badge {
   left: var(--dog-badge-held-x);
   top: var(--dog-badge-held-y);
