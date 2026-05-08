@@ -4,9 +4,7 @@ import aiSitting from '@/assets/sprites/characters/ai/ai-idle-3.webp'
 // import cappyIdle from '@/assets/sprites/characters/cappy/cappy-idle-1.webp'
 // import cappyLetter from '@/assets/sprites/characters/cappy/cappy-letter.webp'
 // import cappySitting from '@/assets/sprites/characters/cappy/cappy-sitting.webp'
-import hohoIdle from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
-import hohoSitting from '@/assets/sprites/characters/hoho/hoho-sitting.webp'
-import hohoTalking from '@/assets/sprites/characters/hoho/hoho-talking.webp'
+import hohoIdle from '@/assets/sprites/characters/hoho/hoho-idle.webp'
 import tempUser from '@/assets/sprites/characters/temp_user.webp'
 
 export type RagCharacterName = 'ai' | 'hoho' | 'cappy'
@@ -26,8 +24,8 @@ export const RAG_CHARACTER_IMAGES: RagCharacterImageMap = {
   },
   hoho: {
     idle: hohoIdle,
-    talking: hohoTalking,
-    sitting: hohoSitting,
+    talking: hohoIdle,
+    sitting: hohoIdle,
   },
   cappy: {
     idle: tempUser,
