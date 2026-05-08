@@ -89,6 +89,10 @@
   pointer-events: none;
 }
 
+.story-mnist-interaction-layer ~ .story-scene-dialogue-panel {
+  z-index: 2;
+}
+
 .story-mnist-mini-choice-scene {
   position: absolute;
   inset: 0;

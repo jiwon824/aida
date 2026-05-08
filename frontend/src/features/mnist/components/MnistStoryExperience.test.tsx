@@ -206,7 +206,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-coaching')
   })
 
-  it('shows third-card hint above the canvas and no coaching message in guide', () => {
+  it('shows no canvas hint or coaching on the third collection card', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -221,9 +221,10 @@ describe('MnistStoryExperience', () => {
         }}
       />,
     )
-    expect(html).toContain('mnist-story-third-card-hint')
-    expect(html).toContain('이번엔 예시 없이 써봐!')
+    expect(html).not.toContain('mnist-story-third-card-hint')
     expect(html).not.toContain('mnist-story-coaching')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).not.toContain('mnist-story-pad-example')
   })
 
   it('hides total progress gauge outside of collection step', () => {
