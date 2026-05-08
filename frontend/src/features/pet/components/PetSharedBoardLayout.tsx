@@ -3,13 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 const BOARD_W = 1200
 const BOARD_H = 800
 
-interface PetSharedBoardLayoutProps {
   children: React.ReactNode
   showHeader?: boolean
-  hideBoardBackground?: boolean
 }
 
-export default function PetSharedBoardLayout({ children, showHeader = true, hideBoardBackground = false }: PetSharedBoardLayoutProps) {
+export default function PetSharedBoardLayout({ children, showHeader = true }: PetSharedBoardLayoutProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
 
@@ -36,7 +34,7 @@ export default function PetSharedBoardLayout({ children, showHeader = true, hide
   return (
     <div className="pet-intro-scaler-root" ref={containerRef}>
       <div
-        className={`pet-intro-board ${hideBoardBackground ? 'no-bg' : ''}`}
+        className="pet-intro-board"
         style={{
           width: BOARD_W,
           height: BOARD_H,

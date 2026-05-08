@@ -453,7 +453,7 @@ export default function PetPage() {
 
   return (
     <section className="pet-main">
-      <PetSharedBoardLayout showHeader={step === 'intro'} hideBoardBackground={step !== 'intro'}>
+      <PetSharedBoardLayout showHeader={step === 'intro'}>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar

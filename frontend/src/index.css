@@ -1710,31 +1710,35 @@ body {
 .pet-pick-side {
   position: relative;
   z-index: 4;
-  width: 144px;
-  height: 192px;
+  width: 120px;
+  height: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  background: transparent;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
-  image-rendering: pixelated;
+  gap: 8px;
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 20px;
+  font-size: 18px;
   color: #4c2f18;
+  border: 3px solid #8b6332;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffe28b 0%, #f4c84c 60%, #dfa82c 100%);
+  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 5px 0 #7b572d;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  image-rendering: pixelated;
+  text-shadow: 1px 1px 0 rgba(255, 248, 230, 0.86);
 }
 
 .pet-pick-side:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 3px 0 #7b572d;
+  filter: saturate(1.06);
 }
 
 .pet-pick-side:active {
-  transform: translateY(2px) scale(0.97);
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.62), 0 0 0 #7b572d;
 }
 
 .pet-pick-side.left { background-position: 0 0; }
@@ -1783,13 +1787,7 @@ body {
 }
 
 .pet-pick-side-label {
-  writing-mode: horizontal-tb;
-  letter-spacing: 0;
-  font-size: 24px;
-  color: #fff7dc;
-  text-shadow: 2px 2px 0 #23421f;
-  font-weight: normal;
-  transform: none;
+  display: none; /* Hide label if the frame already has text, or revert to original */
 }
 
 .pet-labeling-card {
@@ -3151,11 +3149,8 @@ body {
 
 .pet-intro-board {
   position: relative;
-  background: url('./assets/images/pet-ui/generated/pet-intro-board-main.png') center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
-.pet-intro-board.no-bg {
   background: url('./assets/images/pet-ui/generated/pet-intro-board-headerless-selected.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 
 /* ???�더 ?�레?�트�?교체 (?�용???�인) */
@@ -3215,7 +3210,7 @@ body {
 .pet-intro-board .pet-stage-action-right {
   align-items: start;
   justify-content: center;
-  padding-top: 9px;
+  padding-top: 0;
 }
 
 .pet-intro-board .pet-stage-btn, .pet-intro-board .pet-stage-btn.primary, .pet-intro-board .pet-stage-btn.utility {

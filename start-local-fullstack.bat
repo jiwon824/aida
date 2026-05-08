@@ -54,7 +54,7 @@ if not exist "%FRONTEND_ENV%" (
 echo [check] Backend DB: localhost:%AIDA_DB_PORT% / database aida
 echo [check] Redis: localhost:%AIDA_REDIS_PORT%
 echo [check] Backend API: http://127.0.0.1:8080/api/health
-echo [check] Frontend: http://127.0.0.1:5173/
+echo [check] Frontend: http://127.0.0.1:5173/pet?previewAuth=1
 
 if "%AWS_ACCESS_KEY_ID%"=="" goto aws_warning
 if "%AWS_SECRET_ACCESS_KEY%"=="" goto aws_warning
@@ -68,8 +68,6 @@ echo [warn] Auth, profile, DB-backed screens can run, but Pet image presigned UR
 echo [warn] The updated key names are in the Notion .env page. Do not commit secrets.
 echo.
 if /i "%~1"=="--check" goto check_done
-choice /c YN /n /m "Continue without full Pet S3 support? [Y/N] "
-if errorlevel 2 exit /b 1
 
 :after_aws_warning
 if /i "%~1"=="--check" goto check_done
@@ -121,10 +119,10 @@ start "AI-da Frontend :5173" cmd /k "cd /d ""%FRONTEND_DIR%"" && if not exist no
 
 echo.
 echo Servers are starting in separate windows.
-echo Frontend URL: http://127.0.0.1:5173/
+echo Frontend URL: http://127.0.0.1:5173/pet?previewAuth=1
 echo Backend health: http://127.0.0.1:8080/api/health
 echo.
-start "" "http://127.0.0.1:5173/"
+start "" "http://127.0.0.1:5173/pet?previewAuth=1"
 exit /b 0
 
 :compose_mode
@@ -166,7 +164,7 @@ if exist "%ROOT_ENV%" (
 
 echo [check] Mode: Docker Compose local fullstack
 echo [check] Compose file: deploy\docker-compose.local.yml
-echo [check] Frontend URL: http://127.0.0.1/
+echo [check] Frontend URL: http://127.0.0.1/pet?previewAuth=1
 echo [check] API health: http://127.0.0.1/api/health
 
 if "%AWS_ACCESS_KEY_ID%"=="" goto compose_aws_warning
@@ -181,8 +179,6 @@ echo [warn] Auth, profile, DB-backed screens can run, but Pet image presigned UR
 echo [warn] The updated key names are in the Notion .env page. Do not commit secrets.
 echo.
 if /i "%~1"=="--check" goto compose_check_done
-choice /c YN /n /m "Continue without full Pet S3 support? [Y/N] "
-if errorlevel 2 exit /b 1
 
 :compose_after_aws_warning
 if /i "%~1"=="--check" goto compose_check_done
@@ -195,10 +191,10 @@ docker compose -f "%COMPOSE_LOCAL%" up --build -d || goto compose_failed
 
 echo.
 echo [2/2] Local fullstack is starting.
-echo Frontend URL: http://127.0.0.1/
+echo Frontend URL: http://127.0.0.1/pet?previewAuth=1
 echo API health: http://127.0.0.1/api/health
 echo.
-start "" "http://127.0.0.1/"
+start "" "http://127.0.0.1/pet?previewAuth=1"
 exit /b 0
 
 :compose_check_done
