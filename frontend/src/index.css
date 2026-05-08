@@ -840,7 +840,8 @@ body {
 .pet-inner {
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;
-  overflow: hidden;
+  /* overflow visible: 아이 캐릭터가 프레임 밖으로 완전히 나올 수 있도록 */
+  overflow: visible;
   padding: 20px 22px 14px;
   position: relative;
   z-index: 1;
@@ -3597,17 +3598,16 @@ body {
 /* AI Companion for Labeling/Training Screens */
 .pet-guide-companion {
   position: absolute;
-  /* 이전 단계 버튼 아래, 화면 좌측에 배치 */
-  left: -30px;
-  top: -20px;
+  /* 게시판 왼쪽 완전히 바깥 — 캐릭터 전체 노출 */
+  left: -140px;
+  top: -30px;
   bottom: auto;
-  width: 260px;
-  height: 340px;
+  width: 280px;
+  height: 380px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  /* 모든 오브젝트보다 위, 프레임 밖으로 넘어가도 허용 */
-  z-index: 100;
+  align-items: flex-start;
+  z-index: 200;
   pointer-events: none;
   overflow: visible;
 }
@@ -3624,10 +3624,10 @@ body {
 
 .pet-guide-bubble {
   position: absolute;
-  /* 캐릭터 오른쪽 상단에 말풍선 배치 */
-  left: 170px;
-  top: 10px;
-  width: 180px;
+  /* 캐릭터 오른쪽 상반신 옆, 게시판 안쪽에 말풍선 배치 */
+  left: 130px;
+  top: 20px;
+  width: 200px;
   box-sizing: border-box;
   padding: 10px 12px;
   border: 2px solid #4c2f18;
