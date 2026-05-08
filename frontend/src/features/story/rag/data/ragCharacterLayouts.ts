@@ -17,11 +17,16 @@ const HOHO_STARTLE_SOURCE_IDS = new Set([
   'S204',
   'S205',
 ])
+const CAPPY_GIVING_A_LETTER_SCENE_IDS = new Set(['S213'])
+const GUIDE_AI_ANIMATED_START = 191
+const GUIDE_AI_ANIMATED_END = 219
+const PLAYER_ANIMATED_START = 191
+const PLAYER_ANIMATED_END = 219
 
 const HOHO_LAYOUTS: CharacterLayoutMap = {
-  desktop: { x: '20%', y: '17%', width: '15%', zIndex: 3 },
-  tablet: { x: '21%', y: '24%', width: '11.2%', zIndex: 3 },
-  mobile: { x: '21%', y: '24%', width: '12.6%', zIndex: 3 },
+  desktop: { x: '20%', y: '17%', width: '13.5%', zIndex: 3 },
+  tablet: { x: '21%', y: '24%', width: '10.08%', zIndex: 3 },
+  mobile: { x: '21%', y: '24%', width: '11.34%', zIndex: 3 },
 }
 
 const OFFICE_AI_LAYOUTS: CharacterLayoutMap = {
@@ -37,9 +42,9 @@ const GUIDE_AI_LAYOUTS: CharacterLayoutMap = {
 }
 
 const PLAYER_LAYOUTS: CharacterLayoutMap = {
-  desktop: { x: '72%', y: '15%', width: '11.6%', zIndex: 2 },
-  tablet: { x: '76%', y: '14%', width: '14%', zIndex: 2 },
-  mobile: { x: '77%', y: '13%', width: '16%', zIndex: 2 },
+  desktop: { x: '65%', y: '24%', width: '11.6%', zIndex: 2 },
+  tablet: { x: '68%', y: '9%', width: '14%', zIndex: 2 },
+  mobile: { x: '69%', y: '8%', width: '16%', zIndex: 2 },
 }
 
 const CAPPY_LAYOUTS: CharacterLayoutMap = {
@@ -90,6 +95,18 @@ export function getRagCappyPlacement(viewport: RagViewport): RagStoryCharacterPl
   return createPlacement('cappy', 'cappy_delivery_idle', CAPPY_LAYOUTS[viewport])
 }
 
+function isGuideAiAnimatedScene(sceneNumber: number | null) {
+  return sceneNumber !== null
+    && sceneNumber >= GUIDE_AI_ANIMATED_START
+    && sceneNumber <= GUIDE_AI_ANIMATED_END
+}
+
+function isPlayerAnimatedScene(sceneNumber: number | null) {
+  return sceneNumber !== null
+    && sceneNumber >= PLAYER_ANIMATED_START
+    && sceneNumber <= PLAYER_ANIMATED_END
+}
+
 /**
  * 장면과 뷰포트에 맞는 기본 등장 캐릭터를 만든다.
  */
@@ -104,11 +121,28 @@ function getBaseCharacters(viewport: RagViewport): RagStoryCharacterPlacement[] 
  * S191~S218 구간에서만 함께 노출되는 주변 캐릭터 배치를 반환한다.
  */
 function getAmbientCharacters(sceneNumber: number | null, viewport: RagViewport): RagStoryCharacterPlacement[] {
-  if (!sceneNumber || sceneNumber < 191 || sceneNumber > 218) return []
+  if (sceneNumber === null) return [
+    createPlacement(
+      'guide-ai',
+      'guide_ai_animated_idle',
+      GUIDE_AI_LAYOUTS[viewport],
+    ),
+    createPlacement('player', 'player_idle', PLAYER_LAYOUTS[viewport]),
+  ]
+
+  if (sceneNumber < 191 || sceneNumber > 219) return []
 
   return [
-    createPlacement('guide-ai', 'guide_ai_idle', GUIDE_AI_LAYOUTS[viewport]),
-    createPlacement('player', 'player_idle', PLAYER_LAYOUTS[viewport]),
+    createPlacement(
+      'guide-ai',
+      isGuideAiAnimatedScene(sceneNumber) ? 'guide_ai_animated_idle' : 'guide_ai_idle',
+      GUIDE_AI_LAYOUTS[viewport],
+    ),
+    createPlacement(
+      'player',
+      isPlayerAnimatedScene(sceneNumber) ? 'player_animated_idle' : 'player_idle',
+      PLAYER_LAYOUTS[viewport],
+    ),
   ]
 }
 
@@ -163,5 +197,14 @@ export function resolveRagStoryVisualCharacters(
     ...resolvedCharacters,
     ...getAmbientCharacters(sceneNumber, viewport),
     ...getCappyCharacters(phase, viewport),
-  ]
+  ].map((character) =>
+    character.id === 'cappy' && CAPPY_GIVING_A_LETTER_SCENE_IDS.has(sceneSourceId)
+      ? {
+        ...character,
+        spriteKey: 'cappy_giving_a_letter',
+        width: '16.5%',
+        x: '43%',
+      }
+      : character,
+  )
 }

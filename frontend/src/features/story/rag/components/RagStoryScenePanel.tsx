@@ -209,6 +209,7 @@ export default function RagStoryScenePanel({
     const dialogueProps = {
       characterName: ragSpeakerDialogue.characterName,
       characterImageSrc: ragSpeakerDialogue.characterImageSrc,
+      portraitClassName: ragSpeakerDialogue.portraitClassName,
       advanceDisabled,
       advanceLabel: showAdvanceAction ? advanceLabel : undefined,
       canAdvance: canAdvanceDialogue,

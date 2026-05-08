@@ -1,3 +1,4 @@
+import { getRagStoryScene } from '../../data/ragStory'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -97,5 +98,12 @@ describe('RagStoryScenePanel', () => {
     )
 
     expect(html).toBe('')
+  })
+
+  it('applies the rag portrait normalization class for mapped speakers', () => {
+    const scene = getRagStoryScene('rag-s196')
+    const html = renderPanel(scene)
+
+    expect(html).toContain('story-character-portrait rag-portrait rag-portrait-community-bot')
   })
 })

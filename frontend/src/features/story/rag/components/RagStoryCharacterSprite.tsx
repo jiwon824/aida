@@ -8,6 +8,9 @@ import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery
 import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
 import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
 import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
+import cappyGivingLetterFrame1Src from '@/assets/sprites/story/rag/cappy_giving_a_letter_1.webp'
+import cappyGivingLetterFrame2Src from '@/assets/sprites/story/rag/cappy_giving_a_letter_2.webp'
+import cappyGivingLetterFrame3Src from '@/assets/sprites/story/rag/cappy_giving_a_letter_3.webp'
 import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
 import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
 import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
@@ -27,6 +30,10 @@ import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
 import aiIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import ragGuideAiIdleFrame1Src from '@/assets/sprites/story/rag/ai-idle-1.webp'
+import ragGuideAiIdleFrame2Src from '@/assets/sprites/story/rag/ai-idle-2.webp'
+import ragGuideAiIdleFrame3Src from '@/assets/sprites/story/rag/ai-idle-3.webp'
+import ragGuideAiIdleFrame4Src from '@/assets/sprites/story/rag/ai-idle-4.webp'
 import hohoIdleFrame1Src from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import hohoIdleFrame2Src from '@/assets/sprites/characters/hoho/hoho-idle-2.webp'
 import hohoIdleFrame3Src from '@/assets/sprites/characters/hoho/hoho-idle-3.webp'
@@ -38,6 +45,10 @@ import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holdin
 import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
 import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
 import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
+import playerAnimatedIdleFrame1Src from '@/assets/sprites/story/rag/player_idle_1.webp'
+import playerAnimatedIdleFrame2Src from '@/assets/sprites/story/rag/player_idle_2.webp'
+import playerAnimatedIdleFrame3Src from '@/assets/sprites/story/rag/player_idle_3.webp'
+import playerAnimatedIdleFrame4Src from '@/assets/sprites/story/rag/player_idle_4.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/temp_user.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
@@ -64,11 +75,33 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     aspectRatio: '204 / 286',
     durationMs: 1000,
   },
+  guide_ai_animated_idle: {
+    frames: [
+      ragGuideAiIdleFrame1Src,
+      ragGuideAiIdleFrame2Src,
+      ragGuideAiIdleFrame3Src,
+      ragGuideAiIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '204 / 286',
+    durationMs: 1200,
+  },
   player_idle: {
     frames: [playerIdleFrame1Src],
     frameCount: 1,
     aspectRatio: '228 / 336',
     durationMs: 1000,
+  },
+  player_animated_idle: {
+    frames: [
+      playerAnimatedIdleFrame1Src,
+      playerAnimatedIdleFrame2Src,
+      playerAnimatedIdleFrame3Src,
+      playerAnimatedIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '228 / 336',
+    durationMs: 1200,
   },
   hoho_idle: {
     frames: [
@@ -125,6 +158,18 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 6,
     aspectRatio: '160 / 226',
     durationMs: 720,
+  },
+  cappy_giving_a_letter: {
+    frames: [
+      cappyGivingLetterFrame1Src,
+      cappyGivingLetterFrame2Src,
+      cappyGivingLetterFrame3Src,
+    ],
+    frameCount: 3,
+    aspectRatio: '160 / 226',
+    durationMs: 900,
+    offsetX: '6%',
+    offsetY: '5%',
   },
   community_center_bot_idle: {
     frames: [
