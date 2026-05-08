@@ -26,6 +26,7 @@ type MnistStoryExperienceProps = {
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
+  onStateChange?: (state: MnistStoryExperienceState) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
@@ -91,6 +92,7 @@ export default function MnistStoryExperience({
   initialState,
   onCollectSample,
   onComplete,
+  onStateChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
 }: MnistStoryExperienceProps) {
@@ -168,6 +170,10 @@ export default function MnistStoryExperience({
   useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
+
+  useEffect(() => {
+    onStateChange?.(state)
+  }, [state, onStateChange])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -449,9 +455,6 @@ export default function MnistStoryExperience({
             ) : progressLabel ? (
               <strong className="mnist-story-progress">{progressLabel}</strong>
             ) : null
-          ) : null}
-          {coachingMessage !== null && !isThirdCard ? (
-            <p className="mnist-story-coaching">{coachingMessage}</p>
           ) : null}
           <button
             className="mnist-story-action"

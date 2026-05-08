@@ -201,10 +201,9 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('10/30')
   })
 
-  it('shows first-card coaching message in the guide panel', () => {
+  it('does not render coaching message inside the guide panel — delegated to MnistStoryScenePanel', () => {
     const html = renderToStaticMarkup(<MnistStoryExperience />)
-    expect(html).toContain('mnist-story-coaching')
-    expect(html).toContain('회색 숫자를 따라 써봐요')
+    expect(html).not.toContain('mnist-story-coaching')
   })
 
   it('shows third-card hint above the canvas and no coaching message in guide', () => {
