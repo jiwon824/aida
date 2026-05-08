@@ -129,6 +129,10 @@
   line-height: 1;
 }
 
+.mnist-story-target-digit {
+  font-family: 'HakgyoansimNalgae', 'DungGeunMo', cursive;
+}
+
 .mnist-story-pad {
   position: relative;
   display: grid;

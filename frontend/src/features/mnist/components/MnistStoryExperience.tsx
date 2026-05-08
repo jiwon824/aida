@@ -31,18 +31,18 @@ type MnistStoryExperienceProps = {
 const CANVAS_SIZE = 320
 const COLLECT_STROKE_WIDTH = 22
 const TEST_STROKE_WIDTH = 22
-const EXPERIENCE_LABEL = '\uC6B0\uCCB4\uAD6D \uC22B\uC790 \uCE74\uB4DC \uCCB4\uD5D8'
-const CURRENT_DIGIT_LABEL = '\uC774\uBC88 \uC22B\uC790'
-const HANDWRITING_PAD_LABEL = '\uC190\uAE00\uC528 \uC785\uB825 \uC601\uC5ED'
-const HANDWRITING_CANVAS_LABEL = '\uC190\uAE00\uC528 \uC22B\uC790 \uC4F0\uAE30'
-const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
-const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
-const MISSION_LABEL = '\uBBF8\uC158'
-const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
-const TRAIN_READY_TITLE = '\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\uC5B4\uC694'
-const TRAIN_READY_HINT = 'AI\uAC00 \uC190\uAE00\uC528\uB97C \uBC30\uC6B8 \uC900\uBE44\uB97C \uB9C8\uCCE4\uC5B4\uC694'
-const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
-const TEST_COACHMARK_LABEL = 'AI\uAC00 \uBCFC \uC22B\uC790\uB97C \uC368\uC8FC\uC138\uC694'
+const EXPERIENCE_LABEL = '우체국 숫자 카드 체험'
+const CURRENT_DIGIT_LABEL = '숫자 이름표'
+const HANDWRITING_PAD_LABEL = '손글씨 입력 영역'
+const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
+const AI_VERDICT_LABEL = 'AI가 본 숫자'
+const COLLECTED_CARD_LABEL = '모은 숫자 카드'
+const MISSION_LABEL = '미션'
+const CLEAR_LABEL = '다시 쓰기'
+const TRAIN_READY_TITLE = '숫자 카드가 다 모였어요'
+const TRAIN_READY_HINT = 'AI가 손글씨를 배울 준비를 마쳤어요'
+const AUGMENT_NOTE = '손글씨를 여러 모양으로 연습하고 있어요'
+const TEST_COACHMARK_LABEL = 'AI가 볼 숫자를 써주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 const CARD_COMPLETE_VISUAL_DURATION_MS = 560
 
@@ -337,7 +337,7 @@ export default function MnistStoryExperience({
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
-            <strong className={digitFontClass}>{state.targetDigit}</strong>
+            <strong className="mnist-story-target-digit">{state.targetDigit}</strong>
           </div>
         ) : null}
 

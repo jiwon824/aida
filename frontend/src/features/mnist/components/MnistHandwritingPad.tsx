@@ -11,7 +11,7 @@ export type MnistHandwritingPadProps = {
 
 const CANVAS_SIZE = 320
 const STROKE_WIDTH = 22
-const TARGET_LABEL = '이번 숫자'
+const TARGET_LABEL = '숫자 이름표'
 const PAD_LABEL = '손글씨 입력 패드'
 const CANVAS_LABEL = '손글씨 숫자 쓰기'
 const DEFAULT_CLEAR_LABEL = '다시 쓰기'

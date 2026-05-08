@@ -138,6 +138,27 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain(`3 ${CARD_SAVE_LABEL}`)
   })
 
+  it('keeps the target digit label in one fixed font while the pad example can vary', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 1,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('<strong class="mnist-story-target-digit">3</strong>')
+    expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
+    expect(html).not.toContain('mnist-story-target-digit mnist-story-digit-font-ongleip')
+  })
+
   it('hides the example digit on the third collection card for each digit', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
