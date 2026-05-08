@@ -273,3 +273,13 @@ export function getMnistStoryExperienceProgressLabel(
   if (state.step !== "collect-cards") return null;
   return `${state.targetDigit} ${CARD_LABEL} ${state.collectedCount}/${state.requiredCount}`;
 }
+
+export function getMnistStoryExperienceTotalProgress(
+  state: MnistStoryExperienceState,
+): { collected: number; total: number } | null {
+  if (state.step !== "collect-cards") return null;
+  const total = STORY_COLLECTION_DIGITS.length * state.requiredCount;
+  const collected =
+    state.currentDigitIndex * state.requiredCount + state.collectedCount;
+  return { collected, total };
+}

@@ -180,6 +180,46 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
+  it('shows total card collection progress gauge during collection', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 1,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-total-progress')
+    expect(html).toContain('손글씨 숫자 카드')
+    expect(html).toContain('10/30')
+  })
+
+  it('hides total progress gauge outside of collection step', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'ready-to-train',
+          targetDigit: 9,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).not.toContain('mnist-story-total-progress')
+  })
+
   it('shows lively augmentation cards before the final tests', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

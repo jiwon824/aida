@@ -8,6 +8,7 @@ import {
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
+  getMnistStoryExperienceTotalProgress,
   getMnistStoryExperienceVerdict,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
@@ -105,6 +106,7 @@ export default function MnistStoryExperience({
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
+  const totalProgress = getMnistStoryExperienceTotalProgress(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
@@ -415,6 +417,20 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {totalProgress !== null ? (
+            <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
+              <div className="mnist-story-total-progress-header">
+                <span>손글씨 숫자 카드</span>
+                <strong>{totalProgress.collected}/{totalProgress.total}</strong>
+              </div>
+              <div className="mnist-story-total-progress-track" role="progressbar" aria-valuenow={totalProgress.collected} aria-valuemin={0} aria-valuemax={totalProgress.total}>
+                <div
+                  className="mnist-story-total-progress-fill"
+                  style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
           {showMission ? (
             showMissionCopy ? (
               <div className="mnist-story-mission">

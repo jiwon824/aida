@@ -9,6 +9,7 @@ import {
   getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
+  getMnistStoryExperienceTotalProgress,
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
 } from "./mnistStoryExperience";
@@ -189,6 +190,23 @@ describe("mnistStoryExperience", () => {
     expect(getMnistStoryExperienceDigitFontClass(digitOneFirstSample)).toBe(
       "mnist-story-digit-font-school-wing",
     );
+  });
+
+  it("tracks total collection progress as collected out of thirty cards", () => {
+    const initial = createInitialMnistStoryExperienceState();
+    expect(getMnistStoryExperienceTotalProgress(initial)).toEqual({ collected: 0, total: 30 });
+
+    const afterThree = advanceMnistStoryExperienceState(
+      advanceMnistStoryExperienceState(
+        advanceMnistStoryExperienceState(initial),
+      ),
+    );
+    expect(getMnistStoryExperienceTotalProgress(afterThree)).toEqual({ collected: 3, total: 30 });
+  });
+
+  it("returns null total progress outside of card collection", () => {
+    const state = { ...createInitialMnistStoryExperienceState(), step: "ready-to-train" as const };
+    expect(getMnistStoryExperienceTotalProgress(state)).toBeNull();
   });
 
   it("creates a digit 3 test followed by two extra random digits without duplicates", () => {
