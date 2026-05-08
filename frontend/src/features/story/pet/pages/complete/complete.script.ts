@@ -18,6 +18,8 @@ export type SceneId =
   | "S121"
   | "S122"
   | "S123"
+  | "S123A"
+  | "S123B"
   | "S124"
   | "S125"
   | "S126";
@@ -38,17 +40,19 @@ export const PET_TRAIN2_COMPLETE_SCENES: Record<SceneId, PetTrain2CompleteScene>
   S113: { id: "S113", speaker: "유치원 AI", subtitle: "이 친구는 고양이일 가능성이 높아요!" },
   S114: { id: "S114", speaker: null, subtitle: "(얼룩 강아지 사진)" },
   S115: { id: "S115", speaker: "유치원 AI", subtitle: "강아지일 가능성이 높아요!" },
-  S116: { id: "S116", speaker: "플레이어", subtitle: "와! 이제 훨씬 잘 알아봐!" },
-  S117: { id: "S117", speaker: "아이", subtitle: "좋아졌어. 하지만 처음 보는 사진은 여전히 헷갈릴 수 있어." },
-  S118: { id: "S118", speaker: "아이", subtitle: "그래서 우리마을 동물보호소에서는 AI 결과를 참고하고, 마지막에는 사람이 한 번 더 확인해야 해." },
-  S119: { id: "S119", speaker: "나미", subtitle: "정말 고마워! 이제 손님들이 안심하고 올 수 있겠어." },
-  S120: { id: "S120", speaker: "나미", subtitle: "사실… AI 말만 너무 믿었던 우리 잘못이기도 해." },
-  S121: { id: "S121", speaker: "아이", subtitle: "맞아. 그리고 우리가 처음에 어떤 사진을 보여줬는지도 중요했어." },
-  S122: { id: "S122", speaker: "아이", subtitle: "흰 강아지랑 검은 고양이만 있었지?" },
-  S123: { id: "S123", speaker: "아이", subtitle: "그래서 색깔을 기준으로 잘못 판단한 거야." },
+  S116: { id: "S116", speaker: "나미", subtitle: "와! 이제 훨씬 잘 알아봐!" },
+  S117: { id: "S117", speaker: "플레이어", subtitle: "이제는 색깔이 달라도 잘 맞힌다!" },
+  S118: { id: "S118", speaker: "아이", subtitle: "하지만 AI도 처음 보는 사진은 아직 헷갈릴 수 있어." },
+  S119: { id: "S119", speaker: "아이", subtitle: "그래서 가장 중요한 건 사람이 한 번 더 확인해보는 거야." },
+  S120: { id: "S120", speaker: "나미", subtitle: "정말 고마워! 이제 친구들이 안심하고 유치원에 올 수 있겠어." },
+  S121: { id: "S121", speaker: "나미", subtitle: "사실.. 우리도 AI가 알려주는 답만 바로 믿고 있었던 것 같아" },
+  S122: { id: "S122", speaker: "아이", subtitle: "처음에 보여준 사진을 다시 떠올려봐." },
+  S123: { id: "S123", speaker: "아이", subtitle: "흰 강아지랑 검은 고양이 사진이 많았지?" },
+  S123A: { id: "S123A", speaker: "아이", subtitle: "그래서 유치원 AI가 색깔에 너무 집중해서 배운 거야." },
+  S123B: { id: "S123B", speaker: "아이", subtitle: "그럼 오늘 배운 걸 확인해볼까?" },
   S124: { id: "S124", speaker: "아이", subtitle: "AI가 검은 강아지를 고양이라고 한 까닭은?" },
   S125: { id: "S125", speaker: null, subtitle: "정답: 학습한 사진이 색깔에 치우쳐 있었기 때문." },
-  S126: { id: "S126", speaker: "아이", subtitle: "다음은 우체국 광장이야. 가볼까?" },
+  S126: { id: "S126", speaker: "아이", subtitle: "좋아! 다음은 우체국 광장이야. 가볼까?" },
 };
 
 export const SCENE_ORDER: SceneId[] = [
@@ -69,6 +73,8 @@ export const SCENE_ORDER: SceneId[] = [
   "S121",
   "S122",
   "S123",
+  "S123A",
+  "S123B",
   "S124",
   "S125",
   "S126",
