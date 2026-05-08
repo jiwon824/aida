@@ -36,7 +36,7 @@ describe('MnistHandwritingPad', () => {
     )
 
     expect(html).toContain('mnist-handwriting-pad')
-    expect(html).toContain('이번 숫자')
+    expect(html).toContain('숫자 이름표')
     expect(html).toContain('>3</strong>')
     expect(html).toContain('손글씨 숫자 쓰기')
     expect(html).toContain('AI에게 보여주기')

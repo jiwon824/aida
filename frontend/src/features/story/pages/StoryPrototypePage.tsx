@@ -46,6 +46,14 @@ import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
 import RagStoryScenePanel from "../rag/components/RagStoryScenePanel";
 import RagStoryVisual from "../rag/components/RagStoryVisual";
+import {
+  RAG_S210_TO_S212_TRANSITION_MS,
+  type RagCappyTransitionState,
+} from "../rag/utils/ragStoryTransition";
+import {
+  getNextStoryPrototypeState,
+  getStoryPrototypeKeyboardAdvanceState,
+} from "./storyPrototypeRagTransition";
 import StoryChoice from "../shared/components/StoryChoice";
 import {
   StoryCharacterDialogueLeft,
@@ -104,6 +112,12 @@ const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
+
+const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
+  active: false,
+  transitionSceneId: null,
+  targetSceneId: null,
+};
 
 function normalizeScenarioCode(
   value: string | undefined,
@@ -186,6 +200,8 @@ export default function StoryPrototypePage({
   const [storyProfile, setStoryProfile] = useState<StoryProfileDraft>(() =>
     loadStoryProfileDraft(),
   );
+  const [ragCappyTransition, setRagCappyTransition] =
+    useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -204,6 +220,7 @@ export default function StoryPrototypePage({
     requestedScenarioCode === "MNIST" && searchParams.has("mnistDiscovery");
   const showDialoguePanel = resolvedScene.kind !== "stage";
   const isRagScenario = scenarioCode === "RAG";
+  const isTransitioningRagCappy = ragCappyTransition.active;
   const isMnistScenario = scenarioCode === "MNIST";
   const isRagEnding = isRagScenario && ragPhase === "complete";
   const mnistDiscoveryPhase = isMnistScenario
@@ -225,7 +242,8 @@ export default function StoryPrototypePage({
     !isMnistDiscoveryScene &&
     !registrationStep &&
     !resolvedScene.choices &&
-    !showPlaceholder;
+    !showPlaceholder &&
+    !isTransitioningRagCappy;
   const redirectTo = !loadingScenario
     ? getStoryPrototypeRedirect({
         entryMode,
@@ -285,7 +303,21 @@ export default function StoryPrototypePage({
     setLastFeedback("");
     setMnistDiscoveryResultDigit(null);
     setMnistDiscoveryDrawingDataUrl(null);
+    setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
   }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
+
+  useEffect(() => {
+    if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setSceneId(ragCappyTransition.targetSceneId ?? "rag-s212");
+      setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
+    }, RAG_S210_TO_S212_TRANSITION_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isTransitioningRagCappy, ragCappyTransition.targetSceneId]);
 
   useEffect(() => {
     const loadedDraft = loadStoryProfileDraft();
@@ -507,6 +539,14 @@ export default function StoryPrototypePage({
   };
 
   const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    const nextState = getNextStoryPrototypeState({
+      scenarioCode,
+      scene: resolvedScene,
+      isTransitioningRagCappy,
+    });
+
+    if (nextState.type === "ignore") return;
+
     if (typeof predictedDigit === "number") {
       setMnistDiscoveryResultDigit(predictedDigit);
     }
@@ -514,16 +554,31 @@ export default function StoryPrototypePage({
       setMnistDiscoveryDrawingDataUrl(drawingDataUrl);
     }
 
-    if (resolvedScene.nextSceneId) {
+    if (nextState.type === "start-rag-cappy-transition") {
+      setRagCappyTransition({
+        active: true,
+        transitionSceneId: nextState.transitionSceneId,
+        targetSceneId: nextState.targetSceneId,
+      });
+      setSceneId(nextState.transitionSceneId);
+      return;
+    }
+
+    if (nextState.type === "advance-to-next-scene") {
       goNext();
       return;
     }
 
-    void finishStory();
+    if (nextState.type === "finish-story") {
+      void finishStory();
+    }
   };
 
   const sceneVisual = isRagScenario ? (
-    <RagStoryVisual scene={resolvedScene} />
+    <RagStoryVisual
+      scene={resolvedScene}
+      cappyTransition={ragCappyTransition}
+    />
   ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
     <>
       <MnistStoryVisual
@@ -563,7 +618,14 @@ export default function StoryPrototypePage({
   ) : undefined;
 
   useEffect(() => {
-    if (!canAdvanceDialogue) return undefined;
+    const keyboardAdvanceState = getStoryPrototypeKeyboardAdvanceState({
+      scenarioCode,
+      scene: resolvedScene,
+      canAdvanceDialogue,
+      isTransitioningRagCappy,
+    });
+
+    if (keyboardAdvanceState !== "enabled") return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const target =
@@ -585,7 +647,7 @@ export default function StoryPrototypePage({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [canAdvanceDialogue, resolvedScene.nextSceneId, savingCompletion]);
+  }, [canAdvanceDialogue, isTransitioningRagCappy, resolvedScene, savingCompletion, scenarioCode]);
 
   const renderRegistrationStep = () => {
     if (registrationStep === "nickname") {
@@ -875,7 +937,7 @@ export default function StoryPrototypePage({
           </section>
         ) : (
           <StorySceneFrame scene={resolvedScene} visual={sceneVisual}>
-            {showDialoguePanel ? (
+            {isTransitioningRagCappy ? null : showDialoguePanel ? (
               isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
                 renderStandardScenePanel()
               ) : isMnistScenario &&
@@ -912,6 +974,7 @@ export default function StoryPrototypePage({
                   scene={resolvedScene}
                   storyProfile={storyProfile}
                   isEnding={isRagEnding}
+                  isTransitioningCappy={isTransitioningRagCappy}
                   lastFeedback={lastFeedback}
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}

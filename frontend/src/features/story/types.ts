@@ -30,11 +30,12 @@ export type RagStoryCharacterSpriteKey =
   | 'hoho_plain_idle'
   | 'hoho_startle'
   | 'cappy_delivery_idle'
+  | 'cappy_delivery_run'
   | 'community_center_bot_idle'
   | 'community_center_bot_failure'
   | 'community_center_bot_holding_book_idle'
 
-export type RagStoryCharacterAnimation = 'idle'
+export type RagStoryCharacterAnimation = 'idle' | 'run'
 
 export type RagStoryCharacterPlacement = {
   id: string

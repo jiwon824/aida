@@ -81,10 +81,211 @@
   object-fit: contain;
 }
 
+.pet-discovery-robot-container {
+  position: absolute;
+  display: inline-block;
+}
+
+.pet-discovery-robot-container .actor-robot {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.pet-discovery-robot-container .data-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms ease-out;
+}
+
+.pet-discovery-robot-container .data-particles::before,
+.pet-discovery-robot-container .data-particles::after {
+  content: "";
+  position: absolute;
+  left: 40%;
+  top: 12%;
+  width: 6px;
+  height: 6px;
+  background-color: #00ffcc;
+  box-shadow:
+    12px 12px #00ffcc,
+    -12px -12px #00ffcc,
+    18px -6px #ffffff,
+    -6px 18px #ffffff,
+    24px 8px #77ffe6,
+    -22px 6px #adfff2,
+    6px -22px #ffffff,
+    -18px -2px #66ffd8;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(0, 255, 204, 0.8));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles {
+  opacity: 1;
+}
+
+.pet-discovery-robot-container.is-learning-fadeout .data-particles {
+  opacity: 0;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles::before {
+  animation: pet-data-absorb-1 1.6s infinite linear;
+  animation-delay: 0s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles::after {
+  animation: pet-data-absorb-2 1.8s infinite linear;
+  animation-delay: 0.4s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::after {
+  width: 4px;
+  height: 4px;
+  box-shadow:
+    16px 6px #00ffcc,
+    -14px -10px #9effef,
+    20px -12px #ffffff,
+    -10px 22px #00ffcc,
+    28px 0 #7dffe8,
+    -26px 12px #ffffff;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 204, 0.9));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::before {
+  animation: pet-data-absorb-3 1.35s infinite linear;
+  animation-delay: 0.12s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::after {
+  animation: pet-data-absorb-4 1.95s infinite linear;
+  animation-delay: 0.7s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::after {
+  width: 3px;
+  height: 3px;
+  box-shadow:
+    10px 20px #b4fff7,
+    -20px -4px #00ffcc,
+    24px -2px #ffffff,
+    -8px 26px #6bffe2,
+    0 -24px #ffffff,
+    -28px 8px #00ffcc;
+  filter: drop-shadow(0 0 5px rgba(145, 255, 238, 0.85));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::before {
+  animation: pet-data-absorb-5 1.25s infinite linear;
+  animation-delay: 0.2s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::after {
+  animation: pet-data-absorb-6 2.05s infinite linear;
+  animation-delay: 0.95s;
+}
+
+@keyframes pet-data-absorb-1 {
+  0% {
+    transform: translate(150%, 150%) scale(2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-2 {
+  0% {
+    transform: translate(-50%, 150%) scale(2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-3 {
+  0% {
+    transform: translate(170%, -80%) scale(2.4);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(38%, 18%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-4 {
+  0% {
+    transform: translate(-140%, 140%) scale(2.2);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46%, 22%) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-5 {
+  0% {
+    transform: translate(20%, -170%) scale(2.1);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(44%, 18%) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-6 {
+  0% {
+    transform: translate(-170%, 20%) scale(2.3);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.4);
+    opacity: 0;
+  }
+}
+
 .pet-discovery-bot-sprite.is-worried-size {
   width: 93%;
   height: 93%;
-  transform: translate(-6px, -6px);
+  transform: translate(-6px, 10px) scale(1.1);
 }
 
 .pet-discovery-bot-sprite.is-worried-flicker {
@@ -130,6 +331,16 @@
   .pet-discovery-bot-sprite.is-worried-flicker {
     animation: none;
     filter: brightness(0.78) contrast(1.15) saturate(0.85);
+  }
+
+  .pet-discovery-robot-container.is-learning .data-particles::before,
+  .pet-discovery-robot-container.is-learning .data-particles::after,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-c::after {
+    animation: none;
+    opacity: 0.65;
   }
 }
 

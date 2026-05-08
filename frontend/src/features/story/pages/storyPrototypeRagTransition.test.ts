@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+
+import type { StoryScene } from '../types'
+import {
+  getNextStoryPrototypeState,
+  getStoryPrototypeKeyboardAdvanceState,
+} from './storyPrototypeRagTransition'
+
+const S210_SCENE: StoryScene = {
+  id: 'rag-s210',
+  sourceId: 'S210',
+  chapter: 'Ch.03',
+  kind: 'dialogue',
+  title: 's210',
+  speaker: 'cappy',
+  body: 'body',
+  nextSceneId: 'rag-s211',
+}
+
+describe('storyPrototypeRagTransition', () => {
+  it('starts the rag cappy transition instead of advancing immediately from s210', () => {
+    expect(
+      getNextStoryPrototypeState({
+        scenarioCode: 'RAG',
+        scene: S210_SCENE,
+        isTransitioningRagCappy: false,
+      }),
+    ).toEqual({
+      type: 'start-rag-cappy-transition',
+      transitionSceneId: 'rag-s211',
+      targetSceneId: 'rag-s212',
+    })
+  })
+
+  it('locks repeated advance input while the rag cappy transition is active', () => {
+    expect(
+      getNextStoryPrototypeState({
+        scenarioCode: 'RAG',
+        scene: S210_SCENE,
+        isTransitioningRagCappy: true,
+      }),
+    ).toEqual({ type: 'ignore' })
+  })
+
+  it('keeps keyboard advance disabled during the rag cappy transition', () => {
+    expect(
+      getStoryPrototypeKeyboardAdvanceState({
+        scenarioCode: 'RAG',
+        scene: S210_SCENE,
+        canAdvanceDialogue: true,
+        isTransitioningRagCappy: true,
+      }),
+    ).toBe('locked')
+  })
+
+  it('keeps non-transition rag dialogue on the normal next-scene path', () => {
+    expect(
+      getNextStoryPrototypeState({
+        scenarioCode: 'RAG',
+        scene: {
+          ...S210_SCENE,
+          id: 'rag-s212',
+          sourceId: 'S212',
+          nextSceneId: 'rag-s213',
+        },
+        isTransitioningRagCappy: false,
+      }),
+    ).toEqual({
+      type: 'advance-to-next-scene',
+      targetSceneId: 'rag-s213',
+    })
+  })
+})

@@ -42,8 +42,6 @@
 
 .rag-story-ai {
   pointer-events: none;
-  --rag-character-left: 38% !important;
-  --rag-character-bottom: 32% !important;
 }
 
 .rag-story-character strong {
@@ -91,6 +89,43 @@
   object-fit: contain;
   image-rendering: pixelated;
   transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
+}
+
+.rag-story-cappy-transition-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.rag-story-cappy-transition-anchor {
+  position: absolute;
+  animation-name: rag-story-cappy-arrive;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.rag-story-cappy-transition-anchor .rag-story-character-sprite {
+  position: relative;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.rag-story-character-sprite--run .rag-story-character-sprite-frame {
+  will-change: transform;
+}
+
+@keyframes rag-story-cappy-arrive {
+  0% {
+    opacity: 0.92;
+    transform: translate(220px, 240px) scale(0.94);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
 }
 
 .rag-story-cappy {
@@ -200,58 +235,14 @@
 }
 
 @media (max-width: 1024px) {
-  .rag-story-ai {
-    --rag-character-left: 63% !important;
-  }
-
-  .rag-story-hoho {
-    --rag-character-width: 11.2%;
-    --rag-character-left: 21%;
-    --rag-character-bottom: 24%;
-  }
-
-  .rag-story-guide-ai {
-    --rag-character-left: 63%;
-    --rag-character-bottom: 15%;
-    --rag-character-width: 13.2%;
-  }
-
-  .rag-story-player {
-    --rag-character-left: 76%;
-    --rag-character-bottom: 14%;
-    --rag-character-width: 14%;
-  }
-
   .rag-story-cappy {
     transform: translateX(-6%);
   }
 }
 
 @media (max-width: 720px) {
-  .rag-story-ai {
-    --rag-character-left: 73% !important;
-  }
-
   .rag-story-character {
     width: 18%;
-  }
-
-  .rag-story-hoho {
-    --rag-character-width: 12.6%;
-    --rag-character-left: 21%;
-    --rag-character-bottom: 24%;
-  }
-
-  .rag-story-guide-ai {
-    --rag-character-left: 64%;
-    --rag-character-bottom: 14%;
-    --rag-character-width: 15%;
-  }
-
-  .rag-story-player {
-    --rag-character-left: 77%;
-    --rag-character-bottom: 13%;
-    --rag-character-width: 16%;
   }
 
   .rag-story-cappy {

@@ -2,6 +2,12 @@ import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_deliver
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
 import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
+import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
+import cappyDeliveryRunFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_run_2.webp'
+import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_run_3.webp'
+import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
+import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
+import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
 import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
 import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
 import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
@@ -106,6 +112,19 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 4,
     aspectRatio: '160 / 226',
     durationMs: 1200,
+  },
+  cappy_delivery_run: {
+    frames: [
+      cappyDeliveryRunFrame1Src,
+      cappyDeliveryRunFrame2Src,
+      cappyDeliveryRunFrame3Src,
+      cappyDeliveryRunFrame4Src,
+      cappyDeliveryRunFrame5Src,
+      cappyDeliveryRunFrame6Src,
+    ],
+    frameCount: 6,
+    aspectRatio: '160 / 226',
+    durationMs: 720,
   },
   community_center_bot_idle: {
     frames: [

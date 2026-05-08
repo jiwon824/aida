@@ -129,6 +129,10 @@
   line-height: 1;
 }
 
+.mnist-story-target-digit {
+  font-family: 'HakgyoansimNalgae', 'DungGeunMo', cursive;
+}
+
 .mnist-story-pad {
   position: relative;
   display: grid;
@@ -360,6 +364,7 @@
   }
 }
 
+
 .mnist-story-card-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(64px, 1fr));
@@ -397,6 +402,50 @@
   gap: 18px;
   min-height: 0;
   padding: 0;
+}
+
+.mnist-story-total-progress {
+  display: grid;
+  gap: 6px;
+}
+
+.mnist-story-total-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.mnist-story-total-progress-header span {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5d4c37;
+}
+
+.mnist-story-total-progress-header strong {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #2f2924;
+}
+
+.mnist-story-total-progress-track {
+  height: 10px;
+  border: 2px solid #2f2924;
+  border-radius: 999px;
+  background: rgb(255 249 231 / 80%);
+  overflow: hidden;
+}
+
+.mnist-story-total-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ffb84d;
+  transition: width 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnist-story-total-progress-fill {
+    transition: none;
+  }
 }
 
 .mnist-story-mission {

@@ -8,6 +8,7 @@ import {
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
+  getMnistStoryExperienceTotalProgress,
   getMnistStoryExperienceVerdict,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
@@ -24,6 +25,7 @@ type MnistStoryExperienceProps = {
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
+  onStateChange?: (state: MnistStoryExperienceState) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
@@ -31,20 +33,19 @@ type MnistStoryExperienceProps = {
 const CANVAS_SIZE = 320
 const COLLECT_STROKE_WIDTH = 22
 const TEST_STROKE_WIDTH = 22
-const EXPERIENCE_LABEL = '\uC6B0\uCCB4\uAD6D \uC22B\uC790 \uCE74\uB4DC \uCCB4\uD5D8'
-const CURRENT_DIGIT_LABEL = '\uC774\uBC88 \uC22B\uC790'
-const HANDWRITING_PAD_LABEL = '\uC190\uAE00\uC528 \uC785\uB825 \uC601\uC5ED'
-const HANDWRITING_CANVAS_LABEL = '\uC190\uAE00\uC528 \uC22B\uC790 \uC4F0\uAE30'
-const AI_VERDICT_LABEL = 'AI\uAC00 \uBCF8 \uC22B\uC790'
-const COLLECTED_CARD_LABEL = '\uBAA8\uC740 \uC22B\uC790 \uCE74\uB4DC'
-const MISSION_LABEL = '\uBBF8\uC158'
-const CLEAR_LABEL = '\uB2E4\uC2DC \uC4F0\uAE30'
-const TRAIN_READY_TITLE = '\uC22B\uC790 \uCE74\uB4DC\uAC00 \uB2E4 \uBAA8\uC600\uC5B4\uC694'
-const TRAIN_READY_HINT = 'AI\uAC00 \uC190\uAE00\uC528\uB97C \uBC30\uC6B8 \uC900\uBE44\uB97C \uB9C8\uCCE4\uC5B4\uC694'
-const AUGMENT_NOTE = '\uC190\uAE00\uC528\uB97C \uC5EC\uB7EC \uBAA8\uC591\uC73C\uB85C \uC5F0\uC2B5\uD558\uACE0 \uC788\uC5B4\uC694'
-const TEST_COACHMARK_LABEL = 'AI\uAC00 \uBCFC \uC22B\uC790\uB97C \uC368\uC8FC\uC138\uC694'
+const EXPERIENCE_LABEL = '우체국 숫자 카드 체험'
+const CURRENT_DIGIT_LABEL = '숫자 이름표'
+const HANDWRITING_PAD_LABEL = '손글씨 입력 영역'
+const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
+const AI_VERDICT_LABEL = 'AI가 본 숫자'
+const COLLECTED_CARD_LABEL = '모은 숫자 카드'
+const MISSION_LABEL = '미션'
+const CLEAR_LABEL = '다시 쓰기'
+const TRAIN_READY_TITLE = '다양한 손글씨 숫자 카드가 모였어요'
+const TRAIN_READY_HINT = '이제 AI가 여러 모양의 손글씨 숫자를 배워요'
+const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
+const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
-const CARD_COMPLETE_VISUAL_DURATION_MS = 560
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -89,6 +90,7 @@ export default function MnistStoryExperience({
   initialState,
   onCollectSample,
   onComplete,
+  onStateChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
 }: MnistStoryExperienceProps) {
@@ -97,7 +99,6 @@ export default function MnistStoryExperience({
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
-  const [completedCardPreview, setCompletedCardPreview] = useState<{ digit: number } | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
@@ -105,24 +106,28 @@ export default function MnistStoryExperience({
   const content = getMnistStoryExperienceStepContent(state.step)
   const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const progressLabel = getMnistStoryExperienceProgressLabel(state)
+  const totalProgress = getMnistStoryExperienceTotalProgress(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
-  const showCards = isCardCollectionStep(state.step) || completedCardPreview !== null
+  const showCards = isCardCollectionStep(state.step)
   const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
+  const showPadExample = !(
+    isCardCollectionStep(state.step) &&
+    state.collectedCount === state.requiredCount - 1
+  )
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
     : []
-  const cardSlotDigit = completedCardPreview?.digit ?? state.targetDigit
   const cardSlots = useMemo(
     () => Array.from(
       { length: state.requiredCount },
-      (_, index) => completedCardPreview !== null || index < state.collectedCount,
+      (_, index) => index < state.collectedCount,
     ),
-    [completedCardPreview, state.collectedCount, state.requiredCount],
+    [state.collectedCount, state.requiredCount],
   )
 
   const prepareCanvas = useCallback(() => {
@@ -159,6 +164,10 @@ export default function MnistStoryExperience({
   useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
+
+  useEffect(() => {
+    onStateChange?.(state)
+  }, [state, onStateChange])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -281,15 +290,7 @@ export default function MnistStoryExperience({
         setLocalCollectedSamples((prev) => [...prev, sample])
       }
 
-      const completedCurrentDigit = state.collectedCount + 1 >= state.requiredCount
       nextState = advanceMnistStoryExperienceState(state)
-
-      if (completedCurrentDigit) {
-        setCompletedCardPreview({ digit: state.targetDigit })
-        window.setTimeout(() => {
-          setCompletedCardPreview(null)
-        }, CARD_COMPLETE_VISUAL_DURATION_MS)
-      }
     } else if (state.step === 'test-draw') {
       const canvas = canvasRef.current
       if (!canvas) return
@@ -333,7 +334,7 @@ export default function MnistStoryExperience({
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
-            <strong className={digitFontClass}>{state.targetDigit}</strong>
+            <strong className="mnist-story-target-digit">{state.targetDigit}</strong>
           </div>
         ) : null}
 
@@ -359,9 +360,11 @@ export default function MnistStoryExperience({
               }}
               onTouchEnd={endStroke}
             />
-            <div className="mnist-story-pad-placeholder">
-              <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
-            </div>
+            {showPadExample ? (
+              <div className="mnist-story-pad-placeholder">
+                <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -400,7 +403,7 @@ export default function MnistStoryExperience({
                 key={index}
                 className={`mnist-story-card-slot${filled ? ' filled' : ''}`}
               >
-                {getMnistStoryExperienceRewardSlotLabel(filled, index, cardSlotDigit)}
+                {getMnistStoryExperienceRewardSlotLabel(filled, index, state.targetDigit)}
               </div>
             ))}
           </div>
@@ -409,6 +412,20 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {totalProgress !== null ? (
+            <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
+              <div className="mnist-story-total-progress-header">
+                <span>손글씨 숫자 카드</span>
+                <strong>{totalProgress.collected}/{totalProgress.total}</strong>
+              </div>
+              <div className="mnist-story-total-progress-track" role="progressbar" aria-valuenow={totalProgress.collected} aria-valuemin={0} aria-valuemax={totalProgress.total}>
+                <div
+                  className="mnist-story-total-progress-fill"
+                  style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
           {showMission ? (
             showMissionCopy ? (
               <div className="mnist-story-mission">
