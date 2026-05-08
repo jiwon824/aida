@@ -411,7 +411,7 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="cappy_delivery_idle"')
   })
 
-  it('keeps guide and player visible through the three-card handoff scene while preserving their positions', () => {
+  it('animates the player through S219 while preserving the existing office layout', () => {
     const introHtml = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -426,11 +426,11 @@ describe('RagStoryVisual', () => {
     expect(introHtml).toContain('data-character-id="guide-ai"')
     expect(introHtml).toContain('data-character-id="player"')
     expect(introHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(introHtml).toContain('data-sprite-key="player_idle"')
+    expect(introHtml).toContain('data-sprite-key="player_animated_idle"')
     expect(introHtml).toContain('ai-idle-1.webp')
-    expect(introHtml).toContain('temp_user.webp')
+    expect(introHtml).toContain('player_idle_1.webp')
     expect(introHtml).not.toContain('data-sprite-key="guide_ai_idle"')
-    expect(introHtml).not.toContain('data-sprite-key="player_animated_idle"')
+    expect(introHtml).not.toContain('data-sprite-key="player_idle"')
 
     const s192Html = renderVisual({
       id: 'rag-s192',
@@ -446,9 +446,9 @@ describe('RagStoryVisual', () => {
     expect(s192Html).toContain('data-character-id="guide-ai"')
     expect(s192Html).toContain('data-character-id="player"')
     expect(s192Html).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(s192Html).toContain('data-sprite-key="player_idle"')
+    expect(s192Html).toContain('data-sprite-key="player_animated_idle"')
     expect(s192Html).not.toContain('data-sprite-key="guide_ai_idle"')
-    expect(s192Html).not.toContain('data-sprite-key="player_animated_idle"')
+    expect(s192Html).not.toContain('data-sprite-key="player_idle"')
 
     const s218Html = renderVisual({
       id: 'rag-s218',
@@ -464,8 +464,8 @@ describe('RagStoryVisual', () => {
     expect(s218Html).toContain('data-character-id="guide-ai"')
     expect(s218Html).toContain('data-character-id="player"')
     expect(s218Html).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(s218Html).toContain('data-sprite-key="player_idle"')
-    expect(s218Html).not.toContain('data-sprite-key="player_animated_idle"')
+    expect(s218Html).toContain('data-sprite-key="player_animated_idle"')
+    expect(s218Html).not.toContain('data-sprite-key="player_idle"')
 
     const s219Scene: StoryScene = {
       id: 'rag-s219',
@@ -482,7 +482,7 @@ describe('RagStoryVisual', () => {
     expect(s219Html).toContain('data-character-id="guide-ai"')
     expect(s219Html).toContain('data-character-id="player"')
     expect(s219Html).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(s219Html).toContain('data-sprite-key="player_idle"')
+    expect(s219Html).toContain('data-sprite-key="player_animated_idle"')
     expect(s219Html).toContain('--rag-character-left:60%')
     expect(s219Html).toContain('--rag-character-bottom:30%')
     expect(s219Html).toContain('--rag-character-left:72%')
@@ -503,6 +503,7 @@ describe('RagStoryVisual', () => {
     expect(handoffHtml).toContain('data-character-id="player"')
     expect(handoffHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
     expect(handoffHtml).toContain('data-sprite-key="player_idle"')
+    expect(handoffHtml).not.toContain('data-sprite-key="player_animated_idle"')
     expect(handoffHtml).toContain('--rag-character-left:60%')
     expect(handoffHtml).toContain('--rag-character-bottom:30%')
     expect(handoffHtml).toContain('--rag-character-left:72%')

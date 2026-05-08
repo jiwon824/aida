@@ -20,6 +20,8 @@ const HOHO_STARTLE_SOURCE_IDS = new Set([
 const CAPPY_GIVING_A_LETTER_SCENE_IDS = new Set(['S213'])
 const GUIDE_AI_ANIMATED_START = 191
 const GUIDE_AI_ANIMATED_END = 219
+const PLAYER_ANIMATED_START = 191
+const PLAYER_ANIMATED_END = 219
 
 const HOHO_LAYOUTS: CharacterLayoutMap = {
   desktop: { x: '20%', y: '17%', width: '15%', zIndex: 3 },
@@ -99,6 +101,12 @@ function isGuideAiAnimatedScene(sceneNumber: number | null) {
     && sceneNumber <= GUIDE_AI_ANIMATED_END
 }
 
+function isPlayerAnimatedScene(sceneNumber: number | null) {
+  return sceneNumber !== null
+    && sceneNumber >= PLAYER_ANIMATED_START
+    && sceneNumber <= PLAYER_ANIMATED_END
+}
+
 /**
  * 장면과 뷰포트에 맞는 기본 등장 캐릭터를 만든다.
  */
@@ -132,7 +140,7 @@ function getAmbientCharacters(sceneNumber: number | null, viewport: RagViewport)
     ),
     createPlacement(
       'player',
-      'player_idle',
+      isPlayerAnimatedScene(sceneNumber) ? 'player_animated_idle' : 'player_idle',
       PLAYER_LAYOUTS[viewport],
     ),
   ]

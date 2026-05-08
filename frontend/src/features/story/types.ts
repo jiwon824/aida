@@ -27,6 +27,7 @@ export type RagStoryCharacterSpriteKey =
   | 'guide_ai_idle'
   | 'guide_ai_animated_idle'
   | 'player_idle'
+  | 'player_animated_idle'
   | 'hoho_idle'
   | 'hoho_plain_idle'
   | 'hoho_startle'

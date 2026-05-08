@@ -45,6 +45,10 @@ import hohoHoldingBookIdleFrame4Src from '@/assets/sprites/story/rag/hoho_holdin
 import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
 import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
 import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
+import playerAnimatedIdleFrame1Src from '@/assets/sprites/story/rag/player_idle_1.webp'
+import playerAnimatedIdleFrame2Src from '@/assets/sprites/story/rag/player_idle_2.webp'
+import playerAnimatedIdleFrame3Src from '@/assets/sprites/story/rag/player_idle_3.webp'
+import playerAnimatedIdleFrame4Src from '@/assets/sprites/story/rag/player_idle_4.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/temp_user.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
@@ -87,6 +91,17 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 1,
     aspectRatio: '228 / 336',
     durationMs: 1000,
+  },
+  player_animated_idle: {
+    frames: [
+      playerAnimatedIdleFrame1Src,
+      playerAnimatedIdleFrame2Src,
+      playerAnimatedIdleFrame3Src,
+      playerAnimatedIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '228 / 336',
+    durationMs: 1200,
   },
   hoho_idle: {
     frames: [

@@ -175,6 +175,26 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('ai-idle-1.webp')
   })
 
+  it('renders the animated player sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'player',
+          spriteKey: 'player_animated_idle',
+          animation: 'idle',
+          x: '72%',
+          y: '15%',
+          width: '11.6%',
+          zIndex: 2,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="player"')
+    expect(html).toContain('data-sprite-key="player_animated_idle"')
+    expect(html).toContain('player_idle_1.webp')
+  })
+
   it('renders the static player sprite frame', () => {
     const html = renderToStaticMarkup(
       <RagStoryCharacterSprite
