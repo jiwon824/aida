@@ -138,7 +138,7 @@ export function resolveRagStoryVisualCharacters(
             : 'intro'
 
   const baseCharacters = scene.visualCharacters ?? getBaseCharacters(viewport)
-  const resolvedCharacters = baseCharacters.map((character) =>
+  const resolvedCharacters = baseCharacters.map<RagStoryCharacterPlacement>((character) =>
     character.id === 'office-ai' && isOfficeAiFailureScene(sceneSourceId)
       ? { ...character, spriteKey: 'community_center_bot_failure' }
       : character.id === 'office-ai' && isOfficeAiHoldingBookScene(sceneSourceId)
