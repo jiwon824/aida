@@ -259,6 +259,33 @@ describe('RagStoryVisual', () => {
     expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '12.6%' })
   })
 
+  it('keeps the player near the guide-ai on tablet and mobile after the desktop move', () => {
+    const scene: StoryScene = {
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    }
+
+    const desktopPlayer = resolveRagStoryVisualCharacters(scene, 'desktop').find(
+      (character) => character.id === 'player',
+    )
+    const tabletPlayer = resolveRagStoryVisualCharacters(scene, 'tablet').find(
+      (character) => character.id === 'player',
+    )
+    const mobilePlayer = resolveRagStoryVisualCharacters(scene, 'mobile').find(
+      (character) => character.id === 'player',
+    )
+
+    expect(desktopPlayer).toMatchObject({ x: '65%', y: '24%', width: '11.6%' })
+    expect(tabletPlayer).toMatchObject({ x: '68%', y: '9%', width: '14%' })
+    expect(mobilePlayer).toMatchObject({ x: '69%', y: '8%', width: '16%' })
+  })
+
   it('keeps the office AI idle sprite outside the holding-book range', () => {
     const html = renderVisual({
       id: 'rag-s206',
@@ -485,8 +512,8 @@ describe('RagStoryVisual', () => {
     expect(s219Html).toContain('data-sprite-key="player_animated_idle"')
     expect(s219Html).toContain('--rag-character-left:60%')
     expect(s219Html).toContain('--rag-character-bottom:30%')
-    expect(s219Html).toContain('--rag-character-left:72%')
-    expect(s219Html).toContain('--rag-character-bottom:15%')
+    expect(s219Html).toContain('--rag-character-left:65%')
+    expect(s219Html).toContain('--rag-character-bottom:24%')
 
     const handoffScene: StoryScene = {
       id: 'rag-handoff',
@@ -506,8 +533,8 @@ describe('RagStoryVisual', () => {
     expect(handoffHtml).not.toContain('data-sprite-key="player_animated_idle"')
     expect(handoffHtml).toContain('--rag-character-left:60%')
     expect(handoffHtml).toContain('--rag-character-bottom:30%')
-    expect(handoffHtml).toContain('--rag-character-left:72%')
-    expect(handoffHtml).toContain('--rag-character-bottom:15%')
+    expect(handoffHtml).toContain('--rag-character-left:65%')
+    expect(handoffHtml).toContain('--rag-character-bottom:24%')
   })
 
   it('keeps non-character rag object layout rules alongside sprite styles', () => {
@@ -533,6 +560,15 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('.rag-story-character-sprite-frame')
     expect(css).toContain('object-fit: contain')
     expect(css).toContain('transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y))')
+  })
+
+  it('keeps the rag visual layer below the shared dialogue panel', () => {
+    const cssPath = resolve(__dirname, '../story-rag.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).toContain('.rag-story-visual')
+    expect(css).toContain('z-index: 0')
+    expect(css).toContain('isolation: isolate')
   })
 
   it('does not hardcode office-ai width in rag story css so component width changes apply', () => {

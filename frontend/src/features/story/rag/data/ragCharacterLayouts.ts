@@ -42,9 +42,9 @@ const GUIDE_AI_LAYOUTS: CharacterLayoutMap = {
 }
 
 const PLAYER_LAYOUTS: CharacterLayoutMap = {
-  desktop: { x: '72%', y: '15%', width: '11.6%', zIndex: 2 },
-  tablet: { x: '76%', y: '14%', width: '14%', zIndex: 2 },
-  mobile: { x: '77%', y: '13%', width: '16%', zIndex: 2 },
+  desktop: { x: '65%', y: '24%', width: '11.6%', zIndex: 2 },
+  tablet: { x: '68%', y: '9%', width: '14%', zIndex: 2 },
+  mobile: { x: '69%', y: '8%', width: '16%', zIndex: 2 },
 }
 
 const CAPPY_LAYOUTS: CharacterLayoutMap = {
