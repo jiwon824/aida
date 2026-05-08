@@ -138,6 +138,27 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain(`3 ${CARD_SAVE_LABEL}`)
   })
 
+  it('hides the example digit on the third collection card for each digit', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 2,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-pad')
+    expect(html).toContain('3 \uCE74\uB4DC 2/3')
+    expect(html).not.toContain('mnist-story-pad-example')
+  })
+
   it('shows lively augmentation cards before the final tests', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

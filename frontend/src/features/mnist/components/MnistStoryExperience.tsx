@@ -113,6 +113,10 @@ export default function MnistStoryExperience({
   const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
+  const showPadExample = !(
+    isCardCollectionStep(state.step) &&
+    state.collectedCount === state.requiredCount - 1
+  )
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
     : []
@@ -359,9 +363,11 @@ export default function MnistStoryExperience({
               }}
               onTouchEnd={endStroke}
             />
-            <div className="mnist-story-pad-placeholder">
-              <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
-            </div>
+            {showPadExample ? (
+              <div className="mnist-story-pad-placeholder">
+                <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
