@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const BOARD_W = 1200
 const BOARD_H = 800
 
+interface PetSharedBoardLayoutProps {
   children: React.ReactNode
   showHeader?: boolean
 }

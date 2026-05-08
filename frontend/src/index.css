@@ -1627,14 +1627,14 @@ body {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 10px;
-  width: min(860px, 100%);
+  width: min(680px, 100%);
   max-width: 100%;
-  margin: 0 auto 8px;
+  margin: 0 0 8px auto;
   min-height: 40px;
   box-sizing: border-box;
-  padding: 6px 14px;
+  padding: 6px 20px 6px 14px;
   border-bottom: 3px solid rgba(139, 99, 50, 0.3);
   background: rgba(255, 248, 236, 0.28);
 }
@@ -1684,65 +1684,113 @@ body {
   align-items: stretch;
   padding: 8px 0 8px;
   box-sizing: border-box;
-  overflow: clip;
+  /* overflow visible: 아이 캐릭터가 프레임 밖으로 나올 수 있도록 */
+  overflow: visible;
+  position: relative;
 }
+
+/* ── 새 프레임 에셋 기반 pet-pick 레이아웃 ── */
+/* 고양이 프레임 원본: 543x690, 강아지: 562x690 */
+/* 표시 높이 기준 260px → 고양이 너비=204px, 강아지 너비=212px */
 
 .pet-pick-frame {
   position: relative;
-  width: 172px;
-  height: 252px;
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  /* overflow visible: 발바닥이 프레임 밖으로 살짝 삐져나오도록 */
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 15px;
-  padding-right: 2px;
-}
-.pet-pick-frame.left {
-  background-image: url('./assets/images/pet-ui/generated/pet-choice-frame-dog.png');
-}
-.pet-pick-frame.right {
-  background-image: url('./assets/images/pet-ui/generated/pet-choice-frame-cat.png');
+  flex-shrink: 0;
+  image-rendering: pixelated;
 }
 
+/* 강아지 프레임 (left) - 뼈다귀 달린 것 */
+.pet-pick-frame.left {
+  width: 212px;
+  height: 260px;
+  background-image: url('./assets/images/pet-ui/generated/pet-frame-dog.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 고양이 프레임 (right) - 귀 달린 것 */
+.pet-pick-frame.right {
+  width: 204px;
+  height: 260px;
+  background-image: url('./assets/images/pet-ui/generated/pet-frame-cat.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 발바닥 아이콘 — 우측 하단에 절대 배치 */
+.pet-pick-frame::after {
+  content: '';
+  position: absolute;
+  width: 52px;
+  height: 40px;
+  bottom: -12px;
+  right: -10px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 20;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+}
+.pet-pick-frame.left::after {
+  background-image: url('./assets/images/pet-ui/generated/pet-paw-dog.png');
+}
+.pet-pick-frame.right::after {
+  background-image: url('./assets/images/pet-ui/generated/pet-paw-cat.png');
+}
+
+/* 버튼: 프레임 내부 크림 영역에 꽉 맞게 absolute */
+/* 고양이 프레임(543x690)에서 내부 영역: l=47 r=44 t=47 b=32 */
+/* 표시 크기 204x260 → 비율 204/543 = 0.3757 */
+/* l=47×0.376≈18px, r=44×0.376≈17px, t=47×0.377≈18px, b=32×0.376≈12px */
 .pet-pick-side {
-  position: relative;
+  position: absolute;
   z-index: 4;
-  width: 120px;
-  height: 120px;
+  /* 내부 크림 영역에 딱 맞게 — 공통 기준 */
+  top: 18px;
+  left: 17px;
+  right: 15px;
+  bottom: 12px;
+  width: auto;
+  height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: 18px;
   color: #4c2f18;
-  border: 3px solid #8b6332;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffe28b 0%, #f4c84c 60%, #dfa82c 100%);
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 5px 0 #7b572d;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  transition: transform 0.12s ease, filter 0.12s ease;
   image-rendering: pixelated;
   text-shadow: 1px 1px 0 rgba(255, 248, 230, 0.86);
 }
 
 .pet-pick-side:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 3px 0 #7b572d;
-  filter: saturate(1.06);
+  transform: scale(1.04);
+  filter: saturate(1.12) brightness(1.06);
 }
 
 .pet-pick-side:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.62), 0 0 0 #7b572d;
+  transform: scale(0.96);
+  filter: brightness(0.92);
 }
 
-.pet-pick-side.left { background-position: 0 0; }
-.pet-pick-side.right { background-position: 100% 0; }
+.pet-pick-side-label {
+  display: block;
+}
 
 .pet-pick-animal {
   flex: 0 0 auto;
@@ -1787,7 +1835,7 @@ body {
 }
 
 .pet-pick-side-label {
-  display: none; /* Hide label if the frame already has text, or revert to original */
+  display: block; 
 }
 
 .pet-labeling-card {
@@ -1802,7 +1850,8 @@ body {
   justify-content: flex-start;
   gap: 0;
   justify-self: center;
-  padding: 30px 14px 12px;
+  /* 사진+버튼을 아래로: top padding 늘림, progress bar와 겹치지 않도록 */
+  padding: 42px 14px 12px;
   border: none;
   border-radius: 0;
   background: none;
@@ -1824,14 +1873,15 @@ body {
 
 .pet-labeling-progress {
   position: absolute;
-  top: 10px;
+  top: 14px;
+  /* 우측 카운트 배지 공간 확보 + 좌측 여백 */
   left: 22px;
-  right: 22px;
+  right: 100px;
   width: auto;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   border: 2px solid #8b6332;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #d4be97;
   z-index: 2;
   image-rendering: pixelated;
@@ -1839,47 +1889,52 @@ body {
 
 .pet-labeling-progress-fill {
   height: 100%;
-  border-radius: 4px;
+  border-radius: 2px;
   background: linear-gradient(90deg, #6b8e3a 0%, #9cc45a 100%);
   transition: width 0.2s ease;
 }
 
 .pet-labeling-count {
   position: absolute;
-  top: 19px;
-  right: 22px;
+  top: 8px;
+  right: 18px;
   transform: none;
   z-index: 2;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border: 2px solid #8b6332;
   border-radius: 999px;
   background: #fff8e6;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: bold;
 }
 
 .pet-labeling-image-wrap {
   position: relative;
   width: min(100%, 980px);
-  height: 340px;
+  /* 정사각형 사진 영역: 버튼 프레임 포함 전체 높이 */
+  height: 320px;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: visible;
-  padding: 10px 86px;
+  padding: 0 86px;
   background: none;
   border: none;
   box-shadow: none;
-  margin: 0 0 16px 0;
+  margin: 0 0 12px 0;
 }
 
+/* 사진: 정사각형 고정 크롭 */
 .pet-labeling-image {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  /* 이미지 컨테이너를 정사각형으로 고정 */
+  width: 280px;
+  height: 280px;
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 4px;
+  display: block;
 }
 
 .pet-labeling-empty {
@@ -3255,6 +3310,7 @@ body {
   grid-template-rows: 30px 44px;
   gap: 0;
   min-width: 0;
+  overflow: visible;
 }
 
 .pet-intro-board .pet-stage-track-head {
@@ -3283,6 +3339,9 @@ body {
   justify-content: center;
   gap: 26px;
   height: 44px;
+  overflow: visible;
+  width: max-content;
+  margin: 0 auto;
 }
 
 .pet-intro-board .pet-stage-item {
@@ -3330,7 +3389,7 @@ body {
   flex-direction: column;
 }
 
-/* ?�트 ?�널: ?�본 chip 보더 ?��?지 ?�용 */
+/* 노트 패널: background-image 방식으로 표시 (border-image fill 검정 박스 방지) */
 .pet-intro-board .pet-intro-note-panel {
   position: absolute;
   left: 320px;
@@ -3344,9 +3403,8 @@ body {
   box-sizing: border-box;
   margin: 0;
   padding: 22px 36px 22px 60px;
-  border-style: solid;
-  border-width: 18px 44px 20px 44px;
-  border-image: url('./assets/images/pet-ui/generated/pet-intro-chip-small.png') 52 128 58 128 fill / 18px 44px 20px 44px stretch;
+  border: none;
+  background: url('./assets/images/pet-ui/generated/pet-intro-note-panel-selected.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
@@ -3532,14 +3590,17 @@ body {
 .pet-guide-companion {
   position: absolute;
   left: -40px;
-  bottom: 56px;
+  bottom: 0px;
   width: 260px;
-  height: 320px;
+  height: 340px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 4;
+  /* 모든 오브젝트보다 위, 프레임 밖으로 넘어가도 허용 */
+  z-index: 100;
   pointer-events: none;
+  /* 프레임 clip 무시하도록 */
+  overflow: visible;
 }
 
 .pet-guide-character {
@@ -3550,7 +3611,6 @@ body {
   height: 222px;
   object-fit: contain;
   image-rendering: pixelated;
-  /* Original sprite seems to face right already, so no scaleX needed */
 }
 
 .pet-guide-bubble {
