@@ -17,6 +17,7 @@ const HOHO_STARTLE_SOURCE_IDS = new Set([
   'S204',
   'S205',
 ])
+const CAPPY_GIVING_A_LETTER_SCENE_IDS = new Set(['S213'])
 
 const HOHO_LAYOUTS: CharacterLayoutMap = {
   desktop: { x: '20%', y: '17%', width: '15%', zIndex: 3 },
@@ -163,5 +164,14 @@ export function resolveRagStoryVisualCharacters(
     ...resolvedCharacters,
     ...getAmbientCharacters(sceneNumber, viewport),
     ...getCappyCharacters(phase, viewport),
-  ]
+  ].map((character) =>
+    character.id === 'cappy' && CAPPY_GIVING_A_LETTER_SCENE_IDS.has(sceneSourceId)
+      ? {
+        ...character,
+        spriteKey: 'cappy_giving_a_letter',
+        width: '16.5%',
+        x: '43%',
+      }
+      : character,
+  )
 }

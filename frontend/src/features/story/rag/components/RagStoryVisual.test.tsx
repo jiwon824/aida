@@ -123,6 +123,40 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
+  it('switches cappy to the giving-letter sprite only on S213', () => {
+    const s213Html = renderVisual({
+      id: 'rag-s213',
+      sourceId: 'S213',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'delivery-handoff',
+      speaker: 'cappy',
+      body: '',
+      nextSceneId: 'rag-s214',
+    })
+
+    expect(s213Html).toContain('data-character-id="cappy"')
+    expect(s213Html).toContain('data-sprite-key="cappy_giving_a_letter"')
+    expect(s213Html).toContain('cappy_giving_a_letter_1.webp')
+    expect(s213Html).toContain('--rag-character-width:15.5%')
+    expect(s213Html).not.toContain('data-sprite-key="cappy_delivery_idle"')
+
+    const s214Html = renderVisual({
+      id: 'rag-s214',
+      sourceId: 'S214',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'after-handoff',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s215',
+    })
+
+    expect(s214Html).toContain('data-character-id="cappy"')
+    expect(s214Html).toContain('data-sprite-key="cappy_delivery_idle"')
+    expect(s214Html).not.toContain('data-sprite-key="cappy_giving_a_letter"')
+  })
+
   it('renders the transition cappy overlay when the s210 to s212 transition is active on s211', () => {
     const html = renderToStaticMarkup(
       <RagStoryVisual
