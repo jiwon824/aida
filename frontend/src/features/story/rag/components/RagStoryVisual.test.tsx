@@ -138,7 +138,7 @@ describe('RagStoryVisual', () => {
     expect(s213Html).toContain('data-character-id="cappy"')
     expect(s213Html).toContain('data-sprite-key="cappy_giving_a_letter"')
     expect(s213Html).toContain('cappy_giving_a_letter_1.webp')
-    expect(s213Html).toContain('--rag-character-width:15.5%')
+    expect(s213Html).toContain('--rag-character-width:16.5%')
     expect(s213Html).not.toContain('data-sprite-key="cappy_delivery_idle"')
 
     const s214Html = renderVisual({
