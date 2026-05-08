@@ -58,7 +58,7 @@ function useRagViewport(): RagViewport {
  */
 export default function RagStoryVisual({
   scene,
-  cappyTransition = { active: false, targetSceneId: null },
+  cappyTransition = { active: false, transitionSceneId: null, targetSceneId: null },
 }: {
   scene: StoryScene
   cappyTransition?: RagCappyTransitionState
