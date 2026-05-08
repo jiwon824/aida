@@ -825,7 +825,7 @@ body {
   max-height: none;
   --pet-intro-safe-x: clamp(56px, 4.6vw, 82px);
   --pet-intro-content-max: 1040px;
-  background: url('./assets/images/pet-ui/generated/pet-intro-board-main.webp') center / 100% 100% no-repeat;
+  /* 배경 없음: 투명 처리 */
   background-color: transparent;
 }
 
@@ -1627,11 +1627,13 @@ body {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 10px;
-  width: min(860px, 100%);
+  /* 1차 선택 영역: 내용 너비에 딱 맞게 */
+  width: fit-content;
+  min-width: min(480px, 100%);
   max-width: 100%;
-  margin: 0 auto 8px;
+  margin: 0 0 4px auto;
   min-height: 40px;
   box-sizing: border-box;
   padding: 6px 14px;
@@ -1684,51 +1686,113 @@ body {
   align-items: stretch;
   padding: 8px 0 8px;
   box-sizing: border-box;
-  overflow: clip;
+  /* overflow visible: 아이 캐릭터가 프레임 밖으로 나올 수 있도록 */
+  overflow: visible;
+  position: relative;
 }
 
+/* ── 새 프레임 에셋 기반 pet-pick 레이아웃 ── */
+/* 고양이 프레임 원본: 543x690, 강아지: 562x690 */
+/* 표시 높이 기준 260px → 고양이 너비=204px, 강아지 너비=212px */
+
+.pet-pick-frame {
+  position: relative;
+  /* overflow visible: 발바닥이 프레임 밖으로 살짝 삐져나오도록 */
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+/* 강아지 프레임 (left) - 뼈다귀 달린 것 */
+.pet-pick-frame.left {
+  width: 212px;
+  height: 260px;
+  background-image: url('./assets/images/pet-ui/generated/pet-frame-dog.webp');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 고양이 프레임 (right) - 귀 달린 것 */
+.pet-pick-frame.right {
+  width: 204px;
+  height: 260px;
+  background-image: url('./assets/images/pet-ui/generated/pet-frame-cat.webp');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 발바닥 아이콘 — 우측 하단에 절대 배치 */
+.pet-pick-frame::after {
+  content: '';
+  position: absolute;
+  width: 52px;
+  height: 40px;
+  bottom: -12px;
+  right: -10px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 20;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+}
+.pet-pick-frame.left::after {
+  background-image: url('./assets/images/pet-ui/generated/pet-paw-dog.webp');
+}
+.pet-pick-frame.right::after {
+  background-image: url('./assets/images/pet-ui/generated/pet-paw-cat.webp');
+}
+
+/* 버튼: 프레임 내부 크림 영역에 꽉 맞게 absolute */
+/* 고양이 프레임(543x690)에서 내부 영역: l=47 r=44 t=47 b=32 */
+/* 표시 크기 204x260 → 비율 204/543 = 0.3757 */
+/* l=47×0.376≈18px, r=44×0.376≈17px, t=47×0.377≈18px, b=32×0.376≈12px */
 .pet-pick-side {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   z-index: 4;
-  width: clamp(92px, 7.8vw, 112px);
+  /* 내부 크림 영역에 딱 맞게 — 공통 기준 */
+  top: 18px;
+  left: 17px;
+  right: 15px;
+  bottom: 12px;
+  width: auto;
+  height: auto;
   min-height: clamp(92px, 7.8vw, 112px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: 18px;
   color: #4c2f18;
-  border: 3px solid #8b6332;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffe28b 0%, #f4c84c 60%, #dfa82c 100%);
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 5px 0 #7b572d;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  transition: transform 0.12s ease, filter 0.12s ease;
   image-rendering: pixelated;
   text-shadow: 1px 1px 0 rgba(255, 248, 230, 0.86);
 }
 
 .pet-pick-side:hover {
-  transform: translateY(calc(-50% + 2px));
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.72), 0 3px 0 #7b572d;
-  filter: saturate(1.06);
+  transform: scale(1.04);
+  filter: saturate(1.12) brightness(1.06);
 }
 
 .pet-pick-side:active {
-  transform: translateY(calc(-50% + 4px));
-  box-shadow: inset 0 0 0 4px rgba(255, 245, 194, 0.62), 0 0 0 #7b572d;
+  transform: scale(0.96);
+  filter: brightness(0.92);
 }
 
-.pet-pick-side.left {
-  left: clamp(12px, 1.6vw, 18px);
-}
-
-.pet-pick-side.right {
-  right: clamp(12px, 1.6vw, 18px);
+.pet-pick-side-label {
+  display: block;
 }
 
 .pet-pick-animal {
@@ -1774,10 +1838,7 @@ body {
 }
 
 .pet-pick-side-label {
-  writing-mode: horizontal-tb;
-  text-orientation: mixed;
-  letter-spacing: 0;
-  font-size: 15px;
+  display: block; 
 }
 
 .pet-labeling-card {
@@ -1792,13 +1853,12 @@ body {
   justify-content: flex-start;
   gap: 0;
   justify-self: center;
-  padding: 30px 14px 12px;
-  border: 3px solid #8b6332;
-  border-radius: 14px;
-  background:
-    url('./assets/images/pet-ui/generated/panel-parchment-fill.webp') center / 100% 100% no-repeat,
-    #edd8bf;
-  box-shadow: inset 0 0 0 5px rgba(255, 250, 239, 0.6);
+  /* 사진+버튼을 더 아래로 이동 — 아이 캐릭터 공간 확보 */
+  padding: 58px 14px 12px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   animation: pet-card-swap 0.18s ease-out;
   image-rendering: pixelated;
 }
@@ -1816,14 +1876,15 @@ body {
 
 .pet-labeling-progress {
   position: absolute;
-  top: 10px;
-  left: 22px;
-  right: 22px;
+  top: 14px;
+  /* 좌우 길이 축소: 가운데에 짧게 */
+  left: 200px;
+  right: 200px;
   width: auto;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   border: 2px solid #8b6332;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #d4be97;
   z-index: 2;
   image-rendering: pixelated;
@@ -1831,50 +1892,57 @@ body {
 
 .pet-labeling-progress-fill {
   height: 100%;
-  border-radius: 4px;
+  border-radius: 2px;
   background: linear-gradient(90deg, #6b8e3a 0%, #9cc45a 100%);
   transition: width 0.2s ease;
 }
 
 .pet-labeling-count {
   position: absolute;
-  top: 19px;
-  right: 22px;
+  top: 8px;
+  right: 18px;
   transform: none;
   z-index: 2;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border: 2px solid #8b6332;
   border-radius: 999px;
   background: #fff8e6;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: bold;
 }
 
 .pet-labeling-image-wrap {
   position: relative;
   width: min(100%, 980px);
-  height: clamp(300px, 56dvh, 620px);
+  /* 정사각형 사진 영역: 버튼 프레임 포함 전체 높이 */
+  height: 320px;
   min-height: 0;
   display: flex;
   align-items: center;
+  /* 사진-버튼 간격: gap으로 여백 */
   justify-content: center;
-  overflow: hidden;
-  padding: 10px 86px;
-  border-radius: 12px;
-  background: rgba(255, 250, 239, 0.85);
-  border: 3px solid #d7c19a;
+  gap: 24px;
+  overflow: visible;
+  padding: 0 60px;
+  background: none;
+  border: none;
   box-shadow: none;
+  margin: 0 0 12px 0;
 }
 
+/* 사진: 정사각형 고정 크롭 */
 .pet-labeling-image {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  /* 이미지 컨테이너를 정사각형으로 고정 */
+  width: 280px;
+  height: 280px;
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: center;
+  /* 사진 테두리: 픽셀 아트 스타일 프레임 */
   border-radius: 6px;
-  border: 3px solid #a67c52;
-  background: #fffaf0;
+  border: 3px solid #8b6332;
+  box-shadow: 0 0 0 2px #e8d5b0, 0 4px 12px rgba(0,0,0,0.18);
+  display: block;
 }
 
 .pet-labeling-empty {
@@ -2701,10 +2769,10 @@ body {
     display: flex;
     gap: 6px;
     flex-direction: row;
-    border-width: 3px;
+    border: none;
     border-radius: 8px;
     font-size: 14px;
-    box-shadow: inset 0 0 0 3px #ffefbf, 0 4px 0 #8b6332;
+    box-shadow: none;
   }
 
   .pet-pick-animal {
@@ -2712,15 +2780,46 @@ body {
   }
 
   .pet-pick-side-label {
-    writing-mode: horizontal-tb;
-    letter-spacing: 0;
-    font-size: 13px;
-  }
+  writing-mode: horizontal-tb;
+  letter-spacing: 0;
+  font-size: 24px;
+  color: #fff7dc;
+  text-shadow: 2px 2px 0 #23421f;
+  font-weight: normal;
+  transform: none;
+}
 
   .pet-pick-side-arrow {
     display: none;
     padding: 3px 7px;
     font-size: 12px;
+  }
+
+  .pet-labeling-card  .pet-labeling-image-wrap {
+    position: relative;
+    width: auto;
+    height: 340px;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    margin: 0 auto 16px auto;
+  }
+
+  .pet-labeling-image {
+    width: auto;
+    height: 100%;
+    max-width: 500px;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
   }
 
   .pet-labeling-card {
@@ -3096,5 +3195,508 @@ body {
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; border-radius: inherit; z-index: 10;
 }
+
+
+/* ?�?� 1200x800 shared PET board layout ?�?� */
+.pet-intro-scaler-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pet-intro-board {
+  position: relative;
+  background: url('./assets/images/pet-ui/generated/pet-intro-board-headerless-selected.webp') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* ???�더 ?�레?�트�?교체 (?�용???�인) */
+.pet-intro-title-sign {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  min-width: 360px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-image-source: url('./assets/images/pet-ui/generated/pet-intro-header-new-cropped.webp');
+  border-image-slice: 40 100 40 100 fill;
+  border-image-width: 20px 50px 20px 50px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: #5a351c;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow: 2px 2px 0 rgba(255, 244, 224, 0.86);
+  pointer-events: none;
+  z-index: 10;
+  image-rendering: pixelated;
+  padding: 0 40px;
+}
+
+/* ?�?� 보드 ?��? ?��? 좌표 ?�이?�웃 (1200x800 기�?) ?�?� */
+.pet-intro-board .pet-intro-stage-area {
+  position: absolute;
+  left: 98px;
+  top: 98px;
+  width: 1004px;
+  height: 60px;
+  z-index: 5;
+}
+
+
+
+.pet-intro-board .pet-stage-shell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 132px;
+  align-items: start;
+  gap: 24px;
+  margin: 0;
+}
+
+.pet-intro-board .pet-stage-action-left,
+.pet-intro-board .pet-stage-action-right {
+  align-items: start;
+  justify-content: center;
+  padding-top: 0;
+}
+
+.pet-intro-board .pet-stage-btn, .pet-intro-board .pet-stage-btn.primary, .pet-intro-board .pet-stage-btn.utility {
+  width: 132px;
+  min-width: 0;
+  min-height: 49px;
+  padding: 0 16px 5px;
+  border: 0;
+  border-radius: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: transparent !important;
+  font-size: 0 !important;
+  text-indent: -9999px;
+  line-height: 1;
+  text-shadow: none;
+  transition: transform 0.08s ease, filter 0.12s ease;
+  cursor: pointer;
+}
+
+.pet-intro-board .pet-stage-btn.primary {
+  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-back-button.webp');
+}
+
+.pet-intro-board .pet-stage-btn.utility {
+  background-image: url('./assets/images/pet-ui/generated/pet-intro-stage-home-button.webp');
+}
+
+.pet-intro-board .pet-stage-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.pet-intro-board .pet-stage-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  filter: brightness(0.95);
+}
+
+.pet-intro-board .pet-stage-track-wrap {
+  display: grid;
+  grid-template-rows: 30px 44px;
+  gap: 0;
+  min-width: 0;
+  overflow: visible;
+}
+
+.pet-intro-board .pet-stage-track-head {
+  min-height: 0;
+}
+
+.pet-intro-board .pet-stage-status {
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+}
+
+.pet-intro-board .pet-stage-current-chip {
+  display: none;
+}
+
+.pet-intro-board .pet-stage-track {
+  display: grid;
+  grid-template-columns: repeat(7, 54px);
+  justify-content: center;
+  gap: 26px;
+  height: 44px;
+  overflow: visible;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.pet-intro-board .pet-stage-item {
+  position: relative;
+  width: 54px;
+  gap: 2px;
+}
+
+.pet-intro-board .pet-stage-dot {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+  background: var(--pet-stage-token) center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.pet-intro-board .pet-stage-text {
+  display: none !important;
+}
+
+.pet-intro-board .pet-intro-content {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pet-intro-board .pet-intro-content > * {
+  pointer-events: auto;
+}
+
+.pet-intro-board .pet-body {
+  position: absolute;
+  top: 220px;
+  left: 98px;
+  width: 1004px;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 노트 패널: background-image 방식으로 표시 (border-image fill 검정 박스 방지) */
+.pet-intro-board .pet-intro-note-panel {
+  position: absolute;
+  left: 320px;
+  top: 227px;
+  width: 560px;
+  min-height: 138px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 22px 36px 22px 60px;
+  border: none;
+  background: url('./assets/images/pet-ui/generated/pet-intro-note-panel-selected.webp') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.pet-intro-board .pet-intro-note-line {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pet-intro-board .pet-intro-note-label {
+  position: relative;
+  margin: 0;
+  color: #0f8a58;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  text-align: left;
+  text-shadow: 1px 1px 0 rgba(255, 250, 236, 0.86);
+}
+
+.pet-intro-board .pet-intro-note-label::before {
+  content: '';
+  position: absolute;
+  left: -32px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  background: url('./assets/images/pet-ui/generated/pet-intro-icon-leaf.webp') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.pet-intro-board .pet-intro-note-text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #4c2f18;
+  font-size: 16px;
+  line-height: 1.15;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* CTA 버튼: ?�본 ?��?지 + ?�릭 ?�니메이??복원 */
+.pet-intro-board .pet-intro-cta-area {
+  position: absolute;
+  left: 50%;
+  top: 417px;
+  width: 268px;
+  height: 56px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+}
+
+.pet-intro-board .pet-intro-cta-btn {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: url('./assets/images/pet-ui/generated/pet-intro-cta-button.webp') center / 100% 100% no-repeat;
+  color: #fff7dc;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #23421f, 0 2px 0 rgba(0, 0, 0, 0.18);
+  image-rendering: pixelated;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.pet-intro-board .pet-intro-cta-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.pet-intro-board .pet-intro-cta-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(0.92);
+}
+
+.pet-intro-board .pet-intro-cta-label {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit !important;
+  line-height: 1;
+  text-shadow: inherit;
+}
+
+/* AI 친구 + 말풍??*/
+.pet-intro-board .pet-intro-ai-companion {
+  position: absolute;
+  left: 60px;
+  bottom: 56px;
+  width: 260px;
+  height: 320px;
+  display: block;
+  z-index: 4;
+  pointer-events: auto;
+}
+
+.pet-intro-board .pet-intro-ai-sprite {
+  position: absolute;
+  left: 30px;
+  bottom: 0;
+  width: 207px;
+  height: 222px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pet-intro-board .pet-intro-ai-bubble {
+  position: absolute;
+  left: 40px;
+  bottom: 235px;
+  top: auto;
+  width: 210px;
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: 12px 14px 12px;
+  border: 2px solid #4c2f18;
+  border-radius: 14px;
+  background: #fffaef;
+  box-shadow: 0 3px 0 rgba(96, 58, 25, 0.2);
+  color: #4c2f18;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.pet-intro-board .pet-intro-ai-bubble::before,
+.pet-intro-board .pet-intro-ai-bubble::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pet-intro-board .pet-intro-ai-bubble::before {
+  bottom: -14px;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 14px solid #4c2f18;
+  left: 80px;
+}
+
+.pet-intro-board .pet-intro-ai-bubble::after {
+  bottom: -10px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid #fffaef;
+  left: 82px;
+  margin-left: 0;
+}
+
+.pet-intro-board .pet-intro-ai-bubble-text {
+  margin: 0;
+  color: #4c2f18;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* AI Companion for Labeling/Training Screens */
+.pet-guide-companion {
+  position: absolute;
+  /* 이전 단계 버튼 아래, 화면 좌측에 배치 */
+  left: -30px;
+  top: -20px;
+  bottom: auto;
+  width: 260px;
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 모든 오브젝트보다 위, 프레임 밖으로 넘어가도 허용 */
+  z-index: 100;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pet-guide-character {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 207px;
+  height: 222px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pet-guide-bubble {
+  position: absolute;
+  /* 캐릭터 오른쪽 상단에 말풍선 배치 */
+  left: 170px;
+  top: 10px;
+  width: 180px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #4c2f18;
+  border-radius: 14px;
+  background: #fffaef;
+  box-shadow: 0 3px 0 rgba(96, 58, 25, 0.2);
+  color: #4c2f18;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: auto;
+}
+
+.pet-guide-bubble::before,
+.pet-guide-bubble::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* 꼬리: 말풍선 왼쪽에서 캐릭터 쪽으로 */
+.pet-guide-bubble::before {
+  left: -13px;
+  top: 24px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 14px solid #4c2f18;
+}
+
+.pet-guide-bubble::after {
+  left: -10px;
+  top: 26px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 12px solid #fffaef;
+  margin-left: 0;
+}
+
+.pet-guide-title {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #8f4f16;
+}
+
+.pet-guide-companion p {
+  margin: 0;
+}
+
+.pet-guide-companion small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #8f4f16;
+  opacity: 0.8;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 

@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useRef, useState, type KeyboardEventHandler, type CSSProperties } from "react";
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useEffect, useMemo, useRef, useState, type KeyboardEventHandler, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";

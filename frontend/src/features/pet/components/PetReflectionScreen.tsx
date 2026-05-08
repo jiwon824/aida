@@ -1,3 +1,6 @@
+import { useState, type CSSProperties } from 'react'
+
+import PetGuideCompanion from './PetGuideCompanion'
 import type { DatasetItem } from '../utils/datasetLoader'
 
 export interface PetReflectionResult {
@@ -25,65 +28,100 @@ interface PetReflectionScreenProps {
   currentLabel: string
 }
 
-function formatAnimalLabel(label: number) {
-  return label === 0 ? '고양이' : '강아지'
-}
-
-function renderResultCard(result: PetReflectionResult, key: string) {
-  return (
-    <article key={key} className={`pet-reflection-card ${result.correct ? 'ok' : 'ng'}`}>
-      <div className="pet-reflection-card-head">
-        <span className={`pet-result-mark ${result.correct ? 'ok' : 'ng'}`} aria-label={result.correct ? '정답' : '오답'}>
-          {result.correct ? 'O' : 'X'}
-        </span>
-      </div>
-      <div className="pet-reflection-image-box">
-        <img src={result.item.path} alt="" />
-      </div>
-      <div className="pet-reflection-card-copy">
-        <span>정답 {formatAnimalLabel(result.item.label)}</span>
-        <span>AI {formatAnimalLabel(result.predicted)}</span>
-      </div>
-    </article>
-  )
-}
-
-function getInsightText(accuracy: number, hasComparison: boolean) {
+function getGuideText(accuracy: number, hasComparison: boolean) {
   if (hasComparison) {
-    return '같은 테스트 사진을 다시 풀어 본 결과예요. 숫자보다 어떤 장면에서 덜 흔들렸는지 보는 게 더 중요해요.'
+    return '사진들이 움직이면 초록 마당과 빨간 마당이 어떻게 달라졌는지 바로 보여.'
   }
 
   if (accuracy >= 80) {
-    return '정확도는 높아 보여도, 어떤 단서를 보고 맞혔는지 따져봐야 해요. 지금은 배경 같은 편한 힌트에 기대고 있을 가능성이 큽니다.'
+    return '초록 마당이 넓어 보이네. 그래도 어떤 사진에서 헷갈렸는지 빨간 마당도 꼭 같이 보자.'
   }
 
   if (accuracy >= 50) {
-    return '반은 맞췄지만 여전히 헷갈리는 사진이 많아요. 편향된 데이터가 어떤 기준을 심어 줬는지 확인해 볼 차례예요.'
+    return '초록과 빨강이 나뉘어 있어. AI가 잘 본 사진과 헷갈린 사진을 같이 찾으면 이유가 보여.'
   }
 
-  return '지금 결과는 많이 흔들리고 있어요. AI가 동물 특징보다 엉뚱한 배경 힌트를 따라갔을 가능성이 큽니다.'
+  return '빨간 마당이 꽤 넓어. AI가 동물보다 다른 힌트를 따라갔을 수 있으니 천천히 살펴보자.'
 }
 
-function getStrongestSignal(comparison: PetReflectionComparison | undefined, accuracy: number) {
-  if (!comparison) {
-    return accuracy >= 80 ? '점수보다 근거 확인' : '배경 단서 의심'
-  }
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
 
-  if (accuracy > comparison.accuracy) {
-    return '다양성 추가 효과 있음'
-  }
+function getZonePercent(correctCount: number, total: number) {
+  if (total <= 0) return 50
+  if (correctCount === 0) return 18
+  if (correctCount === total) return 82
+  return clamp((correctCount / total) * 100, 24, 76)
+}
 
-  if (accuracy === comparison.accuracy) {
-    return '점수는 같지만 패턴 확인 필요'
-  }
+function makeResultTileStyle(
+  result: PetReflectionResult,
+  zoneIndex: number,
+  zoneCount: number,
+  zoneStart: number,
+  zoneWidth: number,
+  orderIndex: number,
+  tileSize: number,
+) {
+  const maxRows = 3
+  const gap = 2.2
+  const pad = 3
+  const columns = Math.max(1, Math.ceil((zoneCount || 1) / maxRows))
+  const rows = Math.max(1, Math.min(maxRows, Math.ceil((zoneCount || 1) / columns)))
+  const column = zoneIndex % columns
+  const row = Math.floor(zoneIndex / columns)
+  const gridWidth = columns * tileSize + (columns - 1) * gap
+  const gridHeight = rows * tileSize + (rows - 1) * gap
+  const left = zoneStart + Math.max(pad, (zoneWidth - gridWidth) / 2) + column * (tileSize + gap)
+  const top = Math.max(pad, (100 - gridHeight) / 2) + row * (tileSize + gap)
 
-  return '재학습 방향 재점검 필요'
+  return {
+    left: `${left}%`,
+    top: `${top}%`,
+    width: `${tileSize}%`,
+    transitionDelay: `${orderIndex * 34}ms`,
+    zIndex: result.correct ? 2 : 3,
+  }
+}
+
+function buildTiles(results: PetReflectionResult[], correctPercent: number) {
+  let okIndex = 0
+  let ngIndex = 0
+  const correctCount = results.filter((result) => result.correct).length
+  const incorrectCount = results.length - correctCount
+  const maxRows = 3
+  const gap = 2.2
+  const pad = 3
+  const okColumns = Math.max(1, Math.ceil((correctCount || 1) / maxRows))
+  const ngColumns = Math.max(1, Math.ceil((incorrectCount || 1) / maxRows))
+  const okWidth = correctPercent
+  const ngWidth = 100 - correctPercent
+  const tileSize = Math.max(
+    7.2,
+    Math.min(
+      13.2,
+      (okWidth - pad * 2 - gap * (okColumns - 1)) / okColumns,
+      (ngWidth - pad * 2 - gap * (ngColumns - 1)) / ngColumns,
+      (100 - pad * 2 - gap * (maxRows - 1)) / maxRows,
+    ),
+  )
+
+  return results.map((result, index) => {
+    const zoneCount = result.correct ? correctCount : incorrectCount
+    const zoneIndex = result.correct ? okIndex++ : ngIndex++
+    const zoneStart = result.correct ? 0 : correctPercent
+    const zoneWidth = result.correct ? correctPercent : 100 - correctPercent
+
+    return {
+      result,
+      style: makeResultTileStyle(result, zoneIndex, zoneCount, zoneStart, zoneWidth, index, tileSize),
+    }
+  })
 }
 
 export default function PetReflectionScreen({
   stageLabel,
-  title,
-  description,
   accuracy,
   results,
   ctaLabel,
@@ -91,76 +129,51 @@ export default function PetReflectionScreen({
   comparison,
   currentLabel,
 }: PetReflectionScreenProps) {
-  const testCount = results.length
-  const incorrectCount = results.filter((result) => !result.correct).length
-  const strongestSignal = getStrongestSignal(comparison, accuracy)
-  const summaryCards = comparison
-    ? [
-        { label: comparison.label, accuracy: comparison.accuracy, tone: 'subtle' as const, sub: '이전 결과' },
-        { label: currentLabel, accuracy, tone: 'focus' as const, sub: `테스트 ${testCount}장 기준` },
-      ]
-    : [{ label: currentLabel, accuracy, tone: 'focus' as const, sub: `테스트 ${testCount}장 기준` }]
+  const [view, setView] = useState<'current' | 'comparison'>('current')
+  const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
+  const activeAccuracy = view === 'comparison' && comparison ? comparison.accuracy : accuracy
+  const activeResults = view === 'comparison' && comparison ? comparison.results : results
+  const correctCount = activeResults.filter((result) => result.correct).length
+  const correctPercent = getZonePercent(correctCount, activeResults.length)
+  const tiles = buildTiles(activeResults, correctPercent)
 
   return (
     <>
-      <div className="pet-top pet-reflection-top">
-        <span className="pet-stage-badge">{stageLabel}</span>
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </div>
-
       <div className="pet-reflection-shell">
-        <div className="pet-reflection-summary-row">
-          {summaryCards.map((card) => (
-            <div key={card.label} className={`pet-metric-card ${card.tone}`}>
-              <span className="pet-metric-label">{card.label}</span>
-              <div className={`pet-metric-value ${card.accuracy >= 80 ? 'c-good' : 'c-bad'}`}>
-                <span className="pet-metric-number">{card.accuracy.toFixed(1)}</span>
-                <span className="pet-metric-unit">%</span>
-              </div>
-              <span className="pet-metric-sub">{card.sub}</span>
-            </div>
-          ))}
-
-          <div className="pet-metric-card warm">
-            <span className="pet-metric-label accent">핵심 포인트</span>
-            <strong className="pet-metric-value small">{strongestSignal}</strong>
-            <span className="pet-metric-sub">{getInsightText(accuracy, Boolean(comparison))}</span>
-          </div>
-
-          <div className="pet-metric-card subtle compact">
-            <span className="pet-metric-label">틀린 사진</span>
-            <strong className="pet-metric-value small">{incorrectCount}장</strong>
-            <span className="pet-metric-sub">어떤 배경과 색에서 흔들렸는지 아래 카드에서 바로 확인해 보세요.</span>
-          </div>
-        </div>
-
-        <div className="pet-reflection-sections">
-          {comparison && (
-            <section className="pet-reflection-section">
-              <div className="pet-reflection-section-head">
-                <h3>{comparison.label}</h3>
-                <span>{comparison.results.length}장</span>
-              </div>
-              <div className="pet-reflection-grid comparison">
-                {comparison.results.map((result, index) => (
-                  renderResultCard(result, `${comparison.label}-${index}`)
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section className="pet-reflection-section">
-            <div className="pet-reflection-section-head">
-              <h3>{currentLabel}</h3>
-              <span>{results.length}장</span>
-            </div>
-            <div className="pet-reflection-grid">
-              {results.map((result, index) => (
-                renderResultCard(result, `${currentLabel}-${index}`)
+        <div className="pet-reflection-layout">
+          <section className="pet-result-board" aria-label={`${activeLabel} 결과 지도`}>
+            <div className="pet-result-map" style={{ '--pet-ok-width': `${correctPercent}%` } as CSSProperties}>
+              <span className="pet-stage-badge pet-result-stage-badge">{stageLabel}</span>
+              {comparison ? (
+                <button
+                  type="button"
+                  className="pet-compare-toggle"
+                  onClick={() => setView((prev) => (prev === 'current' ? 'comparison' : 'current'))}
+                  aria-label={view === 'current' ? '1차 결과 보기' : '2차 결과 보기'}
+                >
+                  {view === 'current' ? '1차' : '2차'}
+                </button>
+              ) : null}
+              <div className="pet-result-zone ok" aria-hidden="true" />
+              <div className="pet-result-zone ng" aria-hidden="true" />
+              {tiles.map(({ result, style }) => (
+                <article
+                  key={result.item.id || result.item.path || `${activeLabel}-${result.item.label}-${result.predicted}`}
+                  className={`pet-result-tile ${result.correct ? 'ok' : 'ng'}`}
+                  style={style}
+                >
+                  {result.item.path ? <img src={result.item.path} alt="" /> : <div className="pet-result-missing">사진</div>}
+                </article>
               ))}
             </div>
           </section>
+
+          <PetGuideCompanion
+            tone={comparison ? 'blue' : 'green'}
+            title={comparison ? '아이의 비교 노트' : '아이의 결과 노트'}
+            message={getGuideText(activeAccuracy, Boolean(comparison))}
+            detail="초록 마당과 빨간 마당의 넓이를 보면 결과가 한눈에 보여."
+          />
         </div>
       </div>
 
