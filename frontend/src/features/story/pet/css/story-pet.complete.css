@@ -24,9 +24,9 @@
 }
 
 .pet-train2-complete-nami {
-  left: var(--nami-final-pos-x);
-  top: var(--nami-final-pos-y);
-  transform: scale(var(--nami-final-scale));
+  left: var(--nami-help-pos-x);
+  top: var(--nami-help-pos-y);
+  transform: scale(var(--nami-help-scale));
 }
 
 .pet-train2-complete-bot {
@@ -75,9 +75,9 @@
   }
 
   .pet-train2-complete-nami {
-    left: var(--nami-final-pos-x);
-    top: var(--nami-final-pos-y);
-    transform: scale(var(--nami-final-scale));
+    left: var(--nami-help-pos-x);
+    top: var(--nami-help-pos-y);
+    transform: scale(var(--nami-help-scale));
   }
 
   .pet-train2-complete-bot {
@@ -99,9 +99,9 @@
   }
 
   .pet-train2-complete-nami {
-    left: var(--nami-final-pos-x);
-    top: var(--nami-final-pos-y);
-    transform: scale(var(--nami-final-scale));
+    left: var(--nami-help-pos-x);
+    top: var(--nami-help-pos-y);
+    transform: scale(var(--nami-help-scale));
   }
 
   .pet-train2-complete-bot {
