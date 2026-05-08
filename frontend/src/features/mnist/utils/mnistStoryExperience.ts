@@ -203,7 +203,7 @@ export function getMnistStoryExperienceStepContent(
       return {
         missionTitle: "",
         missionHint: "",
-        actionLabel: "카드 저장하기",
+        actionLabel: "손글씨 숫자 카드 저장",
       };
     case "augmenting":
       return {

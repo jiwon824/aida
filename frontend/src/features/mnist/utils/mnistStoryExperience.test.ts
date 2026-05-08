@@ -13,7 +13,7 @@ import {
   getNextMnistStoryExperienceStep,
 } from "./mnistStoryExperience";
 
-const CARD_SAVE_LABEL = "카드 저장하기";
+const CARD_SAVE_LABEL = "손글씨 숫자 카드 저장";
 const AI_TRAIN_LABEL = "AI 학습 시작";
 const AI_SHOW_LABEL = "AI에게 보여주기";
 const NEXT_LABEL = "다음";

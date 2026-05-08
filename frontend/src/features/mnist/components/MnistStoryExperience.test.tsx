@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import MnistStoryExperience, { prepareMnistStoryCanvas } from './MnistStoryExperience'
 import type { MnistSample } from '../types'
 
-const CARD_SAVE_LABEL = '카드 저장하기'
+const CARD_SAVE_LABEL = '손글씨 숫자 카드 저장'
 const AI_TRAIN_LABEL = 'AI 학습 시작'
 const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const NEXT_LABEL = '다음'
@@ -110,7 +110,7 @@ describe('MnistStoryExperience', () => {
 
     expect(html).toContain('mnist-story-experience test-draw focused-test')
     expect(html).toContain('mnist-story-test-coachmark')
-    expect(html).toContain('AI가 볼 숫자를 써주세요')
+    expect(html).toContain('AI에게 손글씨 숫자를 보여주세요')
   })
 
   it('keeps the collection step focused on progress, card slots, and save action', () => {
@@ -201,7 +201,7 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-experience augmenting')
     expect(html).toContain('mnist-story-augment-card')
     expect(html).toContain('mnist-story-augment-note')
-    expect(html).toContain('손글씨를 여러 모양으로 연습하고 있어요')
+    expect(html).toContain('AI가 여러 모양의 손글씨 숫자를 보고 있어요')
     expect(html).not.toContain('mnist-story-guide')
     expect(html).not.toContain('시작하기')
   })
@@ -223,7 +223,8 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-train-ready')
-    expect(html).toContain('숫자 카드가 다 모였어요')
+    expect(html).toContain('다양한 손글씨 숫자 카드가 모였어요')
+    expect(html).toContain('이제 AI가 여러 모양의 손글씨 숫자를 배워요')
     expect(html).toContain(AI_TRAIN_LABEL)
     expect(html).not.toContain('mnist-story-augment-stage')
   })

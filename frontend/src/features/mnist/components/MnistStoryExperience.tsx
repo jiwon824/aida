@@ -39,10 +39,10 @@ const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
-const TRAIN_READY_TITLE = '숫자 카드가 다 모였어요'
-const TRAIN_READY_HINT = 'AI가 손글씨를 배울 준비를 마쳤어요'
-const AUGMENT_NOTE = '손글씨를 여러 모양으로 연습하고 있어요'
-const TEST_COACHMARK_LABEL = 'AI가 볼 숫자를 써주세요'
+const TRAIN_READY_TITLE = '다양한 손글씨 숫자 카드가 모였어요'
+const TRAIN_READY_HINT = '이제 AI가 여러 모양의 손글씨 숫자를 배워요'
+const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
+const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 const CARD_COMPLETE_VISUAL_DURATION_MS = 560
 
