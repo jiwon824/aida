@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
@@ -37,10 +37,12 @@ type PetDiscoveryPageProps = {
 export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) {
   const navigate = useNavigate();
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>("S079");
+  const [isBotLearningFadeout, setIsBotLearningFadeout] = useState(false);
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === "S088";
   const isLastScene = currentSceneId === "S104";
   const isBotObj1Scene = currentSceneId === "S079" || currentSceneId === "S080" || currentSceneId === "S081";
+  const isBotLearningScene = currentSceneId === "S079";
   const isBotWorriedScene = currentSceneId === "S082" || currentSceneId === "S083" || currentSceneId === "S084" || currentSceneId === "S085";
   const isBotFlickerScene = currentSceneId === "S085";
   const isCatBadgeHeldScene = ["S080", "S081", "S082", "S083"].includes(currentSceneId);
@@ -76,6 +78,21 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
     return undefined;
   }, [botSceneSrc, namiSceneSrc, scene.speaker]);
 
+  useEffect(() => {
+    if (isBotLearningScene) {
+      setIsBotLearningFadeout(false);
+      return;
+    }
+    setIsBotLearningFadeout(true);
+    const fadeoutTimer = window.setTimeout(() => {
+      setIsBotLearningFadeout(false);
+    }, 520);
+    return () => {
+      window.clearTimeout(fadeoutTimer);
+    };
+  }, [isBotLearningScene]);
+
+
   const handleSelectChoice = (choice: Choice) => {
     setCurrentSceneId(CHOICE_START[choice]);
   };
@@ -85,7 +102,7 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
       if (onComplete) {
         onComplete();
       } else {
-        navigate("/story/pet/train2/temp");
+        navigate("/story/pet/train2");
       }
       return;
     }
@@ -131,11 +148,17 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
                 >
                   <img src={namiDogSrc} alt="" />
                 </div>
-                <div className="pet-intro-actor actor-bot train-round1-bot" aria-label="유치원 AI 위치">
+                <div
+                  className={`pet-intro-actor actor-bot train-round1-bot pet-discovery-robot-container${isBotLearningScene ? " is-learning" : ""}${isBotLearningFadeout ? " is-learning-fadeout" : ""}`}
+                  aria-label="유치원 AI 위치"
+                >
+                  <span className="data-particles data-particles-layer-b" aria-hidden="true" />
+                  <span className="data-particles data-particles-layer-c" aria-hidden="true" />
+                  <span className="data-particles" aria-hidden="true" />
                   <img
                     src={botSceneSrc}
                     alt="유치원 AI"
-                    className={`pet-discovery-bot-sprite${isBotWorriedScene ? " is-worried-size" : ""}${isBotFlickerScene ? " is-worried-flicker" : ""}`}
+                    className={`pet-discovery-bot-sprite actor-robot${isBotWorriedScene ? " is-worried-size" : ""}${isBotFlickerScene ? " is-worried-flicker" : ""}`}
                   />
                 </div>
               </div>

@@ -70,7 +70,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
       if (onComplete) {
         onComplete();
       } else {
-        navigate("/story/pet/train1/temp");
+        navigate("/story/pet/train1");
       }
       return;
     }

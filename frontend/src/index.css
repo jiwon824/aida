@@ -840,7 +840,8 @@ body {
 .pet-inner {
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;
-  overflow: hidden;
+  /* overflow visible: 아이 캐릭터가 프레임 밖으로 완전히 나올 수 있도록 */
+  overflow: visible;
   padding: 20px 22px 14px;
   position: relative;
   z-index: 1;
@@ -3597,17 +3598,16 @@ body {
 /* AI Companion for Labeling/Training Screens */
 .pet-guide-companion {
   position: absolute;
-  /* 이전 단계 버튼 아래, 화면 좌측에 배치 */
-  left: -30px;
-  top: -20px;
+  /* shell 안쪽 상단 좌측에 배치 — shell의 padding 영역 안에서 캐릭터 노출 */
+  left: -20px;
+  top: -40px;
   bottom: auto;
-  width: 260px;
-  height: 340px;
+  width: 280px;
+  height: 380px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  /* 모든 오브젝트보다 위, 프레임 밖으로 넘어가도 허용 */
-  z-index: 100;
+  align-items: flex-start;
+  z-index: 200;
   pointer-events: none;
   overflow: visible;
 }
@@ -3624,10 +3624,10 @@ body {
 
 .pet-guide-bubble {
   position: absolute;
-  /* 캐릭터 오른쪽 상단에 말풍선 배치 */
-  left: 170px;
-  top: 10px;
-  width: 180px;
+  /* 캐릭터 오른쪽에 말풍선 배치 */
+  left: 200px;
+  top: -10px;
+  width: 200px;
   box-sizing: border-box;
   padding: 10px 12px;
   border: 2px solid #4c2f18;
@@ -3687,16 +3687,148 @@ body {
   opacity: 0.8;
 }
 
+/* Pet Reflection Result Map & Tiles */
+.pet-reflection-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 
+.pet-reflection-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
 
+.pet-result-board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
 
+.pet-result-map {
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  position: relative;
+  width: min(820px, calc(100% - 150px));
+  height: min(520px, calc(100% - 36px));
+  min-height: 430px;
+  overflow: hidden;
+  border-radius: 18px;
+}
 
+.pet-result-stage-badge {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 20;
+}
 
+.pet-compare-toggle {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 20;
+  min-width: 76px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 3px solid #7b4b22;
+  border-radius: 10px;
+  background: #fff1cb;
+  box-shadow: 0 3px 0 #6b3f1c;
+  color: #4b2e1f;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
 
+.pet-compare-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6b3f1c;
+}
 
+.pet-result-zone {
+  flex: 1 1 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, minmax(66px, 82px));
+  grid-auto-columns: minmax(66px, 82px);
+  align-content: center;
+  justify-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 64px 14px 22px;
+}
+.pet-result-zone.ok {
+  background-color: rgba(144, 238, 144, 0.3); /* 연두색 배경 */
+  border-right: 2px dashed #8b6332;
+}
+.pet-result-zone.ng {
+  background-color: rgba(255, 182, 193, 0.3); /* 분홍색 배경 */
+}
 
+.pet-result-tile {
+  position: relative;
+  width: 100%;
+  max-width: 82px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: all 0.3s ease-out;
+}
 
+.pet-result-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
+.pet-result-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #eee;
+  color: #666;
+  font-size: 12px;
+}
 
+@media (max-width: 1024px) {
+  .pet-result-map {
+    width: min(720px, calc(100% - 72px));
+    min-height: 380px;
+  }
 
+  .pet-result-zone {
+    grid-template-rows: repeat(3, minmax(58px, 72px));
+    grid-auto-columns: minmax(58px, 72px);
+    padding: 60px 10px 16px;
+    gap: 7px;
+  }
 
+  .pet-result-tile {
+    max-width: 72px;
+  }
+}

@@ -7,7 +7,7 @@ describe('getStoryLauncherState', () => {
     expect(getStoryLauncherState({ totalCount: 3, completedCount: 0, nextScenarioCode: 'PET', scenarios: [] })).toEqual({
       status: 'first',
       scenarioCode: 'PET',
-      primaryPath: '/story/pet',
+      primaryPath: '/story/pet/intro',
     })
   })
 
