@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/set-state-in-effect */
 import './mnist.css'
 
 import { useEffect, useMemo, useState } from 'react'

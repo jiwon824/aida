@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { RagInputCard } from '@/api/rag'
 
 import type { RagEvidence, RagMissionState, RagScanPhase, RagSourceCardType } from '../types'

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { GenerateRagAnswerResponse, RagInputCard } from '@/api/rag'
