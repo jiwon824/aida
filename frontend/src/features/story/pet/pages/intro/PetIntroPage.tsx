@@ -224,7 +224,7 @@ export default function PetIntroPage() {
     return (
       <PetTrainReadyPage
         onComplete={() => {
-          navigate("/story/pet/train1/temp");
+          navigate("/story/pet/train1");
         }}
       />
     );

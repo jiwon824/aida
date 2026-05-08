@@ -46,9 +46,17 @@ function App() {
                 path="/story/pet/intro/train-ready"
                 element={<Navigate to="/story/pet/intro" replace />}
               />
-              <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
+              <Route path="/story/pet/train1" element={<PetTrain1PlaceholderPage />} />
+              <Route
+                path="/story/pet/train1/temp"
+                element={<Navigate to="/story/pet/train1" replace />}
+              />
               <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
-              <Route path="/story/pet/train2/temp" element={<PetTrain2PlaceholderPage />} />
+              <Route path="/story/pet/train2" element={<PetTrain2PlaceholderPage />} />
+              <Route
+                path="/story/pet/train2/temp"
+                element={<Navigate to="/story/pet/train2" replace />}
+              />
               <Route path="/story/pet/complete" element={<PetCompletePage />} />
               <Route path="/story/pet/next" element={<PetStoryNextPage />} />
             </Route>
