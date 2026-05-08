@@ -18,6 +18,8 @@ const HOHO_STARTLE_SOURCE_IDS = new Set([
   'S205',
 ])
 const CAPPY_GIVING_A_LETTER_SCENE_IDS = new Set(['S213'])
+const GUIDE_AI_ANIMATED_START = 191
+const GUIDE_AI_ANIMATED_END = 219
 
 const HOHO_LAYOUTS: CharacterLayoutMap = {
   desktop: { x: '20%', y: '17%', width: '15%', zIndex: 3 },
@@ -91,6 +93,12 @@ export function getRagCappyPlacement(viewport: RagViewport): RagStoryCharacterPl
   return createPlacement('cappy', 'cappy_delivery_idle', CAPPY_LAYOUTS[viewport])
 }
 
+function isGuideAiAnimatedScene(sceneNumber: number | null) {
+  return sceneNumber !== null
+    && sceneNumber >= GUIDE_AI_ANIMATED_START
+    && sceneNumber <= GUIDE_AI_ANIMATED_END
+}
+
 /**
  * 장면과 뷰포트에 맞는 기본 등장 캐릭터를 만든다.
  */
@@ -105,11 +113,28 @@ function getBaseCharacters(viewport: RagViewport): RagStoryCharacterPlacement[] 
  * S191~S218 구간에서만 함께 노출되는 주변 캐릭터 배치를 반환한다.
  */
 function getAmbientCharacters(sceneNumber: number | null, viewport: RagViewport): RagStoryCharacterPlacement[] {
-  if (!sceneNumber || sceneNumber < 191 || sceneNumber > 218) return []
+  if (sceneNumber === null) return [
+    createPlacement(
+      'guide-ai',
+      'guide_ai_animated_idle',
+      GUIDE_AI_LAYOUTS[viewport],
+    ),
+    createPlacement('player', 'player_idle', PLAYER_LAYOUTS[viewport]),
+  ]
+
+  if (sceneNumber < 191 || sceneNumber > 219) return []
 
   return [
-    createPlacement('guide-ai', 'guide_ai_idle', GUIDE_AI_LAYOUTS[viewport]),
-    createPlacement('player', 'player_idle', PLAYER_LAYOUTS[viewport]),
+    createPlacement(
+      'guide-ai',
+      isGuideAiAnimatedScene(sceneNumber) ? 'guide_ai_animated_idle' : 'guide_ai_idle',
+      GUIDE_AI_LAYOUTS[viewport],
+    ),
+    createPlacement(
+      'player',
+      'player_idle',
+      PLAYER_LAYOUTS[viewport],
+    ),
   ]
 }
 

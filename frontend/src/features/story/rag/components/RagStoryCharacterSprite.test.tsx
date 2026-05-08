@@ -155,6 +155,46 @@ describe('RagStoryCharacterSprite', () => {
     expect(html).toContain('community_center_bot_failure_1.webp')
   })
 
+  it('renders the animated guide AI sprite frames', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'guide-ai',
+          spriteKey: 'guide_ai_animated_idle',
+          animation: 'idle',
+          x: '60%',
+          y: '30%',
+          width: '10.8%',
+          zIndex: 2,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="guide-ai"')
+    expect(html).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(html).toContain('ai-idle-1.webp')
+  })
+
+  it('renders the static player sprite frame', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryCharacterSprite
+        character={{
+          id: 'player',
+          spriteKey: 'player_idle',
+          animation: 'idle',
+          x: '72%',
+          y: '15%',
+          width: '11.6%',
+          zIndex: 2,
+        }}
+      />,
+    )
+
+    expect(html).toContain('data-character-id="player"')
+    expect(html).toContain('data-sprite-key="player_idle"')
+    expect(html).toContain('temp_user.webp')
+  })
+
   it('renders the cappy delivery run sprite frames', () => {
     const html = renderToStaticMarkup(
       <RagStoryCharacterSprite

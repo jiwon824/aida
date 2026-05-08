@@ -411,7 +411,7 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="cappy_delivery_idle"')
   })
 
-  it('keeps the guide child and player visible from S191 through S218 only', () => {
+  it('keeps guide and player visible through the three-card handoff scene while preserving their positions', () => {
     const introHtml = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -425,10 +425,30 @@ describe('RagStoryVisual', () => {
 
     expect(introHtml).toContain('data-character-id="guide-ai"')
     expect(introHtml).toContain('data-character-id="player"')
-    expect(introHtml).toContain('data-sprite-key="guide_ai_idle"')
+    expect(introHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
     expect(introHtml).toContain('data-sprite-key="player_idle"')
     expect(introHtml).toContain('ai-idle-1.webp')
     expect(introHtml).toContain('temp_user.webp')
+    expect(introHtml).not.toContain('data-sprite-key="guide_ai_idle"')
+    expect(introHtml).not.toContain('data-sprite-key="player_animated_idle"')
+
+    const s192Html = renderVisual({
+      id: 'rag-s192',
+      sourceId: 'S192',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'guide-animation-start',
+      speaker: 'guide',
+      body: '',
+      nextSceneId: 'rag-s193',
+    })
+
+    expect(s192Html).toContain('data-character-id="guide-ai"')
+    expect(s192Html).toContain('data-character-id="player"')
+    expect(s192Html).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(s192Html).toContain('data-sprite-key="player_idle"')
+    expect(s192Html).not.toContain('data-sprite-key="guide_ai_idle"')
+    expect(s192Html).not.toContain('data-sprite-key="player_animated_idle"')
 
     const s218Html = renderVisual({
       id: 'rag-s218',
@@ -443,10 +463,11 @@ describe('RagStoryVisual', () => {
 
     expect(s218Html).toContain('data-character-id="guide-ai"')
     expect(s218Html).toContain('data-character-id="player"')
-    expect(s218Html).toContain('data-sprite-key="guide_ai_idle"')
+    expect(s218Html).toContain('data-sprite-key="guide_ai_animated_idle"')
     expect(s218Html).toContain('data-sprite-key="player_idle"')
+    expect(s218Html).not.toContain('data-sprite-key="player_animated_idle"')
 
-    const s219Html = renderVisual({
+    const s219Scene: StoryScene = {
       id: 'rag-s219',
       sourceId: 'S219',
       chapter: 'Ch.03',
@@ -455,12 +476,37 @@ describe('RagStoryVisual', () => {
       speaker: 'hoho',
       body: '',
       nextSceneId: 'rag-handoff',
-    })
+    }
+    const s219Html = renderVisual(s219Scene)
 
-    expect(s219Html).not.toContain('data-character-id="guide-ai"')
-    expect(s219Html).not.toContain('data-character-id="player"')
-    expect(s219Html).not.toContain('data-sprite-key="guide_ai_idle"')
-    expect(s219Html).not.toContain('data-sprite-key="player_idle"')
+    expect(s219Html).toContain('data-character-id="guide-ai"')
+    expect(s219Html).toContain('data-character-id="player"')
+    expect(s219Html).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(s219Html).toContain('data-sprite-key="player_idle"')
+    expect(s219Html).toContain('--rag-character-left:60%')
+    expect(s219Html).toContain('--rag-character-bottom:30%')
+    expect(s219Html).toContain('--rag-character-left:72%')
+    expect(s219Html).toContain('--rag-character-bottom:15%')
+
+    const handoffScene: StoryScene = {
+      id: 'rag-handoff',
+      chapter: 'Ch.03',
+      kind: 'ui',
+      title: 'handoff',
+      speaker: '',
+      body: '',
+    }
+    const handoffHtml = renderVisual(handoffScene)
+
+    expect(handoffHtml).toContain('rag-story-card-row')
+    expect(handoffHtml).toContain('data-character-id="guide-ai"')
+    expect(handoffHtml).toContain('data-character-id="player"')
+    expect(handoffHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(handoffHtml).toContain('data-sprite-key="player_idle"')
+    expect(handoffHtml).toContain('--rag-character-left:60%')
+    expect(handoffHtml).toContain('--rag-character-bottom:30%')
+    expect(handoffHtml).toContain('--rag-character-left:72%')
+    expect(handoffHtml).toContain('--rag-character-bottom:15%')
   })
 
   it('keeps non-character rag object layout rules alongside sprite styles', () => {

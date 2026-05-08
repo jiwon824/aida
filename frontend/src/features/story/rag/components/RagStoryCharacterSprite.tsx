@@ -30,6 +30,10 @@ import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
 import aiIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import ragGuideAiIdleFrame1Src from '@/assets/sprites/story/rag/ai-idle-1.webp'
+import ragGuideAiIdleFrame2Src from '@/assets/sprites/story/rag/ai-idle-2.webp'
+import ragGuideAiIdleFrame3Src from '@/assets/sprites/story/rag/ai-idle-3.webp'
+import ragGuideAiIdleFrame4Src from '@/assets/sprites/story/rag/ai-idle-4.webp'
 import hohoIdleFrame1Src from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import hohoIdleFrame2Src from '@/assets/sprites/characters/hoho/hoho-idle-2.webp'
 import hohoIdleFrame3Src from '@/assets/sprites/characters/hoho/hoho-idle-3.webp'
@@ -66,6 +70,17 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 1,
     aspectRatio: '204 / 286',
     durationMs: 1000,
+  },
+  guide_ai_animated_idle: {
+    frames: [
+      ragGuideAiIdleFrame1Src,
+      ragGuideAiIdleFrame2Src,
+      ragGuideAiIdleFrame3Src,
+      ragGuideAiIdleFrame4Src,
+    ],
+    frameCount: 4,
+    aspectRatio: '204 / 286',
+    durationMs: 1200,
   },
   player_idle: {
     frames: [playerIdleFrame1Src],
