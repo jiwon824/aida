@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import aiSittingSrc from '@/assets/sprites/characters/ai/ai-sitting.png'
+import aiSittingSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 
 /* ── 아이 말풍선 대사 (스토리 스크립트 기반) ── */
 const AI_BUBBLES = [
