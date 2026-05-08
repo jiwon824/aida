@@ -2,6 +2,12 @@ import communityCenterInsideBgSrc from '@/assets/images/story/rag/community_cent
 import { useEffect, useState } from 'react'
 
 import { getRagViewport, resolveRagStoryVisualCharacters, type RagViewport } from '../data/ragCharacterLayouts'
+import {
+  getRagCappyTransitionTargetPlacement,
+  isRagCappyTransitionActive,
+  RAG_S208_TO_S209_TRANSITION_MS,
+  type RagCappyTransitionState,
+} from '../utils/ragStoryTransition'
 import type { StoryScene } from '../../types'
 import RagStoryCharacterSprite from './RagStoryCharacterSprite'
 
@@ -50,7 +56,13 @@ function useRagViewport(): RagViewport {
  * RAG 스토리 시각 레이어를 렌더링한다.
  * 캐릭터 배치는 viewport 기반 resolver가 계산하고, 이 컴포넌트는 그 결과를 배치만 한다.
  */
-export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
+export default function RagStoryVisual({
+  scene,
+  cappyTransition = { active: false, targetSceneId: null },
+}: {
+  scene: StoryScene
+  cappyTransition?: RagCappyTransitionState
+}) {
   const viewport = useRagViewport()
   const sceneNumber = getSceneNumber(scene)
   const phase =
@@ -64,6 +76,8 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
             ? 'guess'
             : 'intro'
   const visualCharacters = resolveRagStoryVisualCharacters(scene, viewport)
+  const showCappyTransition = isRagCappyTransitionActive(cappyTransition)
+  const cappyTransitionTarget = getRagCappyTransitionTargetPlacement(viewport)
 
   return (
     <div className={`rag-story-visual rag-story-visual-${phase}`}>
@@ -79,6 +93,30 @@ export default function RagStoryVisual({ scene }: { scene: StoryScene }) {
           className={character.id === 'office-ai' ? 'rag-story-ai' : `rag-story-${character.id}`}
         />
       ))}
+      {showCappyTransition ? (
+        <div className="rag-story-cappy-transition-layer" aria-hidden="true">
+          <div
+            className="rag-story-cappy-transition-anchor"
+            style={{
+              left: cappyTransitionTarget.x,
+              bottom: cappyTransitionTarget.y,
+              width: cappyTransitionTarget.width,
+              zIndex: (cappyTransitionTarget.zIndex ?? 3) + 1,
+              animationDuration: `${RAG_S208_TO_S209_TRANSITION_MS}ms`,
+            }}
+          >
+            <RagStoryCharacterSprite
+              character={{
+                ...cappyTransitionTarget,
+                id: 'cappy-transition',
+                spriteKey: 'cappy_delivery_run',
+                animation: 'run',
+              }}
+              className="rag-story-cappy-transition-sprite"
+            />
+          </div>
+        </div>
+      ) : null}
       {phase === 'guess' ? <div className="rag-story-bubble">?</div> : null}
       {phase === 'handoff' ? (
         <div className="rag-story-card-row" aria-hidden="true">

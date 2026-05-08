@@ -73,16 +73,21 @@ function createPlacement(
   id: RagStoryCharacterPlacement['id'],
   spriteKey: RagStoryCharacterPlacement['spriteKey'],
   layout: CharacterLayout,
+  animation: RagStoryCharacterPlacement['animation'] = 'idle',
 ): RagStoryCharacterPlacement {
   return {
     id,
     spriteKey,
-    animation: 'idle',
+    animation,
     x: layout.x,
     y: layout.y,
     width: layout.width,
     zIndex: layout.zIndex,
   }
+}
+
+export function getRagCappyPlacement(viewport: RagViewport): RagStoryCharacterPlacement {
+  return createPlacement('cappy', 'cappy_delivery_idle', CAPPY_LAYOUTS[viewport])
 }
 
 /**
@@ -113,7 +118,7 @@ function getAmbientCharacters(sceneNumber: number | null, viewport: RagViewport)
 function getCappyCharacters(phase: string, viewport: RagViewport): RagStoryCharacterPlacement[] {
   if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
 
-  return [createPlacement('cappy', 'cappy_delivery_idle', CAPPY_LAYOUTS[viewport])]
+  return [getRagCappyPlacement(viewport)]
 }
 
 /**

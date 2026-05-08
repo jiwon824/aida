@@ -91,6 +91,43 @@
   transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
 }
 
+.rag-story-cappy-transition-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.rag-story-cappy-transition-anchor {
+  position: absolute;
+  animation-name: rag-story-cappy-arrive;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.rag-story-cappy-transition-anchor .rag-story-character-sprite {
+  position: relative;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.rag-story-character-sprite--run .rag-story-character-sprite-frame {
+  will-change: transform;
+}
+
+@keyframes rag-story-cappy-arrive {
+  0% {
+    opacity: 0.92;
+    transform: translate(220px, 240px) scale(0.94);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
 .rag-story-cappy {
   pointer-events: none;
   transform: translateX(-4%);

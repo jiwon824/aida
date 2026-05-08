@@ -80,7 +80,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).toContain('data-character-id="hoho"')
     expect(html).toContain('data-sprite-key="hoho_plain_idle"')
-    expect(html).toContain('--rag-character-left:24.5%')
+    expect(html).toContain('--rag-character-left:19.5%')
     expect(html).toContain('hoho-idle-1.webp')
     expect(html).not.toContain('data-sprite-key="hoho_idle"')
   })
@@ -123,6 +123,29 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
+  it('renders the transition cappy overlay when the s208 to s209 transition is active', () => {
+    const html = renderToStaticMarkup(
+      <RagStoryVisual
+        scene={{
+          id: 'rag-s208',
+          sourceId: 'S208',
+          chapter: 'Ch.03',
+          kind: 'dialogue',
+          title: 'delivery-transition',
+          speaker: 'guide',
+          body: '',
+          nextSceneId: 'rag-s209',
+        }}
+        cappyTransition={{ active: true, targetSceneId: 'rag-s209' }}
+      />,
+    )
+
+    expect(html).toContain('rag-story-cappy-transition-layer')
+    expect(html).toContain('data-character-id="cappy-transition"')
+    expect(html).toContain('data-sprite-key="cappy_delivery_run"')
+    expect(html).toContain('cappy_delivery_run_1.webp')
+  })
+
   it('switches the office AI to the holding-book sprite during the S197 to S205 range', () => {
     const html = renderVisual({
       id: 'rag-s198',
@@ -138,7 +161,7 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-sprite-key="community_center_bot_holding_book_idle"')
     expect(html).toContain('community_center_bot_holding_book_idle_1.webp')
-    expect(html).toContain('--rag-character-width:11%')
+    expect(html).toContain('--rag-character-width:12.5%')
     expect(html).toContain('--rag-character-left:35%')
     expect(html).toContain('--rag-sprite-offset-x:-12%')
     expect(html).not.toContain('data-sprite-key="community_center_bot_idle"')
