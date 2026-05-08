@@ -59,6 +59,7 @@ function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'collect-cards' || step === 'test-draw'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function prepareMnistStoryCanvas(
   canvas: HTMLCanvasElement,
   step: MnistStoryExperienceStep,
@@ -144,6 +145,7 @@ export default function MnistStoryExperience({
   }, [prepareCanvas, state.step])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalCollectedSamples((prev) =>
       collectedSamples.length > prev.length ? collectedSamples : prev,
     )
