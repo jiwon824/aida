@@ -231,6 +231,30 @@
   color: #4a2a0a;
 }
 
+.story-character-portrait.rag-portrait img {
+  width: clamp(156px, 16vw, 212px);
+  height: clamp(196px, 34dvh, 296px);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.story-character-portrait.rag-portrait-community-bot img {
+  transform: scale(1.18) translateY(8px);
+  transform-origin: center bottom;
+}
+
+.story-character-portrait.rag-portrait-cappy img {
+  transform: scale(1.08) translateY(4px);
+  transform-origin: center bottom;
+}
+
+.story-character-portrait.rag-portrait-hoho img {
+  transform: translateY(4px);
+  transform-origin: center bottom;
+}
+
 .story-actions-inline {
   justify-content: flex-start;
   margin-right: 0;

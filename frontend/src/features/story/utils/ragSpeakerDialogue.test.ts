@@ -2,50 +2,61 @@ import { describe, expect, it } from 'vitest'
 
 import { getRagSpeakerDialogueConfig } from './ragSpeakerDialogue'
 
+const PLAYER_SPEAKER = '\uD50C\uB808\uC774\uC5B4'
+const AI_SPEAKER = '\uC544\uC774'
+const HOHO_SPEAKER = '\uD638\uD638'
+const OFFICE_AI_SPEAKER = '\uC0AC\uBB34\uC18C AI'
+const CAPPY_SPEAKER = '\uCE74\uD53C'
+
 describe('getRagSpeakerDialogueConfig', () => {
   it('maps the player speaker to the right dialogue preset after trimming', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', '  플레이어  ')).toMatchObject({
-      characterName: '플레이어',
+    expect(getRagSpeakerDialogueConfig('RAG', `  ${PLAYER_SPEAKER}  `)).toMatchObject({
+      characterName: PLAYER_SPEAKER,
       position: 'right',
+      portraitClassName: 'rag-portrait rag-portrait-player',
     })
   })
 
   it('maps non-player RAG speakers to the left dialogue preset', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', '호호')).toMatchObject({
-      characterName: '호호',
+    expect(getRagSpeakerDialogueConfig('RAG', HOHO_SPEAKER)).toMatchObject({
+      characterName: HOHO_SPEAKER,
       position: 'left',
+      portraitClassName: 'rag-portrait rag-portrait-hoho',
     })
-    expect(getRagSpeakerDialogueConfig('RAG', '아이')).toMatchObject({
-      characterName: '아이',
+    expect(getRagSpeakerDialogueConfig('RAG', AI_SPEAKER)).toMatchObject({
+      characterName: AI_SPEAKER,
       position: 'left',
+      portraitClassName: 'rag-portrait rag-portrait-ai',
     })
-    expect(getRagSpeakerDialogueConfig('RAG', '사무소 AI')).toMatchObject({
-      characterName: '사무소 AI',
+    expect(getRagSpeakerDialogueConfig('RAG', OFFICE_AI_SPEAKER)).toMatchObject({
+      characterName: OFFICE_AI_SPEAKER,
       position: 'left',
+      portraitClassName: 'rag-portrait rag-portrait-community-bot',
     })
-    expect(getRagSpeakerDialogueConfig('RAG', '카피')).toMatchObject({
-      characterName: '카피',
+    expect(getRagSpeakerDialogueConfig('RAG', CAPPY_SPEAKER)).toMatchObject({
+      characterName: CAPPY_SPEAKER,
       position: 'left',
+      portraitClassName: 'rag-portrait rag-portrait-cappy',
     })
   })
 
   it('returns null for unknown RAG speakers to preserve the panel fallback', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', '주민등록 책')).toBeNull()
+    expect(getRagSpeakerDialogueConfig('RAG', '\uC8FC\uBBFC \uB300\uD45C')).toBeNull()
     expect(getRagSpeakerDialogueConfig('RAG', '   ')).toBeNull()
   })
 
   it('returns null for non-RAG scenarios so they never use the RAG mapping', () => {
-    expect(getRagSpeakerDialogueConfig('PET', '플레이어')).toBeNull()
-    expect(getRagSpeakerDialogueConfig('MNIST', '호호')).toBeNull()
+    expect(getRagSpeakerDialogueConfig('PET', PLAYER_SPEAKER)).toBeNull()
+    expect(getRagSpeakerDialogueConfig('MNIST', HOHO_SPEAKER)).toBeNull()
   })
 
   it('uses the checked-in portrait assets for each mapped speaker', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', '플레이어')?.characterImageSrc).toContain('temp_user.webp')
-    expect(getRagSpeakerDialogueConfig('RAG', '아이')?.characterImageSrc).toContain('ai-idle-1.webp')
-    expect(getRagSpeakerDialogueConfig('RAG', '호호')?.characterImageSrc).toContain('hoho_holding_book_portrait.webp')
-    expect(getRagSpeakerDialogueConfig('RAG', '사무소 AI')?.characterImageSrc).toContain(
+    expect(getRagSpeakerDialogueConfig('RAG', PLAYER_SPEAKER)?.characterImageSrc).toContain('player_portrait.webp')
+    expect(getRagSpeakerDialogueConfig('RAG', AI_SPEAKER)?.characterImageSrc).toContain('ai-idle-1.webp')
+    expect(getRagSpeakerDialogueConfig('RAG', HOHO_SPEAKER)?.characterImageSrc).toContain('hoho_holding_book_portrait.webp')
+    expect(getRagSpeakerDialogueConfig('RAG', OFFICE_AI_SPEAKER)?.characterImageSrc).toContain(
       'community_center_bot_pixel_obj1.webp',
     )
-    expect(getRagSpeakerDialogueConfig('RAG', '카피')?.characterImageSrc).toContain('cappy_delivery_portrait.webp')
+    expect(getRagSpeakerDialogueConfig('RAG', CAPPY_SPEAKER)?.characterImageSrc).toContain('cappy_delivery_portrait.webp')
   })
 })
