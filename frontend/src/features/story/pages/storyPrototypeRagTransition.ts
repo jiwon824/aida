@@ -14,7 +14,7 @@ type KeyboardAdvanceStateArgs = NextStoryPrototypeStateArgs & {
 
 export type StoryPrototypeAdvanceState =
   | { type: 'ignore' }
-  | { type: 'start-rag-cappy-transition'; targetSceneId: string }
+  | { type: 'start-rag-cappy-transition'; transitionSceneId: string; targetSceneId: string }
   | { type: 'advance-to-next-scene'; targetSceneId: string }
   | { type: 'finish-story' }
 
@@ -28,7 +28,8 @@ export function getNextStoryPrototypeState({
   if (shouldStartRagCappyTransition(scenarioCode, scene) && scene.nextSceneId) {
     return {
       type: 'start-rag-cappy-transition',
-      targetSceneId: scene.nextSceneId,
+      transitionSceneId: scene.nextSceneId,
+      targetSceneId: 'rag-s212',
     }
   }
 

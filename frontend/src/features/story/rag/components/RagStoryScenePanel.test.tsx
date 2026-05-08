@@ -84,14 +84,14 @@ describe('RagStoryScenePanel', () => {
   it('hides the entire rag dialogue panel while the cappy transition is active', () => {
     const html = renderPanel(
       {
-        id: 'rag-s208',
-        sourceId: 'S208',
+        id: 'rag-s211',
+        sourceId: 'S211',
         chapter: 'Ch.03',
-        kind: 'dialogue',
+        kind: 'stage',
         title: 'transition',
-        speaker: 'guide',
+        speaker: '',
         body: 'body',
-        nextSceneId: 'rag-s209',
+        nextSceneId: 'rag-s212',
       },
       { isTransitioningCappy: true },
     )

@@ -136,7 +136,7 @@ export function resolveRagStoryVisualCharacters(
       ? 'handoff'
       : sceneNumber && sceneNumber >= 245
         ? 'ending'
-        : sceneNumber && sceneNumber >= 209
+        : sceneNumber && sceneNumber >= 212
           ? 'delivery'
           : sceneNumber && sceneNumber >= 196
             ? 'guess'

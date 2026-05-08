@@ -45,7 +45,7 @@ import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
 import RagStoryScenePanel from "../rag/components/RagStoryScenePanel";
 import RagStoryVisual from "../rag/components/RagStoryVisual";
 import {
-  RAG_S208_TO_S209_TRANSITION_MS,
+  RAG_S210_TO_S212_TRANSITION_MS,
   type RagCappyTransitionState,
 } from "../rag/utils/ragStoryTransition";
 import {
@@ -112,6 +112,7 @@ const canBypassRegistration =
 
 const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   active: false,
+  transitionSceneId: null,
   targetSceneId: null,
 };
 
@@ -216,8 +217,7 @@ export default function StoryPrototypePage({
     requestedScenarioCode === "MNIST" && searchParams.has("mnistDiscovery");
   const showDialoguePanel = resolvedScene.kind !== "stage";
   const isRagScenario = scenarioCode === "RAG";
-  const isTransitioningRagCappy =
-    ragCappyTransition.active && ragCappyTransition.targetSceneId === "rag-s209";
+  const isTransitioningRagCappy = ragCappyTransition.active;
   const isMnistScenario = scenarioCode === "MNIST";
   const isRagEnding = isRagScenario && ragPhase === "complete";
   const mnistDiscoveryPhase = isMnistScenario
@@ -300,9 +300,9 @@ export default function StoryPrototypePage({
     if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
 
     const timer = window.setTimeout(() => {
-      setSceneId(ragCappyTransition.targetSceneId ?? "rag-s209");
+      setSceneId(ragCappyTransition.targetSceneId ?? "rag-s212");
       setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
-    }, RAG_S208_TO_S209_TRANSITION_MS);
+    }, RAG_S210_TO_S212_TRANSITION_MS);
 
     return () => {
       window.clearTimeout(timer);
@@ -547,8 +547,10 @@ export default function StoryPrototypePage({
     if (nextState.type === "start-rag-cappy-transition") {
       setRagCappyTransition({
         active: true,
+        transitionSceneId: nextState.transitionSceneId,
         targetSceneId: nextState.targetSceneId,
       });
+      setSceneId(nextState.transitionSceneId);
       return;
     }
 

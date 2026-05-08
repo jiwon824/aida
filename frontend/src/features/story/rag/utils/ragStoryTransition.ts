@@ -5,10 +5,11 @@ import {
   type RagViewport,
 } from '../data/ragCharacterLayouts'
 
-export const RAG_S208_TO_S209_TRANSITION_MS = 1600
+export const RAG_S210_TO_S212_TRANSITION_MS = 1600
 
 export type RagCappyTransitionState = {
   active: boolean
+  transitionSceneId: string | null
   targetSceneId: string | null
 }
 
@@ -18,15 +19,19 @@ export function shouldStartRagCappyTransition(
 ) {
   return (
     scenarioCode === 'RAG'
-    && scene.sourceId === 'S208'
-    && scene.nextSceneId === 'rag-s209'
+    && scene.sourceId === 'S210'
+    && scene.nextSceneId === 'rag-s211'
   )
 }
 
 export function isRagCappyTransitionActive(
   transition: RagCappyTransitionState,
 ) {
-  return transition.active && transition.targetSceneId === 'rag-s209'
+  return (
+    transition.active
+    && transition.transitionSceneId === 'rag-s211'
+    && transition.targetSceneId === 'rag-s212'
+  )
 }
 
 export function getRagCappyTransitionTargetPlacement(

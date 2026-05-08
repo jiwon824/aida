@@ -5,7 +5,7 @@ import { getRagViewport, resolveRagStoryVisualCharacters, type RagViewport } fro
 import {
   getRagCappyTransitionTargetPlacement,
   isRagCappyTransitionActive,
-  RAG_S208_TO_S209_TRANSITION_MS,
+  RAG_S210_TO_S212_TRANSITION_MS,
   type RagCappyTransitionState,
 } from '../utils/ragStoryTransition'
 import type { StoryScene } from '../../types'
@@ -70,7 +70,7 @@ export default function RagStoryVisual({
       ? 'handoff'
       : sceneNumber && sceneNumber >= 245
         ? 'ending'
-        : sceneNumber && sceneNumber >= 209
+        : sceneNumber && sceneNumber >= 212
           ? 'delivery'
           : sceneNumber && sceneNumber >= 196
             ? 'guess'
@@ -102,7 +102,7 @@ export default function RagStoryVisual({
               bottom: cappyTransitionTarget.y,
               width: cappyTransitionTarget.width,
               zIndex: (cappyTransitionTarget.zIndex ?? 3) + 1,
-              animationDuration: `${RAG_S208_TO_S209_TRANSITION_MS}ms`,
+              animationDuration: `${RAG_S210_TO_S212_TRANSITION_MS}ms`,
             }}
           >
             <RagStoryCharacterSprite

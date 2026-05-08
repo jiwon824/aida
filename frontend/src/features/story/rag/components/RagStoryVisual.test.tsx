@@ -104,16 +104,16 @@ describe('RagStoryVisual', () => {
     }
   })
 
-  it('renders the cappy delivery idle sprite in delivery scenes', () => {
+  it('renders the cappy delivery idle sprite from s212 onward', () => {
     const html = renderVisual({
-      id: 'rag-s209',
-      sourceId: 'S209',
+      id: 'rag-s212',
+      sourceId: 'S212',
       chapter: 'Ch.03',
-      kind: 'stage',
+      kind: 'dialogue',
       title: 'delivery',
-      speaker: '',
+      speaker: 'cappy',
       body: '',
-      nextSceneId: 'rag-s210',
+      nextSceneId: 'rag-s213',
     })
 
     expect(html).toContain('rag-story-cappy')
@@ -123,20 +123,24 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('cappy_delivery_idle_1.webp')
   })
 
-  it('renders the transition cappy overlay when the s208 to s209 transition is active', () => {
+  it('renders the transition cappy overlay when the s210 to s212 transition is active on s211', () => {
     const html = renderToStaticMarkup(
       <RagStoryVisual
         scene={{
-          id: 'rag-s208',
-          sourceId: 'S208',
+          id: 'rag-s211',
+          sourceId: 'S211',
           chapter: 'Ch.03',
-          kind: 'dialogue',
+          kind: 'stage',
           title: 'delivery-transition',
-          speaker: 'guide',
+          speaker: '',
           body: '',
-          nextSceneId: 'rag-s209',
+          nextSceneId: 'rag-s212',
         }}
-        cappyTransition={{ active: true, targetSceneId: 'rag-s209' }}
+        cappyTransition={{
+          active: true,
+          transitionSceneId: 'rag-s211',
+          targetSceneId: 'rag-s212',
+        }}
       />,
     )
 
@@ -359,14 +363,14 @@ describe('RagStoryVisual', () => {
 
   it('does not render the cappy sprite outside delivery, handoff, and ending phases', () => {
     const html = renderVisual({
-      id: 'rag-s191',
-      sourceId: 'S191',
+      id: 'rag-s210',
+      sourceId: 'S210',
       chapter: 'Ch.03',
-      kind: 'stage',
-      title: 'intro',
-      speaker: '',
+      kind: 'dialogue',
+      title: 'pre-delivery',
+      speaker: 'cappy',
       body: '',
-      nextSceneId: 'rag-s192',
+      nextSceneId: 'rag-s211',
     })
 
     expect(html).not.toContain('data-character-id="cappy"')

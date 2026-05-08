@@ -6,28 +6,29 @@ import {
   getStoryPrototypeKeyboardAdvanceState,
 } from './storyPrototypeRagTransition'
 
-const S208_SCENE: StoryScene = {
-  id: 'rag-s208',
-  sourceId: 'S208',
+const S210_SCENE: StoryScene = {
+  id: 'rag-s210',
+  sourceId: 'S210',
   chapter: 'Ch.03',
   kind: 'dialogue',
-  title: 's208',
-  speaker: 'guide',
+  title: 's210',
+  speaker: 'cappy',
   body: 'body',
-  nextSceneId: 'rag-s209',
+  nextSceneId: 'rag-s211',
 }
 
 describe('storyPrototypeRagTransition', () => {
-  it('starts the rag cappy transition instead of advancing immediately from s208', () => {
+  it('starts the rag cappy transition instead of advancing immediately from s210', () => {
     expect(
       getNextStoryPrototypeState({
         scenarioCode: 'RAG',
-        scene: S208_SCENE,
+        scene: S210_SCENE,
         isTransitioningRagCappy: false,
       }),
     ).toEqual({
       type: 'start-rag-cappy-transition',
-      targetSceneId: 'rag-s209',
+      transitionSceneId: 'rag-s211',
+      targetSceneId: 'rag-s212',
     })
   })
 
@@ -35,7 +36,7 @@ describe('storyPrototypeRagTransition', () => {
     expect(
       getNextStoryPrototypeState({
         scenarioCode: 'RAG',
-        scene: S208_SCENE,
+        scene: S210_SCENE,
         isTransitioningRagCappy: true,
       }),
     ).toEqual({ type: 'ignore' })
@@ -45,7 +46,7 @@ describe('storyPrototypeRagTransition', () => {
     expect(
       getStoryPrototypeKeyboardAdvanceState({
         scenarioCode: 'RAG',
-        scene: S208_SCENE,
+        scene: S210_SCENE,
         canAdvanceDialogue: true,
         isTransitioningRagCappy: true,
       }),
@@ -57,16 +58,16 @@ describe('storyPrototypeRagTransition', () => {
       getNextStoryPrototypeState({
         scenarioCode: 'RAG',
         scene: {
-          ...S208_SCENE,
-          id: 'rag-s210',
-          sourceId: 'S210',
-          nextSceneId: 'rag-s211',
+          ...S210_SCENE,
+          id: 'rag-s212',
+          sourceId: 'S212',
+          nextSceneId: 'rag-s213',
         },
         isTransitioningRagCappy: false,
       }),
     ).toEqual({
       type: 'advance-to-next-scene',
-      targetSceneId: 'rag-s211',
+      targetSceneId: 'rag-s213',
     })
   })
 })
