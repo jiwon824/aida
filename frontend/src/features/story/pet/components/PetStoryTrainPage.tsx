@@ -447,10 +447,10 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
   return (
     <section className="pet-main">
-      <div className="modal-9slice pet-frame">
+      <div className="modal-9slice pet-frame story-pet-frame">
         <div className="label-header">
           <div className="lh-left" />
-          <div className="lh-mid">동물 친구 실험실</div>
+          <div className="lh-mid">동물유치원</div>
           <div className="lh-right" />
         </div>
 
@@ -485,8 +485,8 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'training-1' && (
               <PetTrainingScreen
                 round="round1"
-                title="AI가 첫 기준을 배우고 있어요"
-                description="방금 고른 사진을 보며 고양이와 강아지를 구분하는 단서를 찾고 있어요."
+                title="동보 AI가 이름표를 배우고 있어요"
+                description="방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요."
                 imageCount={storySession.biasedData.length}
                 progress={progress}
               />
@@ -495,7 +495,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'training-2' && (
               <PetTrainingScreen
                 round="round2"
-                title="더 다양한 사진으로 다시 배우는 중이에요"
+                title="다양한 사진으로 다시 배우는 중이에요"
                 description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
                 imageCount={storySession.biasedData.length + storySession.diverseData.length}
                 progress={progress}
@@ -504,9 +504,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
             {currentStep === 'labeling-1' && (
               <PetLabelingScreen
-                stageLabel="1차 라벨링"
-                title="사진을 한 장씩 보고 직접 분류해요"
-                description="직접 고른 라벨이 AI의 첫인상을 만듭니다. 마지막 장을 고르면 바로 학습이 시작돼요."
+                stageLabel="1차 선택"
+                title="사진 속 친구에게 이름표를 붙여요"
+                description="마지막 장까지 고르면 동보 AI가 네 이름표를 보고 배워요."
                 item={currentRound1Item}
                 currentIndex={round1Index}
                 total={storySession.biasedData.length}
@@ -518,8 +518,8 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'reflect-1' && (
               <PetReflectionScreen
                 stageLabel="1차 결과"
-                title="첫 번째 시험 결과를 살펴봐요"
-                description="처음 학습한 AI가 시험 사진을 어떻게 읽었는지 확인해 보세요. 높은 점수여도 잘못 배운 단서를 따라갔을 수 있어요."
+                title="첫 결과를 마당으로 볼게요"
+                description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
                 accuracy={storySession.round1Acc}
                 results={storySession.round1Results}
                 currentLabel="1차 시험"
@@ -530,9 +530,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
             {currentStep === 'labeling-2' && (
               <PetLabelingScreen
-                stageLabel="2차 라벨링"
-                title="더 다양한 사진도 같은 방식으로 분류해요"
-                description="배경과 색이 달라도 같은 기준을 유지해 주세요. 마지막 장을 고르면 전체 데이터를 다시 학습해요."
+                stageLabel="2차 선택"
+                title="다양한 사진에도 이름표를 붙여요"
+                description="배경이 달라도 사진 속 친구를 보고 같은 기준으로 골라 주세요."
                 item={currentRound2Item}
                 currentIndex={round2Index}
                 total={storySession.diverseData.length}
@@ -543,9 +543,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
             {currentStep === 'reflect-2' && (
               <PetReflectionScreen
-                stageLabel="최종 반영"
-                title="다시 학습한 뒤 결과가 이렇게 바뀌었어요"
-                description="같은 시험 사진 기준으로 1차와 2차를 비교해 보세요. 점수보다 어떤 장면에서 덜 흔들렸는지가 더 중요해요."
+                stageLabel="비교 결과"
+                title="두 결과를 바꿔 보며 비교해요"
+                description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
                 accuracy={storySession.round2Acc}
                 results={storySession.round2Results}
                 currentLabel="2차 시험"

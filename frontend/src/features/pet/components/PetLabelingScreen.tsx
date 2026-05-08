@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import PetGuideCompanion from './PetGuideCompanion'
 import type { DatasetItem } from '../utils/datasetLoader'
 
 interface PetLabelingScreenProps {
@@ -44,41 +45,45 @@ export default function PetLabelingScreen({
           <span className="pet-labeling-count">{displayIndex} / {total}</span>
 
           <div className="pet-labeling-image-wrap">
-            <button
-              type="button"
-              className="pet-pick-side left"
-              onClick={() => onPick(1)}
-              disabled={disabled || !item}
-              aria-label="강아지로 라벨링"
-            >
-              <span className="pet-pick-animal dog" aria-hidden="true" />
-              <span className="pet-pick-side-label">강아지</span>
-            </button>
+            <div className="pet-pick-frame left">
+              <button
+                type="button"
+                className="pet-pick-side left"
+                onClick={() => onPick(1)}
+                disabled={disabled || !item}
+                aria-label="강아지로 선택"
+              >
+                <span className="pet-pick-animal dog" />
+                <span className="pet-pick-side-label">강아지</span>
+              </button>
+            </div>
 
             {item && !imageFailed ? (
               <img
                 src={item.path}
-                alt="라벨링 대상"
+                alt="고양이 사진"
                 crossOrigin="anonymous"
                 className="pet-labeling-image"
                 onError={() => setFailedImagePath(item.path)}
               />
             ) : (
               <div className="pet-labeling-empty">
-                {item ? '이미지를 불러오지 못했어요. 다음 사진으로 넘어가거나 새로고침해 주세요.' : '이미지를 불러오는 중이에요'}
+                {disabled ? '이미지가 없습니다' : '이미지 로딩 실패'}
               </div>
             )}
 
-            <button
-              type="button"
-              className="pet-pick-side right"
-              onClick={() => onPick(0)}
-              disabled={disabled || !item}
-              aria-label="고양이로 라벨링"
-            >
-              <span className="pet-pick-animal cat" aria-hidden="true" />
-              <span className="pet-pick-side-label">고양이</span>
-            </button>
+            <div className="pet-pick-frame right">
+              <button
+                type="button"
+                className="pet-pick-side right"
+                onClick={() => onPick(0)}
+                disabled={disabled || !item}
+                aria-label="고양이로 선택"
+              >
+                <span className="pet-pick-animal cat" />
+                <span className="pet-pick-side-label">고양이</span>
+              </button>
+            </div>
           </div>
 
           <p className="pet-labeling-note">
@@ -90,6 +95,13 @@ export default function PetLabelingScreen({
             키보드 왼쪽은 강아지, 오른쪽은 고양이예요.
           </p>
         </div>
+
+        <PetGuideCompanion
+          tone="green"
+          title="아이가 옆에서 볼게"
+          message={currentIndex === 0 ? '사진 속 친구가 강아지인지 고양이인지 바로 골라 보자.' : '좋아, 같은 기준으로 계속 골라 보면 AI도 그 기준을 따라 배워.'}
+          detail="어려운 말은 잠깐 잊고, 사진 속 주인공만 보자."
+        />
       </div>
     </>
   )
