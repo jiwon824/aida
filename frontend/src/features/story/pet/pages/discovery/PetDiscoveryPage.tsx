@@ -85,7 +85,7 @@ export default function PetDiscoveryPage({ onComplete }: PetDiscoveryPageProps) 
       if (onComplete) {
         onComplete();
       } else {
-        navigate("/story/pet/train2/temp");
+        navigate("/story/pet/train2");
       }
       return;
     }

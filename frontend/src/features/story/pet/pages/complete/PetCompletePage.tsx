@@ -1,5 +1,6 @@
 ﻿import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario, fetchLearningScenarioProgress } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
@@ -12,6 +13,8 @@ import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
+import { useAuth } from "@/hooks/useAuth";
 import {
   PET_TRAIN2_COMPLETE_SCENES,
   SCENE_ORDER,
@@ -29,6 +32,7 @@ type PetCompletePageProps = {
 
 export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
   const navigate = useNavigate();
+  const { user, refreshSession } = useAuth();
   const [index, setIndex] = useState(0);
   const [isZoomingOut, setIsZoomingOut] = useState(false);
   const sceneId = SCENE_ORDER[index] as SceneId;
@@ -44,6 +48,29 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
     return undefined;
   }, [scene.speaker]);
 
+  const finishPetStory = async () => {
+    if (onComplete) {
+      onComplete();
+      return;
+    }
+
+    const authenticated = user ? true : await refreshSession();
+
+    if (!authenticated) {
+      navigate("/story/onboarding", { replace: true });
+      return;
+    }
+
+    const destination = await resolveStoryCompletionDestination(
+      "authenticated",
+      "PET",
+      completeLearningScenario,
+      fetchLearningScenarioProgress,
+    );
+
+    navigate(destination, { replace: true });
+  };
+
   const goNext = () => {
     if (isZoomingOut) return;
 
@@ -54,11 +81,7 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
 
     setIsZoomingOut(true);
     window.setTimeout(() => {
-      if (onComplete) {
-        onComplete();
-      } else {
-        navigate("/story/mnist");
-      }
+      void finishPetStory();
     }, ZOOM_OUT_DURATION_MS);
   };
 

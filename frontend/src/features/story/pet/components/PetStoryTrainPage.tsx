@@ -46,6 +46,7 @@ function getTrainingStep(phase: StoryTrainPhase): PetFlowStage {
 
 function normalizeStepForPhase(step: PetFlowStage, phase: StoryTrainPhase): PetFlowStage {
   if (phase === 'round1') {
+    if (getStageIndex(step) < getStageIndex('labeling-1')) return 'labeling-1'
     return getStageIndex(step) <= getStageIndex('reflect-1') ? step : 'reflect-1'
   }
 
@@ -430,17 +431,6 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     navigate('/story/pet/discovery')
   }, [navigate])
 
-  const handleTempSkipToDiscovery = useCallback(() => {
-    if (phase !== 'round1' || busy) return
-
-    if (storySession.round1Results.length === 0) {
-      const fallback = buildDemoReflection(storySession.testData, 'round1')
-      dispatch({ type: 'set-round1-outcome', results: fallback.results, accuracy: fallback.acc })
-    }
-
-    navigate('/story/pet/discovery')
-  }, [busy, dispatch, navigate, phase, storySession.round1Results.length, storySession.testData])
-
   const handleRound2Continue = useCallback(() => {
     navigate('/story/pet/complete')
   }, [navigate])
@@ -469,19 +459,6 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
           {storySession.lastError && <div className="pet-error">{storySession.lastError}</div>}
 
           <div className="pet-body">
-            {phase === 'round1' && (
-              <div className="pet-bottom">
-                <button
-                  type="button"
-                  className="pet-stage-btn ghost"
-                  onClick={handleTempSkipToDiscovery}
-                  disabled={busy}
-                >
-                  임시: Discovery로 이동
-                </button>
-              </div>
-            )}
-
             {currentStep === 'training-1' && (
               <PetTrainingScreen
                 round="round1"

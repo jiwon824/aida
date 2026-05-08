@@ -8,7 +8,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { ApiError, signup } from "@/api/auth";
 import {
@@ -58,6 +58,7 @@ import StorySceneFrame from "../shared/components/StorySceneFrame";
 import { getOnboardingRegistrationStep } from "../data/onboardingStory";
 import { type StoryEntryMode } from "../utils/storyCompletionAction";
 import { resolveStoryCompletionDestination } from "../utils/storyCompletionDestination";
+import { getStoryPrototypeRedirect } from "../utils/storyRoutePath";
 import {
   type StoryProfileDraft,
   loadStoryProfileDraft,
@@ -225,6 +226,13 @@ export default function StoryPrototypePage({
     !registrationStep &&
     !resolvedScene.choices &&
     !showPlaceholder;
+  const redirectTo = !loadingScenario
+    ? getStoryPrototypeRedirect({
+        entryMode,
+        requestedScenarioCode,
+        resolvedScenarioCode: scenarioCode,
+      })
+    : null;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -846,6 +854,10 @@ export default function StoryPrototypePage({
       </StoryDialoguePanel>
     );
   };
+
+  if (redirectTo) {
+    return <Navigate to={redirectTo} replace />;
+  }
 
   return (
     <main className="story-page">
