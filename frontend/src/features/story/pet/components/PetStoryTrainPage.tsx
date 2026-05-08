@@ -442,7 +442,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   }, [busy, dispatch, navigate, phase, storySession.round1Results.length, storySession.testData])
 
   const handleRound2Continue = useCallback(() => {
-    navigate('/story/pet/next')
+    navigate('/story/pet/complete')
   }, [navigate])
 
   return (
