@@ -4,18 +4,23 @@ import { describe, expect, it, vi } from 'vitest'
 import { RAG_MISSION_CARDS } from '../data/ragMissionCards'
 import RagCardSelectScreen from './RagCardSelectScreen'
 
+function renderScreen(props: Partial<React.ComponentProps<typeof RagCardSelectScreen>> = {}) {
+  return renderToStaticMarkup(
+    <RagCardSelectScreen
+      selectedCard={null}
+      isSelectionEnabled={false}
+      onEnableSelection={vi.fn()}
+      onSelectCard={vi.fn()}
+      onConfirmInvalidCard={vi.fn()}
+      onSelectResidentCardAndAsk={vi.fn()}
+      {...props}
+    />,
+  )
+}
+
 describe('RagCardSelectScreen', () => {
   it('renders preview cards before selection is enabled', () => {
-    const html = renderToStaticMarkup(
-      <RagCardSelectScreen
-        selectedCard={null}
-        isSelectionEnabled={false}
-        onEnableSelection={vi.fn()}
-        onSelectCard={vi.fn()}
-        onConfirmInvalidCard={vi.fn()}
-        onSelectResidentCardAndAsk={vi.fn()}
-      />,
-    )
+    const html = renderScreen()
 
     for (const card of RAG_MISSION_CARDS) {
       expect(html).toContain(card.title)
@@ -23,74 +28,47 @@ describe('RagCardSelectScreen', () => {
 
     expect(html).toContain('rag-card-select-grid is-preview')
     expect(html).toContain('disabled=""')
-    expect(html).toContain('호호')
-    expect(html).toContain('AI가 정확히 답하려면 어떤 자료가 필요할까요?')
-    expect(html).toContain('다음')
+    expect(html).toContain('rag-card-preview-hoho-think')
+    expect(html).toContain('story-dialogue-text')
+    expect(html).not.toContain('story-text-action')
     expect(html).not.toContain('rag-player-guide')
   })
 
-  it('renders selectable cards without the player guide after selection is enabled', () => {
-    const html = renderToStaticMarkup(
-      <RagCardSelectScreen
-        selectedCard="resident"
-        isSelectionEnabled
-        onEnableSelection={vi.fn()}
-        onSelectCard={vi.fn()}
-        onConfirmInvalidCard={vi.fn()}
-        onSelectResidentCardAndAsk={vi.fn()}
-      />,
-    )
+  it('renders the resident detail card after selection is enabled with a selected card', () => {
+    const html = renderScreen({
+      selectedCard: 'resident',
+      isSelectionEnabled: true,
+    })
 
-    expect(html).toContain('rag-card-select-grid is-selectable')
+    expect(html).toContain('rag-card-detail type-resident')
     expect(html).not.toContain('rag-player-guide')
-    expect(html).toContain('type-resident selected')
+    expect(html).toContain('type-resident selected compact')
     expect(html).toContain('aria-pressed="true"')
-    expect(html).toContain('정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?')
-    expect(html).not.toContain('이 자료로 확인하기')
+    expect(html).toContain('rag-card-detail-select type-resident')
   })
 
-  it('marks rumor and empty selections without a separate confirm button', () => {
-    const rumorHtml = renderToStaticMarkup(
-      <RagCardSelectScreen
-        selectedCard="rumor"
-        isSelectionEnabled
-        onEnableSelection={vi.fn()}
-        onSelectCard={vi.fn()}
-        onConfirmInvalidCard={vi.fn()}
-        onSelectResidentCardAndAsk={vi.fn()}
-      />,
-    )
-    const emptyHtml = renderToStaticMarkup(
-      <RagCardSelectScreen
-        selectedCard="empty"
-        isSelectionEnabled
-        onEnableSelection={vi.fn()}
-        onSelectCard={vi.fn()}
-        onConfirmInvalidCard={vi.fn()}
-        onSelectResidentCardAndAsk={vi.fn()}
-      />,
-    )
+  it('renders rumor and empty detail cards', () => {
+    const rumorHtml = renderScreen({
+      selectedCard: 'rumor',
+      isSelectionEnabled: true,
+    })
+    const emptyHtml = renderScreen({
+      selectedCard: 'empty',
+      isSelectionEnabled: true,
+    })
 
-    expect(rumorHtml).toContain('type-rumor selected')
-    expect(emptyHtml).toContain('type-empty selected')
-    expect(rumorHtml).not.toContain('이 자료로 확인하기')
-    expect(emptyHtml).not.toContain('이 자료로 확인하기')
+    expect(rumorHtml).toContain('rag-card-detail type-rumor')
+    expect(emptyHtml).toContain('rag-card-detail type-empty')
   })
 
-  it('disables cards while submitting', () => {
-    const html = renderToStaticMarkup(
-      <RagCardSelectScreen
-        selectedCard="resident"
-        isSelectionEnabled
-        isSubmitting
-        onEnableSelection={vi.fn()}
-        onSelectCard={vi.fn()}
-        onConfirmInvalidCard={vi.fn()}
-        onSelectResidentCardAndAsk={vi.fn()}
-      />,
-    )
+  it('disables the detail select button while submitting', () => {
+    const html = renderScreen({
+      selectedCard: 'resident',
+      isSelectionEnabled: true,
+      isSubmitting: true,
+    })
 
-    expect(html).toContain('rag-source-card type-resident selected disabled')
+    expect(html).toContain('rag-card-detail-select type-resident')
     expect(html).toContain('disabled=""')
   })
 })
