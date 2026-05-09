@@ -49,7 +49,7 @@ export default function RagCardSelectScreen({
     const current = focusedCard ?? 'resident'
     const currentIndex = CARD_ORDER.indexOf(current)
     const nextIndex = (currentIndex + direction + CARD_ORDER.length) % CARD_ORDER.length
-    setFocusedCard(CARD_ORDER[nextIndex])
+    setFocusedCard(CARD_ORDER[nextIndex] ?? 'resident')
   }
 
   const handleConfirm = () => {
@@ -77,8 +77,8 @@ export default function RagCardSelectScreen({
             <RagTypewriterText
               text={dialogueText}
               className="story-dialogue-text"
-              speed={35}
-              completeDelay={500}
+              speed={60}
+              completeDelay={1000}
               onComplete={onEnableSelection}
             />
           ) : (
