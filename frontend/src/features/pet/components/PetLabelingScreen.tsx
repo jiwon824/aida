@@ -1,7 +1,12 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 
-import PetGuideCompanion from './PetGuideCompanion'
 import type { DatasetItem } from '../utils/datasetLoader'
+import labelDogImage from '@/assets/images/story/pet/label-dog.png'
+import labelCatImage from '@/assets/images/story/pet/label-cat.png'
+import photoFrameImage from '@/assets/images/story/pet/photo-frame.png'
+import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.png'
+import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
+import pawIconImage from '@/assets/images/story/pet/animal-paws.png'
 
 interface PetLabelingScreenProps {
   stageLabel: string
@@ -22,69 +27,66 @@ export default function PetLabelingScreen({
   onPick,
 }: PetLabelingScreenProps) {
   const displayIndex = total === 0 ? 0 : Math.min(currentIndex + 1, total)
-  const progress = total === 0 ? 0 : (displayIndex / total) * 100
   const [failedImagePath, setFailedImagePath] = useState<string | null>(null)
   const imageFailed = item?.path ? failedImagePath === item.path : false
 
   return (
-    <>
-      <div className="pet-labeling-shell">
-        <PetGuideCompanion
-          tone="green"
-          title="아이가 옆에서 볼게"
-          message={currentIndex === 0 ? '사진 속 친구가 강아지인지 고양이인지 바로 골라 보자.' : '좋아, 같은 기준으로 계속 골라 보면 AI도 그 기준을 따라 배워.'}
-          detail="어려운 말은 잠깐 잊고, 사진 속 주인공만 보자."
-        />
+    <div className="pet-labeling-shell pet-labeling-scene-shell">
+      <div key={item?.path ?? 'empty'} className="pet-labeling-card pet-labeling-scene-card">
+        <div className="pet-labeling-scene-main">
+          <button
+            type="button"
+            className="pet-labeling-scene-choice left"
+            onClick={() => onPick(1)}
+            disabled={disabled || !item}
+            aria-label="강아지로 선택"
+          >
+            <img src={labelDogImage} alt="강아지" />
+            <span className="pet-labeling-scene-choice-text">강아지</span>
+          </button>
 
-        <div key={item?.path ?? 'empty'} className="pet-labeling-card">
-          <div className="pet-labeling-image-wrap">
-            <div className="pet-pick-frame left">
-              <button
-                type="button"
-                className="pet-pick-side left"
-                onClick={() => onPick(1)}
-                disabled={disabled || !item}
-                aria-label="강아지로 선택"
-              >
-                <span className="pet-pick-animal dog" />
-                <span className="pet-pick-side-label">강아지</span>
-              </button>
-            </div>
-
+          <div className="pet-labeling-scene-frame-wrap">
+            <img src={photoFrameImage} alt="" aria-hidden className="pet-labeling-scene-frame" />
             {item && !imageFailed ? (
               <img
                 src={item.path}
-                alt="고양이 사진"
+                alt="분류할 동물 사진"
                 crossOrigin="anonymous"
-                className="pet-labeling-image"
+                className="pet-labeling-scene-photo"
                 onError={() => setFailedImagePath(item.path)}
               />
             ) : (
               <div className="pet-labeling-empty">
-                {disabled ? '이미지가 없습니다' : '이미지 로딩 실패'}
+                {disabled ? '이미지를 준비 중이에요.' : '이미지를 불러오지 못했어요.'}
               </div>
             )}
-
-            <div className="pet-pick-frame right">
-              <button
-                type="button"
-                className="pet-pick-side right"
-                onClick={() => onPick(0)}
-                disabled={disabled || !item}
-                aria-label="고양이로 선택"
-              >
-                <span className="pet-pick-animal cat" />
-                <span className="pet-pick-side-label">고양이</span>
-              </button>
-            </div>
           </div>
 
-          <div className="pet-labeling-progress">
-            <div className="pet-labeling-progress-fill" style={{ width: `${progress}%` }} />
+          <button
+            type="button"
+            className="pet-labeling-scene-choice right"
+            onClick={() => onPick(0)}
+            disabled={disabled || !item}
+            aria-label="고양이로 선택"
+          >
+            <img src={labelCatImage} alt="고양이" />
+            <span className="pet-labeling-scene-choice-text">고양이</span>
+          </button>
+        </div>
+
+        <p className="pet-labeling-scene-count">
+          <img src={pawIconImage} alt="" aria-hidden />
+          <strong>{displayIndex}</strong>/{total}
+        </p>
+
+        <div className="pet-labeling-scene-bubble-wrap">
+          <img src={aiIdle5Image} alt="" aria-hidden className="pet-labeling-scene-guide" />
+          <div className="pet-labeling-scene-bubble">
+            <img src={speechBubbleImage} alt="" aria-hidden />
+            <p>사진 속 동물 친구에게 알맞은 이름표를 골라 주세요!</p>
           </div>
-          <span className="pet-labeling-count">{displayIndex} / {total}</span>
         </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -793,7 +793,9 @@ body {
   margin: 0;
   padding: 8px;
   box-sizing: border-box;
-  background: transparent;
+  background:
+    linear-gradient(rgba(18, 25, 21, 0.42), rgba(18, 25, 21, 0.42)),
+    url('./assets/images/story/pet/animal_shelter_background.webp') center / cover no-repeat;
 }
 
 .pet-frame {
@@ -3213,7 +3215,7 @@ body {
 
 .pet-intro-board {
   position: relative;
-  background: url('./assets/images/pet-ui/generated/pet-intro-board-headerless-selected.webp') center / 100% 100% no-repeat;
+  background: url('./assets/images/story/pet/pet-learn-background.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
@@ -3390,7 +3392,7 @@ body {
 
 .pet-intro-board .pet-body {
   position: absolute;
-  top: 220px;
+  top: 168px;
   left: 98px;
   width: 1004px;
   bottom: 40px;
@@ -3831,4 +3833,255 @@ body {
   .pet-result-tile {
     max-width: 72px;
   }
+}
+/* Pet labeling scene redesign (storybook style) */
+.pet-labeling-scene-shell {
+  padding: 0;
+  margin-top: 0;
+}
+
+.pet-intro-board .pet-body:has(.pet-labeling-scene-shell) {
+  left: 72px;
+  right: 72px;
+  width: auto;
+  top: 146px;
+  overflow: hidden;
+}
+
+.pet-intro-stage-area {
+  display: none !important;
+}
+
+.pet-labeling-scene-card {
+  width: min(100%, 1120px);
+  padding: 8px 18px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.pet-labeling-scene-main {
+  --label-side-width: 220px;
+  --photo-card-width: 430px;
+  --label-card-gap: 36px;
+  width: max-content;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: var(--label-side-width) var(--photo-card-width) var(--label-side-width);
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--label-card-gap);
+}
+
+.pet-labeling-scene-choice {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.pet-labeling-scene-choice img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pet-labeling-scene-choice-text {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  transform: translate(-50%, -50%);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 40px;
+  line-height: 1;
+  color: #2a1709;
+  text-shadow: 0 1px 0 rgba(255, 246, 225, 0.9);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pet-labeling-scene-choice:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.02);
+  filter: saturate(1.05);
+}
+
+.pet-labeling-scene-choice:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.pet-labeling-scene-frame-wrap {
+  position: relative;
+  width: 430px;
+  height: 430px;
+  display: grid;
+  place-items: center;
+}
+
+.pet-labeling-scene-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pet-labeling-scene-photo {
+  position: absolute;
+  width: 322px;
+  height: 322px;
+  object-fit: cover;
+  border-radius: 16px;
+  z-index: 1;
+}
+
+.pet-labeling-scene-frame-wrap .pet-labeling-empty {
+  position: absolute;
+  width: 322px;
+  height: 322px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #f2e3c8;
+  color: #5c4022;
+  z-index: 1;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pet-labeling-scene-count {
+  position: relative;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: -20px 0 6px;
+  font-size: 30px;
+  line-height: 1;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  color: #2f1d0d;
+}
+
+.pet-labeling-scene-count img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  opacity: 0.95;
+}
+
+.pet-labeling-scene-count strong {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.pet-labeling-scene-bubble-wrap {
+  width: min(100%, 980px);
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: end;
+  column-gap: 10px;
+  margin-top: 8px;
+  transform: translateY(-50px);
+}
+
+.pet-labeling-scene-guide {
+  width: 116px;
+  height: auto;
+  object-fit: contain;
+  transform: translateY(4px);
+}
+
+.pet-labeling-scene-bubble {
+  position: relative;
+  width: 100%;
+  min-height: 106px;
+  display: grid;
+  place-items: center;
+  padding: 26px 34px;
+}
+
+.pet-labeling-scene-bubble img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 0;
+}
+
+.pet-labeling-scene-bubble p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(20px, 1.95vw, 30px);
+  line-height: 1.1;
+  color: #2a1709;
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .pet-labeling-scene-main {
+    --label-side-width: 184px;
+    --photo-card-width: 390px;
+    --label-card-gap: 20px;
+  }
+
+  .pet-labeling-scene-frame-wrap {
+    width: 390px;
+    height: 390px;
+  }
+
+  .pet-labeling-scene-photo,
+  .pet-labeling-scene-frame-wrap .pet-labeling-empty {
+    width: 292px;
+    height: 292px;
+  }
+
+  .pet-labeling-scene-bubble p {
+    font-size: clamp(18px, 1.9vw, 26px);
+  }
+}
+
+/* Stage progress: remove token images and show plain numbered dots */
+.pet-stage-dot,
+.pet-frame.intro-active .pet-stage-dot,
+.pet-intro-board .pet-stage-dot {
+  --pet-stage-token: none !important;
+  background: #f7f0df !important;
+  border: 2px solid #8b6332 !important;
+  border-radius: 999px !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #5a3a1d !important;
+  line-height: 1 !important;
+  text-indent: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.pet-stage-item.done .pet-stage-dot {
+  background: #dceec8 !important;
+  border-color: #6e9b3f !important;
+  color: #3e5d1d !important;
+}
+
+.pet-stage-item.now .pet-stage-dot {
+  background: #ffeab8 !important;
+  border-color: #d08a2b !important;
+  color: #5a3a1d !important;
 }
