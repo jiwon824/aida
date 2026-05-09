@@ -97,6 +97,16 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'rag-3':
     case 'card-select':
       return { ...base, step: 'card-select' }
+    case 'rag-4':
+    case 'rag-4-1':
+    case 'resident-card-detail':
+      return { ...base, step: 'card-select', selectedCard: 'resident' }
+    case 'rag-4-2':
+    case 'rumor-card-detail':
+      return { ...base, step: 'card-select', selectedCard: 'rumor' }
+    case 'rag-4-3':
+    case 'empty-card-detail':
+      return { ...base, step: 'card-select', selectedCard: 'empty' }
     case 'rag-5':
     case 'searching-db':
     case 'resident-search':
@@ -243,7 +253,15 @@ export default function RagPage() {
   } = useRagMission({ askRagMission, askCandidateSearch })
   const debugState = createDebugState(debugStep, residentProfile)
   const effectiveState = debugState ?? state
-  const effectiveCardSelectionEnabled = debugStep === 'rag-3' || debugStep === 'card-select'
+  const effectiveCardSelectionEnabled = debugStep === 'rag-3'
+    || debugStep === 'card-select'
+    || debugStep === 'rag-4'
+    || debugStep === 'rag-4-1'
+    || debugStep === 'rag-4-2'
+    || debugStep === 'rag-4-3'
+    || debugStep === 'resident-card-detail'
+    || debugStep === 'rumor-card-detail'
+    || debugStep === 'empty-card-detail'
     ? true
     : debugStep === 'rag-2' || debugStep === 'card-preview'
       ? false
