@@ -40,8 +40,6 @@ const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
-const TRAIN_READY_TITLE = '다양한 손글씨 숫자 카드가 모였어요'
-const TRAIN_READY_HINT = '이제 AI가 여러 모양의 손글씨 숫자를 배워요'
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
 const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
@@ -109,7 +107,6 @@ export default function MnistStoryExperience({
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
-  const showTrainReady = state.step === 'ready-to-train'
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
@@ -369,13 +366,6 @@ export default function MnistStoryExperience({
           <div className="mnist-story-verdict mnist-story-verdict-card" aria-label={AI_VERDICT_LABEL}>
             <span>{AI_VERDICT_LABEL}</span>
             <strong>{verdict}</strong>
-          </div>
-        ) : null}
-
-        {showTrainReady ? (
-          <div className="mnist-story-train-ready">
-            <strong>{TRAIN_READY_TITLE}</strong>
-            <span>{TRAIN_READY_HINT}</span>
           </div>
         ) : null}
 

@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import confetti from 'canvas-confetti'
 
 import postofficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
@@ -37,6 +39,56 @@ const COACHING_SPEAKER_PORTRAITS: Record<MnistStoryExperienceCoachingSpeaker, st
 const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['speaker'], string> = {
   아이: aiIdleSrc,
   워니: wonniJumpSrc,
+}
+
+const READY_CHEER_CHARACTERS = [
+  {
+    id: 'child',
+    imageSrc: aiIdleSrc,
+    message: '30장 다 모았다!',
+  },
+  {
+    id: 'wonni',
+    imageSrc: wonniJumpSrc,
+    message: '최고야, 카드가 가득 찼어!',
+  },
+  {
+    id: 'player',
+    imageSrc: tempUserSrc,
+    message: '내가 해냈어!',
+  },
+] as const
+
+function fireMnistReadyConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const colors = ['#f6c65b', '#f18aa7', '#7fc9ff', '#95dd7c', '#c99bff']
+  const end = Date.now() + 2000
+
+  function frame() {
+    confetti({
+      particleCount: 7,
+      angle: 58,
+      spread: 72,
+      startVelocity: 48,
+      scalar: 1.35,
+      origin: { x: 0.12, y: 0.78 },
+      colors,
+    })
+    confetti({
+      particleCount: 7,
+      angle: 122,
+      spread: 72,
+      startVelocity: 48,
+      scalar: 1.35,
+      origin: { x: 0.58, y: 0.78 },
+      colors,
+    })
+
+    if (Date.now() < end) requestAnimationFrame(frame)
+  }
+
+  frame()
 }
 
 function getVisibleCoachingDialogue(
@@ -88,14 +140,32 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
   const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
   const nickname = user?.nickname
+  const initialExperienceState = useMemo(
+    () => (previewStep ? createPreviewInitialState(previewStep) : createInitialMnistStoryExperienceState()),
+    [previewStep],
+  )
+  const [experienceState, setExperienceState] = useState<MnistStoryExperienceState>(initialExperienceState)
   const [visibleCoachingDialogue, setVisibleCoachingDialogue] = useState<MnistStoryExperienceCoachingDialogue | null>(
-    () => getVisibleCoachingDialogue(createInitialMnistStoryExperienceState(), nickname),
+    () => getVisibleCoachingDialogue(initialExperienceState, nickname),
   )
   const [characterReaction, setCharacterReaction] = useState(
-    () => getMnistStoryExperienceCharacterReaction(createInitialMnistStoryExperienceState(), nickname),
+    () => getMnistStoryExperienceCharacterReaction(initialExperienceState, nickname),
   )
   const previewSamples = useMemo(() => (previewStep ? createPreviewSamples() : []), [previewStep])
   const visibleSamples = previewStep ? previewSamples : collectedSamples
+  const showReadyCheer = experienceState.step === 'ready-to-train'
+  const hasFiredReadyConfettiRef = useRef(false)
+
+  useEffect(() => {
+    if (!showReadyCheer) {
+      hasFiredReadyConfettiRef.current = false
+      return
+    }
+    if (hasFiredReadyConfettiRef.current) return
+
+    hasFiredReadyConfettiRef.current = true
+    fireMnistReadyConfetti()
+  }, [showReadyCheer])
 
   return (
     <>
@@ -132,6 +202,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             return savedSample
           }}
           onStateChange={(s) => {
+            setExperienceState(s)
             setVisibleCoachingDialogue(getVisibleCoachingDialogue(s, nickname))
             setCharacterReaction(getMnistStoryExperienceCharacterReaction(s, nickname))
           }}
@@ -151,6 +222,18 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             <div className="mnist-speech-bubble story-mnist-character-reaction-bubble">
               {characterReaction.message}
             </div>
+          </div>
+        ) : null}
+        {showReadyCheer ? (
+          <div className="story-mnist-ready-cheer" aria-hidden="true">
+            {READY_CHEER_CHARACTERS.map((character) => (
+              <div key={character.id} className={`story-mnist-ready-cheer-character ${character.id}`}>
+                <img src={character.imageSrc} alt="" />
+                <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">
+                  {character.message}
+                </div>
+              </div>
+            ))}
           </div>
         ) : null}
       </div>

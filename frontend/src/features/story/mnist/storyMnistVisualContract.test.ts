@@ -86,4 +86,19 @@ describe('story MNIST visual contract', () => {
     expect(reactionBubbleBlock).toContain('max-width: min(210px, 26vw)')
     expect(reactionBubbleBlock).toContain('overflow-wrap: keep-all')
   })
+
+  it('places the ready completion cheer in the former card area without static confetti nodes', () => {
+    const cheerBlock = cssBlock('.story-mnist-ready-cheer')
+    const cheerBubbleBlock = cssBlock('.story-mnist-ready-cheer-bubble')
+
+    expect(cheerBlock).toContain('top: 54%')
+    expect(cheerBlock).toContain('left: 32%')
+    expect(cheerBlock).toContain('z-index: 3')
+    expect(cheerBlock).toContain('gap: clamp(42px, 6vw, 92px)')
+    expect(cheerBlock).toContain('width: min(720px, 58vw)')
+    expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
+    expect(cheerBubbleBlock).toContain('text-align: center')
+    expect(storyMnistCss).not.toContain('.story-mnist-ready-confetti')
+    expect(storyMnistCss).not.toContain('.story-mnist-confetti-piece')
+  })
 })

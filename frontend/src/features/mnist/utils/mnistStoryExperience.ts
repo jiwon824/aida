@@ -321,12 +321,6 @@ export function getMnistStoryExperienceCoachingDialogue(
   state: MnistStoryExperienceState,
   nickname?: string,
 ): MnistStoryExperienceCoachingDialogue | null {
-  if (state.step === "ready-to-train") {
-    return {
-      speaker: "우체국 AI",
-      message: "손글씨 숫자 카드가 모였어요. 이제 이 카드들을 살펴볼게요.",
-    };
-  }
   if (state.step !== "collect-cards") return null;
 
   if (state.collectedCount === 0) {
@@ -451,8 +445,8 @@ export function getMnistStoryExperienceCharacterReaction(
 
   if (state.targetDigit === 9 && state.collectedCount >= state.requiredCount - 1) {
     return {
-      speaker: "아이",
-      message: "고마워, 숫자 카드가 다 모였어!",
+      speaker: "워니",
+      message: "이제 다 왔어, 마지막 숫자야!",
     };
   }
 

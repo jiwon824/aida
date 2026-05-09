@@ -291,9 +291,9 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('mnist-story-train-ready')
-    expect(html).toContain('다양한 손글씨 숫자 카드가 모였어요')
-    expect(html).toContain('이제 AI가 여러 모양의 손글씨 숫자를 배워요')
+    expect(html).not.toContain('mnist-story-train-ready')
+    expect(html).not.toContain('와, 다 모았다!')
+    expect(html).not.toContain('손글씨 숫자 카드 30장 완성!')
     expect(html).toContain(AI_TRAIN_LABEL)
     expect(html).not.toContain('mnist-story-augment-stage')
   })

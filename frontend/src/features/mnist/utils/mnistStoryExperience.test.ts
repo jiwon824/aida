@@ -330,7 +330,7 @@ describe("mnistStoryExperience", () => {
     });
   });
 
-  it("uses the post office AI only after all cards are collected", () => {
+  it("does not use a lower coaching dialogue after all cards are collected", () => {
     const ready = {
       ...createInitialMnistStoryExperienceState(),
       step: "ready-to-train" as const,
@@ -339,10 +339,7 @@ describe("mnistStoryExperience", () => {
       collectedCount: 3,
     };
 
-    expect(getMnistStoryExperienceCoachingDialogue(ready)).toEqual({
-      speaker: "우체국 AI",
-      message: "손글씨 숫자 카드가 모였어요. 이제 이 카드들을 살펴볼게요.",
-    });
+    expect(getMnistStoryExperienceCoachingDialogue(ready)).toBeNull();
   });
 
   it("uses short character reactions for repeated digit collection after the tutorial digit", () => {
@@ -477,8 +474,8 @@ describe("mnistStoryExperience", () => {
         collectedCount: 2,
       }),
     ).toEqual({
-      speaker: "아이",
-      message: "고마워, 숫자 카드가 다 모였어!",
+      speaker: "워니",
+      message: "이제 다 왔어, 마지막 숫자야!",
     });
   });
 
