@@ -184,6 +184,7 @@ export default function PetReflectionScreen({
             >
               <img src={isBotTurn ? speechBubbleBotImage : speechBubbleImage} alt="" aria-hidden />
               <p>{currentDialogue.text}</p>
+              <span className="pet-reflection-scene-comment-next" aria-hidden>다음 &gt;</span>
             </button>
             <img src={rightBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
           </div>

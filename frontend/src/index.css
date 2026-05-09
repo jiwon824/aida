@@ -4377,6 +4377,19 @@ body {
   white-space: pre-line;
 }
 
+.pet-reflection-scene-comment-next {
+  position: absolute;
+  right: 45px;
+  bottom: 35px;
+  z-index: 1;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(12px, 0.9vw, 15px);
+  line-height: 1;
+  color: rgba(42, 23, 9, 0.45);
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
 .pet-reflection-scene-comment-bubble:focus-visible {
   outline: 2px solid rgba(255, 248, 232, 0.95);
   outline-offset: 3px;
