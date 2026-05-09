@@ -74,6 +74,78 @@
   opacity: 0.6;
 }
 
+.pet-complete-quiz-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(8, 10, 18, 0.72);
+  pointer-events: none;
+}
+
+.pet-complete-quiz-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.pet-complete-quiz-top-copy {
+  position: absolute;
+  top: clamp(64px, 10dvh, 104px);
+  left: 50%;
+  width: min(720px, calc(100% - 64px));
+  padding: 16px 24px;
+  border: 3px solid rgba(255, 245, 220, 0.72);
+  border-radius: 999px;
+  background: rgba(255, 250, 239, 0.92);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.pet-complete-quiz-top-copy .story-dialogue-text {
+  color: #4a2a0a;
+}
+
+.pet-complete-quiz-bubble {
+  position: absolute;
+  bottom: clamp(72px, 12dvh, 116px);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2vw, 24px);
+  max-width: min(560px, calc(100% - 48px));
+}
+
+.pet-complete-quiz-bubble-left {
+  left: clamp(24px, 4vw, 52px);
+}
+
+.pet-complete-quiz-bubble-right {
+  right: clamp(24px, 4vw, 52px);
+}
+
+.pet-complete-quiz-bubble-body {
+  display: grid;
+  gap: 10px;
+  padding: 18px 22px;
+  border: 4px solid #8b6332;
+  border-radius: 18px;
+  background: rgba(255, 250, 239, 0.96);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+
+.pet-complete-quiz-portrait {
+  flex: 0 0 auto;
+  width: clamp(112px, 14vw, 164px);
+}
+
+.pet-complete-quiz-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 @media (max-width: 920px) {
   .pet-train2-complete-player {
     left: calc(13% - 50px);
@@ -95,6 +167,14 @@
     left: 54%;
     top: 31%;
     transform: scale(1.38);
+  }
+
+  .pet-complete-quiz-bubble {
+    max-width: min(480px, calc(100% - 32px));
+  }
+
+  .pet-complete-quiz-bubble-right {
+    flex-direction: row-reverse;
   }
 }
 
@@ -119,5 +199,36 @@
     left: 50%;
     top: 34%;
     transform: scale(1.2);
+  }
+
+  .pet-complete-quiz-top-copy {
+    top: clamp(56px, 8dvh, 72px);
+    width: calc(100% - 32px);
+    padding: 14px 16px;
+  }
+
+  .pet-complete-quiz-bubble {
+    left: 16px;
+    right: 16px;
+    bottom: 84px;
+    gap: 12px;
+    max-width: none;
+  }
+
+  .pet-complete-quiz-bubble-left,
+  .pet-complete-quiz-bubble-right {
+    justify-content: flex-start;
+  }
+
+  .pet-complete-quiz-bubble-right {
+    flex-direction: row-reverse;
+  }
+
+  .pet-complete-quiz-portrait {
+    width: 96px;
+  }
+
+  .pet-complete-quiz-bubble-body {
+    padding: 14px 16px;
   }
 }
