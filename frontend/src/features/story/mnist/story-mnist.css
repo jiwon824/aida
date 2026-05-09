@@ -1172,13 +1172,11 @@
 .story-mnist-discovery-story-ui .mnist-story-action {
   width: min(360px, 100%);
   min-height: 54px;
-  border-color: #4f3920;
-  background: linear-gradient(180deg, #ffe08a 0%, #ffc85f 100%);
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  background: #ffb84d;
   color: #2f2419;
-  box-shadow:
-    0 0 0 4px rgb(255 248 226 / 78%),
-    0 5px 0 #8f5f28,
-    0 10px 14px rgb(47 35 24 / 20%);
+  box-shadow: 0 6px 0 #8b5a24;
   transition:
     background-color 180ms ease,
     box-shadow 180ms ease,
@@ -1217,18 +1215,12 @@
   .mnist-story-action {
   width: min(180px, calc(100vw - 32px));
   min-height: 48px;
-  animation: story-mnist-next-sparkle 1200ms ease-in-out infinite;
+  box-shadow: 0 6px 0 #8b5a24;
 }
 
 .story-mnist-discovery-story-ui .mnist-story-action:disabled {
-  background: linear-gradient(
-    180deg,
-    rgb(255 249 231 / 76%) 0%,
-    rgb(229 213 176 / 76%) 100%
-  );
-  box-shadow:
-    0 0 0 3px rgb(255 248 226 / 36%),
-    0 4px 0 rgb(95 78 56 / 48%);
+  background: rgb(255 248 232 / 76%);
+  box-shadow: 0 4px 0 rgb(95 78 56 / 48%);
   color: rgb(47 36 25 / 62%);
   filter: grayscale(0.18);
   opacity: 0.78;
@@ -1240,26 +1232,34 @@
 }
 
 .story-mnist-discovery-story-ui .mnist-story-action:not(:disabled):active {
-  transform: translateY(2px);
-  box-shadow:
-    0 0 0 4px rgb(255 248 226 / 78%),
-    0 3px 0 #8f5f28,
-    0 6px 10px rgb(47 35 24 / 18%);
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #8b5a24;
 }
 
 .story-mnist-discovery-story-ui .mnist-story-clear {
   justify-self: center;
   width: min(360px, 100%);
   min-height: 46px;
-  border: 2px solid rgb(79 57 32 / 72%);
-  background: rgb(255 248 226 / 92%);
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  background: #fff8e8;
   color: #4f3920;
-  box-shadow: 0 3px 0 rgb(79 57 32 / 28%);
+  box-shadow: 0 5px 0 #8b5a24;
   font-size: 0.96rem;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    transform 120ms ease;
 }
 
 .story-mnist-discovery-story-ui .mnist-story-clear:hover {
-  background: #fff2bf;
+  filter: brightness(1.03);
+}
+
+.story-mnist-discovery-story-ui .mnist-story-clear:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
 }
 
 .mnist-story-postoffice-ai {

@@ -15,6 +15,13 @@ function cssBlock(selector: string) {
   return match?.groups?.body ?? ''
 }
 
+function cssBlocks(selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const matches = storyMnistCss.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`, 'g'))
+
+  return Array.from(matches, (match) => match.groups?.body ?? '').join('\n')
+}
+
 function cssBlockFrom(css: string, selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
@@ -67,6 +74,24 @@ describe('story MNIST visual contract', () => {
     expect(interactionOverlayBlock).toContain('z-index: 0')
     expect(interactionExperienceBlock).toContain('z-index: 1')
     expect(focusedTestOverlayBlock).toBe('')
+  })
+
+  it('uses the onboarding-style 3D block treatment for the discovery handwriting actions', () => {
+    const primaryActionBlock = cssBlocks('.story-mnist-discovery-story-ui .mnist-story-action')
+    const secondaryActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-clear')
+    const activeActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-action:not(:disabled):active')
+    const nextCornerActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner .mnist-story-action')
+
+    expect(primaryActionBlock).toContain('border: 3px solid #5b3b1e')
+    expect(primaryActionBlock).toContain('border-radius: 8px')
+    expect(primaryActionBlock).toContain('background: #ffb84d')
+    expect(primaryActionBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
+    expect(activeActionBlock).toContain('transform: translateY(3px)')
+    expect(activeActionBlock).toContain('box-shadow: 0 3px 0 #8b5a24')
+    expect(secondaryActionBlock).toContain('background: #fff8e8')
+    expect(secondaryActionBlock).toContain('box-shadow: 0 5px 0 #8b5a24')
+    expect(nextCornerActionBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
+    expect(nextCornerActionBlock).not.toContain('story-mnist-next-sparkle')
   })
 
   it('keeps the S160 interaction card completion animation scoped to filled slots', () => {
