@@ -17,6 +17,8 @@ type RagCharacterDialoguePanelProps = {
   advanceDisabled?: boolean
   advanceLabel?: string
   canAdvance?: boolean
+  characterImageSrc?: string
+  portraitClassName?: string
   onAdvance?: () => void
 }
 
@@ -70,6 +72,8 @@ export default function RagCharacterDialoguePanel({
   advanceDisabled,
   advanceLabel,
   canAdvance,
+  characterImageSrc,
+  portraitClassName,
   onAdvance,
 }: RagCharacterDialoguePanelProps) {
   const config = speakerConfig[speaker]
@@ -80,7 +84,8 @@ export default function RagCharacterDialoguePanel({
   return (
     <Component
       characterName={config.name}
-      characterImageSrc={config.imageSrc}
+      characterImageSrc={characterImageSrc ?? config.imageSrc}
+      portraitClassName={portraitClassName}
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}

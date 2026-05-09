@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import hohoThink1Src from '@/assets/images/story/rag/rag-2/hoho_think1.webp'
 import leftButtonSrc from '@/assets/images/story/rag/rag-5/left-button.webp'
 import rightButtonSrc from '@/assets/images/story/rag/rag-5/right-button.webp'
 
@@ -8,6 +9,7 @@ import type { RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSourceCard from './RagSourceCard'
+import RagTypewriterText from './RagTypewriterText'
 
 type RagCardSelectScreenProps = {
   selectedCard: RagSourceCardType | null
@@ -68,10 +70,20 @@ export default function RagCardSelectScreen({
       dialogue={!showDetail ? (
         <RagCharacterDialoguePanel
           speaker="hoho"
-          advanceLabel={!isSelectionEnabled ? '다음' : undefined}
-          onAdvance={!isSelectionEnabled ? onEnableSelection : undefined}
+          characterImageSrc={!isSelectionEnabled ? hohoThink1Src : undefined}
+          portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : undefined}
         >
-          <p>{dialogueText}</p>
+          {!isSelectionEnabled ? (
+            <RagTypewriterText
+              text={dialogueText}
+              className="story-dialogue-text"
+              speed={35}
+              completeDelay={500}
+              onComplete={onEnableSelection}
+            />
+          ) : (
+            <p>{dialogueText}</p>
+          )}
         </RagCharacterDialoguePanel>
       ) : undefined}
     >

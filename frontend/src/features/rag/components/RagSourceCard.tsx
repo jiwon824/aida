@@ -1,10 +1,7 @@
-import residentBgSrc from '@/assets/images/story/rag/rag-2/a-bg.webp'
 import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
 import residentTitleSrc from '@/assets/images/story/rag/rag-2/a-title.webp'
-import rumorBgSrc from '@/assets/images/story/rag/rag-2/b-bg.webp'
 import rumorIconSrc from '@/assets/images/story/rag/rag-2/b-icon.webp'
 import rumorTitleSrc from '@/assets/images/story/rag/rag-2/b-title.webp'
-import emptyBgSrc from '@/assets/images/story/rag/rag-2/c-bg.webp'
 import emptyIconSrc from '@/assets/images/story/rag/rag-2/c-icon.webp'
 import emptyTitleSrc from '@/assets/images/story/rag/rag-2/c-title.webp'
 
@@ -22,19 +19,16 @@ const visualByCard = {
   resident: {
     title: residentTitleSrc,
     icon: residentIconSrc,
-    bg: residentBgSrc,
   },
   rumor: {
     title: rumorTitleSrc,
     icon: rumorIconSrc,
-    bg: rumorBgSrc,
   },
   empty: {
     title: emptyTitleSrc,
     icon: emptyIconSrc,
-    bg: emptyBgSrc,
   },
-} satisfies Record<RagMissionCard['id'], { title: string; icon: string; bg: string }>
+} satisfies Record<RagMissionCard['id'], { title: string; icon: string }>
 
 export default function RagSourceCard({
   card,
@@ -60,7 +54,6 @@ export default function RagSourceCard({
       disabled={disabled}
       onClick={() => onSelect?.(card.id)}
     >
-      <img className="rag-source-card-bg" src={visual.bg} alt="" aria-hidden="true" />
       <img className="rag-source-card-title-image" src={visual.title} alt="" aria-hidden="true" />
       <img className="rag-source-card-icon" src={visual.icon} alt="" aria-hidden="true" />
       <span className="rag-source-card-title">{card.title}</span>

@@ -179,7 +179,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
 
 export default function RagPage() {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const fromStory = searchParams.get('fromStory') === '1'
@@ -300,6 +300,13 @@ export default function RagPage() {
   }
 
   const enableCardSelection = () => {
+    if (debugStep === 'rag-2' || debugStep === 'card-preview') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', debugStep === 'card-preview' ? 'card-select' : 'rag-3')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     setCardSelectionEnabled(true)
   }
 
