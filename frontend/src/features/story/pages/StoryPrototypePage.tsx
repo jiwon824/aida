@@ -25,7 +25,6 @@ import {
 import {
   createVisibleCharacters,
   normalizeSelectedCharacterId,
-  resolveCharacterImageSrc,
 } from "@/features/profile/utils/profileForm";
 import { useAuth } from "@/hooks/useAuth";
 import { isRagStoryHandoffScene } from "../data/ragStory";
@@ -69,6 +68,10 @@ import StoryDialogue from "../shared/components/StoryDialogue";
 import StoryDialoguePanel from "../shared/components/StoryDialoguePanel";
 import StoryMiniGameShell from "../shared/components/StoryMiniGameShell";
 import StorySceneFrame from "../shared/components/StorySceneFrame";
+import onboardingPlayerIdleFrame1Src from "@/assets/sprites/story/rag/player_idle_1.webp";
+import onboardingPlayerIdleFrame2Src from "@/assets/sprites/story/rag/player_idle_2.webp";
+import onboardingPlayerIdleFrame3Src from "@/assets/sprites/story/rag/player_idle_3.webp";
+import onboardingPlayerIdleFrame4Src from "@/assets/sprites/story/rag/player_idle_4.webp";
 import { getOnboardingRegistrationStep } from "../data/onboardingStory";
 import { type StoryEntryMode } from "../utils/storyCompletionAction";
 import { resolveStoryCompletionDestination } from "../utils/storyCompletionDestination";
@@ -118,6 +121,13 @@ const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
+
+const onboardingPlayerIdleFrames = [
+  onboardingPlayerIdleFrame1Src,
+  onboardingPlayerIdleFrame2Src,
+  onboardingPlayerIdleFrame3Src,
+  onboardingPlayerIdleFrame4Src,
+];
 
 const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   active: false,
@@ -793,41 +803,52 @@ export default function StoryPrototypePage({
 
     if (registrationStep === "character") {
       return (
-        <div className="story-registration-form">
-          <strong>함께 다닐 캐릭터를 골라 주세요.</strong>
+        <section
+          className="onboarding-nickname-registration-scene onboarding-character-registration-scene"
+          aria-label="함께 다닐 캐릭터 선택"
+        >
+        <div className="onboarding-nickname-registration-card onboarding-character-registration-card">
+          <div className="onboarding-nickname-registration-copy">
+            <span className="onboarding-nickname-registration-badge">
+              주민 모습 선택
+            </span>
+            <strong>마을에서 사용할 내 모습을 골라 주세요.</strong>
+          </div>
           {characterError ? (
-            <p className="story-registration-error">{characterError}</p>
+            <p className="story-registration-error onboarding-nickname-registration-error">{characterError}</p>
           ) : null}
-          <div className="story-character-grid">
+          <div className="story-character-grid onboarding-character-registration-grid">
             {visibleCharacters.map((character) => (
               <button
                 key={character.characterId}
                 type="button"
-                className={`story-character-card ${
+                className={`story-character-card onboarding-character-registration-option ${
                   registrationForm.selectedCharacterId === character.characterId
                     ? "selected"
                     : ""
                 }`}
                 onClick={() => selectCharacter(character.characterId)}
               >
-                <span className="story-character-thumb">
-                  <span aria-hidden="true">{character.name.slice(0, 1)}</span>
-                  <img
-                    src={resolveCharacterImageSrc(character.imageUrl)}
-                    alt=""
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                    }}
-                  />
+                <span className="story-character-thumb onboarding-character-registration-actor">
+                  {onboardingPlayerIdleFrames.map((frameSrc, frameIndex) => (
+                    <img
+                      key={frameSrc}
+                      className={`onboarding-character-registration-actor-frame onboarding-character-registration-actor-frame-${frameIndex + 1}`}
+                      src={frameSrc}
+                      alt=""
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                      }}
+                    />
+                  ))}
                 </span>
-                <strong>{character.name}</strong>
               </button>
             ))}
           </div>
           {registrationError ? (
-            <p className="story-registration-error">{registrationError}</p>
+            <p className="story-registration-error onboarding-nickname-registration-error">{registrationError}</p>
           ) : null}
-          <div className="story-registration-actions">
+          <div className="story-registration-actions onboarding-nickname-registration-actions">
             {canBypassRegistration ? (
               <button
                 className="story-registration-dev-action"
@@ -846,6 +867,7 @@ export default function StoryPrototypePage({
             </button>
           </div>
         </div>
+        </section>
       );
     }
 
@@ -913,7 +935,11 @@ export default function StoryPrototypePage({
       </>
     );
 
-    if (registrationStep === "nickname" || registrationStep === "password") return renderRegistrationStep();
+    if (
+      registrationStep === "nickname" ||
+      registrationStep === "password" ||
+      registrationStep === "character"
+    ) return renderRegistrationStep();
 
     if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
       const dialogueProps = {
