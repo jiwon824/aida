@@ -1,6 +1,8 @@
 import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import cappyIdleSrc from "@/assets/sprites/characters/cappy/cappy-idle.webp";
+import hohoIdleSrc from "@/assets/sprites/characters/hoho/hoho-idle.webp";
+import namiIdleSrc from "@/assets/sprites/characters/nami/nami-idle.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 
@@ -12,17 +14,21 @@ type ResolveStoryCharacterPortraitParams = {
 const STORY_CHARACTER_PORTRAITS_BY_KEY: Partial<Record<string, string>> = {
   aiIdle: aiIdleSrc,
   cappyIdle: cappyIdleSrc,
+  hohoIdle: hohoIdleSrc,
+  namiIdle: namiIdleSrc,
   wonniIdle: wonniIdleSrc,
   postOfficeBot: postOfficeBotSrc,
   tempUser: tempUserSrc,
 };
 
 const STORY_CHARACTER_PORTRAITS_BY_NAME: Partial<Record<string, string>> = {
-  아이: aiIdleSrc,
-  카피: cappyIdleSrc,
-  워니: wonniIdleSrc,
-  "우체국 AI": postOfficeBotSrc,
-  플레이어: tempUserSrc,
+  "\uC544\uC774": aiIdleSrc,
+  "\uCE74\uD53C": cappyIdleSrc,
+  "\uB098\uBBF8": namiIdleSrc,
+  "\uC6CC\uB2C8": wonniIdleSrc,
+  "\uD638\uD638": hohoIdleSrc,
+  "\uC6B0\uCCB4\uAD6D AI": postOfficeBotSrc,
+  "\uD50C\uB808\uC774\uC5B4": tempUserSrc,
 };
 
 export function resolveStoryCharacterPortrait({

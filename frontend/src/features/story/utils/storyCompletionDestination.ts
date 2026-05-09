@@ -9,7 +9,7 @@ type FetchProgress = () => Promise<LearningScenarioProgress>
 function getFallbackNextStoryDestination(scenarioCode: LearningScenarioCode) {
   if (scenarioCode === 'PET') return getStoryScenarioPath('MNIST')
   if (scenarioCode === 'MNIST') return getStoryScenarioPath('RAG')
-  return '/story'
+  return '/story/ending'
 }
 
 export async function resolveStoryCompletionDestination(
@@ -23,6 +23,7 @@ export async function resolveStoryCompletionDestination(
   try {
     await completeScenario(scenarioCode)
     const launcherState = getStoryLauncherState(await fetchProgress())
+    if (scenarioCode === 'RAG') return '/story/ending'
     if (launcherState.scenarioCode === scenarioCode) {
       return getFallbackNextStoryDestination(scenarioCode)
     }

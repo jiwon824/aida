@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 
 import hohoThink1Src from '@/assets/images/story/rag/rag-2/hoho_think1.webp'
 import hohoThink2Src from '@/assets/images/story/rag/rag-2/hoho_think2.webp'
+import bubbleIconSrc from '@/assets/images/story/rag/rag-2/bubble_icon.webp'
+import colorIconSrc from '@/assets/images/story/rag/rag-2/color.webp'
+import foodIconSrc from '@/assets/images/story/rag/rag-2/food.webp'
+import nicknameIconSrc from '@/assets/images/story/rag/rag-2/nickname.webp'
+import questionIconSrc from '@/assets/images/story/rag/rag-2/question_icon.webp'
+import residentButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
+import rumorButtonSrc from '@/assets/images/story/rag/rag-5/b-button.webp'
+import emptyButtonSrc from '@/assets/images/story/rag/rag-5/c-button.webp'
 import leftButtonSrc from '@/assets/images/story/rag/rag-5/left-button.webp'
 import rightButtonSrc from '@/assets/images/story/rag/rag-5/right-button.webp'
 
 import { RAG_MISSION_CARDS, getRagMissionCard } from '../data/ragMissionCards'
-import type { RagSourceCardType } from '../types'
+import type { RagResidentProfile, RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSourceCard from './RagSourceCard'
@@ -15,6 +23,7 @@ type RagCardSelectScreenProps = {
   selectedCard: RagSourceCardType | null
   isSelectionEnabled?: boolean
   isSubmitting?: boolean
+  residentProfile: RagResidentProfile
   onEnableSelection: () => void
   onSelectCard: (cardType: RagSourceCardType) => void
   onConfirmInvalidCard: () => void
@@ -22,24 +31,74 @@ type RagCardSelectScreenProps = {
 }
 
 const CARD_ORDER = RAG_MISSION_CARDS.map((card) => card.id)
+const CARD_DETAIL_TRANSITION_MS = 560
+const CARD_DETAIL_ENTER_MS = 1400
+
+type CardViewState = 'select' | 'moving' | 'detail'
 
 export default function RagCardSelectScreen({
   selectedCard,
   isSelectionEnabled = true,
   isSubmitting = false,
+  residentProfile,
   onEnableSelection,
   onSelectCard,
   onSelectResidentCardAndAsk,
 }: RagCardSelectScreenProps) {
   const [focusedCard, setFocusedCard] = useState<RagSourceCardType | null>(selectedCard)
+  const [viewState, setViewState] = useState<CardViewState>(selectedCard ? 'detail' : 'select')
+  const [isDetailEntering, setIsDetailEntering] = useState(false)
   const activeCard = focusedCard ? getRagMissionCard(focusedCard) : null
-  const showDetail = isSelectionEnabled && activeCard
+  const showDetail = isSelectionEnabled && activeCard && viewState === 'detail'
+  const detailSelectButtonImage = activeCard?.id === 'resident'
+    ? residentButtonSrc
+    : activeCard?.id === 'rumor'
+      ? rumorButtonSrc
+      : activeCard?.id === 'empty'
+        ? emptyButtonSrc
+      : undefined
 
   useEffect(() => {
     if (!isSelectionEnabled) {
       setFocusedCard(null)
+      setViewState('select')
+      setIsDetailEntering(false)
+      return
     }
-  }, [isSelectionEnabled])
+
+    if (selectedCard) {
+      setFocusedCard(selectedCard)
+      setViewState('detail')
+      setIsDetailEntering(false)
+    }
+  }, [isSelectionEnabled, selectedCard])
+
+  useEffect(() => {
+    if (viewState !== 'moving') return undefined
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setViewState('detail')
+      setIsDetailEntering(false)
+      return undefined
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setViewState('detail')
+      setIsDetailEntering(true)
+    }, CARD_DETAIL_TRANSITION_MS)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [viewState])
+
+  useEffect(() => {
+    if (!isDetailEntering) return undefined
+
+    const timeoutId = window.setTimeout(() => {
+      setIsDetailEntering(false)
+    }, CARD_DETAIL_ENTER_MS)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [isDetailEntering])
 
   const dialogueText = isSelectionEnabled
     ? '카드를 하나씩 확인해볼까요?'
@@ -50,6 +109,13 @@ export default function RagCardSelectScreen({
     const currentIndex = CARD_ORDER.indexOf(current)
     const nextIndex = (currentIndex + direction + CARD_ORDER.length) % CARD_ORDER.length
     setFocusedCard(CARD_ORDER[nextIndex] ?? 'resident')
+  }
+
+  const handlePreviewCardSelect = (cardType: RagSourceCardType) => {
+    if (!isSelectionEnabled || isSubmitting) return
+
+    setFocusedCard(cardType)
+    setViewState('moving')
   }
 
   const handleConfirm = () => {
@@ -82,7 +148,14 @@ export default function RagCardSelectScreen({
       ) : undefined}
     >
       {showDetail ? (
-        <section className={`rag-card-detail type-${activeCard.id}`} aria-label={`${activeCard.title} 확인`}>
+        <section
+          className={[
+            'rag-card-detail',
+            `type-${activeCard.id}`,
+            isDetailEntering ? 'is-entering' : '',
+          ].join(' ')}
+          aria-label={`${activeCard.title} 확인`}
+        >
           <button
             type="button"
             className="rag-card-detail-arrow prev"
@@ -93,7 +166,7 @@ export default function RagCardSelectScreen({
           </button>
           <RagSourceCard card={activeCard} selected compact />
           <article className="rag-card-detail-info">
-            {renderCardDetail(activeCard.id)}
+            {renderCardDetail(activeCard.id, residentProfile)}
           </article>
           <button
             type="button"
@@ -105,7 +178,16 @@ export default function RagCardSelectScreen({
           </button>
           <button
             type="button"
-            className={`rag-card-detail-select type-${activeCard.id}`}
+            className={[
+              'rag-card-detail-select',
+              `type-${activeCard.id}`,
+              isSubmitting ? 'is-confirming' : '',
+            ].join(' ')}
+            style={
+              detailSelectButtonImage
+                ? ({ '--rag-detail-select-image': `url(${detailSelectButtonImage})` } as CSSProperties)
+                : undefined
+            }
             disabled={isSubmitting}
             onClick={handleConfirm}
           >
@@ -117,6 +199,7 @@ export default function RagCardSelectScreen({
           className={[
             'rag-card-select-grid',
             isSelectionEnabled ? 'is-selectable' : 'is-preview',
+            viewState === 'moving' ? 'is-moving' : '',
           ].join(' ')}
           aria-label="자료 카드 후보 목록"
         >
@@ -124,10 +207,10 @@ export default function RagCardSelectScreen({
             <RagSourceCard
               key={card.id}
               card={card}
-              selected={selectedCard === card.id}
-              disabled={!isSelectionEnabled || isSubmitting}
+              selected={(viewState === 'moving' ? focusedCard : selectedCard) === card.id}
+              disabled={!isSelectionEnabled || isSubmitting || viewState === 'moving'}
               compact
-              onSelect={isSelectionEnabled ? setFocusedCard : undefined}
+              onSelect={isSelectionEnabled ? handlePreviewCardSelect : undefined}
             />
           ))}
         </section>
@@ -136,27 +219,36 @@ export default function RagCardSelectScreen({
   )
 }
 
-function renderCardDetail(cardType: RagSourceCardType) {
+function renderCardDetail(cardType: RagSourceCardType, residentProfile: RagResidentProfile) {
   if (cardType === 'resident') {
     return (
       <>
         <h2>
-          이 카드는 <span>직접 등록한 정보</span>예요!
+          이 카드는 <span>직접 등록한 정보</span>에요!
           <br />
           주민등록에 필요한 정보가 적혀 있어요
         </h2>
         <dl className="rag-card-detail-table">
           <div>
-            <dt>닉네임</dt>
-            <dd>아이</dd>
+            <dt>
+              <img src={nicknameIconSrc} alt="" aria-hidden="true" />
+              <span>닉네임</span>
+            </dt>
+            <dd>{residentProfile.nickname}</dd>
           </div>
           <div>
-            <dt>좋아하는 색</dt>
-            <dd>짙은 초록색</dd>
+            <dt>
+              <img src={colorIconSrc} alt="" aria-hidden="true" />
+              <span>좋아하는 색</span>
+            </dt>
+            <dd>{residentProfile.favoriteColor}</dd>
           </div>
           <div>
-            <dt>좋아하는 음식</dt>
-            <dd>도토리묵 무침</dd>
+            <dt>
+              <img src={foodIconSrc} alt="" aria-hidden="true" />
+              <span>좋아하는 음식</span>
+            </dt>
+            <dd>{residentProfile.favoriteFood}</dd>
           </div>
         </dl>
       </>
@@ -167,11 +259,12 @@ function renderCardDetail(cardType: RagSourceCardType) {
     return (
       <>
         <h2>
-          이 카드는 누가 말한 이야기예요.
+          이 카드는 누가 말한 이야기에요.
           <br />
           진짜인지 <span>확인이 필요해요!</span>
         </h2>
         <div className="rag-rumor-box">
+          <img src={bubbleIconSrc} alt="" aria-hidden="true" />
           <strong>소문 내용</strong>
           <p>“아이는 당근 케이크를 좋아한대!”</p>
         </div>
@@ -187,6 +280,7 @@ function renderCardDetail(cardType: RagSourceCardType) {
         아직 아무 자료도 없는 카드예요!
       </h2>
       <div className="rag-empty-box">
+        <img src={questionIconSrc} alt="" aria-hidden="true" />
         <strong>왜 정보가 없을까요?</strong>
         <p>
           아직 등록되지 않았거나,
