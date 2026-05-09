@@ -8,6 +8,8 @@ import {
   StoryCharacterDialogueRight,
 } from '@/features/story/shared/components/StoryCharacterDialogue'
 
+import RagTypewriterText from './RagTypewriterText'
+
 type RagDialogueSpeaker = 'player' | 'hoho' | 'ai' | 'office-ai' | 'cappy'
 
 type RagCharacterDialoguePanelProps = {
@@ -19,6 +21,10 @@ type RagCharacterDialoguePanelProps = {
   canAdvance?: boolean
   characterImageSrc?: string
   portraitClassName?: string
+  typewriterText?: string
+  typewriterSpeed?: number
+  typewriterCompleteDelay?: number
+  onTypewriterComplete?: () => void
   onAdvance?: () => void
 }
 
@@ -74,6 +80,10 @@ export default function RagCharacterDialoguePanel({
   canAdvance,
   characterImageSrc,
   portraitClassName,
+  typewriterText,
+  typewriterSpeed,
+  typewriterCompleteDelay,
+  onTypewriterComplete,
   onAdvance,
 }: RagCharacterDialoguePanelProps) {
   const config = speakerConfig[speaker]
@@ -92,7 +102,17 @@ export default function RagCharacterDialoguePanel({
       onAdvance={onAdvance}
       panelClassName="rag-character-dialogue-panel"
     >
-      {renderDialogueChildren(children)}
+      {typewriterText ? (
+        <RagTypewriterText
+          text={typewriterText}
+          className="story-dialogue-text"
+          speed={typewriterSpeed}
+          completeDelay={typewriterCompleteDelay}
+          onComplete={onTypewriterComplete}
+        />
+      ) : (
+        renderDialogueChildren(children)
+      )}
       {action ? <div className="story-actions">{action}</div> : null}
     </Component>
   )

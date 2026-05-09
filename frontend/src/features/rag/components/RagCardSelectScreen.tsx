@@ -10,7 +10,6 @@ import type { RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 import RagSourceCard from './RagSourceCard'
-import RagTypewriterText from './RagTypewriterText'
 
 type RagCardSelectScreenProps = {
   selectedCard: RagSourceCardType | null
@@ -73,18 +72,12 @@ export default function RagCardSelectScreen({
           speaker="hoho"
           characterImageSrc={!isSelectionEnabled ? hohoThink1Src : hohoThink2Src}
           portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : 'rag-card-select-hoho-think'}
+          typewriterText={dialogueText}
+          typewriterSpeed={60}
+          typewriterCompleteDelay={isSelectionEnabled ? undefined : 1000}
+          onTypewriterComplete={isSelectionEnabled ? undefined : onEnableSelection}
         >
-          {!isSelectionEnabled ? (
-            <RagTypewriterText
-              text={dialogueText}
-              className="story-dialogue-text"
-              speed={60}
-              completeDelay={1000}
-              onComplete={onEnableSelection}
-            />
-          ) : (
-            <p>{dialogueText}</p>
-          )}
+          <p>{dialogueText}</p>
         </RagCharacterDialoguePanel>
       ) : undefined}
     >
