@@ -1,4 +1,5 @@
 import type { StoryScene } from '../types'
+import type { StoryEntryMode } from '../utils/storyCompletionAction'
 import type { LearningScenarioCode } from '../utils/storyProgress'
 import { shouldStartRagCappyTransition } from '../rag/utils/ragStoryTransition'
 
@@ -10,6 +11,12 @@ type NextStoryPrototypeStateArgs = {
 
 type KeyboardAdvanceStateArgs = NextStoryPrototypeStateArgs & {
   canAdvanceDialogue: boolean
+}
+
+type StoryPrototypeAdvanceLabelArgs = {
+  entryMode: StoryEntryMode
+  scenarioCode: LearningScenarioCode
+  scene: StoryScene
 }
 
 export type StoryPrototypeAdvanceState =
@@ -49,4 +56,16 @@ export function getStoryPrototypeKeyboardAdvanceState({
 }: KeyboardAdvanceStateArgs) {
   if (isTransitioningRagCappy) return 'locked' as const
   return canAdvanceDialogue ? 'enabled' as const : 'disabled' as const
+}
+
+export function getStoryPrototypeAdvanceLabel({
+  entryMode,
+  scenarioCode,
+  scene,
+}: StoryPrototypeAdvanceLabelArgs) {
+  if (scene.nextSceneId) return '다음'
+  if (entryMode === 'onboarding') return '회원가입 완료'
+  if (scenarioCode !== 'RAG') return '다음'
+
+  return '스토리 완료'
 }
