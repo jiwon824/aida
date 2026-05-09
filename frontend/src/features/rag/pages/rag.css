@@ -1552,6 +1552,18 @@
   text-align: left;
 }
 
+.rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker,
+.rag-character-dialogue-panel.speaker-office-ai .story-dialogue-speaker {
+  left: 289px;
+  top: 16px;
+}
+
+.rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
+.rag-character-dialogue-panel.speaker-office-ai .story-dialogue-text {
+  left: 300px;
+  top: 80px;
+}
+
 .rag-character-dialogue-panel .story-actions {
   right: 44px;
   bottom: 28px;
@@ -1842,6 +1854,11 @@
   filter: none;
 }
 
+.rag-source-card-added.type-resident .rag-source-card {
+  top: 186px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
 .rag-source-card-added .rag-source-card-title-image {
   left: 50%;
   top: 29px;
@@ -1856,6 +1873,11 @@
   width: 163px;
   height: 145px;
   transform: translateX(-50%);
+}
+
+.rag-source-card-added.type-resident .rag-source-card-icon {
+  left: calc(50% + 17.5px);
+  top: 107px;
 }
 
 .rag-source-card-added.type-rumor .rag-source-card-title-image {
@@ -1911,6 +1933,18 @@
 
 .rag-source-card-added.type-empty .rag-source-card-description {
   width: 79px;
+}
+
+.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait {
+  left: -74px;
+  top: -121px;
+  width: 450px;
+  height: 450px;
+}
+
+.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img {
+  width: 450px;
+  height: 450px;
 }
 
 .rag-mission-main:has(.rag-card-select-grid.is-selectable) {

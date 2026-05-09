@@ -100,7 +100,7 @@ export default function RagCharacterDialoguePanel({
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
       onAdvance={onAdvance}
-      panelClassName="rag-character-dialogue-panel"
+      panelClassName={`rag-character-dialogue-panel speaker-${speaker}`}
     >
       {typewriterText ? (
         <RagTypewriterText

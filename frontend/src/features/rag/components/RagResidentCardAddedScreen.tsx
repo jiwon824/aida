@@ -1,3 +1,5 @@
+import aiCardAddedSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
+
 import { getRagMissionCard } from '../data/ragMissionCards'
 import type { RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
@@ -22,6 +24,8 @@ export default function RagResidentCardAddedScreen({
       dialogue={(
         <RagCharacterDialoguePanel
           speaker="ai"
+          characterImageSrc={cardType === 'resident' ? aiCardAddedSrc : undefined}
+          portraitClassName={cardType === 'resident' ? 'rag-source-card-added-ai' : undefined}
           advanceLabel="다음 >"
           onAdvance={onNext}
         >
