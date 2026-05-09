@@ -528,7 +528,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s029"
+      "nextSceneId": "onboarding-s030"
     },
     {
       "id": "onboarding-s029",
@@ -543,7 +543,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "sceneDescription": "대본 소제목 기반 UI/분기 장면",
       "characters": [],
       "placeholder": true,
-      "nextSceneId": "onboarding-s030"
+      "nextSceneId": "onboarding-s033"
     },
     {
       "id": "onboarding-s030",
@@ -563,7 +563,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s031"
+      "nextSceneId": "onboarding-s029"
     },
     {
       "id": "onboarding-s031",
@@ -1135,7 +1135,7 @@ export function getPreviousOnboardingStorySceneId(sceneId: string) {
 }
 
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
-  if (sceneId === 'onboarding-s031') return 'nickname'
+  if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
   if (sceneId === 'onboarding-s036') return 'character'
 

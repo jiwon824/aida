@@ -428,6 +428,11 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (resolvedScene.id === "onboarding-s029") {
+      setSceneId("onboarding-s033");
+      return;
+    }
+
     goNext();
   };
 
@@ -669,87 +674,120 @@ export default function StoryPrototypePage({
   const renderRegistrationStep = () => {
     if (registrationStep === "nickname") {
       return (
-        <form
-          className="story-registration-form"
-          onSubmit={continueNicknameStep}
+        <section
+          className="onboarding-nickname-registration-scene"
+          aria-label="닉네임 입력"
         >
-          <strong>마을에서 부를 별명을 알려 주세요.</strong>
-          <input
-            className="story-registration-input"
-            type="text"
-            name="nickname"
-            value={registrationForm.nickname}
-            onChange={updateRegistrationField}
-            placeholder="닉네임"
-          />
-          {registrationError ? (
-            <p className="story-registration-error">{registrationError}</p>
-          ) : null}
-          <div className="story-registration-actions">
-            {canBypassRegistration ? (
-              <button
-                className="story-registration-dev-action"
-                type="button"
-                onClick={bypassRegistrationStep}
-              >
-                개발용으로 건너뛰기
-              </button>
+          <form
+            className="onboarding-nickname-registration-card"
+            onSubmit={continueNicknameStep}
+          >
+            <div className="onboarding-nickname-registration-copy">
+              <span className="onboarding-nickname-registration-badge">
+                입주자 등록
+              </span>
+              <strong>마을에서 부를 별명</strong>
+            </div>
+            <label className="onboarding-nickname-registration-field">
+              <input
+                className="story-registration-input onboarding-nickname-registration-input"
+                type="text"
+                name="nickname"
+                value={registrationForm.nickname}
+                onChange={updateRegistrationField}
+                placeholder="2자 이상 10자 이하로 입력해주세요"
+              />
+            </label>
+            {registrationError ? (
+              <p className="story-registration-error onboarding-nickname-registration-error">
+                {registrationError}
+              </p>
             ) : null}
-            <button className="story-text-action" type="submit">
-              다음
-            </button>
-          </div>
-        </form>
+            <div className="story-registration-actions onboarding-nickname-registration-actions">
+              {canBypassRegistration ? (
+                <button
+                  className="story-registration-dev-action"
+                  type="button"
+                  onClick={bypassRegistrationStep}
+                  aria-label="개발용으로 건너뛰기"
+                >
+                  건너뛰기
+                </button>
+              ) : null}
+              <button className="story-text-action" type="submit">
+                다음
+              </button>
+            </div>
+          </form>
+        </section>
       );
     }
 
     if (registrationStep === "password") {
       return (
-        <form
-          className="story-registration-form"
-          onSubmit={continuePasswordStep}
+        <section
+          className="onboarding-nickname-registration-scene onboarding-password-registration-scene"
+          aria-label="마을 암호 입력"
         >
-          <strong>4자리 비밀번호를 정해 주세요.</strong>
-          <input
-            className="story-registration-input"
-            type="password"
-            name="password"
-            value={registrationForm.password}
-            onChange={updateRegistrationField}
-            autoComplete="new-password"
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="4자리 비밀번호"
-          />
-          <input
-            className="story-registration-input"
-            type="password"
-            name="passwordConfirm"
-            value={registrationForm.passwordConfirm}
-            onChange={updateRegistrationField}
-            autoComplete="new-password"
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="비밀번호 확인"
-          />
-          {registrationError ? (
-            <p className="story-registration-error">{registrationError}</p>
-          ) : null}
-          <div className="story-registration-actions">
-            {canBypassRegistration ? (
-              <button
-                className="story-registration-dev-action"
-                type="button"
-                onClick={bypassRegistrationStep}
-              >
-                개발용으로 건너뛰기
-              </button>
+          <form
+            className="onboarding-nickname-registration-card onboarding-password-registration-card"
+            onSubmit={continuePasswordStep}
+          >
+            <div className="onboarding-nickname-registration-copy">
+              <span className="onboarding-nickname-registration-badge">
+                마을 암호 입력
+              </span>
+              <strong>마을 안에서 쓸 암호</strong>
+            </div>
+            <div className="onboarding-password-registration-fields">
+              <label className="onboarding-nickname-registration-field">
+                <input
+                  className="story-registration-input onboarding-nickname-registration-input"
+                  type="password"
+                  name="password"
+                  value={registrationForm.password}
+                  onChange={updateRegistrationField}
+                  autoComplete="new-password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="숫자 4자리"
+                />
+              </label>
+              <label className="onboarding-nickname-registration-field">
+                <input
+                  className="story-registration-input onboarding-nickname-registration-input"
+                  type="password"
+                  name="passwordConfirm"
+                  value={registrationForm.passwordConfirm}
+                  onChange={updateRegistrationField}
+                  autoComplete="new-password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="한 번 더 입력"
+                />
+              </label>
+            </div>
+            {registrationError ? (
+              <p className="story-registration-error onboarding-nickname-registration-error">
+                {registrationError}
+              </p>
             ) : null}
-            <button className="story-text-action" type="submit">
-              다음
-            </button>
-          </div>
-        </form>
+            <div className="story-registration-actions onboarding-nickname-registration-actions">
+              {canBypassRegistration ? (
+                <button
+                  className="story-registration-dev-action"
+                  type="button"
+                  onClick={bypassRegistrationStep}
+                >
+                  개발용으로 건너뛰기
+                </button>
+              ) : null}
+              <button className="story-text-action" type="submit">
+                다음
+              </button>
+            </div>
+          </form>
+        </section>
       );
     }
 
@@ -874,6 +912,8 @@ export default function StoryPrototypePage({
         ) : null}
       </>
     );
+
+    if (registrationStep === "nickname" || registrationStep === "password") return renderRegistrationStep();
 
     if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
       const dialogueProps = {
