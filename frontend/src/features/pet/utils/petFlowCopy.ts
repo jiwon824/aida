@@ -55,14 +55,14 @@ const baseFlowCopy: PetFlowCopy = {
   },
   reflect1: {
     stageLabel: '1차 결과',
-    title: '1차 학습 결과',
+    title: '첫번째 학습 결과',
     description: '초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요.',
     currentLabel: '1차 시험',
     ctaLabel: '다양한 사진 붙이기',
   },
   reflect2: {
     stageLabel: '비교 결과',
-    title: '2차 결과 확인',
+    title: '두번째 학습 결과',
     description: '버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요.',
     currentLabel: '2차 시험',
   },

@@ -67,7 +67,7 @@ export default function PetReflectionScreen({
   const [dialogStep, setDialogStep] = useState(0)
   const [leftFrameIndex, setLeftFrameIndex] = useState(0)
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
-  const displayTitle = view === 'comparison' && comparison ? '1차 결과 확인' : title
+  const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
   const correctResults = activeResults.filter((result) => result.correct)
   const incorrectResults = activeResults.filter((result) => !result.correct)
