@@ -98,7 +98,12 @@ describe('story MNIST visual contract', () => {
     expect(cheerBlock).toContain('width: min(720px, 58vw)')
     expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
     expect(cheerBubbleBlock).toContain('text-align: center')
+    expect(cssBlock('.story-mnist-ready-cheer-character.player img')).toContain('transform: scaleX(-1)')
     expect(storyMnistCss).not.toContain('.story-mnist-ready-confetti')
     expect(storyMnistCss).not.toContain('.story-mnist-confetti-piece')
+  })
+
+  it('flips the ambient MNIST player sprite without flipping dialogue text', () => {
+    expect(cssBlock('.mnist-character-player .mnist-character-image')).toContain('transform: scaleX(-1)')
   })
 })

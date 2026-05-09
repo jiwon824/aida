@@ -3,7 +3,7 @@ import confetti from 'canvas-confetti'
 
 import postofficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
@@ -54,7 +54,7 @@ const READY_CHEER_CHARACTERS = [
   },
   {
     id: 'player',
-    imageSrc: tempUserSrc,
+    imageSrc: playerIdleSrc,
     message: '내가 해냈어!',
   },
 ] as const

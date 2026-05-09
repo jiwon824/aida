@@ -163,6 +163,10 @@
   animation: story-mnist-wonni-reaction-bounce 900ms ease-out both;
 }
 
+.story-mnist-ready-cheer-character.player img {
+  transform: scaleX(-1);
+}
+
 .story-mnist-ready-cheer-bubble {
   position: absolute;
   bottom: calc(100% - 4px);
@@ -2204,6 +2208,10 @@
   right: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
+}
+
+.mnist-character-player .mnist-character-image {
+  transform: scaleX(-1);
 }
 
 /* 말풍선 — 픽셀 아트 톤. 가장 가까운 positioned 조상(.mnist-stage 등) 기준 절대 배치.
