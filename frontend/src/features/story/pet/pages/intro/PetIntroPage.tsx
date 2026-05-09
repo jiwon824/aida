@@ -11,6 +11,7 @@ import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-diff
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
 import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import namiDifficultyPortraitSrc from "@/assets/sprites/characters/portraits/nami-difficulty-portrait.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
@@ -60,7 +61,7 @@ export default function PetIntroPage() {
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
-    if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultySrc;
+    if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultyPortraitSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
     return undefined;
   }, [scene.speaker]);

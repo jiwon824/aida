@@ -25,6 +25,14 @@ describe('PetIntroPage', () => {
     expect(html).not.toContain('temp_user.webp')
   })
 
+  it('uses the dedicated nami difficulty portrait for intro dialogue instead of the stage sprite asset', () => {
+    const sourcePath = resolve(__dirname, 'PetIntroPage.tsx')
+    const source = readFileSync(sourcePath, 'utf8')
+
+    expect(source).toContain('import namiDifficultyPortraitSrc from "@/assets/sprites/characters/portraits/nami-difficulty-portrait.webp";')
+    expect(source).toContain('return namiDifficultyPortraitSrc;')
+  })
+
   it('keeps a dedicated player image scale override for the pet intro stage', () => {
     const cssPath = resolve(__dirname, '../../css/story-pet.stage.css')
     const css = readFileSync(cssPath, 'utf8')
