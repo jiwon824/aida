@@ -1,1 +1,235 @@
 /* Intro-only story styles. Keep shared shell styles in story.css. */
+.onboarding-story-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #acd9f7 0%, #e4f5ff 54%, #83b96a 55%, #649b4d 100%);
+}
+
+.onboarding-story-visual.tone-fading {
+  filter: saturate(0.72);
+}
+
+.onboarding-story-visual.tone-grey {
+  filter: grayscale(0.78) saturate(0.48);
+}
+
+.onboarding-town-sky {
+  position: absolute;
+  inset: 0 0 45%;
+  background:
+    radial-gradient(circle at 17% 18%, rgba(255, 255, 255, 0.86) 0 7%, transparent 8%),
+    radial-gradient(circle at 74% 16%, rgba(255, 255, 255, 0.68) 0 6%, transparent 7%);
+}
+
+.onboarding-town-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45%;
+  background:
+    repeating-linear-gradient(90deg, rgba(80, 126, 54, 0.2) 0 4px, transparent 4px 96px),
+    linear-gradient(180deg, #94be66 0%, #77a84f 100%);
+  border-top: 7px solid rgba(78, 118, 61, 0.64);
+}
+
+.onboarding-town-buildings {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 43%;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+
+.onboarding-building {
+  width: clamp(118px, 13vw, 180px);
+  height: clamp(76px, 8vw, 112px);
+  display: grid;
+  place-items: center;
+  border: 4px solid #5b3b1e;
+  border-radius: 6px 6px 0 0;
+  color: #3a2618;
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 800;
+  background: #d2aa72;
+  box-shadow: 0 8px 0 rgba(55, 35, 20, 0.16);
+}
+
+.onboarding-building.post-office {
+  background: #bd7f61;
+}
+
+.onboarding-building.town-office {
+  background: #d8c286;
+}
+
+.onboarding-bot,
+.onboarding-cappy {
+  position: absolute;
+  width: clamp(92px, 10vw, 148px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 0 rgba(42, 29, 16, 0.18));
+}
+
+.onboarding-bot img,
+.onboarding-cappy img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.onboarding-bot-animal {
+  left: 54%;
+  bottom: 26%;
+}
+
+.onboarding-bot-post {
+  left: 44%;
+  bottom: 25%;
+}
+
+.onboarding-bot-office {
+  left: 55%;
+  bottom: 27%;
+}
+
+.onboarding-cappy {
+  right: 16%;
+  bottom: 18%;
+}
+
+.onboarding-cappy.cappy-run {
+  right: 12%;
+  bottom: 18%;
+  animation: onboarding-cappy-run-in 900ms ease-out both;
+}
+
+.onboarding-cappy.cappy-alert {
+  right: 18%;
+}
+
+.onboarding-alert-mark {
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  transform: translateX(-50%) rotate(-8deg);
+  color: #2c2217;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 900;
+}
+
+.onboarding-letters {
+  position: absolute;
+  right: 24%;
+  bottom: 23%;
+  width: 180px;
+  height: 100px;
+}
+
+.onboarding-letter {
+  position: absolute;
+  width: 42px;
+  height: 26px;
+  border: 2px solid #5b3b1e;
+  background: #fff7dc;
+  box-shadow: 0 4px 0 rgba(55, 35, 20, 0.12);
+}
+
+.onboarding-letter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, transparent 48%, rgba(91, 59, 30, 0.5) 49% 51%, transparent 52%);
+}
+
+.onboarding-letter.letter-1 {
+  left: 18px;
+  top: 24px;
+  transform: rotate(-18deg);
+}
+
+.onboarding-letter.letter-2 {
+  left: 78px;
+  top: 46px;
+  transform: rotate(9deg);
+}
+
+.onboarding-letter.letter-3 {
+  left: 122px;
+  top: 14px;
+  transform: rotate(17deg);
+}
+
+.onboarding-registration-desk {
+  position: absolute;
+  left: 36%;
+  bottom: 22%;
+  width: clamp(180px, 22vw, 300px);
+  height: clamp(86px, 10vw, 130px);
+  display: grid;
+  place-items: center;
+  border: 5px solid #5b3b1e;
+  border-radius: 8px 8px 4px 4px;
+  color: #fff8e8;
+  font-size: clamp(15px, 1.5vw, 22px);
+  font-weight: 900;
+  background: #bd7f61;
+  box-shadow: 0 10px 0 rgba(55, 35, 20, 0.16);
+}
+
+.onboarding-speech-bubble {
+  position: absolute;
+  max-width: min(34vw, 380px);
+  padding: 10px 16px;
+  border: 3px solid rgba(46, 35, 24, 0.86);
+  border-radius: 999px;
+  color: #2d2418;
+  font-size: clamp(15px, 1.45vw, 21px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  background: rgba(248, 250, 255, 0.95);
+  box-shadow: 0 5px 0 rgba(55, 35, 20, 0.14);
+}
+
+.onboarding-speech-bubble.anchor-animal-ai,
+.onboarding-speech-bubble.anchor-post-ai,
+.onboarding-speech-bubble.anchor-office-ai {
+  left: 43%;
+  top: 26%;
+}
+
+.onboarding-speech-bubble.anchor-resident {
+  right: 14%;
+  top: 39%;
+  background: rgba(255, 239, 247, 0.96);
+}
+
+@keyframes onboarding-cappy-run-in {
+  from {
+    transform: translateX(42vw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .onboarding-town-buildings {
+    left: 4%;
+    right: 4%;
+  }
+
+  .onboarding-building {
+    width: 30%;
+    font-size: 11px;
+  }
+
+  .onboarding-speech-bubble {
+    max-width: 58vw;
+    font-size: 14px;
+  }
+}

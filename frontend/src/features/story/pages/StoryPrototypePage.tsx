@@ -41,6 +41,8 @@ import {
 import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackScene";
 import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
+import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
+import { shouldRenderOnboardingSceneAsVisualBeat } from "../intro/onboardingVisualLayout";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -219,7 +221,11 @@ export default function StoryPrototypePage({
   );
   const isMnistDiscoveryPreview =
     requestedScenarioCode === "MNIST" && searchParams.has("mnistDiscovery");
-  const showDialoguePanel = resolvedScene.kind !== "stage";
+  const isOnboardingVisualBeat =
+    entryMode === "onboarding" &&
+    shouldRenderOnboardingSceneAsVisualBeat(resolvedScene);
+  const showDialoguePanel =
+    resolvedScene.kind !== "stage" && !isOnboardingVisualBeat;
   const isRagScenario = scenarioCode === "RAG";
   const isTransitioningRagCappy = ragCappyTransition.active;
   const isMnistScenario = scenarioCode === "MNIST";
@@ -240,11 +246,12 @@ export default function StoryPrototypePage({
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
   const canAdvanceDialogue =
-    !isMnistDiscoveryScene &&
-    !registrationStep &&
-    !resolvedScene.choices &&
-    !showPlaceholder &&
-    !isTransitioningRagCappy;
+    isOnboardingVisualBeat ||
+    (!isMnistDiscoveryScene &&
+      !registrationStep &&
+      !resolvedScene.choices &&
+      !showPlaceholder &&
+      !isTransitioningRagCappy);
   const redirectTo = !loadingScenario
     ? getStoryPrototypeRedirect({
         entryMode,
@@ -616,6 +623,8 @@ export default function StoryPrototypePage({
       discoveryShowAction={resolvedScene.id !== "mnist-s137"}
       onDiscoveryComplete={advanceStory}
     />
+  ) : entryMode === "onboarding" ? (
+    <OnboardingStoryVisual scene={resolvedScene} />
   ) : undefined;
 
   useEffect(() => {
