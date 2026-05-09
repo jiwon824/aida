@@ -27,6 +27,27 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('아니, 7번지인데요!')
   })
 
+  it('renders wrong-answer beats with scenario-specific backgrounds, robots, and residents', () => {
+    const petHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} />)
+    const mnistHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S007')} />)
+    const ragHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S008')} />)
+
+    expect(petHtml).toContain('scenario-pet')
+    expect(petHtml).toContain('animal_shelter_background')
+    expect(petHtml).toContain('animal_shelter_bot_pixel')
+    expect(petHtml).toContain('resident-nami')
+
+    expect(mnistHtml).toContain('scenario-mnist')
+    expect(mnistHtml).toContain('story-mnist-post-office-background')
+    expect(mnistHtml).toContain('postoffice_bot_pixel')
+    expect(mnistHtml).toContain('resident-wonni')
+
+    expect(ragHtml).toContain('scenario-rag')
+    expect(ragHtml).toContain('community_center_bg')
+    expect(ragHtml).toContain('community_center_bot')
+    expect(ragHtml).toContain('resident-hoho')
+  })
+
   it('renders Cappy and letter props for the entry sequence', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
 

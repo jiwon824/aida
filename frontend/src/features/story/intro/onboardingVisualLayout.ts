@@ -2,8 +2,10 @@ import type { StoryScene } from '../types'
 
 export type OnboardingVisualTone = 'bright' | 'fading' | 'grey'
 export type OnboardingVisualPlace = 'town' | 'animal-shelter' | 'post-office' | 'town-office' | 'entry' | 'registration'
+export type OnboardingVisualScenario = 'town' | 'pet' | 'mnist' | 'rag' | 'entry' | 'registration'
 export type OnboardingCappyPose = 'none' | 'run' | 'alert' | 'idle'
 export type OnboardingSpeechBubbleAnchor = 'animal-ai' | 'post-ai' | 'resident' | 'office-ai'
+export type OnboardingResident = 'none' | 'nami' | 'wonni' | 'hoho'
 
 export type OnboardingSpeechBubble = {
   id: string
@@ -13,6 +15,8 @@ export type OnboardingSpeechBubble = {
 
 export type OnboardingVisualLayout = {
   place: OnboardingVisualPlace
+  scenario: OnboardingVisualScenario
+  resident: OnboardingResident
   tone: OnboardingVisualTone
   cappy: OnboardingCappyPose
   showLetters: boolean
@@ -75,6 +79,27 @@ function getPlace(scene: StoryScene): OnboardingVisualPlace {
   return 'town'
 }
 
+function getScenario(scene: StoryScene): OnboardingVisualScenario {
+  const sourceId = scene.sourceId ?? scene.id
+  const place = getPlace(scene)
+
+  if (sourceId === 'S006') return 'pet'
+  if (sourceId === 'S007') return 'mnist'
+  if (sourceId === 'S008') return 'rag'
+  if (place === 'entry') return 'entry'
+  if (place === 'registration') return 'registration'
+  return 'town'
+}
+
+function getResident(scene: StoryScene): OnboardingResident {
+  const sourceId = scene.sourceId ?? scene.id
+
+  if (sourceId === 'S006') return 'nami'
+  if (sourceId === 'S007') return 'wonni'
+  if (sourceId === 'S008') return 'hoho'
+  return 'none'
+}
+
 function getTone(scene: StoryScene): OnboardingVisualTone {
   const sourceNumber = getSourceNumber(scene)
   if (sourceNumber !== null && sourceNumber >= 9 && sourceNumber <= 11) return 'grey'
@@ -95,6 +120,8 @@ export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLa
 
   return {
     place: getPlace(scene),
+    scenario: getScenario(scene),
+    resident: getResident(scene),
     tone: getTone(scene),
     cappy: getCappyPose(scene),
     showLetters: sourceId === 'S012' || sourceId === 'S014',

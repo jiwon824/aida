@@ -19,6 +19,24 @@ describe('onboardingVisualLayout', () => {
     expect(getOnboardingVisualLayout(scene('S009')).tone).toBe('grey')
   })
 
+  it('maps each wrong-answer beat to its own scenario scene and resident', () => {
+    expect(getOnboardingVisualLayout(scene('S006'))).toMatchObject({
+      place: 'animal-shelter',
+      scenario: 'pet',
+      resident: 'nami',
+    })
+    expect(getOnboardingVisualLayout(scene('S007'))).toMatchObject({
+      place: 'post-office',
+      scenario: 'mnist',
+      resident: 'wonni',
+    })
+    expect(getOnboardingVisualLayout(scene('S008'))).toMatchObject({
+      place: 'town-office',
+      scenario: 'rag',
+      resident: 'hoho',
+    })
+  })
+
   it('renders small AI and resident beats as in-scene speech bubbles instead of dialogue panels', () => {
     const layout = getOnboardingVisualLayout(scene('S007'))
 

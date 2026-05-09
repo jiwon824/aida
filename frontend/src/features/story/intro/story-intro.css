@@ -14,6 +14,25 @@
   filter: grayscale(0.78) saturate(0.48);
 }
 
+.onboarding-scenario-background {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+}
+
+.onboarding-story-visual.scenario-pet .onboarding-scenario-background {
+  background-position: center 58%;
+}
+
+.onboarding-story-visual.scenario-mnist .onboarding-scenario-background {
+  background-position: center 52%;
+}
+
+.onboarding-story-visual.scenario-rag .onboarding-scenario-background {
+  background-position: center 54%;
+}
+
 .onboarding-town-sky {
   position: absolute;
   inset: 0 0 45%;
@@ -67,7 +86,8 @@
 }
 
 .onboarding-bot,
-.onboarding-cappy {
+.onboarding-cappy,
+.onboarding-resident {
   position: absolute;
   width: clamp(92px, 10vw, 148px);
   image-rendering: pixelated;
@@ -75,25 +95,45 @@
 }
 
 .onboarding-bot img,
-.onboarding-cappy img {
+.onboarding-cappy img,
+.onboarding-resident img {
   width: 100%;
   height: auto;
   display: block;
 }
 
 .onboarding-bot-animal {
-  left: 54%;
-  bottom: 26%;
+  left: 52%;
+  bottom: 18%;
 }
 
 .onboarding-bot-post {
   left: 44%;
-  bottom: 25%;
+  bottom: 18%;
 }
 
 .onboarding-bot-office {
   left: 55%;
-  bottom: 27%;
+  bottom: 18%;
+}
+
+.onboarding-resident {
+  width: clamp(82px, 8vw, 126px);
+}
+
+.onboarding-resident.resident-nami {
+  left: 28%;
+  bottom: 14%;
+}
+
+.onboarding-resident.resident-wonni {
+  right: 24%;
+  bottom: 15%;
+}
+
+.onboarding-resident.resident-hoho {
+  right: 24%;
+  bottom: 15%;
 }
 
 .onboarding-cappy {
@@ -199,12 +239,12 @@
 .onboarding-speech-bubble.anchor-post-ai,
 .onboarding-speech-bubble.anchor-office-ai {
   left: 43%;
-  top: 26%;
+  top: 22%;
 }
 
 .onboarding-speech-bubble.anchor-resident {
-  right: 14%;
-  top: 39%;
+  right: 13%;
+  top: 36%;
   background: rgba(255, 239, 247, 0.96);
 }
 

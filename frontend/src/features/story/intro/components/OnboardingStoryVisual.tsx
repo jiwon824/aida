@@ -1,25 +1,59 @@
+import petShelterBackgroundSrc from '@/assets/images/story/pet/animal_shelter_background.webp'
+import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
+import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
+import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
-import { getOnboardingVisualLayout } from '../onboardingVisualLayout'
+import {
+  getOnboardingVisualLayout,
+  type OnboardingResident,
+  type OnboardingVisualScenario,
+} from '../onboardingVisualLayout'
+
+const SCENARIO_BACKGROUNDS: Partial<Record<OnboardingVisualScenario, string>> = {
+  pet: petShelterBackgroundSrc,
+  mnist: mnistPostOfficeBackgroundSrc,
+  rag: ragCommunityBackgroundSrc,
+}
+
+const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
+  nami: namiDifficultySrc,
+  wonni: wonniIdleSrc,
+  hoho: hohoIdleSrc,
+}
 
 export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) {
   const layout = getOnboardingVisualLayout(scene)
   const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
+  const scenarioBackground = SCENARIO_BACKGROUNDS[layout.scenario]
+  const residentSrc = RESIDENT_SOURCES[layout.resident]
 
   return (
-    <div className={`onboarding-story-visual place-${layout.place} tone-${layout.tone}`}>
-      <div className="onboarding-town-sky" aria-hidden="true" />
-      <div className="onboarding-town-ground" aria-hidden="true" />
-      <div className="onboarding-town-buildings" aria-hidden="true">
-        <div className="onboarding-building animal-shelter">동물보호소</div>
-        <div className="onboarding-building post-office">우체국</div>
-        <div className="onboarding-building town-office">마을사무소</div>
-      </div>
+    <div className={`onboarding-story-visual place-${layout.place} scenario-${layout.scenario} tone-${layout.tone}`}>
+      {scenarioBackground ? (
+        <div
+          className="onboarding-scenario-background"
+          style={{ backgroundImage: `url(${scenarioBackground})` }}
+          aria-hidden="true"
+        />
+      ) : (
+        <>
+          <div className="onboarding-town-sky" aria-hidden="true" />
+          <div className="onboarding-town-ground" aria-hidden="true" />
+          <div className="onboarding-town-buildings" aria-hidden="true">
+            <div className="onboarding-building animal-shelter">동물보호소</div>
+            <div className="onboarding-building post-office">우체국</div>
+            <div className="onboarding-building town-office">마을사무소</div>
+          </div>
+        </>
+      )}
 
       {layout.place === 'animal-shelter' ? (
         <div className="onboarding-bot onboarding-bot-animal">
@@ -34,6 +68,12 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
       {layout.place === 'town-office' || layout.place === 'registration' ? (
         <div className="onboarding-bot onboarding-bot-office">
           <img src={communityCenterBotSrc} alt="" draggable="false" />
+        </div>
+      ) : null}
+
+      {residentSrc ? (
+        <div className={`onboarding-resident resident-${layout.resident}`}>
+          <img src={residentSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
