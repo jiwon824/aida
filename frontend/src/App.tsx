@@ -15,7 +15,6 @@ import PetTrain1PlaceholderPage from "@/features/story/pet/pages/train1-temp/Pet
 import PetTrain2PlaceholderPage from "@/features/story/pet/pages/train2-temp/PetTrain2PlaceholderPage";
 import PetCompletePage from "@/features/story/pet/pages/complete/PetCompletePage";
 import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
-import PetStoryNextPage from "@/features/story/pet/pages/next/PetStoryNextPage";
 import { PetStorySessionProvider } from "@/features/story/pet/state/petStorySessionStore";
 import EndingStoryPage from "@/features/story/ending/pages/EndingStoryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
@@ -59,7 +58,6 @@ function App() {
                 element={<Navigate to="/story/pet/train2" replace />}
               />
               <Route path="/story/pet/complete" element={<PetCompletePage />} />
-              <Route path="/story/pet/next" element={<PetStoryNextPage />} />
             </Route>
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
