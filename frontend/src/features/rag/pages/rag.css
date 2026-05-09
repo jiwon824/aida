@@ -2302,10 +2302,30 @@
   box-shadow: none;
 }
 
+.rag-card-detail-select.type-rumor {
+  border: 0;
+  background: var(--rag-detail-select-image, none) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+
+.rag-card-detail-select.type-empty {
+  border: 0;
+  background: var(--rag-detail-select-image, none) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+
 .rag-card-detail-select.type-resident,
 .rag-card-detail-select.type-resident:hover:not(:disabled),
 .rag-card-detail-select.type-resident:active:not(:disabled),
-.rag-card-detail-select.type-resident.is-confirming {
+.rag-card-detail-select.type-resident.is-confirming,
+.rag-card-detail-select.type-rumor,
+.rag-card-detail-select.type-rumor:hover:not(:disabled),
+.rag-card-detail-select.type-rumor:active:not(:disabled),
+.rag-card-detail-select.type-rumor.is-confirming,
+.rag-card-detail-select.type-empty,
+.rag-card-detail-select.type-empty:hover:not(:disabled),
+.rag-card-detail-select.type-empty:active:not(:disabled),
+.rag-card-detail-select.type-empty.is-confirming {
   box-shadow: none;
 }
 
@@ -2356,7 +2376,9 @@
   cursor: default;
 }
 
-.rag-mission-main:has(.rag-card-detail.type-resident) {
+.rag-mission-main:has(.rag-card-detail.type-resident),
+.rag-mission-main:has(.rag-card-detail.type-rumor),
+.rag-mission-main:has(.rag-card-detail.type-empty) {
   inset: 0;
   display: block;
 }
@@ -2399,7 +2421,7 @@
 
 .rag-card-detail.type-resident .rag-source-card-title {
   left: 50%;
-  top: 35px;
+  top: 33px;
   width: 95px;
   height: 33px;
   color: #fff;
@@ -2439,6 +2461,10 @@
   border-radius: 30px;
   background: #fdedd8;
   box-shadow: none;
+  opacity: 1;
+}
+
+.rag-card-detail.type-resident.is-entering .rag-card-detail-info {
   opacity: 0;
   animation: ragCardDetailPanelIn 280ms ease-out 100ms forwards;
 }
@@ -2478,19 +2504,23 @@
   min-height: 64px;
   padding: 0;
   border-bottom: 3px solid #d5d3a2;
+  opacity: 1;
+}
+
+.rag-card-detail.type-resident.is-entering .rag-card-detail-table div {
   opacity: 0;
   animation: ragCardDetailRowIn 220ms ease-out forwards;
 }
 
-.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(1) {
+.rag-card-detail.type-resident.is-entering .rag-card-detail-table div:nth-child(1) {
   animation-delay: 500ms;
 }
 
-.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(2) {
+.rag-card-detail.type-resident.is-entering .rag-card-detail-table div:nth-child(2) {
   animation-delay: 620ms;
 }
 
-.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(3) {
+.rag-card-detail.type-resident.is-entering .rag-card-detail-table div:nth-child(3) {
   animation-delay: 740ms;
 }
 
@@ -2542,6 +2572,10 @@
   top: 334px;
   width: 59px;
   height: 61px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-resident.is-entering .rag-card-detail-arrow {
   opacity: 0;
   animation: ragCardDetailFadeIn 220ms ease-out 250ms forwards;
 }
@@ -2567,6 +2601,10 @@
   font-size: 32px;
   font-weight: 700;
   line-height: 44px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-resident.is-entering .rag-card-detail-select {
   opacity: 0;
   transform: translateY(10px);
   animation: ragCardDetailButtonIn 280ms ease-out 1100ms forwards;
@@ -2588,6 +2626,467 @@
   .rag-card-detail.type-resident .rag-card-detail-select,
   .rag-card-detail.type-resident .rag-card-detail-table div,
   .rag-card-detail.type-resident .rag-card-detail-table dt img {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+.rag-card-detail.type-rumor {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 1280px;
+  height: 800px;
+  margin: 0;
+}
+
+.rag-card-detail.type-rumor .rag-source-card {
+  position: absolute;
+  left: 239px;
+  top: 186px;
+  width: 286px;
+  height: 356px;
+  transform: none;
+  filter: none;
+}
+
+.rag-card-detail.type-rumor .rag-source-card-title-image {
+  left: 50%;
+  top: 28px;
+  width: 216px;
+  height: 61px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-rumor .rag-source-card-icon {
+  left: 50%;
+  top: 107px;
+  width: 203px;
+  height: 145px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-rumor .rag-source-card-title {
+  left: 50%;
+  top: 33px;
+  width: 95px;
+  height: 33px;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  text-align: center;
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-rumor .rag-source-card-description {
+  left: 50%;
+  right: auto;
+  top: 279px;
+  bottom: auto;
+  width: 140px;
+  height: 27px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-info {
+  position: absolute;
+  left: 559px;
+  top: 186px;
+  width: 482px;
+  height: 356px;
+  padding: 36px 44px 25px;
+  border: 5px solid #b08a69;
+  border-radius: 30px;
+  background: #fdedd8;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.rag-card-detail.type-rumor.is-entering .rag-card-detail-info {
+  opacity: 0;
+  animation: ragCardDetailPanelIn 280ms ease-out 100ms forwards;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-info h2 {
+  width: 319px;
+  height: 66px;
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  word-break: keep-all;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-info h2 span {
+  color: #000;
+}
+
+.rag-card-detail.type-rumor .rag-rumor-box {
+  position: absolute;
+  left: 26px;
+  top: 132px;
+  width: 418px;
+  height: 199px;
+  min-height: 0;
+  padding: 0;
+  border: 3px solid #f5cba1;
+  border-radius: 30px;
+  background: #f9e3c8;
+}
+
+.rag-card-detail.type-rumor .rag-rumor-box img,
+.rag-card-detail.type-rumor .rag-rumor-box strong,
+.rag-card-detail.type-rumor .rag-rumor-box p {
+  position: absolute;
+  opacity: 1;
+}
+
+.rag-card-detail.type-rumor.is-entering .rag-rumor-box img,
+.rag-card-detail.type-rumor.is-entering .rag-rumor-box strong,
+.rag-card-detail.type-rumor.is-entering .rag-rumor-box p {
+  opacity: 0;
+  animation: ragCardDetailRowIn 220ms ease-out forwards;
+}
+
+.rag-card-detail.type-rumor .rag-rumor-box img {
+  left: 38px;
+  top: 39px;
+  width: 33px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation-delay: 500ms;
+}
+
+.rag-card-detail.type-rumor .rag-rumor-box strong {
+  left: 84px;
+  top: 39px;
+  width: 79px;
+  height: 27px;
+  color: #fd7301;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  animation-delay: 500ms;
+}
+
+.rag-card-detail.type-rumor .rag-rumor-box p {
+  left: 39px;
+  top: 100px;
+  width: 340px;
+  height: 27px;
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  white-space: nowrap;
+  animation-delay: 620ms;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-arrow {
+  top: 334px;
+  width: 59px;
+  height: 61px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-rumor.is-entering .rag-card-detail-arrow {
+  opacity: 0;
+  animation: ragCardDetailFadeIn 220ms ease-out 250ms forwards;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-arrow.prev {
+  left: 133px;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-arrow.next {
+  right: auto;
+  left: 1088px;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-select {
+  position: absolute;
+  left: 441px;
+  top: 601px;
+  width: 399px;
+  height: 95px;
+  border: 0;
+  border-radius: 0;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-rumor.is-entering .rag-card-detail-select {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ragCardDetailButtonIn 280ms ease-out 1100ms forwards;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-select:hover:not(:disabled),
+.rag-card-detail.type-rumor .rag-card-detail-select:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.rag-card-detail.type-rumor .rag-card-detail-select.is-confirming {
+  opacity: 1;
+  animation: ragSelectButtonConfirmPop 420ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-card-detail.type-rumor .rag-card-detail-info,
+  .rag-card-detail.type-rumor .rag-card-detail-arrow,
+  .rag-card-detail.type-rumor .rag-card-detail-select,
+  .rag-card-detail.type-rumor .rag-rumor-box img,
+  .rag-card-detail.type-rumor .rag-rumor-box strong,
+  .rag-card-detail.type-rumor .rag-rumor-box p {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+.rag-card-detail.type-empty {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 1280px;
+  height: 800px;
+  margin: 0;
+}
+
+.rag-card-detail.type-empty .rag-source-card {
+  position: absolute;
+  left: 239px;
+  top: 186px;
+  width: 286px;
+  height: 356px;
+  transform: none;
+  filter: none;
+}
+
+.rag-card-detail.type-empty .rag-source-card-title-image {
+  left: 50%;
+  top: 29px;
+  width: 214px;
+  height: 59px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-empty .rag-source-card-icon {
+  left: 50%;
+  top: 107px;
+  width: 120px;
+  height: 145px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-empty .rag-source-card-title {
+  left: 50%;
+  top: 33px;
+  width: 73px;
+  height: 33px;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  text-align: center;
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-empty .rag-source-card-description {
+  left: 50%;
+  right: auto;
+  top: 279px;
+  bottom: auto;
+  width: 79px;
+  height: 27px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-empty .rag-card-detail-info {
+  position: absolute;
+  left: 559px;
+  top: 186px;
+  width: 482px;
+  height: 356px;
+  padding: 36px 35px 25px;
+  border: 5px solid #b08a69;
+  border-radius: 30px;
+  background: #fdedd8;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.rag-card-detail.type-empty.is-entering .rag-card-detail-info {
+  opacity: 0;
+  animation: ragCardDetailPanelIn 280ms ease-out 100ms forwards;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-info h2 {
+  width: 319px;
+  height: 66px;
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  word-break: keep-all;
+}
+
+.rag-card-detail.type-empty .rag-empty-box {
+  position: absolute;
+  left: 26px;
+  top: 132px;
+  width: 418px;
+  height: 199px;
+  min-height: 0;
+  padding: 0;
+  border: 3px solid #e1cfbb;
+  border-radius: 30px;
+  background: #ebdcca;
+}
+
+.rag-card-detail.type-empty .rag-empty-box img,
+.rag-card-detail.type-empty .rag-empty-box strong,
+.rag-card-detail.type-empty .rag-empty-box p {
+  position: absolute;
+  opacity: 1;
+}
+
+.rag-card-detail.type-empty.is-entering .rag-empty-box img,
+.rag-card-detail.type-empty.is-entering .rag-empty-box strong,
+.rag-card-detail.type-empty.is-entering .rag-empty-box p {
+  opacity: 0;
+  animation: ragCardDetailRowIn 220ms ease-out forwards;
+}
+
+.rag-card-detail.type-empty .rag-empty-box img {
+  left: 38px;
+  top: 39px;
+  width: 30px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation-delay: 500ms;
+}
+
+.rag-card-detail.type-empty .rag-empty-box strong {
+  left: 84px;
+  top: 39px;
+  width: 168px;
+  height: 27px;
+  color: #75665a;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  animation-delay: 500ms;
+}
+
+.rag-card-detail.type-empty .rag-empty-box p {
+  left: 39px;
+  top: 100px;
+  width: 340px;
+  height: 54px;
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  animation-delay: 620ms;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-arrow {
+  top: 334px;
+  width: 59px;
+  height: 61px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-empty.is-entering .rag-card-detail-arrow {
+  opacity: 0;
+  animation: ragCardDetailFadeIn 220ms ease-out 250ms forwards;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-arrow.prev {
+  left: 133px;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-arrow.next {
+  right: auto;
+  left: 1088px;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-select {
+  position: absolute;
+  left: 441px;
+  top: 601px;
+  width: 397px;
+  height: 95px;
+  border: 0;
+  border-radius: 0;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  opacity: 1;
+}
+
+.rag-card-detail.type-empty.is-entering .rag-card-detail-select {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ragCardDetailButtonIn 280ms ease-out 1100ms forwards;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-select:hover:not(:disabled),
+.rag-card-detail.type-empty .rag-card-detail-select:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.rag-card-detail.type-empty .rag-card-detail-select.is-confirming {
+  opacity: 1;
+  animation: ragSelectButtonConfirmPop 420ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-card-detail.type-empty .rag-card-detail-info,
+  .rag-card-detail.type-empty .rag-card-detail-arrow,
+  .rag-card-detail.type-empty .rag-card-detail-select,
+  .rag-card-detail.type-empty .rag-empty-box img,
+  .rag-card-detail.type-empty .rag-empty-box strong,
+  .rag-card-detail.type-empty .rag-empty-box p {
     opacity: 1;
     transform: none;
     animation: none;

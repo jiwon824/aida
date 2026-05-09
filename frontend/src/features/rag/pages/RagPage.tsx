@@ -338,6 +338,7 @@ export default function RagPage() {
           selectedCard={effectiveState.selectedCard}
           isSelectionEnabled={effectiveCardSelectionEnabled}
           isSubmitting={effectiveState.answerStatus === 'loading'}
+          residentProfile={residentProfile}
           onEnableSelection={enableCardSelection}
           onSelectCard={selectCard}
           onConfirmInvalidCard={confirmSelectedCard}
@@ -352,6 +353,7 @@ export default function RagPage() {
             selectedCard={effectiveState.selectedCard}
             isSelectionEnabled={effectiveCardSelectionEnabled}
             isSubmitting={effectiveState.answerStatus === 'loading'}
+            residentProfile={residentProfile}
             onEnableSelection={enableCardSelection}
             onSelectCard={selectCard}
             onConfirmInvalidCard={confirmSelectedCard}
