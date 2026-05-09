@@ -84,8 +84,8 @@
 }
 
 .pet-intro-actor.actor-player {
-  left: calc(25% - 50px);
-  bottom: 43%;
+  left: calc(13% - 50px);
+  bottom: 45%;
   z-index: 2;
   background: transparent;
 }

@@ -10,8 +10,8 @@
 }
 
 .pet-discovery-player {
-  left: calc(25% - 50px);
-  bottom: 43%;
+  left: calc(13% - 50px);
+  bottom: 45%;
 }
 
 .pet-discovery-ai {
@@ -384,8 +384,8 @@
 
 @media (max-width: 920px) {
   .pet-discovery-player {
-    left: calc(25% - 50px);
-    bottom: 43%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-discovery-ai {
@@ -408,8 +408,8 @@
 
 @media (max-width: 560px) {
   .pet-discovery-player {
-    left: calc(25% - 50px);
-    bottom: 43%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-discovery-ai {

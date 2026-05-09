@@ -5,7 +5,8 @@
  * - 주의사항: 줌아웃 CSS 타이밍은 TSX duration과 맞춰야 자연스럽습니다.
  */
 .pet-train2-complete-scene .story-scene-content {
-  z-index: 2;  pointer-events: auto;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 .pet-train2-complete-scene {
@@ -18,8 +19,8 @@
 }
 
 .pet-train2-complete-player {
-  left: calc(25% - 50px);
-  bottom: 43%;
+  left: calc(13% - 50px);
+  bottom: 45%;
 }
 
 .pet-train2-complete-ai {
@@ -40,11 +41,8 @@
 }
 
 .pet-train2-complete-scene .pet-complete-nami-moodup-scale80 {
-  transform: translate(
-      calc(var(--nami-pose-offset-x, 0px) + var(--pet-complete-moodup-offset-x, 0px)),
-      calc(var(--nami-pose-offset-y, 0px) + var(--pet-complete-moodup-offset-y, 0px))
-    )
-    scale(var(--pet-complete-moodup-scale, 0.8));
+  transform: translate(calc(var(--nami-pose-offset-x, 0px) + var(--pet-complete-moodup-offset-x, 0px)),
+      calc(var(--nami-pose-offset-y, 0px) + var(--pet-complete-moodup-offset-y, 0px))) scale(var(--pet-complete-moodup-scale, 0.8));
   transform-origin: 50% 100%;
 }
 
@@ -78,8 +76,8 @@
 
 @media (max-width: 920px) {
   .pet-train2-complete-player {
-    left: calc(25% - 50px);
-    bottom: 43%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-train2-complete-ai {
@@ -102,8 +100,8 @@
 
 @media (max-width: 560px) {
   .pet-train2-complete-player {
-    left: calc(25% - 50px);
-    bottom: 43%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-train2-complete-ai {
