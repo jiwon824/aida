@@ -16,6 +16,8 @@ describe('MnistStoryVisual', () => {
     expect(html).toContain('mnist-character-wonni')
     expect(html).toContain('mnist-character-guide')
     expect(html).toContain('mnist-character-player')
+    expect(html).toContain('player_idle_1.webp')
+    expect(html).not.toContain('temp_user.webp')
   })
 
   it('can hide ambient characters for focused discovery tutorial scenes', () => {

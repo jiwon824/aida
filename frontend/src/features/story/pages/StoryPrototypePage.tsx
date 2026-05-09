@@ -52,6 +52,7 @@ import {
 } from "../rag/utils/ragStoryTransition";
 import {
   getNextStoryPrototypeState,
+  getStoryPrototypeAdvanceLabel,
   getStoryPrototypeKeyboardAdvanceState,
 } from "./storyPrototypeRagTransition";
 import StoryChoice from "../shared/components/StoryChoice";
@@ -812,11 +813,11 @@ export default function StoryPrototypePage({
       !showPlaceholder &&
       !isRagStoryHandoffScene(resolvedScene.id);
     const storySpeakerDialogue = getStorySpeakerDialogueConfig(resolvedScene);
-    const advanceLabel = resolvedScene.nextSceneId
-      ? "다음"
-      : entryMode === "onboarding"
-        ? "회원가입 완료"
-        : "스토리 완료";
+    const advanceLabel = getStoryPrototypeAdvanceLabel({
+      entryMode,
+      scenarioCode,
+      scene: resolvedScene,
+    });
     const dialogueBody = (
       <StoryDialogue
         scene={resolvedScene}

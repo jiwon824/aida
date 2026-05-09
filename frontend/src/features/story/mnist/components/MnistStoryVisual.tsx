@@ -5,7 +5,7 @@ import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffi
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import aiIdle6Src from "@/assets/sprites/characters/ai/ai-idle-6.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
@@ -535,7 +535,7 @@ export default function MnistStoryVisual({
           {guidePencilBubble}
         </div>
         <div className="mnist-character mnist-character-player">
-          <img className="mnist-character-image" src={tempUserSrc} alt="" />
+          <img className="mnist-character-image" src={playerIdleSrc} alt="" />
         </div>
           </>
         )}

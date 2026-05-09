@@ -69,10 +69,41 @@ describe('story MNIST visual contract', () => {
     expect(focusedTestOverlayBlock).toBe('')
   })
 
-  it('keeps the S160 interaction cards free of extra highlight animations', () => {
+  it('keeps the S160 interaction card completion animation scoped to filled slots', () => {
     const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
 
-    expect(filledSlotBlock).not.toContain('animation:')
+    expect(filledSlotBlock).toContain('animation: card-slot-collected 720ms linear')
+    expect(mnistStoryExperienceCss).toContain('@keyframes card-slot-collected')
     expect(mnistStoryExperienceCss).not.toContain('@keyframes mnist-story-slot-pop')
+  })
+
+  it('keeps MNIST character reaction bubbles compact near the character', () => {
+    const reactionBubbleBlock = cssBlock(
+      '.story-mnist-character-reaction .story-mnist-character-reaction-bubble',
+    )
+
+    expect(reactionBubbleBlock).toContain('width: min(210px, 26vw)')
+    expect(reactionBubbleBlock).toContain('max-width: min(210px, 26vw)')
+    expect(reactionBubbleBlock).toContain('overflow-wrap: keep-all')
+  })
+
+  it('places the ready completion cheer in the former card area without static confetti nodes', () => {
+    const cheerBlock = cssBlock('.story-mnist-ready-cheer')
+    const cheerBubbleBlock = cssBlock('.story-mnist-ready-cheer-bubble')
+
+    expect(cheerBlock).toContain('top: 54%')
+    expect(cheerBlock).toContain('left: 32%')
+    expect(cheerBlock).toContain('z-index: 3')
+    expect(cheerBlock).toContain('gap: clamp(42px, 6vw, 92px)')
+    expect(cheerBlock).toContain('width: min(720px, 58vw)')
+    expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
+    expect(cheerBubbleBlock).toContain('text-align: center')
+    expect(cssBlock('.story-mnist-ready-cheer-character.player img')).toContain('transform: scaleX(-1)')
+    expect(storyMnistCss).not.toContain('.story-mnist-ready-confetti')
+    expect(storyMnistCss).not.toContain('.story-mnist-confetti-piece')
+  })
+
+  it('flips the ambient MNIST player sprite without flipping dialogue text', () => {
+    expect(cssBlock('.mnist-character-player .mnist-character-image')).toContain('transform: scaleX(-1)')
   })
 })
