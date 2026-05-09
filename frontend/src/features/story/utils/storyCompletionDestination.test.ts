@@ -67,7 +67,7 @@ describe('resolveStoryCompletionDestination', () => {
     ).resolves.toBe('/story/rag')
   })
 
-  it('sends users home after completing every story', async () => {
+  it('opens the ending story after completing RAG even when every scenario is complete', async () => {
     const completeScenario = vi.fn().mockResolvedValue(undefined)
     const fetchProgress = vi.fn().mockResolvedValue({
       totalCount: 3,
@@ -78,15 +78,15 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'RAG', completeScenario, fetchProgress),
-    ).resolves.toBe('/home')
+    ).resolves.toBe('/story/ending')
   })
 
-  it('falls back to story mode when final story completion save fails', async () => {
+  it('falls back to the ending story when final story completion save fails', async () => {
     const completeScenario = vi.fn().mockRejectedValue(new Error('failed'))
     const fetchProgress = vi.fn()
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'RAG', completeScenario, fetchProgress),
-    ).resolves.toBe('/story')
+    ).resolves.toBe('/story/ending')
   })
 })
