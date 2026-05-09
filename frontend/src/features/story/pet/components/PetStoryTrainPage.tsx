@@ -495,7 +495,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'reflect-1' && (
               <PetReflectionScreen
                 stageLabel="1차 결과"
-                title="첫 결과를 마당으로 볼게요"
+                title="1차 학습 결과"
                 description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
                 accuracy={storySession.round1Acc}
                 results={storySession.round1Results}
