@@ -9,6 +9,11 @@ function renderScreen(props: Partial<React.ComponentProps<typeof RagCardSelectSc
     <RagCardSelectScreen
       selectedCard={null}
       isSelectionEnabled={false}
+      residentProfile={{
+        nickname: 'yeaji',
+        favoriteColor: '노란색',
+        favoriteFood: '떡볶이',
+      }}
       onEnableSelection={vi.fn()}
       onSelectCard={vi.fn()}
       onConfirmInvalidCard={vi.fn()}
