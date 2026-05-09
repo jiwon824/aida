@@ -108,4 +108,22 @@ describe('storyPrototypeRagTransition', () => {
       }),
     ).toBe('다음')
   })
+
+  it('labels the final onboarding action as moving to town', () => {
+    expect(
+      getStoryPrototypeAdvanceLabel({
+        entryMode: 'onboarding',
+        scenarioCode: 'RAG',
+        scene: {
+          id: 'onboarding-final',
+          sourceId: 'S999',
+          chapter: 'Ch.00',
+          kind: 'dialogue',
+          title: 'final',
+          speaker: 'ai',
+          body: 'body',
+        },
+      }),
+    ).toBe('마을로 이동하기')
+  })
 })

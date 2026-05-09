@@ -64,7 +64,7 @@ export function getStoryPrototypeAdvanceLabel({
   scene,
 }: StoryPrototypeAdvanceLabelArgs) {
   if (scene.nextSceneId) return '다음'
-  if (entryMode === 'onboarding') return '회원가입 완료'
+  if (entryMode === 'onboarding') return '마을로 이동하기'
   if (scenarioCode !== 'RAG') return '다음'
 
   return '스토리 완료'
