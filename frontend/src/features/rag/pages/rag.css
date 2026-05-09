@@ -1844,7 +1844,7 @@
   height: 800px;
 }
 
-.rag-source-card-added .rag-source-card {
+.rag-source-card-added .rag-source-card-send-wrapper {
   position: absolute;
   left: 497px;
   top: 151px;
@@ -1854,8 +1854,21 @@
   filter: none;
 }
 
-.rag-source-card-added.type-resident .rag-source-card {
+.rag-source-card-added .rag-source-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 286px;
+  height: 356px;
+  transform: none;
+  filter: none;
+}
+
+.rag-source-card-added.type-resident .rag-source-card-send-wrapper {
   top: 186px;
+}
+
+.rag-source-card-added.type-resident .rag-source-card {
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 
@@ -1933,6 +1946,45 @@
 
 .rag-source-card-added.type-empty .rag-source-card-description {
   width: 79px;
+}
+
+.rag-source-card-send-wrapper.is-sending {
+  animation: ragCardSendToAi 900ms ease-in-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ragCardSendToAi {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(0, -8px) scale(1.04);
+    filter: brightness(1.22);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(0, -10px) scale(1);
+    filter: brightness(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--send-x), var(--send-y)) scale(0.55);
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-source-card-send-wrapper.is-sending {
+    opacity: 0;
+    transform: none;
+    animation: none;
+  }
 }
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait {

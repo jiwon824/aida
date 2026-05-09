@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type RagTypewriterTextProps = {
   text: string
@@ -16,6 +16,11 @@ export default function RagTypewriterText({
   onComplete,
 }: RagTypewriterTextProps) {
   const [displayedText, setDisplayedText] = useState('')
+  const onCompleteRef = useRef(onComplete)
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
   useEffect(() => {
     setDisplayedText('')
@@ -29,7 +34,7 @@ export default function RagTypewriterText({
 
       if (index >= text.length) {
         clearInterval(timer)
-        completeTimer = setTimeout(() => onComplete?.(), completeDelay)
+        completeTimer = setTimeout(() => onCompleteRef.current?.(), completeDelay)
       }
     }, speed)
 
@@ -37,7 +42,7 @@ export default function RagTypewriterText({
       clearInterval(timer)
       if (completeTimer) clearTimeout(completeTimer)
     }
-  }, [completeDelay, onComplete, speed, text])
+  }, [completeDelay, speed, text])
 
   return (
     <p className={className}>

@@ -1,3 +1,5 @@
+import { useCallback, useState, type AnimationEvent, type CSSProperties } from 'react'
+
 import aiCardAddedSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
 import { getRagMissionCard } from '../data/ragMissionCards'
@@ -15,7 +17,36 @@ export default function RagResidentCardAddedScreen({
   cardType,
   onNext,
 }: RagResidentCardAddedScreenProps) {
+  const [isSendingCard, setIsSendingCard] = useState(false)
+  const [isComplete, setIsComplete] = useState(false)
   const sourceCard = getRagMissionCard(cardType)
+  const dialogueText = `좋아요!\n${sourceCard.title}를 추가할게요!`
+  const sendStyle = {
+    '--send-x': cardType === 'resident' ? '-420px' : '-420px',
+    '--send-y': cardType === 'resident' ? '310px' : '310px',
+  } as CSSProperties
+  const startCardSend = useCallback(() => {
+    if (isSendingCard || isComplete) return
+
+    if (
+      typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setIsComplete(true)
+      onNext()
+      return
+    }
+
+    setIsSendingCard(true)
+  }, [isComplete, isSendingCard, onNext])
+
+  const handleCardSendEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.currentTarget !== event.target) return
+    if (isComplete) return
+
+    setIsComplete(true)
+    onNext()
+  }
 
   return (
     <RagMissionFrame
@@ -27,7 +58,12 @@ export default function RagResidentCardAddedScreen({
           characterImageSrc={cardType === 'resident' ? aiCardAddedSrc : undefined}
           portraitClassName={cardType === 'resident' ? 'rag-source-card-added-ai' : undefined}
           advanceLabel="다음 >"
-          onAdvance={onNext}
+          typewriterText={dialogueText}
+          typewriterSpeed={60}
+          typewriterCompleteDelay={180}
+          advanceDisabled={isSendingCard}
+          onTypewriterComplete={startCardSend}
+          onAdvance={startCardSend}
         >
           <p>
             좋아요!
@@ -44,7 +80,16 @@ export default function RagResidentCardAddedScreen({
         className={`rag-source-card-added type-${cardType}`}
         aria-label={`${sourceCard.title} 추가 안내`}
       >
-        <RagSourceCard card={sourceCard} disabled compact />
+        <div
+          className={[
+            'rag-source-card-send-wrapper',
+            isSendingCard ? 'is-sending' : '',
+          ].filter(Boolean).join(' ')}
+          style={sendStyle}
+          onAnimationEnd={handleCardSendEnd}
+        >
+          <RagSourceCard card={sourceCard} disabled compact />
+        </div>
       </section>
     </RagMissionFrame>
   )
