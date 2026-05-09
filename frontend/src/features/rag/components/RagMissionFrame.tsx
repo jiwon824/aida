@@ -32,7 +32,6 @@ function getRagStageScale() {
 
 export default function RagMissionFrame({
   title,
-  progressLabel,
   scene,
   children,
   dialogue,
@@ -62,12 +61,6 @@ export default function RagMissionFrame({
                 alt=""
               />
             </div>
-            {(title || progressLabel) && (
-              <header className="rag-mission-header">
-                {title && <h1 className="rag-mission-title">{title}</h1>}
-                {progressLabel && <span className="rag-mission-progress">{progressLabel}</span>}
-              </header>
-            )}
             {scene}
             <main className="rag-mission-main">
               {children}

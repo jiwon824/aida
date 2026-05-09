@@ -1,3 +1,5 @@
+import titleFrameSrc from '@/assets/images/story/rag/rag-2/title_frame.webp'
+
 import RagMissionFrame from './RagMissionFrame'
 
 type RagIntroScreenProps = {
@@ -9,6 +11,7 @@ export default function RagIntroScreen({ onNext }: RagIntroScreenProps) {
     <RagMissionFrame title="자료 카드 미니게임" progressLabel="1 / 7">
       <section className="rag-intro-wireframe" aria-label="RAG 자료 카드 미니게임 안내">
         <div className="rag-intro-start-panel">
+          <img className="rag-intro-title-frame" src={titleFrameSrc} alt="" aria-hidden="true" />
           <span className="rag-intro-start-kicker">MISSION START</span>
           <strong>자료 카드 미니게임</strong>
           <p>

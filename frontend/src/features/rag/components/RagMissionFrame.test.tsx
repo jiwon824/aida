@@ -21,7 +21,7 @@ describe('RagMissionFrame', () => {
     expect(calculateRagStageScale(2048, 1036)).toBeCloseTo(1.295, 3)
   })
 
-  it('renders title, progress, scene, main content, and dialogue slots', () => {
+  it('renders scene, main content, and dialogue slots without title or progress chrome', () => {
     const html = renderToStaticMarkup(
       <RagMissionFrame
         title="RAG mission"
@@ -45,10 +45,11 @@ describe('RagMissionFrame', () => {
     expect(html).toContain('community_center_bg_bigger.webp')
     expect(html).toContain('story-scene-content')
     expect(html).toContain('aria-label="RAG mission"')
-    expect(html).toContain('rag-mission-title')
-    expect(html).toContain('RAG mission')
-    expect(html).toContain('rag-mission-progress')
-    expect(html).toContain('1 / 6')
+    expect(html).not.toContain('rag-mission-header')
+    expect(html).not.toContain('rag-mission-title')
+    expect(html).not.toContain('RAG mission</h1>')
+    expect(html).not.toContain('rag-mission-progress')
+    expect(html).not.toContain('1 / 6')
     expect(html).toContain('scene-slot')
     expect(html).toContain('main-slot')
     expect(html).toContain('dialogue-slot')
