@@ -331,7 +331,6 @@
   white-space: normal;
 }
 
-.rag-source-card:hover:not(:disabled),
 .rag-source-card:focus-visible {
   border-color: #12ff45;
   background: #f2f2f2;
@@ -1713,7 +1712,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rag-card-select-grid.is-preview .rag-source-card,
-  .rag-card-select-grid.is-selectable .rag-source-card {
+  .rag-card-select-grid.is-selectable .rag-source-card,
+  .rag-card-select-grid.is-moving .rag-source-card.selected,
+  .rag-card-detail-select,
+  .rag-card-detail-select.is-confirming {
     opacity: 1;
     transform: none;
     animation: none;
@@ -1848,17 +1850,10 @@
   animation-delay: 360ms;
 }
 
-.rag-card-select-grid.is-selectable .rag-source-card:hover,
 .rag-card-select-grid.is-selectable .rag-source-card.selected {
   animation: none;
 }
 
-.rag-card-select-grid.is-selectable:has(.rag-source-card:hover) .rag-source-card:not(:hover):not(.selected) {
-  opacity: 0.86;
-  transform: scale(0.985);
-}
-
-.rag-card-select-grid.is-selectable .rag-source-card:hover,
 .rag-card-select-grid.is-selectable .rag-source-card.selected {
   z-index: 5;
   opacity: 1;
@@ -1868,7 +1863,6 @@
     0 10px 18px rgba(0, 0, 0, 0.14);
 }
 
-.rag-card-select-grid.is-selectable .rag-source-card.type-resident:hover,
 .rag-card-select-grid.is-selectable .rag-source-card.type-resident.selected {
   border-color: #8fba2d;
   background: #fbfbd4;
@@ -1877,7 +1871,6 @@
     0 0 0 4px rgba(125, 160, 55, 0.16);
 }
 
-.rag-card-select-grid.is-selectable .rag-source-card.type-rumor:hover,
 .rag-card-select-grid.is-selectable .rag-source-card.type-rumor.selected {
   border-color: #f18421;
   background: #fdf0d0;
@@ -1886,13 +1879,44 @@
     0 0 0 4px rgba(238, 113, 16, 0.14);
 }
 
-.rag-card-select-grid.is-selectable .rag-source-card.type-empty:hover,
 .rag-card-select-grid.is-selectable .rag-source-card.type-empty.selected {
   border-color: #8f8479;
   background: #efe4da;
   box-shadow:
     0 10px 18px rgba(0, 0, 0, 0.14),
     0 0 0 4px rgba(127, 116, 105, 0.14);
+}
+
+.rag-card-select-grid.is-moving .rag-source-card {
+  pointer-events: none;
+  animation: none;
+  transition: opacity 220ms ease-out;
+}
+
+.rag-card-select-grid.is-moving .rag-source-card:not(.selected) {
+  opacity: 0;
+}
+
+.rag-card-select-grid.is-moving .rag-source-card.selected {
+  z-index: 8;
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+}
+
+.rag-card-select-grid.is-moving .rag-source-card.type-resident.selected {
+  animation: ragResidentCardMoveToDetail 560ms cubic-bezier(0.22, 0.92, 0.32, 1) forwards;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+}
+
+.rag-card-select-grid.is-moving .rag-source-card.type-rumor.selected {
+  animation: ragRumorCardMoveToDetail 560ms cubic-bezier(0.22, 0.92, 0.32, 1) forwards;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+}
+
+.rag-card-select-grid.is-moving .rag-source-card.type-empty.selected {
+  animation: ragEmptyCardMoveToDetail 560ms cubic-bezier(0.22, 0.92, 0.32, 1) forwards;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
 }
 
 @keyframes ragSelectableCardFloat {
@@ -1903,6 +1927,131 @@
 
   50% {
     transform: translateY(-7px);
+  }
+}
+
+@keyframes ragResidentCardMoveToDetail {
+  0% {
+    left: 170px;
+    top: 158px;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    left: 239px;
+    top: 186px;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ragRumorCardMoveToDetail {
+  0% {
+    left: 497px;
+    top: 158px;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    left: 239px;
+    top: 186px;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ragEmptyCardMoveToDetail {
+  0% {
+    left: 824px;
+    top: 158px;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    left: 239px;
+    top: 186px;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ragSelectButtonConfirmPop {
+  0% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+
+  45% {
+    filter: brightness(1.2);
+    transform: scale(1.06);
+  }
+
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes ragCardDetailPanelIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ragCardDetailFadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ragCardDetailButtonIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragCardDetailRowIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragCardDetailIconBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  4% {
+    transform: translateY(-3px) scale(1.04);
+  }
+
+  8% {
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -2116,6 +2265,7 @@
 }
 
 .rag-card-detail-select {
+  position: relative;
   grid-column: 1 / 3;
   grid-row: 2;
   justify-self: center;
@@ -2130,6 +2280,10 @@
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.24);
   box-shadow: 0 5px 0 #247d14;
   cursor: pointer;
+  transition:
+    transform 140ms ease-out,
+    filter 140ms ease-out,
+    box-shadow 140ms ease-out;
 }
 
 .rag-card-detail-select.type-rumor {
@@ -2140,6 +2294,304 @@
 .rag-card-detail-select.type-empty {
   background: linear-gradient(#c5bdb3, #8f867d);
   box-shadow: 0 5px 0 #6b625a;
+}
+
+.rag-card-detail-select.type-resident {
+  border: 0;
+  background: var(--rag-detail-select-image, none) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+
+.rag-card-detail-select.type-resident,
+.rag-card-detail-select.type-resident:hover:not(:disabled),
+.rag-card-detail-select.type-resident:active:not(:disabled),
+.rag-card-detail-select.type-resident.is-confirming {
+  box-shadow: none;
+}
+
+.rag-card-detail-select:hover:not(:disabled) {
+  filter: brightness(1.03);
+  transform: translateY(-3px);
+  box-shadow:
+    0 6px 0 #1f7d16,
+    0 12px 18px rgba(0, 0, 0, 0.18);
+}
+
+.rag-card-detail-select.type-rumor:hover:not(:disabled) {
+  box-shadow:
+    0 6px 0 #b85100,
+    0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+.rag-card-detail-select.type-empty:hover:not(:disabled) {
+  box-shadow:
+    0 6px 0 #6b625a,
+    0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+.rag-card-detail-select:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #1f7d16,
+    0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.rag-card-detail-select.type-rumor:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #b85100,
+    0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.rag-card-detail-select.type-empty:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #6b625a,
+    0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.rag-card-detail-select.is-confirming {
+  animation: ragSelectButtonConfirmPop 420ms ease-out forwards;
+}
+
+.rag-card-detail-select:disabled {
+  cursor: default;
+}
+
+.rag-mission-main:has(.rag-card-detail.type-resident) {
+  inset: 0;
+  display: block;
+}
+
+.rag-card-detail.type-resident {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 1280px;
+  height: 800px;
+  margin: 0;
+}
+
+.rag-card-detail.type-resident .rag-source-card {
+  position: absolute;
+  left: 239px;
+  top: 186px;
+  width: 286px;
+  height: 356px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  transform: none;
+  filter: none;
+}
+
+.rag-card-detail.type-resident .rag-source-card-title-image {
+  left: 50%;
+  top: 29px;
+  width: 215px;
+  height: 59px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-resident .rag-source-card-icon {
+  left: calc(50% + 15px);
+  top: 107px;
+  width: 163px;
+  height: 145px;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-resident .rag-source-card-title {
+  left: 50%;
+  top: 35px;
+  width: 95px;
+  height: 33px;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  text-align: center;
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-resident .rag-source-card-description {
+  left: 50%;
+  right: auto;
+  top: 279px;
+  bottom: auto;
+  width: 140px;
+  height: 27px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.rag-card-detail.type-resident .rag-card-detail-info {
+  position: absolute;
+  left: 559px;
+  top: 186px;
+  width: 482px;
+  height: 356px;
+  padding: 36px 35px 25px;
+  border: 5px solid #b08a69;
+  border-radius: 30px;
+  background: #fdedd8;
+  box-shadow: none;
+  opacity: 0;
+  animation: ragCardDetailPanelIn 280ms ease-out 100ms forwards;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-info h2 {
+  width: 379px;
+  height: 66px;
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  word-break: keep-all;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-info h2 span {
+  color: #4b8d1e;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table {
+  position: absolute;
+  left: 32px;
+  top: 132px;
+  overflow: hidden;
+  width: 418px;
+  height: 199px;
+  border: 3px solid #d5d3a2;
+  border-radius: 30px;
+  background: #e5e0b8;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div {
+  display: grid;
+  grid-template-columns: 259px 1fr;
+  align-items: center;
+  min-height: 64px;
+  padding: 0;
+  border-bottom: 3px solid #d5d3a2;
+  opacity: 0;
+  animation: ragCardDetailRowIn 220ms ease-out forwards;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(1) {
+  animation-delay: 500ms;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(2) {
+  animation-delay: 620ms;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(3) {
+  animation-delay: 740ms;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table dt {
+  display: grid;
+  grid-template-columns: 30px auto;
+  column-gap: 13px;
+  align-items: center;
+  margin: 0;
+  padding-left: 26px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table dt img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: ragCardDetailIconBounce 5.8s ease-in-out infinite;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(2) dt img {
+  width: 30px;
+  height: 28px;
+  animation-delay: 0.3s;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table div:nth-child(3) dt img {
+  width: 21px;
+  height: 28px;
+  margin-left: 4px;
+  animation-delay: 0.6s;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-table dd {
+  margin: 0;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-arrow {
+  top: 334px;
+  width: 59px;
+  height: 61px;
+  opacity: 0;
+  animation: ragCardDetailFadeIn 220ms ease-out 250ms forwards;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-arrow.prev {
+  left: 133px;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-arrow.next {
+  right: auto;
+  left: 1088px;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-select {
+  position: absolute;
+  left: 441px;
+  top: 601px;
+  width: 399px;
+  height: 95px;
+  border: 0;
+  border-radius: 0;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ragCardDetailButtonIn 280ms ease-out 1100ms forwards;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-select:hover:not(:disabled),
+.rag-card-detail.type-resident .rag-card-detail-select:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.rag-card-detail.type-resident .rag-card-detail-select.is-confirming {
+  opacity: 1;
+  animation: ragSelectButtonConfirmPop 420ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-card-detail.type-resident .rag-card-detail-info,
+  .rag-card-detail.type-resident .rag-card-detail-arrow,
+  .rag-card-detail.type-resident .rag-card-detail-select,
+  .rag-card-detail.type-resident .rag-card-detail-table div,
+  .rag-card-detail.type-resident .rag-card-detail-table dt img {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }
 
 .rag-feedback-scene .rag-character-slot.position-left {
