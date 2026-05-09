@@ -43,13 +43,14 @@ describe('story MNIST visual contract', () => {
     const titleBlock = cssBlock('.story-mnist-mini-choice-question')
     const titleBackgroundBlock = cssBlock('.story-mnist-mini-choice-title-bg')
 
-    expect(titleBlock).toContain('box-sizing: content-box')
-    expect(titleBlock).toContain('width: max-content')
-    expect(titleBlock).toContain('padding: clamp(12px, 1.8vmin, 18px) clamp(132px, 14vw, 220px)')
+    expect(titleBlock).toContain('width: min(560px, calc(100% - 48px))')
+    expect(titleBlock).toContain('padding: clamp(14px, 1.8vmin, 18px) clamp(34px, 5vw, 58px)')
+    expect(titleBlock).toContain('border: 3px solid #5b3b1e')
+    expect(titleBlock).toContain('border-radius: 8px')
+    expect(titleBlock).toContain('background: #ffcf6f')
+    expect(titleBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
     expect(titleBlock).toContain('isolation: isolate')
-    expect(titleBackgroundBlock).toContain('width: 100%')
-    expect(titleBackgroundBlock).toContain('height: 100%')
-    expect(titleBackgroundBlock).toContain('filter: drop-shadow')
+    expect(titleBackgroundBlock).toContain('display: none')
   })
 
   it('sizes mini choice sample cards from their card container instead of the viewport', () => {
@@ -58,9 +59,43 @@ describe('story MNIST visual contract', () => {
     const sampleCardBlock = cssBlock('.story-mnist-choice-card-samples span')
 
     expect(cardFrontBlock).toContain('overflow: hidden')
-    expect(sampleRowBlock).toContain('--mnist-choice-sample-width: clamp(38px, 24%, 68px)')
+    expect(sampleRowBlock).toContain('--mnist-choice-sample-width: clamp(30px, 21%, 54px)')
     expect(sampleCardBlock).toContain('width: var(--mnist-choice-sample-width)')
     expect(sampleCardBlock).not.toContain('width: clamp(52px, 7vw, 68px)')
+  })
+
+  it('keeps mini choice cards compact above the dialogue-safe area', () => {
+    const rowBlock = cssBlock('.story-mnist-choice-card-row')
+    const cardBlock = cssBlock('.story-mnist-choice-card')
+    const cardFrameBlock = cssBlock('.story-mnist-choice-card-front,\n.story-mnist-choice-card-back')
+    const cardFrontBlock = cssBlock('.story-mnist-choice-card-front')
+    const sampleRowBlock = cssBlock('.story-mnist-choice-card-samples')
+    const titleBlock = cssBlock('.story-mnist-choice-card-title')
+
+    expect(rowBlock).toContain('top: clamp(170px, 22dvh, 210px)')
+    expect(rowBlock).toContain('width: min(980px, calc(100% - 96px))')
+    expect(cardBlock).toContain('max-height: min(390px, calc(100dvh - 330px))')
+    expect(cardFrameBlock).toContain('border: 3px solid #5b3b1e')
+    expect(cardFrameBlock).toContain('border-radius: 8px')
+    expect(cardFrameBlock).not.toContain('box-shadow: 0 8px 0 #8b5a24')
+    expect(cardFrameBlock).toContain('box-shadow: 0 8px 18px rgb(35 20 10 / 22%)')
+    expect(sampleRowBlock).toContain('height: clamp(78px, 11dvh, 108px)')
+    expect(titleBlock).toContain('font-size: clamp(0.9rem, 1.35vw, 1.08rem)')
+  })
+
+  it('gives unselected mini choice cards an onboarding-style hover and focus lift', () => {
+    const hoverBlock = cssBlock('.story-mnist-choice-card:not(.is-selected):not(.is-dimmed):hover')
+    const hoverFrontBlock = cssBlock('.story-mnist-choice-card:not(.is-selected):not(.is-dimmed):hover .story-mnist-choice-card-front')
+    const focusFrontBlock = cssBlock('.story-mnist-choice-card:not(.is-selected):not(.is-dimmed):focus-visible .story-mnist-choice-card-front')
+
+    expect(hoverBlock).toContain('filter: brightness(1.05)')
+    expect(hoverBlock).toContain('transform: translateY(-12px) scale(1.08)')
+    expect(hoverFrontBlock).toContain('border-color: #ffd36a')
+    expect(hoverFrontBlock).toContain('outline: 4px solid rgb(255 211 106 / 78%)')
+    expect(hoverFrontBlock).toContain('0 0 0 4px rgb(255 248 226 / 70%)')
+    expect(hoverFrontBlock).toContain('0 16px 28px rgb(35 20 10 / 32%)')
+    expect(focusFrontBlock).toContain('border-color: #ffd36a')
+    expect(focusFrontBlock).toContain('outline: 4px solid rgb(255 211 106 / 78%)')
   })
 
   it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
