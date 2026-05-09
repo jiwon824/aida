@@ -14,7 +14,6 @@ import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
 import RagMissionFrame from './RagMissionFrame'
 import RagSceneLayer from './RagSceneLayer'
-import RagSourceCard from './RagSourceCard'
 
 type RagCardFeedbackScreenProps = {
   selectedCard: RagSourceCardType
