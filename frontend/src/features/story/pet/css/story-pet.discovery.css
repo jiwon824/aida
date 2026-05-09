@@ -9,6 +9,10 @@
   pointer-events: auto;
 }
 
+.pet-discovery-quiz-scene .story-scene-content {
+  z-index: 3;
+}
+
 .pet-discovery-player {
   left: calc(13% - 50px);
   bottom: 45%;
@@ -344,42 +348,70 @@
   }
 }
 
-.pet-discovery-choice-panel {
+.pet-discovery-quiz-background::after {
+  content: "";
   position: absolute;
-  right: clamp(16px, 2.8vw, 36px);
-  bottom: clamp(124px, 16vh, 168px);
+  inset: 0;
+  background: linear-gradient(180deg, rgba(251, 243, 226, 0.1), rgba(246, 221, 174, 0.3));
+}
+
+.pet-discovery-quiz-visual {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(247, 232, 198, 0.18) 0%, rgba(227, 194, 131, 0.12) 60%, rgba(208, 161, 88, 0.16) 100%);
+}
+
+.pet-discovery-quiz-layer {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
   z-index: 8;
-  width: min(420px, 88vw);
-  padding: 14px;
-  border: 2px solid #5a3f26;
-  background: rgba(255, 244, 219, 0.97);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  width: min(760px, 78vw);
+  pointer-events: auto;
+}
+
+.pet-discovery-choice-panel {
+  padding: clamp(22px, 2.8vw, 30px);
+  border: 4px solid rgba(139, 99, 50, 0.72);
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fff4d8 0%, #f2dfbf 100%);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 2px rgba(255, 244, 220, 0.8);
   display: grid;
-  gap: 8px;
+  gap: 14px;
 }
 
 .pet-discovery-choice-title {
-  margin: 0 0 2px;
-  font-size: 14px;
+  margin: 0 0 6px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(23px, 2.5vw, 32px);
   font-weight: 800;
   color: #3d2a16;
+  text-align: center;
 }
 
 .pet-discovery-choice-button {
   width: 100%;
-  border: 2px solid #634527;
-  border-radius: 8px;
-  background: #f2dfbf;
-  color: #2f220f;
-  font-size: 14px;
+  min-height: clamp(72px, 9vh, 92px);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  border: 3px solid #634527;
+  border-radius: 18px;
+  background: rgba(255, 250, 239, 0.98);
+  color: #4a4036;
+  font-size: clamp(17px, 1.7vw, 24px);
   font-weight: 700;
   text-align: left;
-  padding: 10px 12px;
+  line-height: 1.35;
+  padding: 16px 20px;
   cursor: pointer;
+  box-shadow: 0 6px 0 rgba(93, 58, 26, 0.18);
 }
 
 .pet-discovery-choice-button:hover {
-  background: #ebd5ad;
+  background: rgba(255, 244, 220, 0.98);
 }
 
 @media (max-width: 920px) {
@@ -430,15 +462,18 @@
   }
 
   .pet-discovery-choice-panel {
-    right: 8px;
-    left: 8px;
-    width: auto;
-    bottom: 104px;
-    padding: 10px;
+    padding: 18px;
+    border-radius: 24px;
   }
 
   .pet-discovery-choice-button {
-    font-size: 13px;
-    padding: 9px 10px;
+    font-size: 16px;
+    padding: 12px 14px;
+    min-height: 62px;
+  }
+
+  .pet-discovery-quiz-layer {
+    top: 39%;
+    width: min(92vw, 640px);
   }
 }
