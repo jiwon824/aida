@@ -107,4 +107,28 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-character-registration-actor .onboarding-character-registration-actor-frame')).toContain('object-fit: contain')
     expect(cssBlock('.onboarding-character-registration-actor-frame-4')).toContain('onboarding-player-idle-frame-4')
   })
+
+  it('renders the favorite color and food step after Cappy asks for resident card details', () => {
+    expect(onboardingStorySource).toContain("if (sceneId === 'onboarding-s038') return 'preference'")
+    expect(onboardingStorySource).toContain('"id": "onboarding-s037"')
+    expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s038"')
+    expect(pageSource).toContain('registrationStep === "preference"')
+    expect(pageSource).toContain('onboarding-preference-registration-scene')
+    expect(pageSource).toContain('onboarding-preference-registration-fields')
+    expect(pageSource).toContain('name="favoriteColor"')
+    expect(pageSource).toContain('name="favoriteFood"')
+    expect(pageSource).toContain('주민 카드 작성')
+    expect(pageSource).toContain('카피에게 알려줄 정보를 적어 주세요.')
+  })
+
+  it('saves onboarding preference input into the story draft and RAG resident card', () => {
+    expect(pageSource).toContain('favoriteColor: ""')
+    expect(pageSource).toContain('favoriteFood: ""')
+    expect(pageSource).toContain('const continuePreferenceStep')
+    expect(pageSource).toContain('favoriteColor: registrationForm.favoriteColor.trim()')
+    expect(pageSource).toContain('favoriteFood: registrationForm.favoriteFood.trim()')
+    expect(pageSource).toContain('await saveRagUserCard({')
+    expect(pageSource).toContain('favoriteColor: profileDraft.favoriteColor')
+    expect(pageSource).toContain('favoriteFood: profileDraft.favoriteFood')
+  })
 })

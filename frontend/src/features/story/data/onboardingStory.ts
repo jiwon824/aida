@@ -1,6 +1,6 @@
 import type { StoryScene } from '../types'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character'
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -1138,6 +1138,7 @@ export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegist
   if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
   if (sceneId === 'onboarding-s036') return 'character'
+  if (sceneId === 'onboarding-s038') return 'preference'
 
   return null
 }

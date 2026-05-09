@@ -15,6 +15,7 @@ import {
   completeLearningScenario,
   fetchLearningScenarioProgress,
 } from "@/api/learningScenarios";
+import { saveRagUserCard } from "@/api/rag";
 import { fetchCharacters, type CharacterSummary } from "@/api/user";
 import AiMissionFeedback from "@/components/guide/AiMissionFeedback";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
@@ -107,6 +108,8 @@ type StoryRegistrationForm = {
   nickname: string;
   password: string;
   passwordConfirm: string;
+  favoriteColor: string;
+  favoriteFood: string;
   selectedCharacterId: number | null;
 };
 
@@ -114,6 +117,8 @@ const initialRegistrationForm: StoryRegistrationForm = {
   nickname: "",
   password: "",
   passwordConfirm: "",
+  favoriteColor: "",
+  favoriteFood: "",
   selectedCharacterId: null,
 };
 
@@ -475,6 +480,31 @@ export default function StoryPrototypePage({
     goNext();
   };
 
+  const continuePreferenceStep = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setRegistrationError("");
+
+    if (!registrationForm.favoriteColor.trim()) {
+      setRegistrationError("좋아하는 색깔을 적어 주세요.");
+      return;
+    }
+
+    if (!registrationForm.favoriteFood.trim()) {
+      setRegistrationError("좋아하는 음식을 적어 주세요.");
+      return;
+    }
+
+    const profileDraft = {
+      ...storyProfile,
+      favoriteColor: registrationForm.favoriteColor.trim(),
+      favoriteFood: registrationForm.favoriteFood.trim(),
+    };
+
+    saveStoryProfileDraft(profileDraft);
+    setStoryProfile(profileDraft);
+    goNext();
+  };
+
   const bypassRegistrationStep = () => {
     setRegistrationError("");
     goNext();
@@ -505,6 +535,8 @@ export default function StoryPrototypePage({
         !registrationForm.nickname.trim() ||
         !registrationForm.password ||
         registrationForm.password !== registrationForm.passwordConfirm ||
+        !registrationForm.favoriteColor.trim() ||
+        !registrationForm.favoriteFood.trim() ||
         registrationForm.selectedCharacterId === null;
 
       if (canBypassRegistration && hasIncompleteRegistration) {
@@ -521,6 +553,8 @@ export default function StoryPrototypePage({
         const profileDraft = {
           ...storyProfile,
           nickname: registrationForm.nickname.trim() || storyProfile.nickname,
+          favoriteColor: registrationForm.favoriteColor.trim(),
+          favoriteFood: registrationForm.favoriteFood.trim(),
         };
 
         saveStoryProfileDraft(profileDraft);
@@ -536,6 +570,10 @@ export default function StoryPrototypePage({
           registrationForm.nickname.trim(),
           registrationForm.password,
         );
+        await saveRagUserCard({
+          favoriteColor: profileDraft.favoriteColor,
+          favoriteFood: profileDraft.favoriteFood,
+        });
         navigate("/story", { replace: true });
       } catch (error) {
         setRegistrationError(
@@ -871,6 +909,70 @@ export default function StoryPrototypePage({
       );
     }
 
+    if (registrationStep === "preference") {
+      return (
+        <section
+          className="onboarding-nickname-registration-scene onboarding-preference-registration-scene"
+          aria-label="주민 카드 정보 입력"
+        >
+          <form
+            className="onboarding-nickname-registration-card onboarding-preference-registration-card"
+            onSubmit={continuePreferenceStep}
+          >
+            <div className="onboarding-nickname-registration-copy">
+              <span className="onboarding-nickname-registration-badge">
+                주민 카드 작성
+              </span>
+              <strong>카피에게 알려줄 정보를 적어 주세요.</strong>
+            </div>
+            <div className="onboarding-preference-registration-fields">
+              <label className="onboarding-nickname-registration-field">
+                <span>좋아하는 색깔</span>
+                <input
+                  className="story-registration-input onboarding-nickname-registration-input"
+                  type="text"
+                  name="favoriteColor"
+                  value={registrationForm.favoriteColor}
+                  onChange={updateRegistrationField}
+                  placeholder="예: 노란색"
+                />
+              </label>
+              <label className="onboarding-nickname-registration-field">
+                <span>좋아하는 음식</span>
+                <input
+                  className="story-registration-input onboarding-nickname-registration-input"
+                  type="text"
+                  name="favoriteFood"
+                  value={registrationForm.favoriteFood}
+                  onChange={updateRegistrationField}
+                  placeholder="예: 떡볶이"
+                />
+              </label>
+            </div>
+            {registrationError ? (
+              <p className="story-registration-error onboarding-nickname-registration-error">
+                {registrationError}
+              </p>
+            ) : null}
+            <div className="story-registration-actions onboarding-nickname-registration-actions">
+              {canBypassRegistration ? (
+                <button
+                  className="story-registration-dev-action"
+                  type="button"
+                  onClick={bypassRegistrationStep}
+                >
+                  개발용으로 건너뛰기
+                </button>
+              ) : null}
+              <button className="story-text-action" type="submit">
+                다음
+              </button>
+            </div>
+          </form>
+        </section>
+      );
+    }
+
     return null;
   };
 
@@ -938,7 +1040,8 @@ export default function StoryPrototypePage({
     if (
       registrationStep === "nickname" ||
       registrationStep === "password" ||
-      registrationStep === "character"
+      registrationStep === "character" ||
+      registrationStep === "preference"
     ) return renderRegistrationStep();
 
     if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
