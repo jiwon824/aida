@@ -64,6 +64,7 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-nickname-registration-badge')).toContain('background: transparent')
     expect(cssBlock('.onboarding-nickname-registration-badge')).toContain('border-bottom: 3px solid #d6b56f')
     expect(cssBlock('.onboarding-nickname-registration-input:focus')).toContain('border-color: #ffd36a')
+    expect(cssBlock('.onboarding-nickname-registration-input')).toContain('font-weight: 500')
   })
 
   it('uses the MNIST-style block depth for the nickname card and primary action', () => {
@@ -130,5 +131,19 @@ describe('onboarding registration UI contract', () => {
     expect(pageSource).toContain('await saveRagUserCard({')
     expect(pageSource).toContain('favoriteColor: profileDraft.favoriteColor')
     expect(pageSource).toContain('favoriteFood: profileDraft.favoriteFood')
+  })
+
+  it('keeps the onboarding preference explanation to one dialogue beat and skips asset-only stage beats in playback', () => {
+    expect(onboardingStorySource).toContain('"id": "onboarding-s038"')
+    expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s039"')
+    expect(onboardingStorySource).toContain('"id": "onboarding-s039"')
+    expect(onboardingStorySource).toContain('AI는 자료가 부족해도 그럴듯하게 말할 수 있어요. 그래서 주민 카드처럼 정확한 근거가 필요해요.')
+    expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s042"')
+    expect(onboardingStorySource).toContain('"id": "onboarding-s040"')
+    expect(onboardingStorySource).toContain('에셋 작업용: 카피가 주민 카드에 적힌 정보를 확인하는 장면')
+    expect(onboardingStorySource).toContain('"id": "onboarding-s044"')
+    expect(onboardingStorySource).toContain('에셋 작업용: 카피가 주민 카드를 가방에 소중히 넣는 장면')
+    expect(onboardingStorySource).toContain('"id": "onboarding-s043"')
+    expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s045"')
   })
 })
