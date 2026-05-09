@@ -1,12 +1,12 @@
 ﻿import { useState } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
-import labelDogImage from '@/assets/images/story/pet/label-dog.png'
-import labelCatImage from '@/assets/images/story/pet/label-cat.png'
-import photoFrameImage from '@/assets/images/story/pet/photo-frame.png'
-import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.png'
+import labelDogImage from '@/assets/images/story/pet/label-dog.webp'
+import labelCatImage from '@/assets/images/story/pet/label-cat.webp'
+import photoFrameImage from '@/assets/images/story/pet/photo-frame.webp'
+import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
-import pawIconImage from '@/assets/images/story/pet/animal-paws.png'
+import pawIconImage from '@/assets/images/story/pet/animal-paws.webp'
 
 interface PetLabelingScreenProps {
   stageLabel: string

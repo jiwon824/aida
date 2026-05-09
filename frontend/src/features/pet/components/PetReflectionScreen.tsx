@@ -1,14 +1,14 @@
 ﻿import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
-import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.png'
-import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.png'
-import round1ButtonImage from '@/assets/images/story/pet/round1-button.png'
-import round2ButtonImage from '@/assets/images/story/pet/round2-button.png'
+import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
+import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.webp'
+import round1ButtonImage from '@/assets/images/story/pet/round1-button.webp'
+import round2ButtonImage from '@/assets/images/story/pet/round2-button.webp'
 import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
-import shelterBotImage from '@/assets/images/story/pet/botwihtpet3.png'
-import shelterBotRound2Image from '@/assets/images/story/pet/botwihtpet1.png'
-import petLearnSemiTitleImage from '@/assets/images/story/pet/pet-learn-semi-title.png'
+import shelterBotImage from '@/assets/images/story/pet/botwihtpet3.webp'
+import shelterBotRound2Image from '@/assets/images/story/pet/botwihtpet1.webp'
+import petLearnSemiTitleImage from '@/assets/images/story/pet/pet-learn-semi-title.webp'
 
 export interface PetReflectionResult {
   item: DatasetItem

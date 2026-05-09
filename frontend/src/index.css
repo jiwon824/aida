@@ -3215,7 +3215,7 @@ body {
 
 .pet-intro-board {
   position: relative;
-  background: url('./assets/images/story/pet/pet-learn-background.png') center / 100% 100% no-repeat;
+  background: url('./assets/images/story/pet/pet-learn-background.webp') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
