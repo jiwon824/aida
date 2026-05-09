@@ -33,6 +33,10 @@ interface PetReflectionScreenProps {
   onContinue?: () => void
   comparison?: PetReflectionComparison
   currentLabel: string
+  dialogueLinesOverride?: Array<{ speaker: 'bot' | 'squirrel'; text: string }>
+  leftCharacterImageSrc?: string
+  rightCharacterImageSrc?: string
+  leftCharacterAnimationFrames?: string[]
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -54,9 +58,14 @@ export default function PetReflectionScreen({
   onContinue,
   comparison,
   currentLabel,
+  dialogueLinesOverride,
+  leftCharacterImageSrc,
+  rightCharacterImageSrc,
+  leftCharacterAnimationFrames,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
+  const [leftFrameIndex, setLeftFrameIndex] = useState(0)
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '1차 결과 확인' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
@@ -67,7 +76,12 @@ export default function PetReflectionScreen({
   const correctPercent = getZonePercent(correctCount, activeResults.length)
   const incorrectPercent = 100 - correctPercent
   const isFirstResult = stageLabel === '1차 결과'
-  const rightBotImage = isFirstResult ? shelterBotImage : shelterBotRound2Image
+  const rightBotImage = rightCharacterImageSrc ?? (isFirstResult ? shelterBotImage : shelterBotRound2Image)
+  const leftCharacterImage = leftCharacterImageSrc ?? aiIdle5Image
+  const hasLeftAnimationFrames = Boolean(leftCharacterAnimationFrames && leftCharacterAnimationFrames.length > 0)
+  const displayedLeftCharacterImage = hasLeftAnimationFrames
+    ? leftCharacterAnimationFrames![leftFrameIndex % leftCharacterAnimationFrames!.length]
+    : leftCharacterImage
   const botLine =
     isFirstResult
       ? '검정색 강아지랑 흰색 고양이가 헷갈려요 ㅠ_ㅠ'
@@ -84,10 +98,13 @@ export default function PetReflectionScreen({
       '하지만 처음 보는 친구는 아직 헷갈릴 수도 있어.',
       '그러니까 AI의 답을 참고 하면서도,\n마지막에는 우리가 한 번 더 확인해보자!'
     ]
-  const dialogueLines: Array<{ speaker: 'bot' | 'squirrel'; text: string }> = [
+  const defaultDialogueLines: Array<{ speaker: 'bot' | 'squirrel'; text: string }> = [
     { speaker: 'bot', text: botLine },
     ...squirrelLines.map((text) => ({ speaker: 'squirrel' as const, text })),
   ]
+  const dialogueLines = dialogueLinesOverride && dialogueLinesOverride.length > 0
+    ? dialogueLinesOverride
+    : defaultDialogueLines
   const maxDialogStep = dialogueLines.length - 1
   const currentDialogue = dialogueLines[Math.min(dialogStep, maxDialogStep)]
   const isBotTurn = currentDialogue.speaker === 'bot'
@@ -117,6 +134,19 @@ export default function PetReflectionScreen({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [ctaLabel, dialogStep, onContinue])
+
+  useEffect(() => {
+    if (!leftCharacterAnimationFrames || leftCharacterAnimationFrames.length === 0) {
+      setLeftFrameIndex(0)
+      return
+    }
+
+    const timer = window.setInterval(() => {
+      setLeftFrameIndex((prev) => (prev + 1) % leftCharacterAnimationFrames.length)
+    }, 250)
+
+    return () => window.clearInterval(timer)
+  }, [leftCharacterAnimationFrames])
 
   return (
     <>
@@ -176,7 +206,7 @@ export default function PetReflectionScreen({
           </section>
 
           <div className="pet-reflection-scene-comment-wrap">
-            <img src={aiIdle5Image} alt="" aria-hidden className="pet-reflection-scene-comment-left" />
+            <img src={displayedLeftCharacterImage} alt="" aria-hidden className="pet-reflection-scene-comment-left" />
             <button
               type="button"
               className={`pet-reflection-scene-comment-bubble${isBotTurn ? ' is-bot-bubble' : ''}`}

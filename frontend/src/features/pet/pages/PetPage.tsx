@@ -42,12 +42,14 @@ import {
   type PetFlowStage,
 } from '../utils/petFlow'
 import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
+import { getPetFlowCopy, getPetIntroNotesCopy } from '../utils/petFlowCopy'
 
 const IMAGE_LOAD_CONCURRENCY = 3
 
 export default function PetPage() {
   const navigate = useNavigate()
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
+  const flowCopy = getPetFlowCopy('pet')
   const [step, setStep] = useState<PetFlowStage>('intro')
   const [biasedData, setBiasedData] = useState<DatasetItem[]>([])
   const [testData, setTestData] = useState<DatasetItem[]>([])
@@ -446,23 +448,7 @@ export default function PetPage() {
   }, [busy, isRound2Step])
 
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
-  const introNotes: Array<{ title: string; tone: 'warm' | 'cool' | 'plain'; body: string }> = [
-    {
-      title: '먼저',
-      tone: 'warm',
-      body: '편향 사진으로 먼저 이름표를 붙여요.',
-    },
-    {
-      title: '다음',
-      tone: 'cool',
-      body: '다양한 사진을 더 보고 다시 가르쳐요.',
-    },
-    {
-      title: '비교',
-      tone: 'plain',
-      body: '초록과 빨강 마당으로 결과 차이를 봐요.',
-    },
-  ]
+  const introNotes = getPetIntroNotesCopy()
 
   return (
     <section className="pet-main">
@@ -512,8 +498,8 @@ export default function PetPage() {
               {step === 'training-1' && (
                 <PetTrainingScreen
                   round="round1"
-                  title="동보 AI가 이름표를 배우고 있어요"
-                  description="방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요."
+                  title={flowCopy.training1.title}
+                  description={flowCopy.training1.description}
                   imageCount={biasedData.length}
                   progress={progress}
                 />
@@ -522,8 +508,8 @@ export default function PetPage() {
               {step === 'training-2' && (
                 <PetTrainingScreen
                   round="round2"
-                  title="다양한 사진으로 다시 배우는 중이에요"
-                  description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
+                  title={flowCopy.training2.title}
+                  description={flowCopy.training2.description}
                   imageCount={biasedData.length + diverseData.length}
                   progress={progress}
                 />
@@ -531,9 +517,9 @@ export default function PetPage() {
 
               {step === 'labeling-1' && (
                 <PetLabelingScreen
-                  stageLabel="1차 선택"
-                  title="사진 속 친구에게 이름표를 붙여요"
-                  description="마지막 장까지 고르면 동보 AI가 네 이름표를 보고 배워요."
+                  stageLabel={flowCopy.labeling1.stageLabel}
+                  title={flowCopy.labeling1.title}
+                  description={flowCopy.labeling1.description}
                   item={currentBiasedItem}
                   currentIndex={biasedIndex}
                   total={biasedData.length}
@@ -544,22 +530,22 @@ export default function PetPage() {
 
               {step === 'reflect-1' && (
                 <PetReflectionScreen
-                  stageLabel="1차 결과"
-                  title="1차 학습 결과"
-                  description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
+                  stageLabel={flowCopy.reflect1.stageLabel}
+                  title={flowCopy.reflect1.title}
+                  description={flowCopy.reflect1.description}
                   accuracy={firstAcc}
                   results={firstResults}
-                  currentLabel="1차 시험"
-                  ctaLabel="다양한 사진 붙이기"
+                  currentLabel={flowCopy.reflect1.currentLabel}
+                  ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleReflectOneContinue}
                 />
               )}
 
               {step === 'labeling-2' && (
                 <PetLabelingScreen
-                  stageLabel="2차 선택"
-                  title="다양한 사진에도 이름표를 붙여요"
-                  description="배경이 달라도 사진 속 친구를 보고 같은 기준으로 골라 주세요."
+                  stageLabel={flowCopy.labeling2.stageLabel}
+                  title={flowCopy.labeling2.title}
+                  description={flowCopy.labeling2.description}
                   item={currentDiverseItem}
                   currentIndex={diverseIndex}
                   total={diverseData.length}
@@ -570,14 +556,14 @@ export default function PetPage() {
 
               {step === 'reflect-2' && (
                 <PetReflectionScreen
-                  stageLabel="비교 결과"
-                  title="2차 결과 확인"
-                  description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
+                  stageLabel={flowCopy.reflect2.stageLabel}
+                  title={flowCopy.reflect2.title}
+                  description={flowCopy.reflect2.description}
                   accuracy={secondAcc}
                   results={secondResults}
-                  currentLabel="2차 시험"
+                  currentLabel={flowCopy.reflect2.currentLabel}
                   comparison={{
-                    label: '1차 시험',
+                    label: flowCopy.reflect1.currentLabel,
                     accuracy: firstAcc,
                     results: firstResults,
                   }}

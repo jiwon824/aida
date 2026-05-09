@@ -4325,6 +4325,10 @@ body {
   transform: translate(4px, var(--pet-ai-bubble-shift-y));
 }
 
+.story-pet-train1-reflect .pet-reflection-scene-comment-wrap {
+  --pet-ai-bubble-shift-y: -84px;
+}
+
 .pet-reflection-scene-comment-right {
   position: absolute;
   right: 0;
