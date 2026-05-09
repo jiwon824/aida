@@ -10,7 +10,7 @@ import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
 import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import tempUserSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
   ensureStoryPetSession,
