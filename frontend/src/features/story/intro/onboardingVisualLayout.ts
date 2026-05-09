@@ -20,6 +20,7 @@ export type OnboardingVisualLayout = {
   tone: OnboardingVisualTone
   cappy: OnboardingCappyPose
   showPlayer: boolean
+  showGuideChild: boolean
   showLetters: boolean
   speechBubbles: OnboardingSpeechBubble[]
 }
@@ -123,6 +124,11 @@ function shouldShowPlayer(scene: StoryScene) {
   return sourceNumber !== null && sourceNumber >= 12
 }
 
+function shouldShowGuideChild(scene: StoryScene) {
+  const sourceNumber = getSourceNumber(scene)
+  return sourceNumber !== null && sourceNumber >= 50
+}
+
 export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLayout {
   const sourceId = scene.sourceId ?? scene.id
 
@@ -133,6 +139,7 @@ export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLa
     tone: getTone(scene),
     cappy: getCappyPose(scene),
     showPlayer: shouldShowPlayer(scene),
+    showGuideChild: shouldShowGuideChild(scene),
     showLetters: sourceId === 'S012' || sourceId === 'S014',
     speechBubbles: BUBBLES_BY_SOURCE_ID[sourceId] ?? [],
   }

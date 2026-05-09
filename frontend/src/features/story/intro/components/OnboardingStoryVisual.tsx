@@ -4,6 +4,7 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
+import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
@@ -81,6 +82,12 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
       {layout.showPlayer ? (
         <div className="onboarding-player">
           <img src={playerIdleSrc} alt="" draggable="false" />
+        </div>
+      ) : null}
+
+      {layout.showGuideChild ? (
+        <div className="onboarding-guide-child">
+          <img src={guideChildIdleSrc} alt="" draggable="false" />
         </div>
       ) : null}
 

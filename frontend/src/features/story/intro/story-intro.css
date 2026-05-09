@@ -90,7 +90,8 @@
 .onboarding-bot,
 .onboarding-cappy,
 .onboarding-resident,
-.onboarding-player {
+.onboarding-player,
+.onboarding-guide-child {
   position: absolute;
   bottom: var(--onboarding-dialogue-safe-bottom);
   width: clamp(92px, 10vw, 148px);
@@ -101,7 +102,8 @@
 .onboarding-bot img,
 .onboarding-cappy img,
 .onboarding-resident img,
-.onboarding-player img {
+.onboarding-player img,
+.onboarding-guide-child img {
   width: 100%;
   height: auto;
   display: block;
@@ -174,6 +176,12 @@
 .onboarding-player {
   left: 58%;
   width: clamp(104px, 9vw, 138px);
+}
+
+.onboarding-guide-child {
+  right: 28%;
+  width: clamp(88px, 7.5vw, 116px);
+  animation: onboarding-character-idle-bob 1600ms ease-in-out infinite;
 }
 
 .onboarding-cappy.cappy-run {

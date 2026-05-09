@@ -62,4 +62,13 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('onboarding-player')
     expect(html).toContain('player_idle_1')
   })
+
+  it('renders the guide child in the visual area after Ai appears', () => {
+    const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
+    const aiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+
+    expect(beforeAiHtml).not.toContain('onboarding-guide-child')
+    expect(aiHtml).toContain('onboarding-guide-child')
+    expect(aiHtml).toContain('ai-idle-1')
+  })
 })

@@ -72,7 +72,7 @@ export default function RagStoryScenePanel({
    * 마지막 장면인지, 온보딩 진입인지에 따라 버튼 문구를 바꿉니다.
    * 초심자 관점에서는 "상태에 따라 문자열을 계산한다" 정도로 이해하면 됩니다.
    */
-  const advanceLabel = scene.nextSceneId ? '다음' : entryMode === 'onboarding' ? '회원가입 완료' : '스토리 완료'
+  const advanceLabel = scene.nextSceneId ? '다음' : entryMode === 'onboarding' ? '마을로 이동하기' : '스토리 완료'
 
   /**
    * 마지막 장면을 저장 중일 때는 중복 클릭을 막기 위해 버튼을 잠급니다.

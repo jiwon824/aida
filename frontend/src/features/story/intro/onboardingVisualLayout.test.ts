@@ -83,4 +83,10 @@ describe('onboardingVisualLayout', () => {
     expect(layout.place).toBe('registration')
     expect(layout.cappy).toBe('idle')
   })
+
+  it('shows the guide child in the visual area once Ai enters', () => {
+    expect(getOnboardingVisualLayout(scene('S049')).showGuideChild).toBe(false)
+    expect(getOnboardingVisualLayout(scene('S050')).showGuideChild).toBe(true)
+    expect(getOnboardingVisualLayout(scene('S051')).showGuideChild).toBe(true)
+  })
 })
