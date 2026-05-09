@@ -36,27 +36,33 @@ type PetDiscoveryPageProps = {
   initialSceneId?: SceneId;
 };
 
+const QUIZ_SCENE_ID: SceneId = "S088";
+const LAST_SCENE_ID: SceneId = "S104";
+
 export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }: PetDiscoveryPageProps) {
   const navigate = useNavigate();
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>(initialSceneId);
   const [isBotLearningFadeout, setIsBotLearningFadeout] = useState(false);
+
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
-  const isChoiceScene = currentSceneId === "S088";
-  const isQuizScene = currentSceneId === "S088";
-  const isLastScene = currentSceneId === "S104";
+  const isChoiceScene = currentSceneId === QUIZ_SCENE_ID;
+  const isQuizScene = currentSceneId === QUIZ_SCENE_ID;
+  const isLastScene = currentSceneId === LAST_SCENE_ID;
   const isBotObj1Scene = currentSceneId === "S079" || currentSceneId === "S080" || currentSceneId === "S081";
   const isBotLearningScene = currentSceneId === "S079";
-  const isBotWorriedScene = currentSceneId === "S082" || currentSceneId === "S083" || currentSceneId === "S084" || currentSceneId === "S085";
+  const isBotWorriedScene = ["S082", "S083", "S084", "S085"].includes(currentSceneId);
   const isBotFlickerScene = currentSceneId === "S085";
   const isCatBadgeHeldScene = ["S080", "S081", "S082", "S083"].includes(currentSceneId);
   const isDogBadgeHeldScene = ["S084", "S085", "S086"].includes(currentSceneId);
   const isCatScanScene = currentSceneId === "S080";
   const isDogScanScene = currentSceneId === "S084";
+
   const botSceneSrc = isBotObj1Scene
     ? shelterBotObj1Src
     : isBotWorriedScene
       ? shelterBotWorriedSrc
       : shelterBotBreakdownSrc;
+
   const namiSceneSrc = useMemo(() => {
     if (currentSceneId === "S079") return namiIdle1Src;
     if (currentSceneId === "S080") return namiHelpSmileSrc;
@@ -64,6 +70,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     if (["S085", "S086"].includes(currentSceneId)) return namiHelp2Src;
     return namiSadSrc;
   }, [currentSceneId]);
+
   const namiSceneClassName = useMemo(() => {
     if (currentSceneId === "S079") return "pet-discovery-nami-image is-idle1";
     if (currentSceneId === "S080") return "pet-discovery-nami-image is-help-smile";
@@ -86,10 +93,12 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
       setIsBotLearningFadeout(false);
       return;
     }
+
     setIsBotLearningFadeout(true);
     const fadeoutTimer = window.setTimeout(() => {
       setIsBotLearningFadeout(false);
     }, 520);
+
     return () => {
       window.clearTimeout(fadeoutTimer);
     };
@@ -100,7 +109,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
   };
 
   const handleAdvance = () => {
-    if (currentSceneId === "S104") {
+    if (currentSceneId === LAST_SCENE_ID) {
       if (onComplete) {
         onComplete();
       } else {
@@ -174,20 +183,30 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
 
             <div className="story-scene-content">
               {isQuizScene ? (
-                <div className="pet-discovery-quiz-layer">
-                  <PetDiscoveryChoicePanel onSelect={handleSelectChoice} />
-                </div>
-              ) : null}
-
-              <PetDiscoverySceneRenderer
-                scene={scene}
-                characterName={narrator}
-                characterImageSrc={speakerPortrait}
-                canAdvance={!isChoiceScene}
-                onAdvance={handleAdvance}
-                advanceDisabled={isChoiceScene}
-                advanceLabel={isLastScene ? "완료" : "다음"}
-              />
+                <>
+                  <div className="pet-discovery-quiz-guide" aria-live="polite">
+                    <div className="pet-discovery-quiz-guide-portrait" aria-hidden="true">
+                      <img src={aiIdleSrc} alt="" />
+                    </div>
+                    <aside className="pet-discovery-quiz-bubble">
+                      <p className="pet-discovery-quiz-bubble-text">{scene.subtitle}</p>
+                    </aside>
+                  </div>
+                  <div className="pet-discovery-quiz-layer">
+                    <PetDiscoveryChoicePanel onSelect={handleSelectChoice} />
+                  </div>
+                </>
+              ) : (
+                <PetDiscoverySceneRenderer
+                  scene={scene}
+                  characterName={narrator}
+                  characterImageSrc={speakerPortrait}
+                  canAdvance={!isChoiceScene}
+                  onAdvance={handleAdvance}
+                  advanceDisabled={isChoiceScene}
+                  advanceLabel={isLastScene ? "계속" : "다음"}
+                />
+              )}
 
               {!isQuizScene ? (
                 <aside className="train-round1-side-card-popup" aria-hidden="true">
@@ -218,8 +237,8 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                     </article>
                   </div>
                   <div className="train-round1-side-label-buttons">
-                    <button type="button" className="train-round1-label-button is-dog">강아지 이름표</button>
-                    <button type="button" className="train-round1-label-button is-cat">고양이 이름표</button>
+                    <button type="button" className="train-round1-label-button is-dog">강아지 라벨</button>
+                    <button type="button" className="train-round1-label-button is-cat">고양이 라벨</button>
                   </div>
                 </aside>
               ) : null}
