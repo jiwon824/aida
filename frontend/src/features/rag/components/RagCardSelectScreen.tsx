@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import hohoThink1Src from '@/assets/images/story/rag/rag-2/hoho_think1.webp'
+import hohoThink2Src from '@/assets/images/story/rag/rag-2/hoho_think2.webp'
 import leftButtonSrc from '@/assets/images/story/rag/rag-5/left-button.webp'
 import rightButtonSrc from '@/assets/images/story/rag/rag-5/right-button.webp'
 
@@ -70,8 +71,8 @@ export default function RagCardSelectScreen({
       dialogue={!showDetail ? (
         <RagCharacterDialoguePanel
           speaker="hoho"
-          characterImageSrc={!isSelectionEnabled ? hohoThink1Src : undefined}
-          portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : undefined}
+          characterImageSrc={!isSelectionEnabled ? hohoThink1Src : hohoThink2Src}
+          portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : 'rag-card-select-hoho-think'}
         >
           {!isSelectionEnabled ? (
             <RagTypewriterText
