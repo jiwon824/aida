@@ -368,6 +368,55 @@ export type MnistStoryExperienceCharacterReaction = {
   message: string;
 };
 
+const WONNI_START_MESSAGES: Partial<Record<number, string>> = {
+  1: "1 카드도 시작해보자!",
+  2: "이번엔 2 차례야!",
+  3: "3 카드 모으러 가자!",
+  4: "4도 천천히 써보자!",
+  6: "6까지 왔어!",
+  7: "7 카드도 시작해보자!",
+  8: "거의 다 왔어, 8이야!",
+  9: "마지막 숫자, 9야!",
+};
+
+const WONNI_VARIATION_MESSAGES = [
+  "오, 같은 숫자인데 모양이 다르다!",
+  "같은 숫자인데 느낌이 달라!",
+  "좋아, 카드가 하나 더 쌓였어!",
+  "이 카드도 AI가 볼 자료가 돼!",
+];
+
+const WONNI_VARIATION_MESSAGE_BY_DIGIT: Partial<Record<number, string>> = {
+  2: "오, 같은 숫자인데 모양이 다르다!",
+  9: "좋아, 카드가 하나 더 쌓였어!",
+};
+
+const WONNI_COMPLETE_MESSAGES = [
+  (nickname?: string) => nickname ? `${nickname}, 손글씨 카드네!` : "손글씨 카드네!",
+  (nickname?: string) => nickname ? `${nickname}, 내 스타일이 담겼어!` : "내 스타일이 담겼어!",
+  (nickname?: string) => nickname ? `${nickname}, 세 번째 카드까지 모았다!` : "세 번째 카드까지 모았다!",
+  (nickname?: string) => nickname ? `${nickname}, 숫자 하나가 거의 완성됐어!` : "숫자 하나가 거의 완성됐어!",
+];
+
+const WONNI_COMPLETE_MESSAGE_BY_DIGIT: Partial<Record<number, (nickname?: string) => string>> = {
+  2: (nickname?: string) => nickname ? `${nickname}, 손글씨 카드네!` : "손글씨 카드네!",
+  7: (nickname?: string) => nickname ? `${nickname}, 세 번째 카드까지 모았다!` : "세 번째 카드까지 모았다!",
+};
+
+function getWonniStartMessage(targetDigit: number) {
+  return WONNI_START_MESSAGES[targetDigit] ?? `좋아, ${targetDigit} 카드 시작!`;
+}
+
+function getWonniVariationMessage(targetDigit: number) {
+  return WONNI_VARIATION_MESSAGE_BY_DIGIT[targetDigit]
+    ?? WONNI_VARIATION_MESSAGES[targetDigit % WONNI_VARIATION_MESSAGES.length];
+}
+
+function getWonniCompleteMessage(targetDigit: number, nickname?: string) {
+  return (WONNI_COMPLETE_MESSAGE_BY_DIGIT[targetDigit]
+    ?? WONNI_COMPLETE_MESSAGES[targetDigit % WONNI_COMPLETE_MESSAGES.length])(nickname);
+}
+
 export function getMnistStoryExperienceCharacterReaction(
   state: MnistStoryExperienceState,
   nickname?: string,
@@ -397,26 +446,26 @@ export function getMnistStoryExperienceCharacterReaction(
   }
 
   if (state.targetDigit === 7 && state.collectedCount === 0) {
-    return { speaker: "워니", message: `좋아, ${state.targetDigit} 카드 시작!` };
+    return { speaker: "워니", message: getWonniStartMessage(state.targetDigit) };
   }
 
   if (state.targetDigit === 9 && state.collectedCount >= state.requiredCount - 1) {
     return {
       speaker: "아이",
-      message: "그래서 AI의 답은 사람이 확인해야 해.",
+      message: "고마워, 숫자 카드가 다 모였어!",
     };
   }
 
   if (state.collectedCount === 0) {
-    return { speaker: "워니", message: `좋아, ${state.targetDigit} 카드 시작!` };
+    return { speaker: "워니", message: getWonniStartMessage(state.targetDigit) };
   }
 
   if (state.collectedCount >= state.requiredCount - 1) {
     return {
       speaker: "워니",
-      message: nickname ? `${nickname}의 손글씨 카드네!` : "내 손글씨 카드네!",
+      message: getWonniCompleteMessage(state.targetDigit, nickname),
     };
   }
 
-  return { speaker: "워니", message: "오, 같은 숫자인데 모양이 다르다!" };
+  return { speaker: "워니", message: getWonniVariationMessage(state.targetDigit) };
 }
