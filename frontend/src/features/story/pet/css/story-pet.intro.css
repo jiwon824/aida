@@ -9,9 +9,10 @@
   transform-origin: center;
 }
 
-.train-round1-player {
-  left: 20%;
-  top: calc(44% + 20px);
+.pet-stage-fixed .train-round1-player {
+  left: calc(25% - 50px);
+  bottom: 43%;
+  top: auto;
 }
 
 .train-round1-ai {
@@ -100,9 +101,10 @@
 }
 
 @media (max-width: 920px) {
-  .train-round1-player {
-    left: 16%;
-    top: 49%;
+  .pet-stage-fixed .train-round1-player {
+    left: calc(25% - 50px);
+    bottom: 43%;
+    top: auto;
   }
 
   .train-round1-ai {
@@ -128,9 +130,10 @@
     height: clamp(110px, 32vw, 160px);
   }
 
-  .train-round1-player {
-    left: 8%;
-    top: 54%;
+  .pet-stage-fixed .train-round1-player {
+    left: calc(25% - 50px);
+    bottom: 43%;
+    top: auto;
   }
 
   .train-round1-ai {
