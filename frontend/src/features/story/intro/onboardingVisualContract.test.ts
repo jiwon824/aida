@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-const onboardingCss = readFileSync('src/features/story/intro/story-intro.css', 'utf8')
+const onboardingCss = readFileSync('src/features/story/intro/story-intro.css', 'utf8').replace(/\r\n/g, '\n')
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -14,7 +14,7 @@ function cssBlock(selector: string) {
 describe('onboarding visual contract', () => {
   it('reserves the shared lower dialogue height before placing story characters', () => {
     const visualBlock = cssBlock('.onboarding-story-visual')
-    const actorBlock = cssBlock('.onboarding-bot,\n.onboarding-cappy,\n.onboarding-resident,\n.onboarding-player')
+    const actorBlock = cssBlock('.onboarding-bot,\n.onboarding-cappy,\n.onboarding-resident,\n.onboarding-player,\n.onboarding-guide-child')
 
     expect(visualBlock).toContain('--onboarding-dialogue-safe-bottom: calc(clamp(144px, 20dvh, 176px) + clamp(18px, 3vmin, 28px))')
     expect(actorBlock).toContain('bottom: var(--onboarding-dialogue-safe-bottom)')
