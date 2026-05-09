@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
+﻿/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -10,7 +10,8 @@ import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
 import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
-import tempUserSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
   ensureStoryPetSession,
@@ -33,7 +34,7 @@ const S066_WALK_TICK_MS = 150;
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
-    const storySession = usePetStorySession();
+  const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
   const [isNamiWorried, setIsNamiWorried] = useState(false);
@@ -60,7 +61,7 @@ export default function PetIntroPage() {
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultySrc;
-    if (scene.speaker === "플레이어") return tempUserSrc;
+    if (scene.speaker === "플레이어") return playerPortraitSrc;
     return undefined;
   }, [scene.speaker]);
 
@@ -246,7 +247,7 @@ export default function PetIntroPage() {
                 alt=""
               />
               <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
-                <img src={tempUserSrc} alt="플레이어" />
+                <img src={PlayerSrc} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
                 <img src={aiIdleSrc} alt="아이" />
@@ -260,18 +261,18 @@ export default function PetIntroPage() {
                 <img
                   src={namiActorSrc}
                   alt="나미"
-                className={
-                  isNamiWorried
-                    ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
-                    : isS066Walking
-                      ? "nami-walk-frame"
-                    : undefined
-                }
+                  className={
+                    isNamiWorried
+                      ? (isNamiFrameAlt ? "nami-worried-alt-frame" : "nami-worried-base-frame")
+                      : isS066Walking
+                        ? "nami-walk-frame"
+                        : undefined
+                  }
                   style={isNamiWorried ? {
                     transform: `scaleX(${isNamiFlipped ? -1 : 1})`,
                     transformOrigin: "50% 100%",
                   } : undefined}
-              />
+                />
               </div>
               <div className="pet-intro-actor actor-bot" aria-label="AI 위치">
                 <img src={shelterBotSrc} alt="AI" />
@@ -319,8 +320,6 @@ export default function PetIntroPage() {
     </main>
   );
 }
-
-
 
 
 

@@ -14,7 +14,8 @@ import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.w
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotObj2Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj2.webp";
@@ -62,7 +63,7 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미") return namiSadSrc;
-    if (scene.speaker === "플레이어") return tempUserSrc;
+    if (scene.speaker === "플레이어") return playerPortraitSrc;
     if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
     return undefined;
   }, [scene.speaker]);
@@ -133,7 +134,7 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
               <img className="pet-intro-background-image" src={shelterBackground} alt="" />
               <div className="pet-intro-actor actor-player pet-train2-complete-player" aria-label="플레이어 위치">
-                <img src={tempUserSrc} alt="플레이어" />
+                <img src={PlayerSrc} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai pet-train2-complete-ai" aria-label="아이 위치">
                 <img src={aiIdleSrc} alt="아이" />
@@ -211,5 +212,6 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
     </main>
   );
 }
+
 
 
