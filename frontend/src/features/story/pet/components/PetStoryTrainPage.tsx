@@ -495,7 +495,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'reflect-1' && (
               <PetReflectionScreen
                 stageLabel="1차 결과"
-                title="1차 학습 결과"
+                title="첫번째 학습 결과"
                 description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
                 accuracy={storySession.round1Acc}
                 results={storySession.round1Results}
@@ -521,7 +521,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'reflect-2' && (
               <PetReflectionScreen
                 stageLabel="비교 결과"
-                title="두 결과를 바꿔 보며 비교해요"
+                title="두번째 학습 결과"
                 description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
                 accuracy={storySession.round2Acc}
                 results={storySession.round2Results}

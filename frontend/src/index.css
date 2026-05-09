@@ -4020,16 +4020,16 @@ body {
 .pet-labeling-scene-bubble {
   position: relative;
   width: 100%;
-  min-height: 106px;
+  min-height: 88px;
   display: grid;
   place-items: center;
-  padding: 26px 34px;
+  padding: 14px 18px;
 }
 
 .pet-labeling-scene-bubble img {
   position: absolute;
   inset: 0;
-  width: 100%;
+  width: 90%;
   height: 100%;
   object-fit: fill;
   z-index: 0;
@@ -4039,16 +4039,16 @@ body {
   position: relative;
   z-index: 1;
   margin: 0;
-  width: 100%;
+  width: 90%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: clamp(20px, 1.95vw, 30px);
-  line-height: 1.1;
+  font-size: clamp(20px, 1.45vw, 26px);
+  line-height: 1.15;
   color: #2a1709;
-  white-space: nowrap;
+  white-space: pre-line;
 }
 
 @media (max-width: 1200px) {
@@ -4099,6 +4099,7 @@ body {
   }
 
   .pet-reflection-scene-comment-bubble {
+    --pet-bubble-art-height: 88px;
     min-height: 88px;
     padding: 14px 18px;
   }
@@ -4194,29 +4195,32 @@ body {
 
 .pet-reflection-scene-toggle {
   position: absolute;
-  right: 16px;
-  top: 50%;
+  right: -20px;
+  top: 80%;
   transform: translateY(-50%);
-  min-width: 72px;
-  min-height: 40px;
-  border: 2px solid #7f5329;
-  border-radius: 10px;
-  background: #fff5d8;
-  color: #4f2f18;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 18px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  line-height: 0;
   cursor: pointer;
+}
+
+.pet-reflection-scene-toggle img {
+  width: 150px;
+  height: auto;
+  display: block;
 }
 
 .pet-reflection-scene-board {
   width: 100%;
-  min-height: 318px;
+  height: 430px;
   display: flex;
   gap: 6px;
 }
 
 .pet-reflection-scene-zone {
   min-width: 0;
+  height: 100%;
   border-radius: 16px;
   padding: 10px 12px 12px;
   display: flex;
@@ -4236,38 +4240,38 @@ body {
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  min-height: 48px;
   padding: 7px 11px;
+  min-width: 190px;
   border-radius: 9px;
   border: 2px solid rgba(113, 79, 43, 0.45);
   background: rgba(254, 245, 227, 0.92);
   color: #2a1709;
-  font-size: clamp(22px, 1.72vw, 30px);
+  font-size: clamp(19px, 1.45vw, 24px);
   line-height: 1;
   font-family: 'DungGeunMo', system-ui, sans-serif;
 }
 
-.pet-reflection-scene-zone-title .dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1em;
-  height: 1em;
-  font-size: 1.2em;
-  line-height: 1;
-  transform: translateY(-1px);
+.pet-reflection-scene-zone-title.ok {
+  border-color: rgba(107, 154, 51, 0.55);
 }
 
-.pet-reflection-scene-zone-title.ok .dot {
-  color: #6b9a33;
-}
-
-.pet-reflection-scene-zone-title.ng .dot {
-  color: #d15f5f;
+.pet-reflection-scene-zone-title.ng {
+  border-color: rgba(209, 95, 95, 0.55);
 }
 
 .pet-reflection-scene-zone-title .count {
   font-weight: 700;
+}
+
+.pet-reflection-scene-zone-title .label {
+  white-space: nowrap;
+  font-size: 0.84em;
+}
+
+.pet-reflection-scene-zone-title .count-wrap {
+  font-size: 1em;
+  font-weight: inherit;
 }
 
 .pet-reflection-scene-zone-title.ok .count {
@@ -4278,6 +4282,16 @@ body {
   color: #d15f5f;
 }
 
+@media (max-width: 1200px) {
+  .pet-reflection-scene-zone-title {
+    min-width: 170px;
+  }
+
+  .pet-reflection-scene-zone-title .label {
+    white-space: nowrap;
+  }
+}
+
 .pet-reflection-scene-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
@@ -4285,6 +4299,7 @@ body {
   align-content: start;
   min-height: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .pet-reflection-scene-tile {
@@ -4305,7 +4320,9 @@ body {
 }
 
 .pet-reflection-scene-comment-wrap {
+  --pet-ai-bubble-shift-y: -24px;
   position: relative;
+  transform: translate(4px, var(--pet-ai-bubble-shift-y));
 }
 
 .pet-reflection-scene-comment-right {
@@ -4319,6 +4336,8 @@ body {
 
 .pet-reflection-scene-comment-bubble {
   max-width: 730px; 
+  --pet-bubble-art-height: 106px;
+  --pet-bubble-art-offset-y: 0px;
   position: relative;
   min-height: 106px;
   display: grid;
@@ -4329,11 +4348,17 @@ body {
   cursor: pointer;
 }
 
+.pet-reflection-scene-comment-bubble.is-bot-bubble {
+  --pet-bubble-art-offset-y: 4px;
+}
+
 .pet-reflection-scene-comment-bubble > img {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 50%;
   width: 100%;
-  height: 100%;
+  height: var(--pet-bubble-art-height);
+  transform: translateY(calc(-50% + var(--pet-bubble-art-offset-y)));
   object-fit: fill;
 }
 
@@ -4341,16 +4366,15 @@ body {
   position: relative;
   z-index: 1;
   margin: 0;
-  width: 100%;
-  text-align: center;
+  width: 90%;
+  transform: translateY(0);
+  /* border: 1px solid red; */
+  text-align: left;
   font-family: 'DungGeunMo', system-ui, sans-serif;
   font-size: clamp(20px, 1.45vw, 26px);
   color: #2a1709;
   line-height: 1.15;
-}
-
-.pet-reflection-scene-comment-bubble.is-bot-bubble p {
-  transform: translateY(-10px);
+  white-space: pre-line;
 }
 
 .pet-reflection-scene-comment-bubble:focus-visible {

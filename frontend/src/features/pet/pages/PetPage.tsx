@@ -571,7 +571,7 @@ export default function PetPage() {
               {step === 'reflect-2' && (
                 <PetReflectionScreen
                   stageLabel="비교 결과"
-                  title="두 결과를 바꿔 보며 비교해요"
+                  title="2차 결과 확인"
                   description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
                   accuracy={secondAcc}
                   results={secondResults}

@@ -3,8 +3,11 @@
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.png'
 import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.png'
+import round1ButtonImage from '@/assets/images/story/pet/round1-button.png'
+import round2ButtonImage from '@/assets/images/story/pet/round2-button.png'
 import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
 import shelterBotImage from '@/assets/images/story/pet/botwihtpet3.png'
+import shelterBotRound2Image from '@/assets/images/story/pet/botwihtpet1.png'
 import petLearnSemiTitleImage from '@/assets/images/story/pet/pet-learn-semi-title.png'
 
 export interface PetReflectionResult {
@@ -53,8 +56,9 @@ export default function PetReflectionScreen({
   currentLabel,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
-  const [dialogStep, setDialogStep] = useState<0 | 1>(0)
+  const [dialogStep, setDialogStep] = useState(0)
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
+  const displayTitle = view === 'comparison' && comparison ? '1차 결과 확인' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
   const correctResults = activeResults.filter((result) => result.correct)
   const incorrectResults = activeResults.filter((result) => !result.correct)
@@ -62,19 +66,35 @@ export default function PetReflectionScreen({
   const incorrectCount = incorrectResults.length
   const correctPercent = getZonePercent(correctCount, activeResults.length)
   const incorrectPercent = 100 - correctPercent
-  const isBotTurn = dialogStep === 0
+  const isFirstResult = stageLabel === '1차 결과'
+  const rightBotImage = isFirstResult ? shelterBotImage : shelterBotRound2Image
   const botLine =
-    stageLabel === '1차 결과'
-      ? '내가 먼저 결과를 정리했어요. 다음에 다람쥐가 자세히 알려줄게요.'
-      : '이번에는 훨씬 좋아졌어요! 다음에 다람쥐가 핵심을 정리해줄게요.'
-  const squirrelLine =
-    stageLabel === '1차 결과'
-      ? '색깔이나 배경에 너무 끌려서 헷갈린 친구들이 있었어요.'
-      : '다양한 사진을 보고 나니 동물 특징을 더 잘 구분하게 되었어요!'
+    isFirstResult
+      ? '검정색 강아지랑 흰색 고양이가 헷갈려요 ㅠ_ㅠ'
+      : '이제 훨씬 많이 알게됐어요! 고마워요'
+  const squirrelLines = isFirstResult
+    ? [
+        '유치원 AI가 검은 고양이와 흰 강아지만 배웠잖아?',
+        '그래서 색깔로 구분하려고 한 것 같아.',
+        '이번엔 다른 모습의 친구들을 알려줘보자!',
+      ]
+      : [
+        '상단의 버튼을 눌러서 결과를 비교해봐',
+        '확실히 다양한 사진을 보고 나니까 더 잘 알아보게 됐어!',
+      '하지만 처음 보는 친구는 아직 헷갈릴 수도 있어.',
+      '그러니까 AI의 답을 참고 하면서도,\n마지막에는 우리가 한 번 더 확인해보자!'
+    ]
+  const dialogueLines: Array<{ speaker: 'bot' | 'squirrel'; text: string }> = [
+    { speaker: 'bot', text: botLine },
+    ...squirrelLines.map((text) => ({ speaker: 'squirrel' as const, text })),
+  ]
+  const maxDialogStep = dialogueLines.length - 1
+  const currentDialogue = dialogueLines[Math.min(dialogStep, maxDialogStep)]
+  const isBotTurn = currentDialogue.speaker === 'bot'
 
   const handleNext = () => {
-    if (dialogStep === 0) {
-      setDialogStep(1)
+    if (dialogStep < maxDialogStep) {
+      setDialogStep((prev) => (prev < maxDialogStep ? prev + 1 : prev))
       return
     }
     onContinue?.()
@@ -104,7 +124,7 @@ export default function PetReflectionScreen({
         <div className="pet-reflection-scene-card" aria-label={`${activeLabel} 결과 지도`}>
           <header className="pet-reflection-scene-header">
             <img src={petLearnSemiTitleImage} alt="" aria-hidden className="pet-reflection-scene-title-bg" />
-            <h2>{title}</h2>
+            <h2>{displayTitle}</h2>
             {comparison ? (
               <button
                 type="button"
@@ -112,7 +132,11 @@ export default function PetReflectionScreen({
                 onClick={() => setView((prev) => (prev === 'current' ? 'comparison' : 'current'))}
                 aria-label={view === 'current' ? '1차 결과 보기' : '2차 결과 보기'}
               >
-                {view === 'current' ? '1차' : '2차'}
+                <img
+                  src={view === 'current' ? round1ButtonImage : round2ButtonImage}
+                  alt=""
+                  aria-hidden
+                />
               </button>
             ) : null}
           </header>
@@ -120,8 +144,7 @@ export default function PetReflectionScreen({
           <section className="pet-reflection-scene-board" style={{ '--pet-ok-width': `${correctPercent}%` } as CSSProperties}>
             <article className="pet-reflection-scene-zone ok" style={{ flexBasis: `${correctPercent}%` }}>
               <p className="pet-reflection-scene-zone-title ok">
-                <span className="dot" aria-hidden>◎</span>
-                잘 알아본 친구들 <span className="count">{correctCount}</span>마리
+                <span className="label">알아본 친구들 <span className="count-wrap"><span className="count">{correctCount}</span>마리</span></span>
               </p>
               <div className="pet-reflection-scene-grid" aria-label="맞춘 사진">
                 {correctResults.map((result, index) => (
@@ -137,8 +160,7 @@ export default function PetReflectionScreen({
 
             <article className="pet-reflection-scene-zone ng" style={{ flexBasis: `${incorrectPercent}%` }}>
               <p className="pet-reflection-scene-zone-title ng">
-                <span className="dot" aria-hidden>◎</span>
-                헷갈린 친구들 <span className="count">{incorrectCount}</span>마리
+                <span className="label">헷갈린 친구들 <span className="count-wrap"><span className="count">{incorrectCount}</span>마리</span></span>
               </p>
               <div className="pet-reflection-scene-grid" aria-label="틀린 사진">
                 {incorrectResults.map((result, index) => (
@@ -161,21 +183,13 @@ export default function PetReflectionScreen({
               onClick={handleNext}
             >
               <img src={isBotTurn ? speechBubbleBotImage : speechBubbleImage} alt="" aria-hidden />
-              <p>{isBotTurn ? botLine : squirrelLine}</p>
+              <p>{currentDialogue.text}</p>
             </button>
-            <img src={shelterBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
+            <img src={rightBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
           </div>
         </div>
       </div>
 
-      {onContinue && ctaLabel && (
-        <div className="pet-reflection-scene-next-wrap">
-          <button type="button" className="pet-reflection-scene-next" onClick={handleNext}>
-            {dialogStep === 0 ? '다음' : ctaLabel}
-            <span aria-hidden> &gt;</span>
-          </button>
-        </div>
-      )}
     </>
   )
 }
