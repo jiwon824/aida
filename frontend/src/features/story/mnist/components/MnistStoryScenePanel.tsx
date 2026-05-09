@@ -1,13 +1,20 @@
 import { useMemo, useState } from 'react'
 
+import postofficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle-1.webp'
+import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import type { MnistSample } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import {
   createInitialMnistStoryExperienceState,
-  getMnistStoryExperienceCoachingMessage,
+  getMnistStoryExperienceCoachingDialogue,
+  getMnistStoryExperienceCharacterReaction,
+  type MnistStoryExperienceCharacterReaction,
+  type MnistStoryExperienceCoachingDialogue,
+  type MnistStoryExperienceCoachingSpeaker,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '@/features/mnist/utils/mnistStoryExperience'
@@ -19,6 +26,25 @@ export type MnistStoryPreviewStep = Extract<MnistStoryExperienceStep, 'ready-to-
 type MnistStoryScenePanelProps = {
   onComplete: () => void
   previewStep?: MnistStoryPreviewStep
+}
+
+const COACHING_SPEAKER_PORTRAITS: Record<MnistStoryExperienceCoachingSpeaker, string> = {
+  아이: aiIdleSrc,
+  워니: wonniIdleSrc,
+  '우체국 AI': postofficeBotSrc,
+}
+
+const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['speaker'], string> = {
+  아이: aiIdleSrc,
+  워니: wonniJumpSrc,
+}
+
+function getVisibleCoachingDialogue(
+  state: MnistStoryExperienceState,
+  nickname?: string,
+): MnistStoryExperienceCoachingDialogue | null {
+  if (state.step === 'collect-cards' && state.currentDigitIndex > 0) return null
+  return getMnistStoryExperienceCoachingDialogue(state, nickname)
 }
 
 function createPreviewImageData(seed: number) {
@@ -62,8 +88,11 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
   const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
   const nickname = user?.nickname
-  const [coachingMessage, setCoachingMessage] = useState<string | null>(
-    () => getMnistStoryExperienceCoachingMessage(createInitialMnistStoryExperienceState(), nickname),
+  const [visibleCoachingDialogue, setVisibleCoachingDialogue] = useState<MnistStoryExperienceCoachingDialogue | null>(
+    () => getVisibleCoachingDialogue(createInitialMnistStoryExperienceState(), nickname),
+  )
+  const [characterReaction, setCharacterReaction] = useState(
+    () => getMnistStoryExperienceCharacterReaction(createInitialMnistStoryExperienceState(), nickname),
   )
   const previewSamples = useMemo(() => (previewStep ? createPreviewSamples() : []), [previewStep])
   const visibleSamples = previewStep ? previewSamples : collectedSamples
@@ -102,7 +131,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             setCollectedSamples((prev) => [...prev, savedSample])
             return savedSample
           }}
-          onStateChange={(s) => setCoachingMessage(getMnistStoryExperienceCoachingMessage(s, nickname))}
+          onStateChange={(s) => {
+            setVisibleCoachingDialogue(getVisibleCoachingDialogue(s, nickname))
+            setCharacterReaction(getMnistStoryExperienceCharacterReaction(s, nickname))
+          }}
           onTrainSamples={
             previewStep
               ? async () => new Promise<void>(() => {})
@@ -113,13 +145,21 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           }
           onComplete={onComplete}
         />
+        {characterReaction !== null ? (
+          <div className="story-mnist-character-reaction" aria-hidden="true">
+            <img src={CHARACTER_REACTION_IMAGES[characterReaction.speaker]} alt="" />
+            <div className="mnist-speech-bubble story-mnist-character-reaction-bubble">
+              {characterReaction.message}
+            </div>
+          </div>
+        ) : null}
       </div>
-      {coachingMessage !== null ? (
+      {visibleCoachingDialogue !== null ? (
         <StoryCharacterDialogueLeft
-          characterName="아이"
-          characterImageSrc={aiIdleSrc}
+          characterName={visibleCoachingDialogue.speaker}
+          characterImageSrc={COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]}
         >
-          <p className="story-dialogue-text">{coachingMessage}</p>
+          <p className="story-dialogue-text">{visibleCoachingDialogue.message}</p>
         </StoryCharacterDialogueLeft>
       ) : null}
     </>

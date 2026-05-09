@@ -60,7 +60,8 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad')
     expect(html).toContain('mnist-story-pad-example')
     expect(html).toContain('mnist-story-card-row')
-    expect(html).toContain(`0 카드 0/3`)
+    expect(html).toContain('손글씨 숫자 카드')
+    expect(html).toContain('0/30')
     expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('여기에 크게 써요')
@@ -129,9 +130,10 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('3 카드 1/3')
+    expect(html).toContain('10/30')
     expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).toContain('mnist-story-card-row')
+    expect(html).toContain('mnist-story-card-slot filled')
     expect(html).not.toContain(MISSION_LABEL)
     expect(html).not.toContain('3 손글씨 카드 만들기')
     expect(html).not.toContain('AI가 다시 배울 수 있게')
@@ -176,7 +178,7 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-pad')
-    expect(html).toContain('3 카드 2/3')
+    expect(html).toContain('11/30')
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
@@ -227,7 +229,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
-  it('hides total progress gauge outside of collection step', () => {
+  it('keeps total progress gauge complete on the training-ready step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -243,7 +245,8 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).not.toContain('mnist-story-total-progress')
+    expect(html).toContain('mnist-story-total-progress')
+    expect(html).toContain('30/30')
   })
 
   it('shows lively augmentation cards before the final tests', () => {

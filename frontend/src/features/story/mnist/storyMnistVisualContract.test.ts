@@ -69,10 +69,21 @@ describe('story MNIST visual contract', () => {
     expect(focusedTestOverlayBlock).toBe('')
   })
 
-  it('keeps the S160 interaction cards free of extra highlight animations', () => {
+  it('keeps the S160 interaction card completion animation scoped to filled slots', () => {
     const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
 
-    expect(filledSlotBlock).not.toContain('animation:')
+    expect(filledSlotBlock).toContain('animation: card-slot-collected 720ms linear')
+    expect(mnistStoryExperienceCss).toContain('@keyframes card-slot-collected')
     expect(mnistStoryExperienceCss).not.toContain('@keyframes mnist-story-slot-pop')
+  })
+
+  it('keeps MNIST character reaction bubbles compact near the character', () => {
+    const reactionBubbleBlock = cssBlock(
+      '.story-mnist-character-reaction .story-mnist-character-reaction-bubble',
+    )
+
+    expect(reactionBubbleBlock).toContain('width: min(210px, 26vw)')
+    expect(reactionBubbleBlock).toContain('max-width: min(210px, 26vw)')
+    expect(reactionBubbleBlock).toContain('overflow-wrap: keep-all')
   })
 })

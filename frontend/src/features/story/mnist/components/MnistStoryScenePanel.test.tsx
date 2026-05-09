@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -10,7 +11,7 @@ vi.mock('@/hooks/useAuth', () => ({
 }))
 
 describe('MnistStoryScenePanel', () => {
-  it('renders the MNIST interaction inside a story-frame layer with an AI character coaching panel', () => {
+  it('renders the MNIST interaction inside a story-frame layer with a coaching dialogue panel', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-mnist-interaction-layer')
@@ -21,11 +22,36 @@ describe('MnistStoryScenePanel', () => {
     expect(html).not.toContain('mnist-story-page')
   })
 
-  it('shows coaching message as the AI guide character dialogue in the lower area', () => {
+  it('shows coaching message as character dialogue in the lower area', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-character-dialogue')
-    expect(html).toContain('회색 숫자를 따라 써봐!')
+    expect(html).toContain('화면에 나온 숫자를 보고 손글씨로 써보자.')
+  })
+
+  it('uses the speaker-aware coaching dialogue and portrait mapping', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('getMnistStoryExperienceCoachingDialogue')
+    expect(source).toContain('getMnistStoryExperienceCharacterReaction')
+    expect(source).not.toContain('getMnistStoryExperienceCollectionFeedbackDialogue')
+    expect(source).not.toContain('onCollectionFeedback')
+    expect(source).not.toContain('setTimeout')
+    expect(source).not.toContain('clearTimeout')
+    expect(source).toContain('wonni-idle-1.webp')
+    expect(source).toContain('wonni-jump-1.webp')
+    expect(source).toContain('postoffice_bot.webp')
+  })
+
+  it('renders repeated collection guidance as a lightweight Wonni bubble instead of the lower dialogue area', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('visibleCoachingDialogue')
+    expect(source).toContain('characterReaction')
+    expect(source).not.toContain('reactionMessageIndex')
+    expect(source).toContain('CHARACTER_REACTION_IMAGES')
+    expect(source).toContain('story-mnist-character-reaction')
+    expect(source).toContain('story-mnist-character-reaction-bubble')
   })
 
   it('connects collection and training handlers for the story-frame experience', () => {

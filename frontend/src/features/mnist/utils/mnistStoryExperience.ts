@@ -32,6 +32,13 @@ export type MnistStoryExperienceStepContent = {
   actionLabel: string;
 };
 
+export type MnistStoryExperienceCoachingSpeaker = "아이" | "워니" | "우체국 AI";
+
+export type MnistStoryExperienceCoachingDialogue = {
+  speaker: MnistStoryExperienceCoachingSpeaker;
+  message: string;
+};
+
 const STORY_COLLECTION_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const STORY_REQUIRED_SAMPLE_COUNT = 3;
 const STORY_REQUIRED_TEST_DIGIT = 3;
@@ -277,8 +284,10 @@ export function getMnistStoryExperienceProgressLabel(
 export function getMnistStoryExperienceTotalProgress(
   state: MnistStoryExperienceState,
 ): { collected: number; total: number } | null {
-  if (state.step !== "collect-cards") return null;
   const total = STORY_COLLECTION_DIGITS.length * state.requiredCount;
+  if (state.step === "ready-to-train") return { collected: total, total };
+  if (state.step !== "collect-cards") return null;
+
   const collected =
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
   return { collected, total };
@@ -289,9 +298,125 @@ export function getMnistStoryExperienceCoachingMessage(
   nickname?: string,
 ): string | null {
   if (state.step !== "collect-cards") return null;
-  if (state.collectedCount === 0) return "회색 숫자를 따라 써봐!";
-  if (state.collectedCount === 1) return "이번엔 조금 다른 모양으로 써볼까?";
+  if (state.currentDigitIndex === 0) {
+    if (state.collectedCount === 0) return "화면에 나온 숫자를 보고 손글씨로 써보자.";
+    if (state.collectedCount === 1) return "같은 0도 조금 다른 모양으로 써보면 좋아.";
+    return nickname
+      ? `이번엔 예시 없이, ${nickname}의 손글씨로 써보자.`
+      : "이번엔 예시 없이, 내 손글씨로 써보자.";
+  }
+
+  if (state.collectedCount === 0) {
+    return `이번 숫자는 ${state.targetDigit}이야. 손글씨 숫자 카드를 만들어보자.`;
+  }
+  if (state.collectedCount === 1) {
+    return `같은 ${state.targetDigit}도 사람마다 모양이 조금씩 달라.`;
+  }
   return nickname
-    ? `이번엔 예시 없이, ${nickname}의 손글씨로 써봐!`
-    : "이번엔 예시 없이 써봐!";
+    ? `이번엔 예시 없이, ${nickname}의 손글씨 ${state.targetDigit}을 보여주자.`
+    : `이번엔 예시 없이, 내 손글씨 ${state.targetDigit}을 보여주자.`;
+}
+
+export function getMnistStoryExperienceCoachingDialogue(
+  state: MnistStoryExperienceState,
+  nickname?: string,
+): MnistStoryExperienceCoachingDialogue | null {
+  if (state.step === "ready-to-train") {
+    return {
+      speaker: "우체국 AI",
+      message: "손글씨 숫자 카드가 모였어요. 이제 이 카드들을 살펴볼게요.",
+    };
+  }
+  if (state.step !== "collect-cards") return null;
+
+  if (state.collectedCount === 0) {
+    return {
+      speaker: "아이",
+      message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+    };
+  }
+
+  if (state.collectedCount === 1) {
+    if (state.currentDigitIndex === 0) {
+      return {
+        speaker: "아이",
+        message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+      };
+    }
+
+    return {
+      speaker: "워니",
+      message: "오, 같은 숫자인데 모양이 조금 다르다!",
+    };
+  }
+
+  if (state.currentDigitIndex === 0) {
+    return {
+      speaker: "아이",
+      message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+    };
+  }
+
+  return {
+    speaker: "아이",
+    message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+  };
+}
+
+export type MnistStoryExperienceCharacterReaction = {
+  speaker: Extract<MnistStoryExperienceCoachingSpeaker, "아이" | "워니">;
+  message: string;
+};
+
+export function getMnistStoryExperienceCharacterReaction(
+  state: MnistStoryExperienceState,
+  nickname?: string,
+): MnistStoryExperienceCharacterReaction | null {
+  if (state.step !== "collect-cards") return null;
+  if (state.currentDigitIndex === 0) return null;
+
+  if (state.targetDigit === 5) {
+    if (state.collectedCount === 0) {
+      return {
+        speaker: "아이",
+        message: "AI는 숫자를 외우지 않고 모양 단서를 봐.",
+      };
+    }
+
+    if (state.collectedCount === 1) {
+      return {
+        speaker: "아이",
+        message: "비슷한 모양은 AI도 헷갈릴 수 있어.",
+      };
+    }
+
+    return {
+      speaker: "아이",
+      message: "그래서 AI의 답은 사람이 확인해야 해.",
+    };
+  }
+
+  if (state.targetDigit === 7 && state.collectedCount === 0) {
+    return { speaker: "워니", message: `좋아, ${state.targetDigit} 카드 시작!` };
+  }
+
+  if (state.targetDigit === 9 && state.collectedCount >= state.requiredCount - 1) {
+    return {
+      speaker: "아이",
+      message: "그래서 AI의 답은 사람이 확인해야 해.",
+    };
+  }
+
+  if (state.collectedCount === 0) {
+    return { speaker: "워니", message: `좋아, ${state.targetDigit} 카드 시작!` };
+  }
+
+  if (state.collectedCount >= state.requiredCount - 1) {
+    return {
+      speaker: "워니",
+      message: nickname ? `${nickname}의 손글씨 카드네!` : "내 손글씨 카드네!",
+    };
+  }
+
+  return { speaker: "워니", message: "오, 같은 숫자인데 모양이 다르다!" };
 }
