@@ -1,0 +1,20 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+
+import EndingStoryPage from './EndingStoryPage'
+
+describe('EndingStoryPage', () => {
+  it('uses the shared full-frame stage advance control for stage scenes', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <EndingStoryPage />
+      </MemoryRouter>,
+    )
+
+    expect(html).toContain('story-back-action')
+    expect(html).toContain('story-scene-advance')
+    expect(html).toContain('story-scene-advance-label')
+    expect(html).not.toContain('story-actions')
+  })
+})

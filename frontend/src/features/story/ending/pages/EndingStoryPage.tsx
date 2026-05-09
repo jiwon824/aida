@@ -119,25 +119,28 @@ export default function EndingStoryPage() {
     )
 
   return (
-    <StoryMiniGameShell>
-      <StorySceneFrame
-        scene={resolvedScene}
-        visual={<EndingStoryVisual scene={resolvedScene} />}
-      >
-        <button className="story-back-button" type="button" onClick={goBack}>
-          이전
+    <main className="story-page">
+      <StoryMiniGameShell>
+        <button className="story-back-action" type="button" onClick={goBack}>
+          {'< 이전'}
         </button>
-        {dialoguePanel}
-        {resolvedScene.kind === 'stage' ? (
-          <button
-            className="story-stage-advance"
-            type="button"
-            onClick={advanceStory}
-          >
-            {advanceLabel}
-          </button>
-        ) : null}
-      </StorySceneFrame>
-    </StoryMiniGameShell>
+        <StorySceneFrame
+          scene={resolvedScene}
+          visual={<EndingStoryVisual scene={resolvedScene} />}
+        >
+          {dialoguePanel}
+          {resolvedScene.kind === 'stage' ? (
+            <button
+              aria-label="다음 장면으로 진행"
+              className="story-scene-advance"
+              type="button"
+              onClick={advanceStory}
+            >
+              <span className="story-scene-advance-label">{advanceLabel}</span>
+            </button>
+          ) : null}
+        </StorySceneFrame>
+      </StoryMiniGameShell>
+    </main>
   )
 }
