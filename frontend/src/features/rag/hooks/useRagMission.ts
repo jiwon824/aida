@@ -14,6 +14,7 @@ import {
   chooseRagQuizAnswer,
   createInitialRagMissionState,
   goToCardSelect,
+  goToSourceCardAdded,
   goToDone as moveToDone,
   goToEvidence as moveToEvidence,
   goToQuiz as moveToQuiz,
@@ -43,7 +44,9 @@ export type UseRagMissionResult = {
   goIntroNext: () => void
   selectCard: (cardType: RagSourceCardType) => void
   confirmSelectedCard: () => void
+  previewSourceCard: (cardType: RagSourceCardType) => void
   selectResidentCardAndAsk: () => Promise<void>
+  confirmSourceCardAdded: () => void
   retryAsk: () => Promise<void>
   advanceDialog: () => void
   goNextResidentStoryScene: () => void
@@ -185,8 +188,20 @@ export function useRagMission(
     startSelection(stateRef.current.selectedCard)
   }, [startSelection])
 
+  const previewSourceCard = useCallback((cardType: RagSourceCardType) => {
+    if (stateRef.current.answerStatus === 'loading') return
+    runIdRef.current += 1
+    scanFinishedRef.current = false
+    setMissionState(goToSourceCardAdded(stateRef.current, cardType))
+  }, [setMissionState])
+
   const selectResidentCardAndAsk = useCallback(async () => {
-    startSelection('resident')
+    previewSourceCard('resident')
+  }, [previewSourceCard])
+
+  const confirmSourceCardAdded = useCallback(() => {
+    if (!stateRef.current.selectedCard) return
+    startSelection(stateRef.current.selectedCard)
   }, [startSelection])
 
   const retryAsk = useCallback(async () => {
@@ -245,7 +260,9 @@ export function useRagMission(
     goIntroNext,
     selectCard: startSelection,
     confirmSelectedCard,
+    previewSourceCard,
     selectResidentCardAndAsk,
+    confirmSourceCardAdded,
     retryAsk,
     advanceDialog,
     goNextResidentStoryScene: advanceDialog,

@@ -1563,6 +1563,18 @@
   line-height: 32px;
 }
 
+.rag-dialogue-highlight-card.type-resident {
+  color: #4b9c21;
+}
+
+.rag-dialogue-highlight-card.type-rumor {
+  color: #f07a16;
+}
+
+.rag-dialogue-highlight-card.type-empty {
+  color: #75665a;
+}
+
 .rag-source-card {
   position: relative;
   width: 296px;
@@ -1806,6 +1818,99 @@
   right: auto;
   width: 79px;
   transform: translateX(-50%);
+}
+
+.rag-mission-main:has(.rag-source-card-added) {
+  inset: 0;
+  display: block;
+}
+
+.rag-source-card-added {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 800px;
+}
+
+.rag-source-card-added .rag-source-card {
+  position: absolute;
+  left: 497px;
+  top: 151px;
+  width: 286px;
+  height: 356px;
+  transform: none;
+  filter: none;
+}
+
+.rag-source-card-added .rag-source-card-title-image {
+  left: 50%;
+  top: 29px;
+  width: 215px;
+  height: 59px;
+  transform: translateX(-50%);
+}
+
+.rag-source-card-added .rag-source-card-icon {
+  left: calc(50% + 15px);
+  top: 108px;
+  width: 163px;
+  height: 145px;
+  transform: translateX(-50%);
+}
+
+.rag-source-card-added.type-rumor .rag-source-card-title-image {
+  top: 28px;
+  width: 216px;
+  height: 61px;
+}
+
+.rag-source-card-added.type-rumor .rag-source-card-icon {
+  left: 50%;
+  width: 203px;
+}
+
+.rag-source-card-added.type-empty .rag-source-card-icon {
+  left: 50%;
+  width: 120px;
+}
+
+.rag-source-card-added .rag-source-card-title {
+  left: 50%;
+  top: 33px;
+  width: 95px;
+  height: 33px;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 33px;
+  text-align: center;
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+
+.rag-source-card-added.type-empty .rag-source-card-title {
+  width: 73px;
+}
+
+.rag-source-card-added .rag-source-card-description {
+  left: 50%;
+  right: auto;
+  top: 279px;
+  bottom: auto;
+  width: 140px;
+  height: 27px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.rag-source-card-added.type-empty .rag-source-card-description {
+  width: 79px;
 }
 
 .rag-mission-main:has(.rag-card-select-grid.is-selectable) {
