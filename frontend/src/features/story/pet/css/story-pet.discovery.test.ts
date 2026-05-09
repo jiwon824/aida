@@ -31,7 +31,7 @@ describe('pet discovery quiz typography', () => {
     expect(css).toMatch(/\.pet-discovery-choice-badge\s*\{[^}]*background:\s*#f3e0c2;/s)
   })
 
-  it('defines a dedicated quiz speech bubble with a mobile override', () => {
+  it('defines a dedicated quiz speech bubble with desktop and mobile placement rules', () => {
     const cssPath = resolve(__dirname, 'story-pet.discovery.css')
     const css = readFileSync(cssPath, 'utf8')
 
@@ -42,18 +42,20 @@ describe('pet discovery quiz typography', () => {
     expect(css).toMatch(/\.pet-discovery-quiz-guide-portrait\s*\{[^}]*border:\s*none;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-guide-portrait\s*\{[^}]*box-shadow:\s*none;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*position:\s*absolute;/s)
-    expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*left:\s*50%;/s)
+    expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*left:\s*100%;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*transform:\s*translateX\(-50%\);/s)
-    expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*bottom:\s*calc\(100%\s*\+\s*14px\);/s)
+    expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*bottom:\s*calc\(100%\s*\+\s*20px\);/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*width:\s*max-content;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*max-width:\s*none;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble\s*\{[^}]*border-radius:\s*24px;/s)
-    expect(css).toMatch(/\.pet-discovery-quiz-bubble::after\s*\{[^}]*left:\s*50%;/s)
+    expect(css).toMatch(/\.pet-discovery-quiz-bubble::after\s*\{[^}]*left:\s*40%;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble::after\s*\{[^}]*transform:\s*translateX\(-50%\);/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble::after\s*\{[^}]*border-top:\s*18px solid #fff8ec;/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble-text\s*\{[^}]*font-size:\s*clamp\(16px,\s*1\.45vw,\s*20px\);/s)
     expect(css).toMatch(/\.pet-discovery-quiz-bubble-text\s*\{[^}]*white-space:\s*nowrap;/s)
     expect(css).toMatch(/@media \(max-width:\s*560px\)\s*\{[\s\S]*\.pet-discovery-quiz-guide\s*\{[^}]*left:\s*12px;/s)
+    expect(css).toMatch(/@media \(max-width:\s*560px\)\s*\{[\s\S]*\.pet-discovery-quiz-bubble\s*\{[^}]*left:\s*50%;/s)
     expect(css).toMatch(/@media \(max-width:\s*560px\)\s*\{[\s\S]*\.pet-discovery-quiz-bubble\s*\{[^}]*bottom:\s*calc\(100%\s*\+\s*8px\);/s)
+    expect(css).toMatch(/@media \(max-width:\s*560px\)\s*\{[\s\S]*\.pet-discovery-quiz-bubble::after\s*\{[^}]*left:\s*50%;/s)
   })
 })
