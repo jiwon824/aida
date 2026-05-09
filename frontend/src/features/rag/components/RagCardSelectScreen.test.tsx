@@ -24,12 +24,12 @@ describe('RagCardSelectScreen', () => {
     expect(html).toContain('rag-card-select-grid is-preview')
     expect(html).toContain('disabled=""')
     expect(html).toContain('호호')
-    expect(html).toContain('AI가 정확히 답하려면 어떤 자료가 필요할까요?')
+    expect(html).toContain('AI가 볼 자료를 찾아왔어요!')
     expect(html).toContain('다음')
     expect(html).not.toContain('rag-player-guide')
   })
 
-  it('renders selectable cards without the player guide after selection is enabled', () => {
+  it('renders the resident detail card after selection is enabled with a selected card', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
@@ -41,15 +41,15 @@ describe('RagCardSelectScreen', () => {
       />,
     )
 
-    expect(html).toContain('rag-card-select-grid is-selectable')
+    expect(html).toContain('rag-card-detail type-resident')
     expect(html).not.toContain('rag-player-guide')
-    expect(html).toContain('type-resident selected')
+    expect(html).toContain('type-resident selected compact')
     expect(html).toContain('aria-pressed="true"')
-    expect(html).toContain('정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?')
-    expect(html).not.toContain('이 자료로 확인하기')
+    expect(html).toContain('이 카드는')
+    expect(html).toContain('이 카드 선택하기')
   })
 
-  it('marks rumor and empty selections without a separate confirm button', () => {
+  it('renders rumor and empty detail cards without the old confirm copy', () => {
     const rumorHtml = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="rumor"
@@ -71,13 +71,15 @@ describe('RagCardSelectScreen', () => {
       />,
     )
 
-    expect(rumorHtml).toContain('type-rumor selected')
-    expect(emptyHtml).toContain('type-empty selected')
+    expect(rumorHtml).toContain('rag-card-detail type-rumor')
+    expect(emptyHtml).toContain('rag-card-detail type-empty')
+    expect(rumorHtml).toContain('진짜인지')
+    expect(emptyHtml).toContain('아직 아무 자료도 없는 카드예요')
     expect(rumorHtml).not.toContain('이 자료로 확인하기')
     expect(emptyHtml).not.toContain('이 자료로 확인하기')
   })
 
-  it('disables cards while submitting', () => {
+  it('disables the detail select button while submitting', () => {
     const html = renderToStaticMarkup(
       <RagCardSelectScreen
         selectedCard="resident"
@@ -90,7 +92,8 @@ describe('RagCardSelectScreen', () => {
       />,
     )
 
-    expect(html).toContain('rag-source-card type-resident selected disabled')
+    expect(html).toContain('rag-card-detail-select type-resident')
     expect(html).toContain('disabled=""')
+    expect(html).toContain('확인 중')
   })
 })
