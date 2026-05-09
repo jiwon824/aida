@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ONBOARDING_STORY_SCENES } from '../data/onboardingStory'
 import {
+  getOnboardingVisualBeatNarration,
   getOnboardingVisualLayout,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from './onboardingVisualLayout'
@@ -49,12 +50,31 @@ describe('onboardingVisualLayout', () => {
     )
   })
 
-  it('keeps Cappy dialogue in the shared dialogue panel while showing Cappy in the scene', () => {
-    const layout = getOnboardingVisualLayout(scene('S013'))
+  it('keeps the strange AI narration in the lower subtitle area for scenario beats', () => {
+    const narration = '그런데 어느 날부터… AI 친구들의 말이 자꾸 이상해지기 시작했어.'
 
+    expect(getOnboardingVisualBeatNarration(scene('S006'))).toBe(narration)
+    expect(getOnboardingVisualBeatNarration(scene('S007'))).toBe(narration)
+    expect(getOnboardingVisualBeatNarration(scene('S008'))).toBe(narration)
+    expect(getOnboardingVisualBeatNarration(scene('S012'))).toBeNull()
+  })
+
+  it('keeps the player visible after Cappy first appears', () => {
+    const firstAppearanceLayout = getOnboardingVisualLayout(scene('S012'))
+    const dialogueLayout = getOnboardingVisualLayout(scene('S013'))
+    const laterLayout = getOnboardingVisualLayout(scene('S020'))
+
+    expect(getOnboardingVisualLayout(scene('S003')).showPlayer).toBe(false)
+    expect(getOnboardingVisualLayout(scene('S006')).showPlayer).toBe(false)
+    expect(getOnboardingVisualLayout(scene('S007')).showPlayer).toBe(false)
+    expect(getOnboardingVisualLayout(scene('S008')).showPlayer).toBe(false)
     expect(shouldRenderOnboardingSceneAsVisualBeat(scene('S013'))).toBe(false)
-    expect(layout.cappy).toBe('alert')
-    expect(layout.speechBubbles).toHaveLength(0)
+    expect(firstAppearanceLayout.cappy).toBe('run')
+    expect(firstAppearanceLayout.showPlayer).toBe(true)
+    expect(dialogueLayout.cappy).toBe('alert')
+    expect(dialogueLayout.showPlayer).toBe(true)
+    expect(dialogueLayout.speechBubbles).toHaveLength(0)
+    expect(laterLayout.showPlayer).toBe(true)
   })
 
   it('moves the first registration guide scenes to the town gate layout', () => {

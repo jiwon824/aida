@@ -1,13 +1,14 @@
 import petShelterBackgroundSrc from '@/assets/images/story/pet/animal_shelter_background.webp'
 import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
-import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel.webp'
+import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
-import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
+import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
-import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
@@ -74,6 +75,12 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
       {residentSrc ? (
         <div className={`onboarding-resident resident-${layout.resident}`}>
           <img src={residentSrc} alt="" draggable="false" />
+        </div>
+      ) : null}
+
+      {layout.showPlayer ? (
+        <div className="onboarding-player">
+          <img src={playerIdleSrc} alt="" draggable="false" />
         </div>
       ) : null}
 

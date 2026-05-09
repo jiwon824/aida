@@ -42,7 +42,10 @@ import MnistCorrectFeedbackScene from "../mnist/components/MnistCorrectFeedbackS
 import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
-import { shouldRenderOnboardingSceneAsVisualBeat } from "../intro/onboardingVisualLayout";
+import {
+  getOnboardingVisualBeatNarration,
+  shouldRenderOnboardingSceneAsVisualBeat,
+} from "../intro/onboardingVisualLayout";
 import type { StoryScene } from "../types";
 import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
@@ -224,8 +227,12 @@ export default function StoryPrototypePage({
   const isOnboardingVisualBeat =
     entryMode === "onboarding" &&
     shouldRenderOnboardingSceneAsVisualBeat(resolvedScene);
+  const onboardingVisualBeatNarration =
+    entryMode === "onboarding"
+      ? getOnboardingVisualBeatNarration(resolvedScene)
+      : null;
   const showDialoguePanel =
-    resolvedScene.kind !== "stage" && !isOnboardingVisualBeat;
+    resolvedScene.kind !== "stage" || Boolean(onboardingVisualBeatNarration);
   const isRagScenario = scenarioCode === "RAG";
   const isTransitioningRagCappy = ragCappyTransition.active;
   const isMnistScenario = scenarioCode === "MNIST";
@@ -821,13 +828,17 @@ export default function StoryPrototypePage({
       !resolvedScene.choices &&
       !showPlaceholder &&
       !isRagStoryHandoffScene(resolvedScene.id);
-    const storySpeakerDialogue = getStorySpeakerDialogueConfig(resolvedScene);
+    const storySpeakerDialogue = onboardingVisualBeatNarration
+      ? null
+      : getStorySpeakerDialogueConfig(resolvedScene);
     const advanceLabel = getStoryPrototypeAdvanceLabel({
       entryMode,
       scenarioCode,
       scene: resolvedScene,
     });
-    const dialogueBody = (
+    const dialogueBody = onboardingVisualBeatNarration ? (
+      <p className="story-dialogue-text">{onboardingVisualBeatNarration}</p>
+    ) : (
       <StoryDialogue
         scene={resolvedScene}
         showSpeaker={!storySpeakerDialogue}

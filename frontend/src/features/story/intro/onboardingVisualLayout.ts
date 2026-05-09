@@ -19,11 +19,14 @@ export type OnboardingVisualLayout = {
   resident: OnboardingResident
   tone: OnboardingVisualTone
   cappy: OnboardingCappyPose
+  showPlayer: boolean
   showLetters: boolean
   speechBubbles: OnboardingSpeechBubble[]
 }
 
 const VISUAL_BEAT_SOURCE_IDS = new Set(['S006', 'S007', 'S008'])
+export const ONBOARDING_STRANGE_AI_NARRATION =
+  '그런데 어느 날부터… AI 친구들의 말이 자꾸 이상해지기 시작했어.'
 
 const BUBBLES_BY_SOURCE_ID: Partial<Record<string, OnboardingSpeechBubble[]>> = {
   S006: [
@@ -115,6 +118,11 @@ function getCappyPose(scene: StoryScene): OnboardingCappyPose {
   return 'idle'
 }
 
+function shouldShowPlayer(scene: StoryScene) {
+  const sourceNumber = getSourceNumber(scene)
+  return sourceNumber !== null && sourceNumber >= 12
+}
+
 export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLayout {
   const sourceId = scene.sourceId ?? scene.id
 
@@ -124,6 +132,7 @@ export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLa
     resident: getResident(scene),
     tone: getTone(scene),
     cappy: getCappyPose(scene),
+    showPlayer: shouldShowPlayer(scene),
     showLetters: sourceId === 'S012' || sourceId === 'S014',
     speechBubbles: BUBBLES_BY_SOURCE_ID[sourceId] ?? [],
   }
@@ -131,4 +140,10 @@ export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLa
 
 export function shouldRenderOnboardingSceneAsVisualBeat(scene: StoryScene) {
   return VISUAL_BEAT_SOURCE_IDS.has(scene.sourceId ?? scene.id)
+}
+
+export function getOnboardingVisualBeatNarration(scene: StoryScene) {
+  return shouldRenderOnboardingSceneAsVisualBeat(scene)
+    ? ONBOARDING_STRANGE_AI_NARRATION
+    : null
 }

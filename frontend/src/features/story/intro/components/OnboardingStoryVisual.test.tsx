@@ -48,10 +48,18 @@ describe('OnboardingStoryVisual', () => {
     expect(ragHtml).toContain('resident-hoho')
   })
 
-  it('renders Cappy and letter props for the entry sequence', () => {
+  it('renders Cappy, the player, and letter props for the entry sequence', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
 
     expect(html).toContain('onboarding-cappy')
+    expect(html).toContain('onboarding-player')
     expect(html).toContain('onboarding-letter letter-1')
+  })
+
+  it('keeps rendering the player when Cappy asks who arrived', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
+
+    expect(html).toContain('onboarding-player')
+    expect(html).toContain('player_idle_1')
   })
 })

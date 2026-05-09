@@ -1,5 +1,7 @@
 /* Intro-only story styles. Keep shared shell styles in story.css. */
 .onboarding-story-visual {
+  --onboarding-dialogue-safe-bottom: calc(clamp(144px, 20dvh, 176px) + clamp(18px, 3vmin, 28px));
+
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -87,8 +89,10 @@
 
 .onboarding-bot,
 .onboarding-cappy,
-.onboarding-resident {
+.onboarding-resident,
+.onboarding-player {
   position: absolute;
+  bottom: var(--onboarding-dialogue-safe-bottom);
   width: clamp(92px, 10vw, 148px);
   image-rendering: pixelated;
   filter: drop-shadow(0 10px 0 rgba(42, 29, 16, 0.18));
@@ -96,7 +100,8 @@
 
 .onboarding-bot img,
 .onboarding-cappy img,
-.onboarding-resident img {
+.onboarding-resident img,
+.onboarding-player img {
   width: 100%;
   height: auto;
   display: block;
@@ -104,17 +109,29 @@
 
 .onboarding-bot-animal {
   left: 52%;
-  bottom: 18%;
 }
 
 .onboarding-bot-post {
   left: 44%;
-  bottom: 18%;
 }
 
 .onboarding-bot-office {
   left: 55%;
-  bottom: 18%;
+}
+
+.onboarding-story-visual.scenario-pet .onboarding-bot-animal {
+  left: 63%;
+  width: clamp(138px, 15vw, 210px);
+}
+
+.onboarding-story-visual.scenario-mnist .onboarding-bot-post {
+  left: 50%;
+  width: 9%;
+}
+
+.onboarding-story-visual.scenario-rag .onboarding-bot-office {
+  left: 35%;
+  width: 10%;
 }
 
 .onboarding-resident {
@@ -123,27 +140,44 @@
 
 .onboarding-resident.resident-nami {
   left: 28%;
-  bottom: 14%;
+}
+
+.onboarding-story-visual.scenario-pet .resident-nami {
+  left: 25%;
+  width: clamp(132px, 13vw, 190px);
 }
 
 .onboarding-resident.resident-wonni {
   right: 24%;
-  bottom: 15%;
+}
+
+.onboarding-story-visual.scenario-mnist .resident-wonni {
+  left: 25%;
+  right: auto;
+  width: 9%;
 }
 
 .onboarding-resident.resident-hoho {
   right: 24%;
-  bottom: 15%;
+}
+
+.onboarding-story-visual.scenario-rag .resident-hoho {
+  left: 20%;
+  right: auto;
+  width: 13.5%;
 }
 
 .onboarding-cappy {
   right: 16%;
-  bottom: 18%;
+}
+
+.onboarding-player {
+  left: 58%;
+  width: clamp(104px, 9vw, 138px);
 }
 
 .onboarding-cappy.cappy-run {
   right: 12%;
-  bottom: 18%;
   animation: onboarding-cappy-run-in 900ms ease-out both;
 }
 
@@ -164,7 +198,7 @@
 .onboarding-letters {
   position: absolute;
   right: 24%;
-  bottom: 23%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(18px, 3vmin, 32px));
   width: 180px;
   height: 100px;
 }
@@ -206,7 +240,7 @@
 .onboarding-registration-desk {
   position: absolute;
   left: 36%;
-  bottom: 22%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 2vmin, 18px));
   width: clamp(180px, 22vw, 300px);
   height: clamp(86px, 10vw, 130px);
   display: grid;
