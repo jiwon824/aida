@@ -45,6 +45,9 @@ import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
 import { getPetFlowCopy, getPetIntroNotesCopy } from '../utils/petFlowCopy'
 
 const IMAGE_LOAD_CONCURRENCY = 3
+const TEST_DATA_WAIT_RETRY_COUNT = 6
+const TEST_DATA_WAIT_MS = 50
+const DEV_LOG = import.meta.env.DEV
 
 export default function PetPage() {
   const navigate = useNavigate()
@@ -159,26 +162,82 @@ export default function PetPage() {
     // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
     if (sessionId && fixedTestSetId) {
       try {
+        if (DEV_LOG) {
+          console.info(`[PET][테스트] 서버 임베딩 경로로 추론을 시작합니다. (${round})`, {
+            sessionId,
+            fixedTestSetId,
+            testDataCount: testData.length,
+          })
+        }
+
+        let readyTestData = testData
+        if (readyTestData.length === 0) {
+          if (DEV_LOG) {
+            console.warn('[PET][테스트] testData가 아직 비어 있어 잠시 대기 후 재확인합니다.')
+          }
+          for (let retry = 0; retry < TEST_DATA_WAIT_RETRY_COUNT; retry += 1) {
+            await new Promise((resolve) => window.setTimeout(resolve, TEST_DATA_WAIT_MS))
+            if (testData.length > 0) {
+              readyTestData = testData
+              break
+            }
+          }
+        }
+
+        const pathById = new Map<number, string>()
+        readyTestData.forEach((item) => {
+          const normalizedId = Number(item.id)
+          if (Number.isFinite(normalizedId) && item.path) {
+            pathById.set(normalizedId, item.path)
+          }
+        })
+
         const testResponse = await postTestEmbeddings(sessionId, testRound, fixedTestSetId)
         const preds = await predictFromEmbeddings(testResponse.samples)
+        let missingPathCount = 0
         const results: PetReflectionResult[] = testResponse.samples.map((sample, i) => {
           const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
           const labelIndex = sample.label === 'DOG' ? 1 : 0
+          const normalizedImageId = Number(sample.imageId)
+          const resolvedPath = Number.isFinite(normalizedImageId)
+            ? (pathById.get(normalizedImageId) ?? '')
+            : ''
+          if (!resolvedPath) missingPathCount += 1
           return {
-            item: { id: sample.imageId, path: '', label: labelIndex, note: sample.groupTag },
+            item: { id: normalizedImageId, path: resolvedPath, label: labelIndex, note: sample.groupTag },
             predicted,
             confidence: Math.max(p[0], p[1]) * 100,
             correct: predicted === labelIndex,
           }
         })
+        if (DEV_LOG && missingPathCount > 0) {
+          console.warn('[PET][테스트] 일부 결과의 이미지 경로 매핑에 실패했습니다.', {
+            missingPathCount,
+            sampleCount: testResponse.samples.length,
+            cachedTestDataCount: readyTestData.length,
+          })
+        }
+        if (DEV_LOG) {
+          console.info(`[PET][테스트] 서버 임베딩 추론이 완료되었습니다. (${round})`, {
+            sampleCount: testResponse.samples.length,
+            mappedPathCount: testResponse.samples.length - missingPathCount,
+            missingPathCount,
+          })
+        }
         const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
         return { results, acc }
       } catch (embeddingError) {
-        console.warn('Server test-embeddings failed, falling back to client-side prediction.', embeddingError)
+        if (DEV_LOG) {
+          console.warn('[PET][테스트] 서버 임베딩 경로 실패로 클라이언트 이미지 추론 경로로 전환합니다.', embeddingError)
+        }
       }
     }
 
-    // 클라이언트 이미지 직접 경로 (fallback)
+    if (DEV_LOG) {
+      console.info(`[PET][테스트] 클라이언트 이미지 경로로 추론합니다. (${round})`, {
+        testDataCount: testData.length,
+      })
+    }
     const { urls } = splitUrlsAndLabels(testData)
     const imgs = await loadImgs(urls)
     const preds = await predictImages(imgs, { round })
@@ -212,11 +271,13 @@ export default function PetPage() {
       try {
         let localSessionId: string | undefined
         let localFixedTestSetId: string | undefined
+        let localDisplayOrder: Record<string, number[]> | undefined
 
         try {
           const session = await startPetSession('default')
           localSessionId = session.sessionId
           localFixedTestSetId = session.fixedTestSetId
+          localDisplayOrder = session.displayOrder
           setSessionId(localSessionId)
           setFixedTestSetId(localFixedTestSetId)
         } catch (error) {
@@ -224,8 +285,8 @@ export default function PetPage() {
         }
 
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(localSessionId),
-          loadDiverseDataset(localSessionId),
+          loadBiasedDataset(localSessionId, localDisplayOrder),
+          loadDiverseDataset(localSessionId, localDisplayOrder),
         ])
 
         if (cancelled) return
@@ -267,13 +328,22 @@ export default function PetPage() {
     setStep('training-1')
 
     try {
-      // 서버 임베딩 경로
       if (sessionId) {
+        if (DEV_LOG) {
+          console.info('[PET][학습] 1차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: trainingItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(trainingItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round1', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round1' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+          console.warn('[PET][학습] 1차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            labeledCount: trainingItems.length,
+          })
+        }
         const { urls, labels } = splitUrlsAndLabels(trainingItems)
         await trainModel(await loadImgs(urls), labels, { round: 'round1' })
       }
@@ -281,7 +351,10 @@ export default function PetPage() {
       setFirstResults(results)
       setFirstAcc(acc)
       setStep('reflect-1')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 1차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round1')
       setFirstResults(results)
       setFirstAcc(acc)
@@ -297,13 +370,23 @@ export default function PetPage() {
     resetClassifier()
 
     try {
-      // 서버 임베딩 경로: 2차 라벨링 결과를 서버에 보내고 임베딩으로 학습
       if (sessionId) {
+        if (DEV_LOG) {
+          console.info('[PET][학습] 2차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: secondRoundItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(secondRoundItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round2', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round2' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+          console.warn('[PET][학습] 2차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            firstRoundCount: firstRoundItems.length,
+            secondRoundCount: secondRoundItems.length,
+          })
+        }
         const replayConfig = getRound2ReplayConfig()
         const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
         if (corpus.length === 0) {
@@ -319,7 +402,10 @@ export default function PetPage() {
       setSecondResults(results)
       setSecondAcc(acc)
       setStep('reflect-2')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 2차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round2')
       setSecondResults(results)
       setSecondAcc(acc)
@@ -538,6 +624,7 @@ export default function PetPage() {
                   currentLabel={flowCopy.reflect1.currentLabel}
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleReflectOneContinue}
+                  fallbackItems={testData}
                 />
               )}
 
@@ -567,6 +654,7 @@ export default function PetPage() {
                     accuracy: firstAcc,
                     results: firstResults,
                   }}
+                  fallbackItems={testData}
                 />
               )}
             </div>

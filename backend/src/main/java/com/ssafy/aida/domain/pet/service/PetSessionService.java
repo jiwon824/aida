@@ -92,6 +92,7 @@ public class PetSessionService {
         Map<String, List<Long>> displayOrder = new LinkedHashMap<>();
         displayOrder.put(PetSplit.TRAIN_STAGE1.getCode(), stage1Order);
         displayOrder.put(PetSplit.TRAIN_STAGE2.getCode(), stage2Order);
+        displayOrder.put(PetSplit.TEST.getCode(), testImageIds);
 
         return new PetSessionStartResponse(
                 sessionId,
@@ -152,12 +153,6 @@ public class PetSessionService {
                 break;
             }
         }
-
-        if (bestPenalty > 0) {
-            bestOrder = new ArrayList<>(bestOrder);
-            bestOrder.sort(Comparator.comparing(LabeledImageId::groupTag).thenComparing(LabeledImageId::imageId));
-        }
-
         return bestOrder.stream().map(LabeledImageId::imageId).toList();
     }
 
@@ -225,6 +220,14 @@ public class PetSessionService {
         if (size >= 1 && Objects.equals(result.get(size - 1).label(), candidate.label())) {
             penalty += 1;
         }
+        if (size >= 1 && Objects.equals(result.get(size - 1).groupTag(), candidate.groupTag())) {
+            penalty += 3;
+        }
+        if (size >= 2
+                && Objects.equals(result.get(size - 2).groupTag(), result.get(size - 1).groupTag())
+                && Objects.equals(result.get(size - 1).groupTag(), candidate.groupTag())) {
+            penalty += 10;
+        }
         return penalty;
     }
 
@@ -245,6 +248,17 @@ public class PetSessionService {
             PetLabel d = order.get(i).label();
             if (Objects.equals(a, c) && Objects.equals(b, d) && !Objects.equals(a, b)) {
                 penalty += 1;
+            }
+        }
+        for (int i = 1; i < order.size(); i++) {
+            if (Objects.equals(order.get(i - 1).groupTag(), order.get(i).groupTag())) {
+                penalty += 3;
+            }
+        }
+        for (int i = 2; i < order.size(); i++) {
+            if (Objects.equals(order.get(i - 2).groupTag(), order.get(i - 1).groupTag())
+                    && Objects.equals(order.get(i - 1).groupTag(), order.get(i).groupTag())) {
+                penalty += 10;
             }
         }
         return penalty;

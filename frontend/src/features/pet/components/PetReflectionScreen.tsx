@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type CSSProperties } from 'react'
+﻿import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
@@ -38,6 +38,7 @@ interface PetReflectionScreenProps {
   rightCharacterImageSrc?: string
   leftCharacterAnimationFrames?: string[]
   leftCharacterScale?: number
+  fallbackItems?: DatasetItem[]
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -64,6 +65,7 @@ export default function PetReflectionScreen({
   rightCharacterImageSrc,
   leftCharacterAnimationFrames,
   leftCharacterScale,
+  fallbackItems,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
@@ -94,12 +96,12 @@ export default function PetReflectionScreen({
         '그래서 색깔로 구분하려고 한 것 같아.',
         '이번엔 다른 모습의 친구들을 알려줘보자!',
       ]
-      : [
+    : [
         '상단의 버튼을 눌러서 결과를 비교해봐',
         '확실히 다양한 사진을 보고 나니까 더 잘 알아보게 됐어!',
-      '하지만 처음 보는 친구는 아직 헷갈릴 수도 있어.',
-      '그러니까 AI의 답을 참고 하면서도,\n마지막에는 우리가 한 번 더 확인해보자!'
-    ]
+        '하지만 처음 보는 친구는 아직 헷갈릴 수도 있어.',
+        '그러니까 AI의 답을 참고 하면서도,\n마지막에는 우리가 한 번 더 확인해보자!',
+      ]
   const defaultDialogueLines: Array<{ speaker: 'bot' | 'squirrel'; text: string }> = [
     { speaker: 'bot', text: botLine },
     ...squirrelLines.map((text) => ({ speaker: 'squirrel' as const, text })),
@@ -110,6 +112,38 @@ export default function PetReflectionScreen({
   const maxDialogStep = dialogueLines.length - 1
   const currentDialogue = dialogueLines[Math.min(dialogStep, maxDialogStep)]
   const isBotTurn = currentDialogue.speaker === 'bot'
+
+  const fallbackPathById = useMemo(() => {
+    const map = new Map<number, string>()
+    if (!fallbackItems) return map
+
+    for (const item of fallbackItems) {
+      const normalizedId = Number(item.id)
+      if (Number.isFinite(normalizedId) && item.path) {
+        map.set(normalizedId, item.path)
+      }
+    }
+
+    return map
+  }, [fallbackItems])
+
+  const resolveImagePath = (item: DatasetItem) => {
+    if (item.path) return item.path
+
+    const normalizedId = Number(item.id)
+    if (!Number.isFinite(normalizedId)) return ''
+
+    return fallbackPathById.get(normalizedId) ?? ''
+  }
+
+  const handleImageError = (item: DatasetItem) => {
+    if (import.meta.env.DEV) {
+      console.warn('[PetReflectionScreen] Failed to load image.', {
+        itemId: item.id,
+        itemPath: item.path,
+      })
+    }
+  }
 
   const handleNext = () => {
     if (dialogStep < maxDialogStep) {
@@ -179,14 +213,19 @@ export default function PetReflectionScreen({
                 <span className="label">알아본 친구들 <span className="count-wrap"><span className="count">{correctCount}</span>마리</span></span>
               </p>
               <div className="pet-reflection-scene-grid" aria-label="맞춘 사진">
-                {correctResults.map((result, index) => (
-                  <figure
-                    key={result.item.id || result.item.path || `${activeLabel}-ok-${result.item.label}-${result.predicted}-${index}`}
-                    className="pet-reflection-scene-tile"
-                  >
-            {result.item.path ? <img src={result.item.path} alt="" /> : <div className="pet-result-missing">사진</div>}
-                  </figure>
-                ))}
+                {correctResults.map((result, index) => {
+                  const imagePath = resolveImagePath(result.item)
+                  return (
+                    <figure
+                      key={result.item.id || result.item.path || `${activeLabel}-ok-${result.item.label}-${result.predicted}-${index}`}
+                      className="pet-reflection-scene-tile"
+                    >
+                      {imagePath
+                        ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
+                        : <div className="pet-result-missing">사진</div>}
+                    </figure>
+                  )
+                })}
               </div>
             </article>
 
@@ -195,14 +234,19 @@ export default function PetReflectionScreen({
                 <span className="label">헷갈린 친구들 <span className="count-wrap"><span className="count">{incorrectCount}</span>마리</span></span>
               </p>
               <div className="pet-reflection-scene-grid" aria-label="틀린 사진">
-                {incorrectResults.map((result, index) => (
-                  <figure
-                    key={result.item.id || result.item.path || `${activeLabel}-ng-${result.item.label}-${result.predicted}-${index}`}
-                    className="pet-reflection-scene-tile"
-                  >
-                    {result.item.path ? <img src={result.item.path} alt="" /> : <div className="pet-result-missing">사진</div>}
-                  </figure>
-                ))}
+                {incorrectResults.map((result, index) => {
+                  const imagePath = resolveImagePath(result.item)
+                  return (
+                    <figure
+                      key={result.item.id || result.item.path || `${activeLabel}-ng-${result.item.label}-${result.predicted}-${index}`}
+                      className="pet-reflection-scene-tile"
+                    >
+                      {imagePath
+                        ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
+                        : <div className="pet-result-missing">사진</div>}
+                    </figure>
+                  )
+                })}
               </div>
             </article>
           </section>
