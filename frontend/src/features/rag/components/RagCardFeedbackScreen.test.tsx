@@ -34,7 +34,8 @@ describe('RagCardFeedbackScreen', () => {
     expect(html).toContain('다음')
     expect(html).toContain('파란색')
     expect(html).toContain('샌드위치')
-    expect(html).toContain('rag-found-row')
+    expect(html).toContain('rag-a3-scan-panel found')
+    expect(html).toContain('mark class="active"')
   })
 
   it('shows the evidence action on the final resident-card answer', () => {
@@ -88,10 +89,39 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('답하기 전에')
+    expect(html).toContain('답하기 전에,')
     expect(html).toContain('먼저 자료')
     expect(html).toContain('민준')
     expect(html).toContain('rag5-book-card target')
+  })
+
+  it('renders the database search as a sequential evidence scan', () => {
+    const html = renderToStaticMarkup(
+      <RagCardFeedbackScreen
+        selectedCard="resident"
+        scanPhase="searching-db"
+        residentProfile={residentProfile}
+        candidateCards={[]}
+        answerStatus="loading"
+        answer=""
+        errorMessage=""
+        dialogIndex={0}
+        onAdvanceDialog={vi.fn()}
+        onGoEvidence={vi.fn()}
+        onRetryAsk={vi.fn()}
+        onRetrySelection={vi.fn()}
+      />,
+    )
+
+    expect(html).toContain('답하기 전에,')
+    expect(html).toContain('먼저 자료')
+    expect(html).toContain('rag5-search-progress')
+    expect(html).toContain('rag5-book-scan-line')
+    expect(html).toContain('rag5-book-found-glow')
+    expect(html).toContain('data-scan-index="1"')
+    expect(html).toContain('data-scan-index="2"')
+    expect(html).toContain('data-scan-index="3"')
+    expect(html).toContain('data-scan-index="4"')
   })
 
   it('renders invalid-card feedback for rumor cards', () => {

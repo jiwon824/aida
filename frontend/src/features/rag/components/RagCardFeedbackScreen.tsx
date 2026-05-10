@@ -1,15 +1,24 @@
 import type { RagInputCard } from '@/api/rag'
 import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
-import rag5Book1Src from '@/assets/images/story/rag/rag-5/book_1.webp'
-import rag5Book2Src from '@/assets/images/story/rag/rag-5/book_2.webp'
-import rag5Book3Src from '@/assets/images/story/rag/rag-5/book_3.webp'
-import rag5Book4Src from '@/assets/images/story/rag/rag-5/book_4.webp'
+import rag5Book1Src from '@/assets/images/story/rag/rag-2/book_1.webp'
+import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
+import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
+import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
+import ragA5BubbleIconSrc from '@/assets/images/story/rag/rag-2/find.webp'
+import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
+import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
+import ragA5SpeechBubbleSrc from '@/assets/images/story/rag/rag-2/speech_bubble_1.webp'
+import ragA5TitleCorrectSrc from '@/assets/images/story/rag/rag-2/title_correct.webp'
+import ragPlayerImageSrc from '@/assets/images/story/rag/player_img.webp'
+import ragA5EvidenceButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
+import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagMissionCard } from '../data/ragMissionCards'
-import type { RagAnswerStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
+import type { RagAnswerStatus, RagCandidateStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
 import RagMissionFrame from './RagMissionFrame'
@@ -20,6 +29,7 @@ type RagCardFeedbackScreenProps = {
   scanPhase: RagScanPhase
   residentProfile: RagResidentProfile
   candidateCards: RagInputCard[]
+  candidateStatus?: RagCandidateStatus
   answerStatus: RagAnswerStatus
   answer: string
   errorMessage: string
@@ -28,6 +38,7 @@ type RagCardFeedbackScreenProps = {
   onGoEvidence: () => void
   onRetryAsk: () => Promise<void>
   onRetrySelection: () => void
+  onScanTypewriterComplete?: () => void
 }
 
 type DialogueLine = {
@@ -44,6 +55,7 @@ export default function RagCardFeedbackScreen({
   scanPhase,
   residentProfile,
   candidateCards,
+  candidateStatus = 'loading',
   answerStatus,
   answer,
   errorMessage,
@@ -52,6 +64,7 @@ export default function RagCardFeedbackScreen({
   onGoEvidence,
   onRetryAsk,
   onRetrySelection,
+  onScanTypewriterComplete,
 }: RagCardFeedbackScreenProps) {
   const dialogueSequence = getDialogueSequence({
     selectedCard,
@@ -61,12 +74,20 @@ export default function RagCardFeedbackScreen({
   })
   const currentDialog = dialogueSequence[Math.min(dialogIndex, dialogueSequence.length - 1)]
   const isLastDialog = dialogIndex >= dialogueSequence.length - 1
+  const isResidentCardScanPanel = selectedCard === 'resident'
+    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
+  const isResidentAnswerSummary = selectedCard === 'resident'
+    && scanPhase === 'done'
+    && dialogIndex === 1
+  const shouldShowAdvanceButton = scanPhase !== 'scanning-card'
+    && (!isLastDialog || (isResidentCardScanPanel && dialogIndex === 2))
 
   return (
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      scene={scanPhase === 'searching-db' ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isResidentCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || isResidentCardScanPanel || isResidentAnswerSummary ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -76,16 +97,25 @@ export default function RagCardFeedbackScreen({
           />
         </RagSceneLayer>
       )}
-      dialogue={scanPhase !== 'searching-db' && currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
-          advanceDisabled={isLastDialog}
-          advanceLabel={isLastDialog ? undefined : '다음'}
-          canAdvance={!isLastDialog}
-          onAdvance={isLastDialog ? undefined : onAdvanceDialog}
+          characterImageSrc={scanPhase === 'scanning-card' ? ragA3AiSrc : isResidentCardScanPanel ? ragA4AiSrc : undefined}
+          portraitClassName={isResidentCardScanPanel ? 'rag-a3-dialogue-ai' : undefined}
+          typewriterText={isResidentCardScanPanel
+            ? scanPhase === 'scanning-card'
+              ? '카드에서 질문에 대한 답을 찾고 있어요'
+              : currentDialog.text
+            : undefined}
+          typewriterSpeed={60}
+          onTypewriterComplete={scanPhase === 'scanning-card' ? onScanTypewriterComplete : undefined}
+          advanceDisabled={scanPhase === 'scanning-card' ? true : !shouldShowAdvanceButton}
+          advanceLabel={shouldShowAdvanceButton ? '다음' : undefined}
+          canAdvance={shouldShowAdvanceButton}
+          onAdvance={shouldShowAdvanceButton ? onAdvanceDialog : undefined}
         >
-          <p>{currentDialog.text}</p>
+          <p>{scanPhase === 'scanning-card' ? '카드에서 질문에 대한 답을 찾고 있어요' : currentDialog.text}</p>
         </RagCharacterDialoguePanel>
       )}
     >
@@ -113,7 +143,7 @@ export default function RagCardFeedbackScreen({
     }
 
     if (selectedCard === 'resident') {
-      return dialogIndex === 0 ? renderScanPanel(true) : renderResidentAnswerPanel()
+      return dialogIndex === 0 || dialogIndex === 2 ? renderScanPanel(true) : renderResidentAnswerPanel()
     }
 
     if (selectedCard === 'rumor') {
@@ -129,15 +159,18 @@ export default function RagCardFeedbackScreen({
     return (
       <section className={`rag5-search-panel type-${selectedCard}`} aria-label={getSearchingTitle(selectedCard)}>
         <img className="rag5-search-bot" src={rag5BotFindBookSrc} alt="" aria-hidden="true" />
-        <img className="rag5-twinkle left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
-        <img className="rag5-twinkle right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle big-left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle small-left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle small-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle big-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
         <h2>
           답하기 전에,
           <br />
           <span>먼저 자료</span>를 찾아보고 있어요!
         </h2>
-        <div className="rag5-search-divider" aria-hidden="true">
+        <div className="rag5-search-divider rag5-search-progress" aria-hidden="true">
           <span />
+          <i />
           <i />
           <i />
           <i />
@@ -148,27 +181,58 @@ export default function RagCardFeedbackScreen({
           {previewCards.map((card, index) => (
             <article
               className={`rag5-book-card ${card.target ? 'target' : ''}`}
+              data-scan-index={index + 1}
               key={`${card.name}-${index}`}
             >
               <img src={RAG5_BOOK_IMAGES[index % RAG5_BOOK_IMAGES.length]} alt="" aria-hidden="true" />
+              <span className="rag5-book-scan-line" aria-hidden="true" />
+              {card.target && <span className="rag5-book-found-glow" aria-hidden="true" />}
               <strong>{card.name}</strong>
             </article>
           ))}
         </div>
         <div className="rag5-search-note">
-          알맞은 자료를 선택하면, AI가 <span>근거</span>를 바탕으로 답할 수 있어요!
+          <img className="rag5-search-note-light" src={ragSearchLightSrc} alt="" aria-hidden="true" />
+          <span>알맞은 자료를 선택하면, AI가 <em>근거</em>를 바탕으로 답할 수 있어요!</span>
         </div>
+        {candidateStatus === 'error' && (
+          <div className="rag5-search-error">
+            <p>자료를 찾지 못했어요. 다시 찾아볼까요?</p>
+            <button type="button" onClick={() => void onRetryAsk()}>
+              다시 찾아보기
+            </button>
+          </div>
+        )}
       </section>
     )
   }
 
   function renderScanPanel(found: boolean) {
     const tone = selectedCard
+
+    if (selectedCard === 'resident') {
+      return (
+        <section className={`rag-a3-scan-panel ${found ? 'found' : ''}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
+          <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
+          {!found && <span className="rag-a3-scan-line" aria-hidden="true" />}
+          <div className="rag-a3-profile-frame" aria-hidden="true">
+            <img src={ragPlayerImageSrc} alt="" />
+          </div>
+          <h2>{residentProfile.nickname}</h2>
+          <p>
+            저는 <mark className={found ? 'active' : ''}>{residentProfile.favoriteColor}</mark>을 좋아하고,
+            <br />
+            <mark className={found ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
+          </p>
+        </section>
+      )
+    }
+
     return (
       <section className={`rag-book-scan-panel type-${tone} ${found ? 'found' : ''}`}>
         <div className="rag-book-scan-card">
           <span className={found ? 'rag-found-row' : 'rag-document-scan-line'} aria-hidden="true" />
-          {selectedCard === 'resident' ? (
+          {(selectedCard as RagSourceCardType) === 'resident' ? (
             <>
               <img className="rag-book-profile" src={residentIconSrc} alt="" aria-hidden="true" />
               <div className="rag-book-copy">
@@ -203,6 +267,47 @@ export default function RagCardFeedbackScreen({
   }
 
   function renderResidentAnswerPanel() {
+    return (
+      <section
+        className="rag-a5-answer-panel rag-answer-bubble-panel resident"
+        aria-label="AI가 카드에서 찾은 답변"
+        data-answer={answer || createResidentAnswer(residentProfile)}
+      >
+        <img className="rag-a5-answer-bot" src={ragA4AiSrc} alt="" aria-hidden="true" />
+        <div className="rag-a5-answer-bubble">
+          <img className="rag-a5-speech-bubble" src={ragA5SpeechBubbleSrc} alt="" aria-hidden="true" />
+          <img className="rag-a5-title" src={ragA5TitleCorrectSrc} alt="" aria-hidden="true" />
+          <img className="rag-a5-bubble-icon" src={ragA5BubbleIconSrc} alt="" aria-hidden="true" />
+          <strong>찾았어요!</strong>
+          <p>
+            <span className="rag-a5-result-line">주민등록 책에서 찾았어요!</span>
+            <span className="rag-a5-result-line">
+              당신은 <span className="rag-a5-result-keyword">{residentProfile.nickname}</span>님이시고,
+            </span>
+            <span className="rag-a5-result-line">
+              좋아하는 색은 <span className="rag-a5-result-keyword">{residentProfile.favoriteColor}</span>,
+            </span>
+            <span className="rag-a5-result-line rag-a5-tight-lines">
+              좋아하는 음식은
+              <br />
+              <span className="rag-a5-result-keyword">{residentProfile.favoriteFood}</span>이군요!
+            </span>
+          </p>
+          <span className="rag-a5-legacy-dialogue-text">{currentDialog.text}</span>
+          <span className="rag-a5-legacy-dialogue-text">저는 이 정보를 찾아보고 답했어요!</span>
+          <button
+            type="button"
+            className="rag-a5-evidence-button rag-action-button evidence-button"
+            aria-label="근거 보기"
+            onClick={onGoEvidence}
+          >
+            <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
+            <span>근거 확인하기</span>
+          </button>
+        </div>
+      </section>
+    )
+
     return (
       <section className="rag-result-panel rag-answer-bubble-panel resident">
         <div className="rag-answer-balloon">
@@ -332,6 +437,14 @@ function getDialogueSequence({
 
   if (scanPhase === 'scanning-card') {
     return [{ speaker: 'ai', text: `${getRagMissionCard(selectedCard).title}에서 질문에 대한 답을 찾고 있어요.` }]
+  }
+
+  if (selectedCard === 'resident' && answerStatus !== 'error') {
+    return [
+      { speaker: 'ai', text: '카드에서 답을 찾았어요!\n찾은 내용을 바탕으로 답변을 정리할게요!' },
+      { speaker: 'ai', text: '이제 찾은 내용을 바탕으로 답할게요!' },
+      { speaker: 'ai', text: '저는 이 정보를 찾아보고 답했어요!' },
+    ]
   }
 
   if (answerStatus === 'error') {
