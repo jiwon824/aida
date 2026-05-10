@@ -198,13 +198,17 @@ export default function PetPage() {
         const results: PetReflectionResult[] = testResponse.samples.map((sample, i) => {
           const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
           const labelIndex = sample.label === 'DOG' ? 1 : 0
+          const normalizedDisplayImageId = Number(sample.displayImageId)
           const normalizedImageId = Number(sample.imageId)
-          const resolvedPath = Number.isFinite(normalizedImageId)
-            ? (pathById.get(normalizedImageId) ?? '')
+          const pathLookupId = Number.isFinite(normalizedDisplayImageId)
+            ? normalizedDisplayImageId
+            : normalizedImageId
+          const resolvedPath = Number.isFinite(pathLookupId)
+            ? (pathById.get(pathLookupId) ?? '')
             : ''
           if (!resolvedPath) missingPathCount += 1
           return {
-            item: { id: normalizedImageId, path: resolvedPath, label: labelIndex, note: sample.groupTag },
+            item: { id: pathLookupId, path: resolvedPath, label: labelIndex, note: sample.groupTag },
             predicted,
             confidence: Math.max(p[0], p[1]) * 100,
             correct: predicted === labelIndex,
@@ -278,8 +282,6 @@ export default function PetPage() {
           localSessionId = session.sessionId
           localFixedTestSetId = session.fixedTestSetId
           localDisplayOrder = session.displayOrder
-          setSessionId(localSessionId)
-          setFixedTestSetId(localFixedTestSetId)
         } catch (error) {
           console.warn('Pet session API is unavailable. Falling back to local dataset manifests.', error)
         }
@@ -292,6 +294,8 @@ export default function PetPage() {
         if (cancelled) return
 
         setDatasetError(null)
+        setSessionId(localSessionId)
+        setFixedTestSetId(localFixedTestSetId)
         setBiasedData(biasedManifest.train)
         setTestData(biasedManifest.test)
         setDiverseData(diverseManifest.additional_train)
