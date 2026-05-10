@@ -155,7 +155,10 @@ export function applyRagAnswerError(
 }
 
 export function retryRagAnswer(state: RagMissionState): RagMissionState {
-  if (state.selectedCard !== 'resident' || state.answerStatus !== 'error') {
+  if (
+    state.selectedCard !== 'resident' ||
+    (state.answerStatus !== 'error' && state.candidateStatus !== 'error')
+  ) {
     return state
   }
 

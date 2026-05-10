@@ -360,6 +360,22 @@ export default function RagPage() {
       : cardSelectionEnabled
 
   useEffect(() => {
+    if (debugStep !== 'rag-a-2' && debugStep !== 'rag-5' && debugStep !== 'searching-db' && debugStep !== 'resident-search') {
+      return undefined
+    }
+
+    const timerId = window.setTimeout(() => {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', debugStep === 'rag-5' ? 'rag-6' : 'rag-a-3')
+      setSearchParams(nextParams, { replace: true })
+    }, 3000)
+
+    return () => {
+      window.clearTimeout(timerId)
+    }
+  }, [debugStep, searchParams, setSearchParams])
+
+  useEffect(() => {
     if (debugState) return undefined
 
     let ignore = false
@@ -500,6 +516,7 @@ export default function RagPage() {
           scanPhase={effectiveState.scanPhase}
           residentProfile={residentProfile}
           candidateCards={effectiveState.candidateCards}
+          candidateStatus={effectiveState.candidateStatus}
           answerStatus={effectiveState.answerStatus}
           answer={effectiveState.answer}
           errorMessage={effectiveState.errorMessage}

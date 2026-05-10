@@ -4,13 +4,13 @@ import rag5Book1Src from '@/assets/images/story/rag/rag-2/book_1.webp'
 import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
 import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
 import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
-import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light.webp'
+import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagMissionCard } from '../data/ragMissionCards'
-import type { RagAnswerStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
+import type { RagAnswerStatus, RagCandidateStatus, RagResidentProfile, RagScanPhase, RagSourceCardType } from '../types'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagCharacterSlot from './RagCharacterSlot'
 import RagMissionFrame from './RagMissionFrame'
@@ -21,6 +21,7 @@ type RagCardFeedbackScreenProps = {
   scanPhase: RagScanPhase
   residentProfile: RagResidentProfile
   candidateCards: RagInputCard[]
+  candidateStatus?: RagCandidateStatus
   answerStatus: RagAnswerStatus
   answer: string
   errorMessage: string
@@ -45,6 +46,7 @@ export default function RagCardFeedbackScreen({
   scanPhase,
   residentProfile,
   candidateCards,
+  candidateStatus = 'loading',
   answerStatus,
   answer,
   errorMessage,
@@ -135,8 +137,12 @@ export default function RagCardFeedbackScreen({
         <img className="rag5-twinkle small-left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
         <img className="rag5-twinkle small-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
         <img className="rag5-twinkle big-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
-        <h2>답하기 전에, 먼저 자료를 찾아보고 있어요!</h2>
-        <div className="rag5-search-divider" aria-hidden="true">
+        <h2>
+          답하기 전에,
+          <br />
+          <span>먼저 자료</span>를 찾아보고 있어요!
+        </h2>
+        <div className="rag5-search-divider rag5-search-progress" aria-hidden="true">
           <span />
           <i />
           <i />
@@ -149,17 +155,28 @@ export default function RagCardFeedbackScreen({
           {previewCards.map((card, index) => (
             <article
               className={`rag5-book-card ${card.target ? 'target' : ''}`}
+              data-scan-index={index + 1}
               key={`${card.name}-${index}`}
             >
               <img src={RAG5_BOOK_IMAGES[index % RAG5_BOOK_IMAGES.length]} alt="" aria-hidden="true" />
+              <span className="rag5-book-scan-line" aria-hidden="true" />
+              {card.target && <span className="rag5-book-found-glow" aria-hidden="true" />}
               <strong>{card.name}</strong>
             </article>
           ))}
         </div>
         <div className="rag5-search-note">
-          <img src={ragSearchLightSrc} alt="" aria-hidden="true" />
-          알맞은 자료를 선택하면, AI가 근거를 바탕으로 답할 수 있어요!
+          <img className="rag5-search-note-light" src={ragSearchLightSrc} alt="" aria-hidden="true" />
+          <span>알맞은 자료를 선택하면, AI가 <em>근거</em>를 바탕으로 답할 수 있어요!</span>
         </div>
+        {candidateStatus === 'error' && (
+          <div className="rag5-search-error">
+            <p>자료를 찾지 못했어요. 다시 찾아볼까요?</p>
+            <button type="button" onClick={() => void onRetryAsk()}>
+              다시 찾아보기
+            </button>
+          </div>
+        )}
       </section>
     )
   }

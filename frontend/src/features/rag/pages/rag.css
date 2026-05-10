@@ -3553,7 +3553,7 @@
 .rag5-search-panel h2 {
   position: absolute;
   left: 270px;
-  top: 141.57px;
+  top: 138.57px;
   z-index: 1;
   width: 448px;
   height: 64px;
@@ -3568,6 +3568,10 @@
   overflow: hidden;
   clip-path: inset(0 100% 0 0);
   animation: ragSearchTitleType 520ms steps(16, end) 500ms forwards;
+}
+
+.rag5-search-panel h2 span {
+  color: #1e00ff;
 }
 
 .rag5-search-divider {
@@ -3668,20 +3672,20 @@
 .rag5-book-card strong {
   position: absolute;
   left: 50%;
-  top: 57px;
+  top: 54px;
   width: 86px;
-  color: #000;
+  color: #6e3716;
   font-family: 'DungGeunMo', sans-serif;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 400;
-  line-height: 15px;
+  line-height: 17px;
   text-align: center;
   word-break: keep-all;
   transform: translateX(-50%);
 }
 
 .rag5-book-card:nth-child(3) strong {
-  top: 61px;
+  top: 54px;
 }
 
 .rag5-search-note {
@@ -3696,7 +3700,7 @@
   width: 874px;
   height: 47px;
   margin: 0;
-  padding: 0 34px;
+  padding: 0;
   border: 3px solid #f8d184;
   border-radius: 35px;
   background: #fde2a4;
@@ -3712,14 +3716,88 @@
   animation: ragSearchHintEnter 260ms ease-out 1250ms forwards;
 }
 
-.rag5-search-note img {
+.rag5-search-note .rag5-search-note-light {
   position: absolute;
   left: 110px;
-  top: 10px;
+  top: 11px;
+  z-index: 2;
   width: 17px;
   height: 25px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.rag5-search-panel > img[src*="light_1.webp"]:not(.rag5-search-note-light) {
+  display: none;
+}
+
+.rag5-search-note span {
+  position: absolute;
+  left: 70px;
+  top: 14px;
+  z-index: 1;
+  width: 734px;
+  height: 32px;
+  color: #000;
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: center;
+}
+
+.rag5-search-note em {
+  color: #07841a;
+  font-style: normal;
+}
+
+.rag5-search-error {
+  position: absolute;
+  left: 319px;
+  top: 468px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 3px solid #d88c4d;
+  border-radius: 14px;
+  background: rgba(255, 247, 224, 0.96);
+  box-shadow: 0 4px 0 rgba(95, 54, 18, 0.16);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: ragSearchHintEnter 220ms ease-out forwards;
+}
+
+.rag5-search-error p {
+  margin: 0;
+  color: #4b2a12;
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.rag5-search-error button {
+  min-width: 118px;
+  height: 34px;
+  padding: 0 14px;
+  border: 3px solid #7b4b1f;
+  border-radius: 10px;
+  background: #ffd978;
+  color: #3b220d;
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 17px;
+  line-height: 17px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(99, 59, 18, 0.28);
+}
+
+.rag5-search-error button:hover,
+.rag5-search-error button:focus-visible {
+  transform: translateY(-1px);
+  background: #ffe38f;
 }
 
 @keyframes ragSearchPanelEnter {
@@ -4247,4 +4325,222 @@
 .rag-db-search-main .rag5-search-panel .rag5-book-card:nth-child(4) {
   left: 736px !important;
   top: 228px !important;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-search-bot {
+  animation: ragSearchBotEnter 340ms ease-out 350ms forwards;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-twinkle {
+  transform-origin: center center;
+  animation:
+    ragSearchTwinkleIn 260ms ease-out 360ms both,
+    ragTwinkleBreath 1.8s ease-in-out 620ms infinite;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-twinkle.big-left,
+.rag-db-search-main .rag5-search-panel .rag5-twinkle.small-right {
+  animation-delay: 360ms, 620ms;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-twinkle.small-left,
+.rag-db-search-main .rag5-search-panel .rag5-twinkle.big-right {
+  animation-delay: 360ms, 1.35s;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card {
+  --scan-delay: 0s;
+  --book-enter-delay: 800ms;
+  overflow: visible;
+  filter: brightness(0.92);
+  transform-origin: center bottom;
+  animation:
+    ragSearchBookPop 240ms ease-out var(--book-enter-delay) forwards,
+    ragEvidenceBookScan 4.8s ease-in-out calc(1.2s + var(--scan-delay)) infinite;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card:nth-child(1) {
+  --scan-delay: 0s;
+  --book-enter-delay: 800ms;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card:nth-child(2) {
+  --scan-delay: 1.2s;
+  --book-enter-delay: 900ms;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card:nth-child(3) {
+  --scan-delay: 2.4s;
+  --book-enter-delay: 1000ms;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card:nth-child(4) {
+  --scan-delay: 3.6s;
+  --book-enter-delay: 1100ms;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card.target {
+  animation:
+    ragSearchBookPop 240ms ease-out var(--book-enter-delay) forwards,
+    ragEvidenceTargetBookScan 4.8s ease-in-out calc(1.2s + var(--scan-delay)) infinite;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card img {
+  position: relative;
+  z-index: 1;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-card strong {
+  color: #6e3716;
+  font-size: 17px;
+  line-height: 17px;
+  top: 54px;
+  z-index: 3;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-scan-line {
+  position: absolute;
+  left: 16px;
+  top: 32px;
+  z-index: 2;
+  width: 176px;
+  height: 146px;
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 236, 171, 0.18) 38%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 236, 171, 0.18) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-72px);
+  animation: ragBookScanLine 4.8s ease-in-out calc(1.2s + var(--scan-delay)) infinite;
+}
+
+.rag-db-search-main .rag5-search-panel .rag5-book-found-glow {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  z-index: 0;
+  width: 188px;
+  height: 188px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 225, 111, 0.78) 0%, rgba(255, 225, 111, 0.22) 52%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.72);
+  animation: ragBookFoundGlow 4.8s ease-in-out calc(1.2s + var(--scan-delay)) infinite;
+}
+
+@keyframes ragTwinkleBreath {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.88);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+
+  70% {
+    opacity: 0.82;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes ragEvidenceBookScan {
+  0%, 100% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+    transform: translateY(0) scale(0.96);
+  }
+
+  0%, 18% {
+    opacity: 1;
+    filter: brightness(1.08);
+    transform: translateY(-10px) scale(1.04);
+  }
+
+  26% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+    transform: translateY(0) scale(0.96);
+  }
+}
+
+@keyframes ragEvidenceTargetBookScan {
+  0%, 100% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+    transform: translateY(0) scale(0.96);
+  }
+
+  0%, 12% {
+    opacity: 1;
+    filter: brightness(1.1);
+    transform: translateY(-10px) scale(1.04);
+  }
+
+  13%, 24% {
+    opacity: 1;
+    filter: brightness(1.16);
+    transform: translateY(-16px) scale(1.08);
+  }
+
+  32% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+    transform: translateY(0) scale(0.96);
+  }
+}
+
+@keyframes ragBookScanLine {
+  0%, 26%, 100% {
+    opacity: 0;
+    transform: translateX(-72px);
+  }
+
+  2% {
+    opacity: 0.82;
+  }
+
+  18% {
+    opacity: 0.82;
+    transform: translateX(72px);
+  }
+}
+
+@keyframes ragBookFoundGlow {
+  0%, 17%, 36%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+
+  21%, 30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-db-search-main .rag5-search-panel .rag5-search-bot,
+  .rag-db-search-main .rag5-search-panel .rag5-search-progress i,
+  .rag-db-search-main .rag5-search-panel .rag5-book-card,
+  .rag-db-search-main .rag5-search-panel .rag5-book-scan-line,
+  .rag-db-search-main .rag5-search-panel .rag5-book-found-glow {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    translate: none;
+    animation: none;
+  }
+
+  .rag-db-search-main .rag5-search-panel .rag5-book-scan-line,
+  .rag-db-search-main .rag5-search-panel .rag5-book-found-glow {
+    display: none;
+  }
 }
