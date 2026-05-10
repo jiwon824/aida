@@ -3974,6 +3974,245 @@
   top: 86px;
 }
 
+.rag-a5-answer-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 1280px;
+  height: 800px;
+  color: #000;
+  font-family: 'DungGeunMo', sans-serif;
+}
+
+.rag-a5-answer-bot {
+  position: absolute;
+  left: -71px;
+  top: 359px;
+  z-index: 2;
+  width: 640px;
+  height: 640px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a5-answer-bubble {
+  position: absolute;
+  left: 353px;
+  top: 10px;
+  z-index: 1;
+  width: 858px;
+  height: 681px;
+  transform-origin: center 46%;
+  animation: ragA5BubblePop 360ms ease-out both;
+}
+
+.rag-a5-speech-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 858px;
+  height: 679px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a5-title {
+  position: absolute;
+  left: 224px;
+  top: 93px;
+  z-index: 2;
+  width: 410px;
+  height: 99px;
+  object-fit: fill;
+  image-rendering: pixelated;
+  transform-origin: center center;
+  animation: ragA5BadgeBounce 520ms ease-out 120ms both;
+}
+
+.rag-a5-bubble-icon {
+  position: absolute;
+  left: 543px;
+  top: 82px;
+  z-index: 3;
+  width: 126px;
+  height: 122px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: 58% 52%;
+  animation: ragA5BadgeBounce 520ms ease-out 120ms both;
+}
+
+.rag-a5-answer-bubble strong {
+  position: absolute;
+  left: 346px;
+  top: 117px;
+  z-index: 4;
+  width: 180px;
+  height: 40px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 40px;
+  text-align: center;
+  animation: ragA5BadgeBounce 520ms ease-out 120ms both;
+}
+
+.rag-a5-answer-bubble p {
+  position: absolute;
+  left: 202px;
+  top: 240px;
+  z-index: 2;
+  width: 468px;
+  height: 288px;
+  margin: 0;
+  color: #000;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 72px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.rag-a5-result-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: ragA5LineIn 260ms ease-out forwards;
+}
+
+.rag-a5-result-line:nth-child(1) {
+  animation-delay: 250ms;
+}
+
+.rag-a5-result-line:nth-child(2) {
+  animation-delay: 400ms;
+}
+
+.rag-a5-result-line:nth-child(3) {
+  animation-delay: 550ms;
+}
+
+.rag-a5-result-line:nth-child(4) {
+  animation-delay: 700ms;
+}
+
+.rag-a5-result-keyword {
+  animation: ragA5KeywordGlow 700ms ease-out 1;
+  animation-delay: 850ms;
+}
+
+.rag-a5-tight-lines {
+  display: block;
+  line-height: 36px;
+}
+
+.rag-a5-evidence-button {
+  position: absolute;
+  left: 237px;
+  top: 640px;
+  z-index: 3;
+  width: 399px;
+  height: 95px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Noto Sans', sans-serif;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ragA5ButtonReady 300ms ease-out 1s forwards;
+}
+
+.rag-a5-evidence-button img {
+  position: absolute;
+  inset: 0;
+  width: 399px;
+  height: 95px;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.rag-a5-evidence-button span {
+  position: absolute;
+  left: 0;
+  top: 24px;
+  z-index: 1;
+  width: 399px;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  text-align: center;
+}
+
+.rag-a5-evidence-button:hover,
+.rag-a5-evidence-button:focus-visible {
+  transform: translateY(-2px);
+}
+
+@keyframes ragA5BubblePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ragA5BadgeBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ragA5LineIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragA5KeywordGlow {
+  0% {
+    background-color: transparent;
+  }
+
+  45% {
+    background-color: rgba(255, 225, 120, 0.65);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes ragA5ButtonReady {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes ragSearchPanelEnter {
   from {
     opacity: 0;

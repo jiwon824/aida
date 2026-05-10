@@ -4,9 +4,13 @@ import rag5Book1Src from '@/assets/images/story/rag/rag-2/book_1.webp'
 import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
 import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
 import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
+import ragA5BubbleIconSrc from '@/assets/images/story/rag/rag-2/find.webp'
 import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
 import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
+import ragA5SpeechBubbleSrc from '@/assets/images/story/rag/rag-2/speech_bubble_1.webp'
+import ragA5TitleCorrectSrc from '@/assets/images/story/rag/rag-2/title_correct.webp'
 import ragPlayerImageSrc from '@/assets/images/story/rag/player_img.webp'
+import ragA5EvidenceButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
@@ -72,13 +76,16 @@ export default function RagCardFeedbackScreen({
   const isLastDialog = dialogIndex >= dialogueSequence.length - 1
   const isResidentCardScanPanel = selectedCard === 'resident'
     && (scanPhase === 'scanning-card' || (scanPhase === 'done' && dialogIndex === 0))
+  const isResidentAnswerSummary = selectedCard === 'resident'
+    && scanPhase === 'done'
+    && dialogIndex > 0
 
   return (
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isResidentCardScanPanel ? 'rag-a3-main' : undefined}
-      scene={scanPhase === 'searching-db' || isResidentCardScanPanel ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isResidentCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || isResidentCardScanPanel || isResidentAnswerSummary ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -88,7 +95,7 @@ export default function RagCardFeedbackScreen({
           />
         </RagSceneLayer>
       )}
-      dialogue={scanPhase !== 'searching-db' && currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
@@ -258,6 +265,40 @@ export default function RagCardFeedbackScreen({
   }
 
   function renderResidentAnswerPanel() {
+    return (
+      <section className="rag-a5-answer-panel" aria-label="AI가 카드에서 찾은 답변">
+        <img className="rag-a5-answer-bot" src={ragA4AiSrc} alt="" aria-hidden="true" />
+        <div className="rag-a5-answer-bubble">
+          <img className="rag-a5-speech-bubble" src={ragA5SpeechBubbleSrc} alt="" aria-hidden="true" />
+          <img className="rag-a5-title" src={ragA5TitleCorrectSrc} alt="" aria-hidden="true" />
+          <img className="rag-a5-bubble-icon" src={ragA5BubbleIconSrc} alt="" aria-hidden="true" />
+          <strong>찾았어요!</strong>
+          <p>
+            <span className="rag-a5-result-line">주민등록 책에서 찾았어요!</span>
+            <span className="rag-a5-result-line">
+              당신은 <span className="rag-a5-result-keyword">{residentProfile.nickname}</span>님이시고,
+            </span>
+            <span className="rag-a5-result-line">
+              좋아하는 색은 <span className="rag-a5-result-keyword">{residentProfile.favoriteColor}</span>,
+            </span>
+            <span className="rag-a5-result-line rag-a5-tight-lines">
+              좋아하는 음식은
+              <br />
+              <span className="rag-a5-result-keyword">{residentProfile.favoriteFood}</span>이군요!
+            </span>
+          </p>
+          <button
+            type="button"
+            className="rag-a5-evidence-button"
+            onClick={onGoEvidence}
+          >
+            <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
+            <span>근거 확인하기</span>
+          </button>
+        </div>
+      </section>
+    )
+
     return (
       <section className="rag-result-panel rag-answer-bubble-panel resident">
         <div className="rag-answer-balloon">

@@ -504,6 +504,17 @@ export default function RagPage() {
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
+  const goEvidenceForCurrentMode = useCallback(() => {
+    if (debugStep === 'rag-a-5') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-a-6')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    goEvidence()
+  }, [debugStep, goEvidence, searchParams, setSearchParams])
+
   useEffect(() => {
     if (
       effectiveState.step !== 'card-feedback'
@@ -598,7 +609,7 @@ export default function RagPage() {
           errorMessage={effectiveState.errorMessage}
           dialogIndex={effectiveState.dialogIndex}
           onAdvanceDialog={advanceFeedbackDialogForCurrentMode}
-          onGoEvidence={goEvidence}
+          onGoEvidence={goEvidenceForCurrentMode}
           onRetryAsk={retryAsk}
           onRetrySelection={resetSelection}
           onScanTypewriterComplete={completeScanTypewriterForCurrentMode}
