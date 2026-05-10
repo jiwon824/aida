@@ -1,9 +1,10 @@
 import type { RagInputCard } from '@/api/rag'
 import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
-import rag5Book1Src from '@/assets/images/story/rag/rag-5/book_1.webp'
-import rag5Book2Src from '@/assets/images/story/rag/rag-5/book_2.webp'
-import rag5Book3Src from '@/assets/images/story/rag/rag-5/book_3.webp'
-import rag5Book4Src from '@/assets/images/story/rag/rag-5/book_4.webp'
+import rag5Book1Src from '@/assets/images/story/rag/rag-2/book_1.webp'
+import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
+import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
+import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
+import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 
@@ -66,6 +67,7 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : undefined}
       scene={scanPhase === 'searching-db' ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
@@ -129,15 +131,14 @@ export default function RagCardFeedbackScreen({
     return (
       <section className={`rag5-search-panel type-${selectedCard}`} aria-label={getSearchingTitle(selectedCard)}>
         <img className="rag5-search-bot" src={rag5BotFindBookSrc} alt="" aria-hidden="true" />
-        <img className="rag5-twinkle left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
-        <img className="rag5-twinkle right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
-        <h2>
-          답하기 전에,
-          <br />
-          <span>먼저 자료</span>를 찾아보고 있어요!
-        </h2>
+        <img className="rag5-twinkle big-left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle small-left" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle small-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <img className="rag5-twinkle big-right" src={rag5TwinkleSrc} alt="" aria-hidden="true" />
+        <h2>답하기 전에, 먼저 자료를 찾아보고 있어요!</h2>
         <div className="rag5-search-divider" aria-hidden="true">
           <span />
+          <i />
           <i />
           <i />
           <i />
@@ -156,7 +157,8 @@ export default function RagCardFeedbackScreen({
           ))}
         </div>
         <div className="rag5-search-note">
-          알맞은 자료를 선택하면, AI가 <span>근거</span>를 바탕으로 답할 수 있어요!
+          <img src={ragSearchLightSrc} alt="" aria-hidden="true" />
+          알맞은 자료를 선택하면, AI가 근거를 바탕으로 답할 수 있어요!
         </div>
       </section>
     )

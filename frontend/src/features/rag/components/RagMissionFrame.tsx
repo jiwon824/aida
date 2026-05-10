@@ -13,6 +13,7 @@ type RagMissionFrameProps = {
   scene?: ReactNode
   children: ReactNode
   dialogue?: ReactNode
+  mainClassName?: string
 }
 
 export function calculateRagStageScale(width: number, height: number) {
@@ -35,6 +36,7 @@ export default function RagMissionFrame({
   scene,
   children,
   dialogue,
+  mainClassName,
 }: RagMissionFrameProps) {
   const [scale, setScale] = useState(getRagStageScale)
 
@@ -62,7 +64,7 @@ export default function RagMissionFrame({
               />
             </div>
             {scene}
-            <main className="rag-mission-main">
+            <main className={mainClassName ? `rag-mission-main ${mainClassName}` : 'rag-mission-main'}>
               {children}
             </main>
             <div className="story-scene-content">

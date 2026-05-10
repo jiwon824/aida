@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import { fetchRagUserCard, generateRagAnswer, saveRagUserCard } from '@/api/rag'
+import {
+  fetchRagUserCard,
+  generateRagAnswer,
+  saveRagUserCard,
+  type GenerateRagAnswerResponse,
+} from '@/api/rag'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
@@ -63,6 +68,28 @@ function createDebugEvidence(profile: RagResidentProfile): RagEvidence {
       { key: 'favoriteColor', label: '좋아하는 색', value: profile.favoriteColor, highlighted: true },
       { key: 'favoriteFood', label: '좋아하는 음식', value: profile.favoriteFood, highlighted: true },
     ],
+  }
+}
+
+function createDebugRagAnswerResponse(
+  answerMode: GenerateRagAnswerResponse['answerMode'],
+  profile: RagResidentProfile,
+): GenerateRagAnswerResponse {
+  const selectedCard = DEBUG_CANDIDATE_CARDS[2]
+
+  return {
+    answerMode,
+    answer: `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`,
+    candidateCards: DEBUG_CANDIDATE_CARDS,
+    selectedCard,
+    retrievedSources: selectedCard.items.map((item) => ({
+      cardId: selectedCard.cardId,
+      key: item.key,
+      label: item.label,
+      value: item.value,
+    })),
+    usedUserCard: answerMode === 'WITH_USER_CARD',
+    selectableTexts: selectedCard.items.map((item) => item.value),
   }
 }
 
@@ -250,6 +277,10 @@ export default function RagPage() {
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
 
   const askCandidateSearch = useCallback(async () => {
+    if (debugStep) {
+      return createDebugRagAnswerResponse('WITHOUT_USER_CARD', residentProfile)
+    }
+
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
       answerMode: 'WITHOUT_USER_CARD',
@@ -265,9 +296,15 @@ export default function RagPage() {
     })
 
     return response
-  }, [])
+  }, [debugStep, residentProfile])
 
   const askRagMission = useCallback(async () => {
+    if (debugStep) {
+      return createRagMissionResponseFromAnswer(
+        createDebugRagAnswerResponse('WITH_USER_CARD', residentProfile),
+      )
+    }
+
     const response = await generateRagAnswer({
       question: FAVORITE_FOOD_QUESTION,
       answerMode: 'WITH_USER_CARD',
@@ -287,7 +324,7 @@ export default function RagPage() {
     setResidentProfile((current) => createResidentProfileFromCard(response.selectedCard, current))
 
     return createRagMissionResponseFromAnswer(response)
-  }, [])
+  }, [debugStep, residentProfile])
 
   const {
     state,

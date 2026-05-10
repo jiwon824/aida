@@ -1,4 +1,4 @@
-import { useCallback, useState, type AnimationEvent, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type AnimationEvent, type CSSProperties } from 'react'
 
 import aiCardAddedSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
@@ -19,6 +19,7 @@ export default function RagResidentCardAddedScreen({
 }: RagResidentCardAddedScreenProps) {
   const [isSendingCard, setIsSendingCard] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
+  const [isTransitioning, setIsTransitioning] = useState(false)
   const sourceCard = getRagMissionCard(cardType)
   const dialogueText = `좋아요!\n${sourceCard.title}를 추가할게요!`
   const sendStyle = {
@@ -40,12 +41,20 @@ export default function RagResidentCardAddedScreen({
     setIsSendingCard(true)
   }, [isComplete, isSendingCard, onNext])
 
+  useEffect(() => {
+    if (!isTransitioning) return undefined
+
+    const timer = window.setTimeout(onNext, 420)
+
+    return () => window.clearTimeout(timer)
+  }, [isTransitioning, onNext])
+
   const handleCardSendEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.currentTarget !== event.target) return
     if (isComplete) return
 
     setIsComplete(true)
-    onNext()
+    setIsTransitioning(true)
   }
 
   return (
@@ -90,6 +99,14 @@ export default function RagResidentCardAddedScreen({
         >
           <RagSourceCard card={sourceCard} disabled compact />
         </div>
+        {isTransitioning ? (
+          <div className="rag-source-card-transition-buffer" aria-hidden="true">
+            <span />
+            <i />
+            <i />
+            <i />
+          </div>
+        ) : null}
       </section>
     </RagMissionFrame>
   )
