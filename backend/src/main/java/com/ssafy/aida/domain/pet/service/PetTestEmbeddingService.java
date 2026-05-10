@@ -118,6 +118,7 @@ public class PetTestEmbeddingService {
             }
             samples.add(new PetTestEmbeddingResponse.TestSample(
                     imageId,
+                    displayId,
                     image.getGroupTag().name(),
                     image.getLabel().name(),
                     embedding.getVectorDim(),

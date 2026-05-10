@@ -45,6 +45,56 @@ import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
 import { getPetFlowCopy, getPetIntroNotesCopy } from '../utils/petFlowCopy'
 
 const IMAGE_LOAD_CONCURRENCY = 3
+const TEST_DATA_WAIT_RETRY_COUNT = 6
+const TEST_DATA_WAIT_MS = 50
+const DEV_LOG = import.meta.env.DEV
+const SKEW_WARNING_RATIO = 0.9
+const WARNING_TOAST_MS = 3200
+
+interface LabelSkewInfo {
+  total: number
+  catCount: number
+  dogCount: number
+  dominantLabel: 'CAT' | 'DOG'
+  dominantRatio: number
+  severity: 'single' | 'high'
+}
+
+function analyzeLabelSkew(items: DatasetItem[]): LabelSkewInfo | null {
+  if (items.length === 0) return null
+  const catCount = items.filter((item) => item.label === 0).length
+  const dogCount = items.filter((item) => item.label === 1).length
+  const total = catCount + dogCount
+  if (total === 0) return null
+
+  const dominantIsCat = catCount >= dogCount
+  const dominantCount = dominantIsCat ? catCount : dogCount
+  const dominantRatio = dominantCount / total
+
+  if (catCount === 0 || dogCount === 0) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'single',
+    }
+  }
+
+  if (dominantRatio >= SKEW_WARNING_RATIO) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'high',
+    }
+  }
+
+  return null
+}
 
 export default function PetPage() {
   const navigate = useNavigate()
@@ -64,9 +114,27 @@ export default function PetPage() {
   const [secondAcc, setSecondAcc] = useState(0)
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
+  const warningTimerRef = useRef<number | null>(null)
+
+  const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
+    if (!skew) return
+    const message = skew.severity === 'single'
+      ? `현재 학습 데이터가 ${skew.dominantLabel} 라벨만 포함되어 있어요. AI가 모든 동물을 같은 종류로 판단할 수 있어요.`
+      : '현재 학습 데이터가 한쪽 라벨로 많이 치우쳐 있어요. AI 판단이 한쪽으로 쏠릴 수 있어요.'
+
+    if (warningTimerRef.current) {
+      window.clearTimeout(warningTimerRef.current)
+    }
+    setTrainingWarning(message)
+    warningTimerRef.current = window.setTimeout(() => {
+      setTrainingWarning(null)
+      warningTimerRef.current = null
+    }, WARNING_TOAST_MS)
+  }, [])
 
   const resetSecondRound = useCallback(() => {
     setDiverseLabels(new Array(diverseData.length).fill(null))
@@ -159,26 +227,86 @@ export default function PetPage() {
     // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
     if (sessionId && fixedTestSetId) {
       try {
+        if (DEV_LOG) {
+          console.info(`[PET][테스트] 서버 임베딩 경로로 추론을 시작합니다. (${round})`, {
+            sessionId,
+            fixedTestSetId,
+            testDataCount: testData.length,
+          })
+        }
+
+        let readyTestData = testData
+        if (readyTestData.length === 0) {
+          if (DEV_LOG) {
+            console.warn('[PET][테스트] testData가 아직 비어 있어 잠시 대기 후 재확인합니다.')
+          }
+          for (let retry = 0; retry < TEST_DATA_WAIT_RETRY_COUNT; retry += 1) {
+            await new Promise((resolve) => window.setTimeout(resolve, TEST_DATA_WAIT_MS))
+            if (testData.length > 0) {
+              readyTestData = testData
+              break
+            }
+          }
+        }
+
+        const pathById = new Map<number, string>()
+        readyTestData.forEach((item) => {
+          const normalizedId = Number(item.id)
+          if (Number.isFinite(normalizedId) && item.path) {
+            pathById.set(normalizedId, item.path)
+          }
+        })
+
         const testResponse = await postTestEmbeddings(sessionId, testRound, fixedTestSetId)
         const preds = await predictFromEmbeddings(testResponse.samples)
+        let missingPathCount = 0
         const results: PetReflectionResult[] = testResponse.samples.map((sample, i) => {
           const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
           const labelIndex = sample.label === 'DOG' ? 1 : 0
+          const normalizedDisplayImageId = Number(sample.displayImageId)
+          const normalizedImageId = Number(sample.imageId)
+          const pathLookupId = Number.isFinite(normalizedDisplayImageId)
+            ? normalizedDisplayImageId
+            : normalizedImageId
+          const resolvedPath = Number.isFinite(pathLookupId)
+            ? (pathById.get(pathLookupId) ?? '')
+            : ''
+          if (!resolvedPath) missingPathCount += 1
           return {
-            item: { id: sample.imageId, path: '', label: labelIndex, note: sample.groupTag },
+            item: { id: pathLookupId, path: resolvedPath, label: labelIndex, note: sample.groupTag },
             predicted,
             confidence: Math.max(p[0], p[1]) * 100,
             correct: predicted === labelIndex,
           }
         })
+        if (DEV_LOG && missingPathCount > 0) {
+          console.warn('[PET][테스트] 일부 결과의 이미지 경로 매핑에 실패했습니다.', {
+            missingPathCount,
+            sampleCount: testResponse.samples.length,
+            cachedTestDataCount: readyTestData.length,
+          })
+        }
+        if (DEV_LOG) {
+          console.info(`[PET][테스트] 서버 임베딩 추론이 완료되었습니다. (${round})`, {
+            sampleCount: testResponse.samples.length,
+            mappedPathCount: testResponse.samples.length - missingPathCount,
+            missingPathCount,
+          })
+        }
         const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
         return { results, acc }
       } catch (embeddingError) {
-        console.warn('Server test-embeddings failed, falling back to client-side prediction.', embeddingError)
+        if (DEV_LOG) {
+          console.warn('[PET][테스트] 서버 임베딩 경로 실패로 클라이언트 이미지 추론 경로로 전환합니다.', embeddingError)
+        }
       }
     }
 
-    // 클라이언트 이미지 직접 경로 (fallback)
+    if (DEV_LOG) {
+      console.info(`[PET][테스트] 클라이언트 이미지 경로로 추론합니다. (${round})`, {
+        testDataCount: testData.length,
+      })
+    }
     const { urls } = splitUrlsAndLabels(testData)
     const imgs = await loadImgs(urls)
     const preds = await predictImages(imgs, { round })
@@ -212,25 +340,27 @@ export default function PetPage() {
       try {
         let localSessionId: string | undefined
         let localFixedTestSetId: string | undefined
+        let localDisplayOrder: Record<string, number[]> | undefined
 
         try {
           const session = await startPetSession('default')
           localSessionId = session.sessionId
           localFixedTestSetId = session.fixedTestSetId
-          setSessionId(localSessionId)
-          setFixedTestSetId(localFixedTestSetId)
+          localDisplayOrder = session.displayOrder
         } catch (error) {
           console.warn('Pet session API is unavailable. Falling back to local dataset manifests.', error)
         }
 
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(localSessionId),
-          loadDiverseDataset(localSessionId),
+          loadBiasedDataset(localSessionId, localDisplayOrder),
+          loadDiverseDataset(localSessionId, localDisplayOrder),
         ])
 
         if (cancelled) return
 
         setDatasetError(null)
+        setSessionId(localSessionId)
+        setFixedTestSetId(localFixedTestSetId)
         setBiasedData(biasedManifest.train)
         setTestData(biasedManifest.test)
         setDiverseData(diverseManifest.additional_train)
@@ -263,17 +393,27 @@ export default function PetPage() {
   }, [])
 
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew(trainingItems))
     setBusy(true)
     setStep('training-1')
 
     try {
-      // 서버 임베딩 경로
       if (sessionId) {
+        if (DEV_LOG) {
+          console.info('[PET][학습] 1차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: trainingItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(trainingItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round1', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round1' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+          console.warn('[PET][학습] 1차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            labeledCount: trainingItems.length,
+          })
+        }
         const { urls, labels } = splitUrlsAndLabels(trainingItems)
         await trainModel(await loadImgs(urls), labels, { round: 'round1' })
       }
@@ -281,7 +421,10 @@ export default function PetPage() {
       setFirstResults(results)
       setFirstAcc(acc)
       setStep('reflect-1')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 1차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round1')
       setFirstResults(results)
       setFirstAcc(acc)
@@ -289,21 +432,32 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew([...firstRoundItems, ...secondRoundItems]))
     setBusy(true)
     setStep('training-2')
     resetClassifier()
 
     try {
-      // 서버 임베딩 경로: 2차 라벨링 결과를 서버에 보내고 임베딩으로 학습
       if (sessionId) {
+        if (DEV_LOG) {
+          console.info('[PET][학습] 2차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: secondRoundItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(secondRoundItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round2', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round2' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+          console.warn('[PET][학습] 2차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            firstRoundCount: firstRoundItems.length,
+            secondRoundCount: secondRoundItems.length,
+          })
+        }
         const replayConfig = getRound2ReplayConfig()
         const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
         if (corpus.length === 0) {
@@ -319,7 +473,10 @@ export default function PetPage() {
       setSecondResults(results)
       setSecondAcc(acc)
       setStep('reflect-2')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 2차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round2')
       setSecondResults(results)
       setSecondAcc(acc)
@@ -327,7 +484,7 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -393,6 +550,14 @@ export default function PetPage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [step, busy, handleBiasedPick, handleDiversePick])
+
+  useEffect(() => {
+    return () => {
+      if (warningTimerRef.current) {
+        window.clearTimeout(warningTimerRef.current)
+      }
+    }
+  }, [])
 
   const currentBiasedItem = biasedData[biasedIndex] ?? null
   const currentDiverseItem = diverseData[diverseIndex] ?? null
@@ -493,6 +658,7 @@ export default function PetPage() {
         {step !== 'intro' && (
           <div className="pet-intro-content">
             {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
+            {trainingWarning && <div className="pet-warning-toast" role="status" aria-live="polite">{trainingWarning}</div>}
 
             <div className="pet-body">
               {step === 'training-1' && (
@@ -538,6 +704,7 @@ export default function PetPage() {
                   currentLabel={flowCopy.reflect1.currentLabel}
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleReflectOneContinue}
+                  fallbackItems={testData}
                 />
               )}
 
@@ -567,6 +734,7 @@ export default function PetPage() {
                     accuracy: firstAcc,
                     results: firstResults,
                   }}
+                  fallbackItems={testData}
                 />
               )}
             </div>

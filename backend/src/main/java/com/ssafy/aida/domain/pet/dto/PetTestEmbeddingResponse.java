@@ -9,6 +9,7 @@ public record PetTestEmbeddingResponse(
 ) {
     public record TestSample(
             Long imageId,
+            Long displayImageId,
             String groupTag,
             String label,
             Integer vectorDim,
