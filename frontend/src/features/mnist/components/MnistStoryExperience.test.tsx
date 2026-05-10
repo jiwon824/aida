@@ -213,6 +213,27 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
+  it('renders a completed digit collection preview with all three slots filled and no pad example', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('12/30')
+    expect(html.match(/mnist-story-card-slot filled/g)).toHaveLength(3)
+    expect(html).not.toContain('mnist-story-pad-example')
+  })
+
   it('shows total card collection progress gauge during collection', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

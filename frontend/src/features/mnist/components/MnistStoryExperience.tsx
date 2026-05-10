@@ -5,10 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryDigitCompletionPreviewState,
   getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
+  isMnistStoryDigitCompletionSample,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
@@ -42,6 +44,7 @@ const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
+const DIGIT_COMPLETION_FEEDBACK_MS = 600
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 
 function wait(ms: number) {
@@ -97,9 +100,11 @@ export default function MnistStoryExperience({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isCompletingDigit, setIsCompletingDigit] = useState(false)
   const [submittedDrawingUrl, setSubmittedDrawingUrl] = useState<string | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
   const onTrainSamplesRef = useRef(onTrainSamples)
@@ -114,7 +119,7 @@ export default function MnistStoryExperience({
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
     isCardCollectionStep(state.step) &&
-    state.collectedCount === state.requiredCount - 1
+    state.collectedCount >= state.requiredCount - 1
   )
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
@@ -162,6 +167,12 @@ export default function MnistStoryExperience({
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
 
+  useEffect(() => () => {
+    if (digitCompletionTimerRef.current !== null) {
+      clearTimeout(digitCompletionTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     onStateChange?.(state)
   }, [state, onStateChange])
@@ -178,6 +189,7 @@ export default function MnistStoryExperience({
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    if (isCompletingDigit) return
     if (!requiresDrawing(state.step)) return
 
     const context = canvasRef.current?.getContext('2d')
@@ -250,7 +262,7 @@ export default function MnistStoryExperience({
   }, [state.step])
 
   const advance = async () => {
-    if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
+    if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
       return
     }
 
@@ -285,6 +297,27 @@ export default function MnistStoryExperience({
         }
       } else {
         setLocalCollectedSamples((prev) => [...prev, sample])
+      }
+
+      if (isMnistStoryDigitCompletionSample(state)) {
+        const completionState = getMnistStoryDigitCompletionPreviewState(state)
+
+        setIsCompletingDigit(true)
+        setState(completionState)
+        clearCanvas()
+        digitCompletionTimerRef.current = setTimeout(() => {
+          digitCompletionTimerRef.current = null
+          setState((currentState) => (
+            currentState.step === completionState.step &&
+            currentState.targetDigit === completionState.targetDigit &&
+            currentState.currentDigitIndex === completionState.currentDigitIndex &&
+            currentState.collectedCount === completionState.collectedCount
+              ? advanceMnistStoryExperienceState(state)
+              : currentState
+          ))
+          setIsCompletingDigit(false)
+        }, DIGIT_COMPLETION_FEEDBACK_MS)
+        return
       }
 
       nextState = advanceMnistStoryExperienceState(state)
@@ -449,13 +482,13 @@ export default function MnistStoryExperience({
           <button
             className="mnist-story-action"
             type="button"
-            disabled={isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)}
+            disabled={isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)}
             onClick={advance}
           >
             {content.actionLabel}
           </button>
           {requiresDrawing(state.step) ? (
-            <button className="mnist-story-clear" type="button" onClick={clearCanvas}>
+            <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
               {CLEAR_LABEL}
             </button>
           ) : null}

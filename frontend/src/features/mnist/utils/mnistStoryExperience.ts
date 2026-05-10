@@ -115,6 +115,21 @@ export function getNextMnistStoryExperienceStep(
   return NEXT_STEP[step];
 }
 
+export function isMnistStoryDigitCompletionSample(
+  state: MnistStoryExperienceState,
+) {
+  return state.step === "collect-cards" && state.collectedCount === state.requiredCount - 1;
+}
+
+export function getMnistStoryDigitCompletionPreviewState(
+  state: MnistStoryExperienceState,
+): MnistStoryExperienceState {
+  return {
+    ...state,
+    collectedCount: state.requiredCount,
+  };
+}
+
 export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
   options: { predictedDigit?: number } = {},

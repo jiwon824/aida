@@ -15,6 +15,8 @@ import {
   getMnistStoryExperienceTotalProgress,
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
+  getMnistStoryDigitCompletionPreviewState,
+  isMnistStoryDigitCompletionSample,
 } from "./mnistStoryExperience";
 
 const CARD_SAVE_LABEL = "손글씨 숫자 카드 저장";
@@ -94,6 +96,31 @@ describe("mnistStoryExperience", () => {
     expect(third.targetDigit).toBe(1);
     expect(third.currentDigitIndex).toBe(1);
     expect(third.collectedCount).toBe(0);
+  });
+
+  it("can preview the completed digit before advancing to the next digit", () => {
+    const collectingLastCard = {
+      ...createInitialMnistStoryExperienceState(),
+      targetDigit: 2,
+      currentDigitIndex: 2,
+      collectedCount: 2,
+    };
+
+    expect(isMnistStoryDigitCompletionSample(collectingLastCard)).toBe(true);
+    expect(getMnistStoryDigitCompletionPreviewState(collectingLastCard)).toMatchObject({
+      step: "collect-cards",
+      targetDigit: 2,
+      currentDigitIndex: 2,
+      collectedCount: 3,
+    });
+
+    const nextDigit = advanceMnistStoryExperienceState(collectingLastCard);
+    expect(nextDigit).toMatchObject({
+      step: "collect-cards",
+      targetDigit: 3,
+      currentDigitIndex: 3,
+      collectedCount: 0,
+    });
   });
 
   it("waits for the learner to start AI training after collecting all ten digits three times", () => {
