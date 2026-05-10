@@ -115,6 +115,7 @@ export default function MnistStoryExperience({
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
+  const onStateChangeRef = useRef(onStateChange)
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
@@ -173,6 +174,10 @@ export default function MnistStoryExperience({
   }, [localCollectedSamples])
 
   useEffect(() => {
+    onStateChangeRef.current = onStateChange
+  }, [onStateChange])
+
+  useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
 
@@ -183,8 +188,8 @@ export default function MnistStoryExperience({
   }, [])
 
   useEffect(() => {
-    onStateChange?.(state)
-  }, [state, onStateChange])
+    onStateChangeRef.current?.(state)
+  }, [state])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
