@@ -37,6 +37,7 @@ interface PetReflectionScreenProps {
   leftCharacterImageSrc?: string
   rightCharacterImageSrc?: string
   leftCharacterAnimationFrames?: string[]
+  leftCharacterScale?: number
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -62,6 +63,7 @@ export default function PetReflectionScreen({
   leftCharacterImageSrc,
   rightCharacterImageSrc,
   leftCharacterAnimationFrames,
+  leftCharacterScale,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
@@ -182,7 +184,7 @@ export default function PetReflectionScreen({
                     key={result.item.id || result.item.path || `${activeLabel}-ok-${result.item.label}-${result.predicted}-${index}`}
                     className="pet-reflection-scene-tile"
                   >
-                    {result.item.path ? <img src={result.item.path} alt="" /> : <div className="pet-result-missing">사진</div>}
+            {result.item.path ? <img src={result.item.path} alt="" /> : <div className="pet-result-missing">사진</div>}
                   </figure>
                 ))}
               </div>
@@ -206,7 +208,13 @@ export default function PetReflectionScreen({
           </section>
 
           <div className="pet-reflection-scene-comment-wrap">
-            <img src={displayedLeftCharacterImage} alt="" aria-hidden className="pet-reflection-scene-comment-left" />
+            <img
+              src={displayedLeftCharacterImage}
+              alt=""
+              aria-hidden
+              className="pet-reflection-scene-comment-left"
+              style={leftCharacterScale ? { transform: `translateY(var(--pet-ai-idle-shift-y)) scale(${leftCharacterScale})` } : undefined}
+            />
             <button
               type="button"
               className={`pet-reflection-scene-comment-bubble${isBotTurn ? ' is-bot-bubble' : ''}`}

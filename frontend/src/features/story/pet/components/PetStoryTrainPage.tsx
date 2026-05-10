@@ -28,6 +28,8 @@ import {
   TRAIN1_BOT_PORTRAIT_SRC,
   TRAIN1_REFLECTION_DIALOGUE,
   TRAIN1_SQUIRREL_ANIMATION_FRAMES,
+  TRAIN2_REFLECTION_DIALOGUE,
+  TRAIN2_SQUIRREL_ANIMATION_FRAMES,
 } from '@/features/story/pet/pages/train/trainStoryOverrides'
 import {
   shouldRedirectToLogin,
@@ -530,21 +532,26 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             )}
 
             {currentStep === 'reflect-2' && (
-              <PetReflectionScreen
-                stageLabel={flowCopy.reflect2.stageLabel}
-                title={flowCopy.reflect2.title}
-                description={flowCopy.reflect2.description}
-                accuracy={storySession.round2Acc}
-                results={storySession.round2Results}
-                currentLabel={flowCopy.reflect2.currentLabel}
-                comparison={{
-                  label: flowCopy.reflect1.currentLabel,
-                  accuracy: storySession.round1Acc,
-                  results: storySession.round1Results,
-                }}
-                ctaLabel={flowCopy.reflect2.ctaLabel}
-                onContinue={handleRound2Continue}
-              />
+              <div className={phase === 'round2' ? 'story-pet-train1-reflect' : undefined}>
+                <PetReflectionScreen
+                  stageLabel={flowCopy.reflect2.stageLabel}
+                  title={flowCopy.reflect2.title}
+                  description={flowCopy.reflect2.description}
+                  accuracy={storySession.round2Acc}
+                  results={storySession.round2Results}
+                  currentLabel={flowCopy.reflect2.currentLabel}
+                  comparison={{
+                    label: flowCopy.reflect1.currentLabel,
+                    accuracy: storySession.round1Acc,
+                    results: storySession.round1Results,
+                  }}
+                  ctaLabel={flowCopy.reflect2.ctaLabel}
+                  onContinue={handleRound2Continue}
+                  dialogueLinesOverride={phase === 'round2' ? TRAIN2_REFLECTION_DIALOGUE : undefined}
+                  leftCharacterAnimationFrames={phase === 'round2' ? TRAIN2_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  // leftCharacterScale={phase === 'round2' ? 0.9 : undefined}
+                />
+              </div>
             )}
           </div>
 
