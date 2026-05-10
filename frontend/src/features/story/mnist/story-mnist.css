@@ -190,8 +190,8 @@
 
 .story-mnist-character-reaction {
   position: absolute;
-  left: clamp(16px, 5vw, 72px);
-  bottom: clamp(8px, 4vh, 42px);
+  left: clamp(80px, 12vw, 180px);
+  bottom: clamp(120px, 18vh, 220px);
   z-index: 2;
   display: grid;
   place-items: center;
