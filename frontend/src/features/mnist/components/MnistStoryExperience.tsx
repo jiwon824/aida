@@ -29,6 +29,7 @@ type MnistStoryExperienceProps = {
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
   onStateChange?: (state: MnistStoryExperienceState) => void
+  onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
 }
@@ -46,6 +47,7 @@ const CLEAR_LABEL = '다시 쓰기'
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
 const DIGIT_COMPLETION_FEEDBACK_MS = 600
 const MIN_TRAINING_VISUAL_DURATION_MS = 900
+const MIN_ANALYSIS_DURATION_MS = 2400
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -101,6 +103,7 @@ export default function MnistStoryExperience({
   onCollectSample,
   onComplete,
   onStateChange,
+  onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
 }: MnistStoryExperienceProps) {
@@ -116,6 +119,7 @@ export default function MnistStoryExperience({
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
   const onStateChangeRef = useRef(onStateChange)
+  const onPredictingChangeRef = useRef(onPredictingChange)
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
@@ -128,8 +132,9 @@ export default function MnistStoryExperience({
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
-    isCardCollectionStep(state.step) &&
-    state.collectedCount >= state.requiredCount - 1
+    isPredicting ||
+    state.step === 'test-result' ||
+    (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
   const augmentSamples = localCollectedSamples.length > 0
     ? localCollectedSamples.slice(-6)
@@ -186,6 +191,14 @@ export default function MnistStoryExperience({
   useEffect(() => {
     onStateChangeRef.current = onStateChange
   }, [onStateChange])
+
+  useEffect(() => {
+    onPredictingChangeRef.current = onPredictingChange
+  }, [onPredictingChange])
+
+  useEffect(() => {
+    onPredictingChangeRef.current?.(isPredicting)
+  }, [isPredicting])
 
   useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
@@ -356,9 +369,14 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
+      await waitForNextPaint()
+      await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
         const dataUrl = canvas.toDataURL()
-        const predictedDigit = await predictDigit(canvas)
+        const [predictedDigit] = await Promise.all([
+          predictDigit(canvas),
+          wait(MIN_ANALYSIS_DURATION_MS),
+        ])
         if (predictedDigit === null) return
         setSubmittedDrawingUrl(dataUrl)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
@@ -406,7 +424,10 @@ export default function MnistStoryExperience({
         ) : null}
 
         {requiresDrawing(state.step) || state.step === 'test-result' ? (
-          <div className="mnist-story-pad" aria-label={HANDWRITING_PAD_LABEL}>
+          <div
+            className={['mnist-story-pad', isPredicting ? 'is-scanning' : ''].filter(Boolean).join(' ')}
+            aria-label={HANDWRITING_PAD_LABEL}
+          >
             {requiresDrawing(state.step) ? (
               <canvas
                 ref={setCanvasNode}
@@ -509,18 +530,22 @@ export default function MnistStoryExperience({
               {content.missionHint ? <p>{content.missionHint}</p> : null}
             </div>
           ) : null}
-          <button
-            className="mnist-story-action"
-            type="button"
-            disabled={isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)}
-            onClick={advance}
-          >
-            {content.actionLabel}
-          </button>
-          {requiresDrawing(state.step) ? (
-            <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
-              {CLEAR_LABEL}
-            </button>
+          {!isPredicting ? (
+            <>
+              <button
+                className="mnist-story-action"
+                type="button"
+                disabled={isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)}
+                onClick={advance}
+              >
+                {content.actionLabel}
+              </button>
+              {requiresDrawing(state.step) ? (
+                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
+                  {CLEAR_LABEL}
+                </button>
+              ) : null}
+            </>
           ) : null}
           {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
           {state.step === 'collect-cards' ? (

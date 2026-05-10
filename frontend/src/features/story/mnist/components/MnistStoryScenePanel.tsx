@@ -3,6 +3,10 @@ import confetti from 'canvas-confetti'
 
 import postofficeBotSrc from '@/assets/images/story/mnist/postoffice_bot.webp'
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp'
+import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
+import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
+import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
@@ -158,6 +162,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
     [previewStep],
   )
   const [experienceState, setExperienceState] = useState<MnistStoryExperienceState>(initialExperienceState)
+  const [isPredicting, setIsPredicting] = useState(false)
   const [visibleCoachingDialogue, setVisibleCoachingDialogue] = useState<MnistStoryExperienceCoachingDialogue | null>(
     () => getVisibleCoachingDialogue(initialExperienceState, nickname),
   )
@@ -224,18 +229,39 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           }
           guideReactionSlot={
             characterReaction !== null && isFocusedTestReaction ? (
-              characterReaction.speaker === '우체국 AI' ? (
-                <div className="mnist-story-postoffice-ai" aria-hidden="true">
-                  <div className="mnist-story-postoffice-sprite is-idle">
-                    <img
-                      className="mnist-story-postoffice-sprite-frame frame-1"
-                      src={postOfficeBotPixelIdle1Src}
-                      alt=""
-                      aria-hidden="true"
-                    />
+              isPredicting || characterReaction.speaker === '우체국 AI' ? (
+                <div className="mnist-story-guide-reaction" aria-hidden="true">
+                  <div
+                    className={['mnist-story-postoffice-sprite', isPredicting ? 'is-scanning' : 'is-idle'].filter(Boolean).join(' ')}
+                  >
+                    {isPredicting ? (
+                      [
+                        postOfficeBotPixelScan1Src,
+                        postOfficeBotPixelScan2Src,
+                        postOfficeBotPixelScan3Src,
+                        postOfficeBotPixelScan4Src,
+                      ].map((source, index) => (
+                        <img
+                          key={source}
+                          className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                          src={source}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                      ))
+                    ) : (
+                      <img
+                        className="mnist-story-postoffice-sprite-frame frame-1"
+                        src={postOfficeBotPixelIdle1Src}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
-                  <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble">
-                    <strong>{characterReaction.message}</strong>
+                  <div 
+                    className={['mnist-speech-bubble', 'mnist-speech-bubble-left', 'mnist-story-postoffice-bubble', isPredicting ? 'is-scanning' : ''].filter(Boolean).join(' ')}
+                  >
+                    {isPredicting ? '살펴보는 중입니다.' : characterReaction.message}
                   </div>
                 </div>
               ) : (
@@ -260,6 +286,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             setVisibleCoachingDialogue(getVisibleCoachingDialogue(s, nickname))
             setCharacterReaction(getMnistStoryExperienceCharacterReaction(s, nickname))
           }}
+          onPredictingChange={setIsPredicting}
           onTrainSamples={
             previewStep
               ? async () => new Promise<void>(() => {})
@@ -285,7 +312,9 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           </div>
         ) : null}
         {showReadyCheer ? (
-          <div className="story-mnist-ready-cheer" aria-hidden="true">
+          <>
+            <style>{`.mnist-character { opacity: 0 !important; }`}</style>
+            <div className="story-mnist-ready-cheer" aria-hidden="true">
             {READY_CHEER_CHARACTERS.map((character) => (
               <div key={character.id} className={`story-mnist-ready-cheer-character ${character.id}`}>
                 <img src={character.imageSrc} alt="" />
@@ -295,6 +324,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
               </div>
             ))}
           </div>
+          </>
         ) : null}
       </div>
       {visibleCoachingDialogue !== null ? (

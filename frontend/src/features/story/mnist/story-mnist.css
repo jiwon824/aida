@@ -1302,6 +1302,7 @@
   pointer-events: none;
 }
 
+.story-mnist-interaction-layer .mnist-story-pad.is-scanning::after,
 .story-mnist-discovery-story-ui .mnist-story-pad.is-scanning::after {
   position: absolute;
   top: -8px;
@@ -1932,6 +1933,7 @@
 @media (prefers-reduced-motion: reduce) {
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad,
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad::after,
+  .story-mnist-interaction-layer .mnist-story-pad.is-scanning::after,
   .story-mnist-discovery-story-ui .mnist-story-pad.is-scanning::after,
   .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad-placeholder strong,
   .story-mnist-discovery-story-ui.pad-intro .story-mnist-discovery-guide img,

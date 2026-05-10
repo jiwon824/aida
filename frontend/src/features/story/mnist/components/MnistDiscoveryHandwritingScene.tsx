@@ -268,9 +268,11 @@ export default function MnistDiscoveryHandwritingScene({
                 aria-hidden="true"
               />
             ) : null}
-            <div className="mnist-story-pad-placeholder">
+            {!isAnalyzing && !hasResult && phase !== 'result' ? (
+              <div className="mnist-story-pad-placeholder">
               <strong className="mnist-story-digit-font-ongleip">{TARGET_DIGIT}</strong>
             </div>
+            ) : null}
           </div>
         </div>
 
