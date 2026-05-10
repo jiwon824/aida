@@ -60,6 +60,7 @@ describe('MnistStoryScenePanel', () => {
     expect(source).toContain('collectionReactionSlot')
     expect(source).toContain("experienceState.step === 'collect-cards'")
     expect(source).toContain('story-mnist-collection-reaction')
+    expect(source).toContain('story-mnist-collection-reaction-character')
     expect(source).toContain('!showCollectionReaction')
   })
 

@@ -155,6 +155,8 @@ describe('story MNIST visual contract', () => {
       '.story-mnist-interaction-layer .mnist-story-experience.with-collection-reaction .mnist-story-collection-reaction',
     )
     const collectionReactionBlock = cssBlock('.story-mnist-collection-reaction')
+    const collectionCharacterBlock = cssBlock('.story-mnist-collection-reaction-character')
+    const collectionCharacterImageBlock = cssBlock('.story-mnist-collection-reaction-character img')
     const legacyReactionBlock = cssBlock('.story-mnist-character-reaction')
 
     expect(collectionExperienceBlock).toContain(
@@ -162,8 +164,32 @@ describe('story MNIST visual contract', () => {
     )
     expect(collectionSlotBlock).toContain('grid-column: 1')
     expect(collectionSlotBlock).toContain('align-self: center')
+    expect(collectionSlotBlock).toContain('justify-self: stretch')
+    expect(collectionSlotBlock).toContain('width: 100%')
     expect(collectionReactionBlock).toContain('position: relative')
+    expect(collectionCharacterBlock).toContain('position: relative')
+    expect(collectionCharacterBlock).toContain('display: inline-grid')
+    expect(collectionCharacterImageBlock).toContain('width: clamp(72px, 12vmin, 112px)')
     expect(legacyReactionBlock).toContain('position: absolute')
+  })
+
+  it('anchors collection reaction bubbles above the actual character box', () => {
+    const collectionBubbleBlock = cssBlock(
+      '.story-mnist-collection-reaction-character .story-mnist-collection-reaction-bubble',
+    )
+
+    expect(collectionBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
+    expect(collectionBubbleBlock).toContain('left: 50%')
+    expect(collectionBubbleBlock).toContain('transform: translateX(-50%)')
+    expect(collectionBubbleBlock).toContain('width: min(190px, 36vw)')
+    expect(collectionBubbleBlock).toContain('overflow-wrap: keep-all')
+  })
+
+  it('centers the collection reaction bubble tail toward the centered character', () => {
+    const collectionBubbleTailBlock = cssBlock('.story-mnist-collection-reaction-bubble::after')
+
+    expect(collectionBubbleTailBlock).toContain('left: 50%')
+    expect(collectionBubbleTailBlock).toContain('transform: translateX(-50%) rotate(45deg)')
   })
 
   it('inherits the late test action button styling for the discovery handwriting actions', () => {

@@ -213,9 +213,11 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           collectionReactionSlot={
             showCollectionReaction ? (
               <div className="story-mnist-collection-reaction" aria-hidden="true">
-                <img src={getCharacterReactionImage(characterReaction, isFocusedTestReaction)} alt="" />
-                <div className="mnist-speech-bubble story-mnist-collection-reaction-bubble">
-                  {characterReaction.message}
+                <div className="story-mnist-collection-reaction-character">
+                  <img src={getCharacterReactionImage(characterReaction, isFocusedTestReaction)} alt="" />
+                  <div className="mnist-speech-bubble story-mnist-collection-reaction-bubble">
+                    {characterReaction.message}
+                  </div>
                 </div>
               </div>
             ) : null
