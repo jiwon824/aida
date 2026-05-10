@@ -256,7 +256,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'rag-c-5':
       return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'done', dialogIndex: 1 }
     case 'rag-c-6':
-      return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'done' }
+      return { ...base, step: 'reward', selectedCard: 'empty', scanPhase: 'done', answerStatus: 'success', answer, evidence }
     case 'rag-19':
     case 'evidence-answer':
       return { ...base, step: 'evidence', selectedCard: 'resident', scanPhase: 'done', answerStatus: 'success', answer, evidence }
@@ -598,7 +598,7 @@ export default function RagPage() {
   }, [debugStep, goEvidence, searchParams, setSearchParams])
 
   const goRewardNextForCurrentMode = useCallback(() => {
-    if (debugStep === 'rag-b-6') {
+    if (debugStep === 'rag-b-6' || debugStep === 'rag-c-6') {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-3')
       setSearchParams(nextParams, { replace: true })

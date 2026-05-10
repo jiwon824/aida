@@ -2,6 +2,8 @@ import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
 import residentTitleSrc from '@/assets/images/story/rag/rag-2/a-title.webp'
 import rumorIconSrc from '@/assets/images/story/rag/rag-2/b-icon.webp'
 import rumorTitleSrc from '@/assets/images/story/rag/rag-2/b-title.webp'
+import emptyIconSrc from '@/assets/images/story/rag/rag-2/c-icon.webp'
+import emptyTitleSrc from '@/assets/images/story/rag/rag-2/c-title.webp'
 import thinkCharacterSrc from '@/assets/images/story/rag/rag-2/ai_think.webp'
 import lightSrc from '@/assets/images/story/rag/rag-2/light.webp'
 import sirenSrc from '@/assets/images/story/rag/rag-2/siren.webp'
@@ -24,9 +26,10 @@ export default function RagRewardScreen({
   onGoQuiz,
 }: RagRewardScreenProps) {
   const isRumor = cardType === 'rumor'
-  const cardTitleSrc = isRumor ? rumorTitleSrc : residentTitleSrc
-  const cardIconSrc = isRumor ? rumorIconSrc : residentIconSrc
-  const buttonSrc = isRumor ? rumorButtonSrc : residentButtonSrc
+  const isEmpty = cardType === 'empty'
+  const cardTitleSrc = isEmpty ? emptyTitleSrc : isRumor ? rumorTitleSrc : residentTitleSrc
+  const cardIconSrc = isEmpty ? emptyIconSrc : isRumor ? rumorIconSrc : residentIconSrc
+  const buttonSrc = isRumor || isEmpty ? rumorButtonSrc : residentButtonSrc
 
   return (
     <RagMissionFrame
@@ -40,10 +43,14 @@ export default function RagRewardScreen({
         <img className="rag-a7-speech-bubble" src={speechBubbleSrc} alt="" aria-hidden="true" />
         {isRumor ? <img className="rag-a7-bubble-icon" src={sirenSrc} alt="" aria-hidden="true" /> : null}
         <p className="rag-a7-bubble-line rag-a7-bubble-line-small">
-          {isRumor ? '잘못된 자료를 넣으면' : '어떤 자료를 보느냐가'}
+          {isEmpty ? '정보가 없으면' : isRumor ? '잘못된 자료를 넣으면' : '어떤 자료를 보느냐가'}
         </p>
         <p className="rag-a7-bubble-line rag-a7-bubble-line-large">
-          {isRumor ? (
+          {isEmpty ? (
+            <>
+              AI도 정확히 <strong>모를 수 있어!</strong>
+            </>
+          ) : isRumor ? (
             <>
               AI도 <strong>잘못 답해!</strong>
             </>
@@ -56,17 +63,17 @@ export default function RagRewardScreen({
 
         <button type="button" className="rag-a7-next-button" onClick={onGoQuiz}>
           <img src={buttonSrc} alt="" aria-hidden="true" />
-          {isRumor ? <img className="rag-a7-retry-icon" src={retryOrangeSrc} alt="" aria-hidden="true" /> : null}
+          {isRumor || isEmpty ? <img className="rag-a7-retry-icon" src={retryOrangeSrc} alt="" aria-hidden="true" /> : null}
           <span>
-            {isRumor ? '다시 골라볼래!' : '다음으로!'}
+            {isRumor || isEmpty ? '다시 골라볼래!' : '다음으로!'}
           </span>
         </button>
 
-        <article className="rag-a7-source-card" aria-label={isRumor ? '소문 카드' : '주민 카드'}>
+        <article className="rag-a7-source-card" aria-label={isEmpty ? '빈 카드' : isRumor ? '소문 카드' : '주민 카드'}>
           <img className="rag-a7-card-title" src={cardTitleSrc} alt="" aria-hidden="true" />
-          <strong className="rag-a7-card-title-text">{isRumor ? '소문 카드' : '주민 카드'}</strong>
+          <strong className="rag-a7-card-title-text">{isEmpty ? '빈 카드' : isRumor ? '소문 카드' : '주민 카드'}</strong>
           <img className="rag-a7-card-icon" src={cardIconSrc} alt="" aria-hidden="true" />
-          <span className="rag-a7-card-caption">{isRumor ? '누가 말한 이야기' : '직접 등록한 정보'}</span>
+          <span className="rag-a7-card-caption">{isEmpty ? '정보 없음' : isRumor ? '누가 말한 이야기' : '직접 등록한 정보'}</span>
         </article>
 
         <aside className="rag-a7-memory-box" aria-label="기억해요">
@@ -78,7 +85,11 @@ export default function RagRewardScreen({
           <p className="rag-a7-memory-text">
             AI는 넣어준 자료를 보고 답을 해요.
             <br />
-            {isRumor ? (
+            {isEmpty ? (
+              <>
+                <span>자료가 없으면 AI도 답을 찾기 어려워요!</span>
+              </>
+            ) : isRumor ? (
               <>
                 <span>자료가 틀리면 답도 틀릴</span> 수 있어요!
               </>
