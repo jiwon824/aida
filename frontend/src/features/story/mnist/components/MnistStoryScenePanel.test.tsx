@@ -54,6 +54,15 @@ describe('MnistStoryScenePanel', () => {
     expect(source).toContain('story-mnist-character-reaction-bubble')
   })
 
+  it('wires collection character guidance into the MNIST experience layout', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('collectionReactionSlot')
+    expect(source).toContain("experienceState.step === 'collect-cards'")
+    expect(source).toContain('story-mnist-collection-reaction')
+    expect(source).toContain('!showCollectionReaction')
+  })
+
   it('renders the ready-to-train screen as a character celebration without the lower AI dialogue', () => {
     const html = renderToStaticMarkup(
       <MnistStoryScenePanel onComplete={() => {}} previewStep="ready-to-train" />,

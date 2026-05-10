@@ -169,6 +169,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const showReadyCheer = experienceState.step === 'ready-to-train'
   const isFocusedTestReaction =
     characterReaction !== null && (experienceState.step === 'test-draw' || experienceState.step === 'test-result')
+  const showCollectionReaction = characterReaction !== null && experienceState.step === 'collect-cards'
   const hasFiredReadyConfettiRef = useRef(false)
 
   useEffect(() => {
@@ -209,6 +210,16 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
         {/* /TODO[dev] */}
         <MnistStoryExperience
           collectedSamples={visibleSamples}
+          collectionReactionSlot={
+            showCollectionReaction ? (
+              <div className="story-mnist-collection-reaction" aria-hidden="true">
+                <img src={getCharacterReactionImage(characterReaction, isFocusedTestReaction)} alt="" />
+                <div className="mnist-speech-bubble story-mnist-collection-reaction-bubble">
+                  {characterReaction.message}
+                </div>
+              </div>
+            ) : null
+          }
           guideReactionSlot={
             characterReaction !== null && isFocusedTestReaction ? (
               characterReaction.speaker === '우체국 AI' ? (
@@ -257,7 +268,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           }
           onComplete={onComplete}
         />
-        {characterReaction !== null && !isFocusedTestReaction ? (
+        {characterReaction !== null && !isFocusedTestReaction && !showCollectionReaction ? (
           <div
             className={[
               'story-mnist-character-reaction',

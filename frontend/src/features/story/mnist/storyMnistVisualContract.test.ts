@@ -147,6 +147,25 @@ describe('story MNIST visual contract', () => {
     expect(filledSlotBlock).not.toContain('0 5px 0 #8b5a24')
   })
 
+  it('keeps collection character guidance in a reserved grid column instead of an overlay', () => {
+    const collectionExperienceBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.with-collection-reaction',
+    )
+    const collectionSlotBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.with-collection-reaction .mnist-story-collection-reaction',
+    )
+    const collectionReactionBlock = cssBlock('.story-mnist-collection-reaction')
+    const legacyReactionBlock = cssBlock('.story-mnist-character-reaction')
+
+    expect(collectionExperienceBlock).toContain(
+      'grid-template-columns: minmax(160px, 220px) minmax(320px, 380px) minmax(260px, 360px)',
+    )
+    expect(collectionSlotBlock).toContain('grid-column: 1')
+    expect(collectionSlotBlock).toContain('align-self: center')
+    expect(collectionReactionBlock).toContain('position: relative')
+    expect(legacyReactionBlock).toContain('position: absolute')
+  })
+
   it('inherits the late test action button styling for the discovery handwriting actions', () => {
     const baseActionBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-action')
     const baseActiveBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-action:active')

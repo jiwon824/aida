@@ -66,6 +66,18 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('여기에 크게 써요')
   })
 
+  it('places collection character guidance in a dedicated layout column', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        collectionReactionSlot={<div className="test-collection-reaction">ì¹´ë“œë„¤!</div>}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
+    expect(html).toContain('mnist-story-collection-reaction')
+    expect(html).toContain('test-collection-reaction')
+  })
+
   it('shows the submitted drawing pad and next action on a final test result step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

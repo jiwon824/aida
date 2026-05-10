@@ -21,6 +21,7 @@ import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
   collectedSamples?: MnistSample[]
+  collectionReactionSlot?: ReactNode
   guideReactionSlot?: ReactNode
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
@@ -83,6 +84,7 @@ async function predictStoryDigit(canvas: HTMLCanvasElement) {
 
 export default function MnistStoryExperience({
   collectedSamples = [],
+  collectionReactionSlot,
   guideReactionSlot,
   initialState,
   onCollectSample,
@@ -107,6 +109,7 @@ export default function MnistStoryExperience({
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
+  const showCollectionReaction = showCards && collectionReactionSlot !== undefined && collectionReactionSlot !== null
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
@@ -320,11 +323,17 @@ export default function MnistStoryExperience({
       className={[
         'mnist-story-experience',
         state.step,
+        showCollectionReaction ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
       ].filter(Boolean).join(' ')}
       aria-label={EXPERIENCE_LABEL}
     >
+      {showCollectionReaction ? (
+        <aside className="mnist-story-collection-reaction">
+          {collectionReactionSlot}
+        </aside>
+      ) : null}
       <div className="mnist-story-workspace">
         {showTarget ? (
           <div className="mnist-story-target">
