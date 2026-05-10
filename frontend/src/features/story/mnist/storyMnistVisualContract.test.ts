@@ -29,6 +29,13 @@ function cssBlockFrom(css: string, selector: string) {
   return match?.groups?.body ?? ''
 }
 
+function cssBlocksFrom(css: string, selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const matches = css.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`, 'g'))
+
+  return Array.from(matches, (match) => match.groups?.body ?? '').join('\n')
+}
+
 describe('story MNIST visual contract', () => {
   it('keeps the interaction layer above the reserved dialogue area', () => {
     const interactionLayerBlock = cssBlock('.story-mnist-interaction-layer')
@@ -111,6 +118,35 @@ describe('story MNIST visual contract', () => {
     expect(focusedTestOverlayBlock).toBe('')
   })
 
+  it('uses the shared block style for the MNIST collection workspace', () => {
+    const experienceBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-experience')
+    const targetBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-target')
+    const padBlock = cssBlocksFrom(mnistStoryExperienceCss, '.mnist-story-pad')
+    const progressBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-total-progress')
+    const progressFillBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-total-progress-fill')
+    const slotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot')
+    const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
+
+    expect(experienceBlock).toContain('grid-template-columns: minmax(300px, 0.95fr) minmax(240px, 0.62fr)')
+    expect(experienceBlock).toContain('width: min(820px, calc(100vw - 32px))')
+    expect(targetBlock).toContain('border: 3px solid #5b3b1e')
+    expect(targetBlock).toContain('background: #ffcf6f')
+    expect(targetBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
+    expect(padBlock).toContain('width: min(300px, 100%, 36dvh)')
+    expect(padBlock).toContain('background:')
+    expect(padBlock).toContain('#fff8e8')
+    expect(progressBlock).toContain('border: 3px solid #5b3b1e')
+    expect(progressBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
+    expect(progressFillBlock).toContain('background: #ffd36a')
+    expect(slotBlock).toContain('background: #fff8e8')
+    expect(slotBlock).toContain('box-shadow: inset 0 0 0 2px rgb(255 255 255 / 46%)')
+    expect(filledSlotBlock).toContain('background: #ffcf6f')
+    expect(filledSlotBlock).toContain('box-shadow: inset 0 0 0 2px rgb(255 248 232 / 48%)')
+    expect(padBlock).not.toContain('0 8px 0 #8b5a24')
+    expect(slotBlock).not.toContain('0 4px 0')
+    expect(filledSlotBlock).not.toContain('0 5px 0 #8b5a24')
+  })
+
   it('uses the onboarding-style 3D block treatment for the discovery handwriting actions', () => {
     const primaryActionBlock = cssBlocks('.story-mnist-discovery-story-ui .mnist-story-action')
     const secondaryActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-clear')
@@ -144,7 +180,65 @@ describe('story MNIST visual contract', () => {
 
     expect(reactionBubbleBlock).toContain('width: min(210px, 26vw)')
     expect(reactionBubbleBlock).toContain('max-width: min(210px, 26vw)')
+    expect(reactionBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
     expect(reactionBubbleBlock).toContain('overflow-wrap: keep-all')
+  })
+
+  it('aligns the final focused test layout with the discovery handwriting test', () => {
+    const focusedExperienceBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test',
+    )
+    const focusedTargetBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-target',
+    )
+    const focusedPadBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad',
+    )
+    const focusedPadBeforeBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad::before',
+    )
+    const guideReactionBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction',
+    )
+    const guideReactionImageBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction img',
+    )
+    const guideReactionBubbleBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction-bubble',
+    )
+    const focusedVerdictLabelBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict span',
+    )
+    const focusedVerdictDigitBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict strong',
+    )
+
+    expect(focusedExperienceBlock).toContain(
+      'grid-template-columns: minmax(300px, max-content) minmax(190px, 250px)',
+    )
+    expect(focusedExperienceBlock).toContain('width: min(900px, 100%)')
+    expect(focusedExperienceBlock).toContain('height: min(620px, 100%)')
+    expect(focusedTargetBlock).toContain('display: none')
+    expect(focusedPadBlock).toContain('width: min(330px, 100%, 42dvh)')
+    expect(focusedPadBlock).toContain('aspect-ratio: 0.82 / 1')
+    expect(focusedPadBlock).toContain('overflow: hidden')
+    expect(focusedPadBeforeBlock).toContain('#ffd36a')
+    expect(guideReactionBlock).toContain('width: min(270px, 100%)')
+    expect(guideReactionBlock).toContain('min-height: 190px')
+    expect(guideReactionImageBlock).toContain('width: 124px')
+    expect(guideReactionBubbleBlock).toContain('top: 0')
+    expect(guideReactionBubbleBlock).toContain('left: 78px')
+    expect(focusedVerdictLabelBlock).toContain('display: none')
+    expect(focusedVerdictDigitBlock).toContain("font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive")
+    expect(cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict',
+    )).toContain('overflow: hidden')
+  })
+
+  it('uses one speech bubble text weight across MNIST story bubbles', () => {
+    const speechBubbleBlock = cssBlock('.mnist-speech-bubble')
+
+    expect(speechBubbleBlock).toContain('font-weight: 900')
   })
 
   it('places the ready completion cheer in the former card area without static confetti nodes', () => {
@@ -157,6 +251,7 @@ describe('story MNIST visual contract', () => {
     expect(cheerBlock).toContain('gap: clamp(42px, 6vw, 92px)')
     expect(cheerBlock).toContain('width: min(720px, 58vw)')
     expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
+    expect(cheerBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
     expect(cheerBubbleBlock).toContain('text-align: center')
     expect(cssBlock('.story-mnist-ready-cheer-character.player img')).toContain('transform: scaleX(-1)')
     expect(storyMnistCss).not.toContain('.story-mnist-ready-confetti')

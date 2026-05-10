@@ -93,7 +93,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('숫자 카드 모으기')
   })
 
-  it('renders final test drawing as a focused coachmark experience', () => {
+  it('renders final test drawing without an in-canvas coachmark', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -110,8 +110,8 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-experience test-draw focused-test')
-    expect(html).toContain('mnist-story-test-coachmark')
-    expect(html).toContain('AI에게 손글씨 숫자를 보여주세요')
+    expect(html).not.toContain('mnist-story-test-coachmark')
+    expect(html).not.toContain('AI에게 손글씨 숫자를 보여주세요')
   })
 
   it('keeps the collection step focused on progress, card slots, and save action', () => {
@@ -159,6 +159,25 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('<strong class="mnist-story-target-digit">3</strong>')
     expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
     expect(html).not.toContain('mnist-story-target-digit mnist-story-digit-font-ongleip')
+  })
+
+  it('uses the discovery handwriting font for the final test guide digit', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'test-draw',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
   })
 
   it('hides the example digit on the third collection card for each digit', () => {

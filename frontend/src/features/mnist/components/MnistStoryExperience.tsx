@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
@@ -21,6 +22,7 @@ import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
   collectedSamples?: MnistSample[]
+  guideReactionSlot?: ReactNode
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
@@ -41,7 +43,6 @@ const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
-const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
 const MIN_TRAINING_VISUAL_DURATION_MS = 3200
 
 function wait(ms: number) {
@@ -84,6 +85,7 @@ async function predictStoryDigit(canvas: HTMLCanvasElement) {
 
 export default function MnistStoryExperience({
   collectedSamples = [],
+  guideReactionSlot,
   initialState,
   onCollectSample,
   onComplete,
@@ -321,10 +323,6 @@ export default function MnistStoryExperience({
       aria-label={EXPERIENCE_LABEL}
     >
       <div className="mnist-story-workspace">
-        {state.step === 'test-draw' ? (
-          <div className="mnist-story-test-coachmark">{TEST_COACHMARK_LABEL}</div>
-        ) : null}
-
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
@@ -399,6 +397,7 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {guideReactionSlot}
           {totalProgress !== null ? (
             <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
               <div className="mnist-story-total-progress-header">

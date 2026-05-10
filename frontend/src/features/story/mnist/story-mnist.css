@@ -80,6 +80,141 @@
   height: min(560px, 100%);
 }
 
+.story-mnist-interaction-layer .mnist-story-experience.focused-test {
+  grid-template-columns: minmax(300px, max-content) minmax(190px, 250px);
+  justify-content: center;
+  column-gap: clamp(18px, 2vw, 26px);
+  width: min(900px, 100%);
+  height: min(620px, 100%);
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-target {
+  display: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-workspace {
+  padding-right: 0;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide {
+  margin-left: 0;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad {
+  width: min(330px, 100%, 42dvh);
+  aspect-ratio: 0.82 / 1;
+  border: 0;
+  background:
+    linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
+    #fff8e8;
+  background-size: 36px 36px, 36px 36px, auto;
+  box-shadow:
+    0 0 0 8px rgb(255 211 106 / 72%),
+    0 0 0 999px rgb(0 0 0 / 0%),
+    0 16px 0 rgb(28 21 16 / 28%),
+    0 24px 30px rgb(0 0 0 / 20%);
+  overflow: hidden;
+  user-select: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict {
+  width: min(330px, 100%, 42dvh);
+  aspect-ratio: 0.82 / 1;
+  border: 0;
+  background:
+    linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
+    #fff8e8;
+  background-size: 36px 36px, 36px 36px, auto;
+  box-shadow:
+    0 0 0 8px rgb(255 211 106 / 72%),
+    0 0 0 999px rgb(0 0 0 / 0%),
+    0 16px 0 rgb(28 21 16 / 28%),
+    0 24px 30px rgb(0 0 0 / 20%);
+  overflow: hidden;
+  user-select: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad::before {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  content: "";
+  background:
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+  pointer-events: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict::before {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  content: "";
+  background:
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+  pointer-events: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict span {
+  display: none;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict strong {
+  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
+  font-size: clamp(10rem, 30dvh, 16rem);
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad-placeholder strong {
+  font-size: clamp(10rem, 30dvh, 16rem);
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-action {
+  width: min(360px, 100%);
+  min-height: 54px;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-clear {
+  width: min(360px, 100%);
+  min-height: 46px;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction {
+  position: relative;
+  display: block;
+  width: min(270px, 100%);
+  min-height: 190px;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 124px;
+  height: auto;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 28%));
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction.is-ai-reaction img {
+  width: 112px;
+}
+
+.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction-bubble {
+  position: absolute;
+  top: 0;
+  left: 78px;
+  z-index: 3;
+  width: min(230px, 100%);
+  text-align: center;
+}
+
 .story-mnist-interaction-layer::before {
   position: absolute;
   inset: calc(clamp(40px, 6vmin, 72px) * -1) calc(clamp(28px, 5vw, 72px) * -1)
@@ -117,7 +252,7 @@
 .story-mnist-character-reaction .story-mnist-character-reaction-bubble {
   position: absolute;
   left: 58%;
-  bottom: calc(100% - 4px);
+  bottom: calc(100% + clamp(8px, 1.4vmin, 16px));
   width: min(210px, 26vw);
   max-width: min(210px, 26vw);
   overflow-wrap: keep-all;
@@ -172,7 +307,7 @@
 
 .story-mnist-ready-cheer-bubble {
   position: absolute;
-  bottom: calc(100% - 4px);
+  bottom: calc(100% + clamp(8px, 1.4vmin, 16px));
   left: 50%;
   width: min(190px, 18vw);
   max-width: min(190px, 18vw);
@@ -2372,6 +2507,7 @@
   border-radius: 12px;
 
   font-size: 14px;
+  font-weight: 900;
   line-height: 1.45;
   image-rendering: pixelated;
   box-shadow:
