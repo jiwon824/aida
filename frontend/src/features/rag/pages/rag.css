@@ -3905,6 +3905,20 @@
   line-height: 35px;
 }
 
+.rag-a3-scan-panel mark {
+  background: transparent;
+  color: inherit;
+}
+
+.rag-a3-scan-panel mark.active {
+  background: linear-gradient(transparent 58%, rgba(255, 143, 170, 0.72) 58%);
+  animation: ragA4HighlightBreath 1.8s ease-in-out infinite;
+}
+
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-dialogue-text {
+  white-space: pre-line;
+}
+
 @keyframes ragA3ScanLineMove {
   0%, 100% {
     opacity: 0.68;
@@ -3914,6 +3928,16 @@
   50% {
     opacity: 1;
     transform: translateY(166px);
+  }
+}
+
+@keyframes ragA4HighlightBreath {
+  0%, 100% {
+    background: linear-gradient(transparent 58%, rgba(255, 143, 170, 0.54) 58%);
+  }
+
+  50% {
+    background: linear-gradient(transparent 58%, rgba(255, 143, 170, 0.92) 58%);
   }
 }
 
@@ -3944,6 +3968,10 @@
 .rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
   left: 340px;
   top: 96px;
+}
+
+.rag-mission-frame:has(.rag-a3-scan-panel.found) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
+  top: 86px;
 }
 
 @keyframes ragSearchPanelEnter {
