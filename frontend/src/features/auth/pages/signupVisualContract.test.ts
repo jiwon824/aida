@@ -38,6 +38,7 @@ describe('signup visual contract', () => {
     expect(signupSource).toContain('modal-9slice signup-layout')
     expect(pixelCss).toContain('.modal-9slice')
     expect(pixelCss).toContain('border-image:')
+    expect(layoutBlock).toContain('height: min(620px, calc(100dvh - 96px))')
     expect(layoutBlock).not.toContain('border: 4px solid #5b3b1e')
     expect(guideBlock).toContain('border-right: 4px dashed #d6b56f')
     expect(inputBlock).toContain('border: 4px solid #5b3b1e')
