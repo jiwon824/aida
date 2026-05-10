@@ -250,12 +250,13 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'empty-scan':
       return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'scanning-card' }
     case 'rag-c-4':
-    case 'rag-c-5':
     case 'rag-18':
     case 'empty-result':
       return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'done' }
+    case 'rag-c-5':
+      return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'done', dialogIndex: 1 }
     case 'rag-c-6':
-      return { ...base, step: 'card-feedback', selectedCard: 'empty', scanPhase: 'done' }
+      return { ...base, step: 'reward', selectedCard: 'empty', scanPhase: 'done', answerStatus: 'success', answer, evidence }
     case 'rag-19':
     case 'evidence-answer':
       return { ...base, step: 'evidence', selectedCard: 'resident', scanPhase: 'done', answerStatus: 'success', answer, evidence }
@@ -379,22 +380,27 @@ export default function RagPage() {
     if (
       debugStep !== 'rag-a-2'
       && debugStep !== 'rag-b-2'
+      && debugStep !== 'rag-c-2'
       && debugStep !== 'rag-5'
       && debugStep !== 'rag-9'
+      && debugStep !== 'rag-14'
       && debugStep !== 'searching-db'
       && debugStep !== 'resident-search'
       && debugStep !== 'rumor-search'
+      && debugStep !== 'empty-search'
     ) {
       return undefined
     }
 
     const timerId = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', debugStep === 'rag-b-2' || debugStep === 'rag-9' || debugStep === 'rumor-search'
-        ? 'rag-b-3'
-        : debugStep === 'rag-5'
-          ? 'rag-6'
-          : 'rag-a-3')
+      nextParams.set('debugStep', debugStep === 'rag-c-2' || debugStep === 'rag-14' || debugStep === 'empty-search'
+        ? 'rag-c-3'
+        : debugStep === 'rag-b-2' || debugStep === 'rag-9' || debugStep === 'rumor-search'
+          ? 'rag-b-3'
+          : debugStep === 'rag-5'
+            ? 'rag-6'
+            : 'rag-a-3')
       setSearchParams(nextParams, { replace: true })
     }, 3000)
 
@@ -506,11 +512,14 @@ export default function RagPage() {
     if (
       debugStep !== 'rag-a-3'
       && debugStep !== 'rag-b-3'
+      && debugStep !== 'rag-c-3'
       && debugStep !== 'rag-6'
       && debugStep !== 'rag-10'
+      && debugStep !== 'rag-15'
       && debugStep !== 'scanning-card'
       && debugStep !== 'resident-scan'
       && debugStep !== 'rumor-scan'
+      && debugStep !== 'empty-scan'
     ) {
       return
     }
@@ -521,7 +530,11 @@ export default function RagPage() {
 
     scanTypewriterTimerRef.current = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', debugStep === 'rag-b-3' || debugStep === 'rag-10' || debugStep === 'rumor-scan' ? 'rag-b-4' : 'rag-a-4')
+      nextParams.set('debugStep', debugStep === 'rag-c-3' || debugStep === 'rag-15' || debugStep === 'empty-scan'
+        ? 'rag-c-4'
+        : debugStep === 'rag-b-3' || debugStep === 'rag-10' || debugStep === 'rumor-scan'
+          ? 'rag-b-4'
+          : 'rag-a-4')
       setSearchParams(nextParams, { replace: true })
       scanTypewriterTimerRef.current = undefined
     }, 3000)
@@ -556,6 +569,20 @@ export default function RagPage() {
       return
     }
 
+    if (debugStep === 'rag-c-4') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-c-5')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (debugStep === 'rag-c-5') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-c-6')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
@@ -571,7 +598,7 @@ export default function RagPage() {
   }, [debugStep, goEvidence, searchParams, setSearchParams])
 
   const goRewardNextForCurrentMode = useCallback(() => {
-    if (debugStep === 'rag-b-6') {
+    if (debugStep === 'rag-b-6' || debugStep === 'rag-c-6') {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-3')
       setSearchParams(nextParams, { replace: true })
