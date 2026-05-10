@@ -98,4 +98,36 @@ describe('MnistStoryScenePanel', () => {
     expect(html).toContain('mnist-story-augment-stage')
     expect(html).toContain('mnist-story-augment-card')
   })
+
+  it('renders the final handwritten test instruction as a focused character bubble', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryScenePanel onComplete={() => {}} previewStep="test-draw" />,
+    )
+
+    expect(html).toContain('mnist-story-experience test-draw focused-test')
+    expect(html).toContain('mnist-story-guide-reaction')
+    expect(html).toContain('mnist-speech-bubble mnist-speech-bubble-left mnist-story-guide-reaction-bubble')
+    expect(html).toContain('guide-child-point-left.webp')
+    expect(html).toContain('회색 3을 따라 써보자.')
+    expect(html).not.toContain('story-character-dialogue')
+    expect(html).not.toContain('story-mnist-character-reaction is-test-reaction')
+    expect(html).not.toContain('mnist-story-test-coachmark')
+    expect(html).not.toContain('AI에게 손글씨 숫자를 보여주세요')
+  })
+
+  it('renders final test AI results as a post office AI bubble', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryScenePanel onComplete={() => {}} previewStep="test-result" />,
+    )
+
+    expect(html).toContain('mnist-story-experience test-result focused-test')
+    expect(html).toContain('mnist-story-postoffice-ai')
+    expect(html).toContain('mnist-story-postoffice-sprite is-idle')
+    expect(html).toContain('postoffice_bot_pixel_idle_1.webp')
+    expect(html).toContain('mnist-story-postoffice-bubble')
+    expect(html).toContain('이건 3입니다')
+    expect(html).not.toContain('postoffice_bot.webp')
+    expect(html).not.toContain('story-mnist-character-reaction is-test-reaction')
+    expect(html).not.toContain('story-character-dialogue')
+  })
 })

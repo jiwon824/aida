@@ -6,7 +6,6 @@ import type { MnistSample } from '../types'
 
 const CARD_SAVE_LABEL = '손글씨 숫자 카드 저장'
 const AI_TRAIN_LABEL = 'AI 학습 시작'
-const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const NEXT_LABEL = '다음'
 const MISSION_LABEL = '미션'
 
@@ -67,7 +66,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('여기에 크게 써요')
   })
 
-  it('shows only the AI result and next action on a final test result step', () => {
+  it('shows the submitted drawing pad and next action on a final test result step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -83,17 +82,18 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain(AI_VERDICT_LABEL)
     expect(html).toContain('mnist-story-experience test-result focused-test')
-    expect(html).toContain('mnist-story-verdict-card')
-    expect(html).toContain('<strong>5</strong>')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).toContain('mnist-story-pad-example')
     expect(html).toContain(NEXT_LABEL)
+    expect(html).not.toContain('mnist-story-verdict')
+    expect(html).not.toContain('AI가 본 숫자')
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('3을 5로 헷갈렸어요')
     expect(html).not.toContain('숫자 카드 모으기')
   })
 
-  it('renders final test drawing as a focused coachmark experience', () => {
+  it('renders final test drawing without an in-canvas coachmark', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -110,8 +110,8 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-experience test-draw focused-test')
-    expect(html).toContain('mnist-story-test-coachmark')
-    expect(html).toContain('AI에게 손글씨 숫자를 보여주세요')
+    expect(html).not.toContain('mnist-story-test-coachmark')
+    expect(html).not.toContain('AI에게 손글씨 숫자를 보여주세요')
   })
 
   it('keeps the collection step focused on progress, card slots, and save action', () => {
@@ -159,6 +159,25 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('<strong class="mnist-story-target-digit">3</strong>')
     expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
     expect(html).not.toContain('mnist-story-target-digit mnist-story-digit-font-ongleip')
+  })
+
+  it('uses the discovery handwriting font for the final test guide digit', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'test-draw',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
   })
 
   it('hides the example digit on the third collection card for each digit', () => {

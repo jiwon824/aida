@@ -342,6 +342,31 @@ describe("mnistStoryExperience", () => {
     expect(getMnistStoryExperienceCoachingDialogue(ready)).toBeNull();
   });
 
+  it("uses character reactions during the repeated final handwritten tests", () => {
+    const testing = {
+      ...createInitialMnistStoryExperienceState(),
+      step: "test-draw" as const,
+      targetDigit: 3,
+      currentDigitIndex: 9,
+      collectedCount: 3,
+    };
+    const result = {
+      ...testing,
+      step: "test-result" as const,
+      predictedDigit: 3,
+    };
+
+    expect(getMnistStoryExperienceCoachingDialogue(testing)).toBeNull();
+    expect(getMnistStoryExperienceCharacterReaction(testing)).toEqual({
+      speaker: "아이",
+      message: "회색 3을 따라 써보자.",
+    });
+    expect(getMnistStoryExperienceCharacterReaction(result)).toEqual({
+      speaker: "우체국 AI",
+      message: "이건 3입니다",
+    });
+  });
+
   it("uses short character reactions for repeated digit collection after the tutorial digit", () => {
     const base = createInitialMnistStoryExperienceState();
     const digitTwoBase = {

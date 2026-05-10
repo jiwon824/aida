@@ -265,6 +265,7 @@ export function getMnistStoryExperienceRewardSlotLabel(
 export function getMnistStoryExperienceDigitFontClass(
   state: MnistStoryExperienceState,
 ) {
+  if (state.step === "test-draw") return "mnist-story-digit-font-ongleip";
   if (state.step !== "collect-cards") return "mnist-story-digit-font-default";
 
   const sampleIndex =
@@ -358,7 +359,7 @@ export function getMnistStoryExperienceCoachingDialogue(
 }
 
 export type MnistStoryExperienceCharacterReaction = {
-  speaker: Extract<MnistStoryExperienceCoachingSpeaker, "아이" | "워니">;
+  speaker: MnistStoryExperienceCoachingSpeaker;
   message: string;
 };
 
@@ -415,6 +416,20 @@ export function getMnistStoryExperienceCharacterReaction(
   state: MnistStoryExperienceState,
   nickname?: string,
 ): MnistStoryExperienceCharacterReaction | null {
+  if (state.step === "test-draw") {
+    return {
+      speaker: "아이",
+      message: `회색 ${state.targetDigit}을 따라 써보자.`,
+    };
+  }
+
+  if (state.step === "test-result") {
+    return {
+      speaker: "우체국 AI",
+      message: `이건 ${state.predictedDigit ?? state.targetDigit}입니다`,
+    };
+  }
+
   if (state.step !== "collect-cards") return null;
   if (state.currentDigitIndex === 0) return null;
 
