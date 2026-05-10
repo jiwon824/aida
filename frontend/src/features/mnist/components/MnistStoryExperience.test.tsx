@@ -277,6 +277,9 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-total-progress')
     expect(html).toContain('손글씨 숫자 카드')
     expect(html).toContain('10/30')
+    expect(html).toContain('mnist-story-star-meter')
+    expect(html.match(/mnist-story-star-slot/g)).toHaveLength(3)
+    expect(html.match(/mnist-story-star-slot filled/g)).toHaveLength(1)
   })
 
   it('does not render coaching message inside the guide panel — delegated to MnistStoryScenePanel', () => {
@@ -342,11 +345,21 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('mnist-story-augment-stage')
+    expect(html).toContain('mnist-story-augment-mega-stage')
     expect(html).toContain('mnist-story-experience augmenting')
-    expect(html).toContain('mnist-story-augment-card')
-    expect(html).toContain('mnist-story-augment-note')
-    expect(html).toContain('AI가 여러 모양의 손글씨 숫자를 보고 있어요')
+    expect(html).toContain('mnist-story-augment-mega-card')
+    expect(html).toContain('mnist-story-augment-original-card')
+    expect(html).toContain('mnist-story-augment-original-label')
+    expect(html).toContain('원본')
+    expect(html).toContain('이 글씨로 새 카드를 더 만들어 볼게!')
+    expect(html).toContain('빙글~ 돌리고,')
+    expect(html).toContain('쭉쭉 늘리고,')
+    expect(html).toContain('휙휙 비틀고!')
+    expect(html).toContain('kind-spin')
+    expect(html).toContain('kind-stretch')
+    expect(html).toContain('kind-twist')
+    expect(html).toContain('variant-3')
+    expect(html).not.toContain('variant-4')
     expect(html).not.toContain('mnist-story-guide')
     expect(html).not.toContain('시작하기')
   })
@@ -369,8 +382,53 @@ describe('MnistStoryExperience', () => {
       'utf8',
     )
 
-    expect(source).toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 900')
-    expect(source).not.toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 3200')
+    expect(source).toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 5000')
+    expect(source).not.toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 7000')
+  })
+
+  it('pauses slightly longer after collecting the final digit 9 card', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('const FINAL_COLLECTION_COMPLETION_PAUSE_MS = 1200')
+    expect(source).toContain('getDigitCompletionFeedbackMs(state)')
+    expect(source).toContain('state.currentDigitIndex === 9')
+    expect(source).toContain('state.targetDigit === 9')
+  })
+
+  it('adds collection reward bursts without adding dot overlays', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+    const css = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.css'),
+      'utf8',
+    )
+
+    expect(source).toContain('collectionRewardKey')
+    expect(source).toContain('triggerCollectionReward')
+    expect(source).toContain('starReward')
+    expect(source).toContain('triggerStarReward')
+    expect(source).toContain('is-collection-reward')
+    expect(source).toContain('is-star-reward')
+    expect(source).toContain('mnist-story-flying-star')
+    expect(source).toContain('mnist-story-star-reward-character')
+    expect(source).toContain("import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'")
+    expect(source).not.toContain('mnist-story-collection-sparkles')
+    expect(source).not.toContain('sparkle')
+    expect(source).not.toContain('mnist-story-collection-buddy')
+    expect(css).toContain('.mnist-story-pad.is-collection-reward::after')
+    expect(css).toContain('.mnist-story-star-meter')
+    expect(css).toContain('.mnist-story-star-slot.filling::after')
+    expect(css).toContain('@keyframes mnist-story-flying-star-collect')
+    expect(css).toContain('@keyframes mnist-story-collection-scan')
+    expect(css).not.toContain('@keyframes mnist-story-collection-spark')
+    expect(css).not.toContain('mnist-story-collection-sparkles')
+    expect(css).not.toContain('@keyframes mnist-story-collection-buddy-hop')
+    expect(css).toContain('.mnist-story-card-slot.filled')
   })
 
   it('resets the story experience when a development preview initial state changes', () => {

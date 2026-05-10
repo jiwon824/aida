@@ -197,6 +197,20 @@ describe('story MNIST visual contract', () => {
     expect(collectionBubbleBlock).toContain('overflow-wrap: keep-all')
   })
 
+  it('uses the existing left collection character for reward motion', () => {
+    const rewardCharacterBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.is-collection-reward .story-mnist-collection-reaction-character',
+    )
+    const rewardBubbleBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.is-collection-reward .story-mnist-collection-reaction-bubble',
+    )
+
+    expect(rewardCharacterBlock).toContain('animation: story-mnist-collection-reward-hop')
+    expect(rewardBubbleBlock).toContain('animation: story-mnist-collection-reward-bubble')
+    expect(storyMnistCss).toContain('@keyframes story-mnist-collection-reward-hop')
+    expect(storyMnistCss).toContain('@keyframes story-mnist-collection-reward-bubble')
+  })
+
   it('centers the collection reaction bubble tail toward the centered character', () => {
     const collectionBubbleTailBlock = cssBlock('.story-mnist-collection-reaction-bubble::after')
 
@@ -298,7 +312,10 @@ describe('story MNIST visual contract', () => {
     expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
     expect(cheerBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
     expect(cheerBubbleBlock).toContain('text-align: center')
+    expect(cssBlock('.story-mnist-ready-cheer-character')).toContain('story-mnist-ready-cheer-jump 840ms 420ms')
+    expect(cssBlock('.story-mnist-ready-cheer-character')).toContain('3 both')
     expect(cssBlock('.story-mnist-ready-cheer-character.player img')).toContain('transform: scaleX(-1)')
+    expect(storyMnistCss).toContain('@keyframes story-mnist-ready-cheer-jump')
     expect(storyMnistCss).not.toContain('.story-mnist-ready-confetti')
     expect(storyMnistCss).not.toContain('.story-mnist-confetti-piece')
   })
