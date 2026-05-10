@@ -4433,6 +4433,7 @@
   font-weight: 400;
   line-height: 50px;
   text-align: center;
+  animation: ragB5BubbleTextLift 360ms ease-out 1.32s forwards;
 }
 
 .rag-b5-bubble mark {
@@ -4441,6 +4442,52 @@
     0 0 / 0% 100% no-repeat;
   color: inherit;
   animation: ragB5WrongHighlight 520ms ease-out 520ms forwards;
+}
+
+.rag-b5-why-button {
+  position: absolute;
+  left: 68px;
+  top: 248px;
+  z-index: 2;
+  width: 303px;
+  height: 72.14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: ragB5WhyButtonIn 300ms ease-out 1.58s forwards;
+}
+
+.rag-b5-why-button img {
+  position: absolute;
+  inset: 0;
+  width: 303px;
+  height: 72.14px;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.rag-b5-why-button span {
+  position: absolute;
+  left: 0;
+  top: 19px;
+  z-index: 1;
+  width: 303px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 34px;
+  text-align: center;
+}
+
+.rag-b5-why-button:hover,
+.rag-b5-why-button:focus-visible {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
 }
 
 .rag-b5-card {
@@ -4602,6 +4649,19 @@
 @keyframes ragB5WrongHighlight {
   to {
     background-size: 100% 100%;
+  }
+}
+
+@keyframes ragB5BubbleTextLift {
+  to {
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes ragB5WhyButtonIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

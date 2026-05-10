@@ -364,6 +364,10 @@ export default function RagCardFeedbackScreen({
             <br />
             적혀있어요
           </p>
+          <button type="button" className="rag-b5-why-button" onClick={onAdvanceDialog}>
+            <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
+            <span>왜 달라졌을까?</span>
+          </button>
         </div>
 
         <article className="rag-b5-card" aria-label="확인한 주민 카드">

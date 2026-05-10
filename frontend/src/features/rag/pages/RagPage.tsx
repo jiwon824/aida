@@ -549,6 +549,13 @@ export default function RagPage() {
       return
     }
 
+    if (debugStep === 'rag-b-5') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-b-6')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
