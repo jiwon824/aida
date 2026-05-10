@@ -23,7 +23,6 @@ export default function PetTrainingScreen({
     <div className={`pet-training-screen ${round}`}>
       <div className="pet-training-main">
         <div className="pet-training-copy">
-          <span className="pet-stage-badge">AI가 배우는 중</span>
           <h2>{title}</h2>
           <p>{description}</p>
         </div>
@@ -31,10 +30,6 @@ export default function PetTrainingScreen({
         <div className="pet-training-scene" aria-hidden="true">
           <div className="pet-training-cloud one" />
           <div className="pet-training-cloud two" />
-          <div className="pet-training-board">
-            <strong>{imageCount}장</strong>
-            <span>{round === 'round1' ? '첫 기준 만들기' : '다시 보기'}</span>
-          </div>
           <div className="pet-training-sprite cat awake" />
           <div className="pet-training-sprite dog walk" />
           <div className="pet-training-animal chick" />

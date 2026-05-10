@@ -36,12 +36,12 @@ export interface PetFlowCopy {
 
 const baseFlowCopy: PetFlowCopy = {
   training1: {
-    title: '동보 AI가 이름표를 배우고 있어요',
+    title: '유치원 AI가 이름표를 공부하고 있어요',
     description: '방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요.',
   },
   training2: {
-    title: '다양한 사진으로 다시 배우는 중이에요',
-    description: '처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요.',
+    title: '다양한 색깔의 친구들을 추가로 배우는 중이에요',
+    description: '다양한 사진을 함께 보며 더 정확한 기준을 다시 만들고 있어요',
   },
   labeling1: {
     stageLabel: '1차 선택',
