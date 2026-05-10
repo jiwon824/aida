@@ -4857,6 +4857,294 @@
   animation: ragBookFoundGlow 4.8s ease-in-out calc(1.2s + var(--scan-delay)) infinite;
 }
 
+.rag-a7-main {
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: auto;
+}
+
+.rag-a7-panel {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 800px;
+  color: #000;
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.rag-a7-think-character {
+  position: absolute;
+  left: 50px;
+  top: 250px;
+  z-index: 3;
+  width: 254px;
+  height: 331px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a7-speech-bubble {
+  position: absolute;
+  left: 244px;
+  top: 43px;
+  z-index: 2;
+  width: 741px;
+  height: 444px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.rag-a7-bubble-line {
+  position: absolute;
+  left: 429px;
+  z-index: 3;
+  width: 420px;
+  margin: 0;
+  font-weight: 700;
+  line-height: 60px;
+  text-align: center;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.rag-a7-bubble-line-small {
+  top: 205px;
+  font-size: 32px;
+}
+
+.rag-a7-bubble-line-large {
+  top: 274px;
+  font-size: 48px;
+}
+
+.rag-a7-bubble-line-large strong {
+  color: #c73325;
+  display: inline-block;
+  transform-origin: center center;
+  animation: ragA7ImportantPop 760ms ease-out 240ms both;
+}
+
+.rag-a7-next-button {
+  position: absolute;
+  left: 441px;
+  top: 470px;
+  z-index: 5;
+  width: 399px;
+  height: 95px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: ragA7ButtonReady 320ms ease-out 760ms forwards;
+}
+
+.rag-a7-next-button img {
+  position: absolute;
+  inset: 0;
+  width: 399px;
+  height: 95px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a7-next-button span {
+  position: absolute;
+  left: 0;
+  top: 25px;
+  z-index: 1;
+  width: 399px;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.rag-a7-source-card {
+  position: absolute;
+  left: 965px;
+  top: 172px;
+  z-index: 4;
+  box-sizing: border-box;
+  width: 257.68px;
+  height: 320.75px;
+  border: 5px solid #7aac1d;
+  border-radius: 30px;
+  background: #fbfbd4;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  transform: rotate(4.08deg);
+  transform-origin: center center;
+  animation: ragA7CardFloat 4.2s ease-in-out 900ms infinite;
+}
+
+.rag-a7-card-title {
+  position: absolute;
+  left: 34.52px;
+  top: 28.36px;
+  width: 193.78px;
+  height: 53.14px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a7-card-title-text {
+  position: absolute;
+  left: 89.72px;
+  top: 35.6px;
+  width: 85.59px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.rag-a7-card-icon {
+  position: absolute;
+  left: 62.66px;
+  top: 101.22px;
+  width: 146.86px;
+  height: 130.64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-a7-card-caption {
+  position: absolute;
+  left: 58.81px;
+  top: 255.42px;
+  width: 126.14px;
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.rag-a7-memory-box {
+  position: absolute;
+  left: 88px;
+  top: 603px;
+  z-index: 4;
+  width: 1103px;
+  height: 155px;
+  border-radius: 50px;
+  background: #eedfcb;
+}
+
+.rag-a7-memory-inner {
+  position: absolute;
+  left: 10.69px;
+  top: 11px;
+  box-sizing: border-box;
+  width: 1080.44px;
+  height: 134px;
+  border: 2px dashed #c2a87b;
+  border-radius: 50px;
+}
+
+.rag-a7-memory-badge {
+  position: absolute;
+  left: 29.68px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  width: 309.88px;
+  height: 112px;
+  border-radius: 50px;
+  background: #263f88;
+}
+
+.rag-a7-memory-badge img {
+  width: 63.03px;
+  height: 69.32px;
+  margin-left: 33.32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: center center;
+  animation: ragA7LightPulse 1.8s ease-in-out 1.1s infinite;
+}
+
+.rag-a7-memory-badge strong {
+  margin-left: 28px;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  letter-spacing: 0;
+}
+
+.rag-a7-memory-text {
+  position: absolute;
+  left: 378px;
+  top: 37px;
+  width: 681px;
+  margin: 0;
+  color: #000;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 44px;
+  letter-spacing: 0;
+  word-break: keep-all;
+}
+
+.rag-a7-memory-text span {
+  color: #263f88;
+}
+
+@keyframes ragA7ImportantPop {
+  0% {
+    color: #9f241b;
+    transform: scale(1);
+  }
+
+  50% {
+    color: #d33c2e;
+    transform: scale(1.04);
+  }
+
+  100% {
+    color: #c73325;
+    transform: scale(1);
+  }
+}
+
+@keyframes ragA7CardFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(4.08deg);
+  }
+
+  50% {
+    transform: translateY(-6px) rotate(2.58deg);
+  }
+}
+
+@keyframes ragA7LightPulse {
+  0%, 100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+
+  50% {
+    filter: brightness(1.15);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ragA7ButtonReady {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes ragTwinkleBreath {
   0%, 100% {
     opacity: 0.62;

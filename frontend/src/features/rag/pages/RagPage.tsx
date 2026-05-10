@@ -199,6 +199,19 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         evidence,
       }
     case 'rag-a-6':
+      return {
+        ...base,
+        step: 'card-feedback',
+        selectedCard: 'resident',
+        scanPhase: 'done',
+        dialogIndex: 2,
+        candidateStatus: 'success',
+        candidateCards: DEBUG_CANDIDATE_CARDS,
+        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        answerStatus: 'success',
+        answer,
+        evidence,
+      }
     case 'rag-20':
     case 'evidence-open':
       return { ...base, step: 'evidence', selectedCard: 'resident', scanPhase: 'done', showEvidence: true, answerStatus: 'success', answer, evidence }
@@ -501,6 +514,13 @@ export default function RagPage() {
       return
     }
 
+    if (debugStep === 'rag-a-6') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-a-7')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
@@ -519,7 +539,7 @@ export default function RagPage() {
     if (
       effectiveState.step !== 'card-feedback'
       || effectiveState.scanPhase !== 'done'
-      || effectiveState.dialogIndex !== 0
+      || (effectiveState.dialogIndex !== 0 && effectiveState.dialogIndex !== 2)
       || effectiveState.answerStatus === 'error'
     ) {
       return undefined

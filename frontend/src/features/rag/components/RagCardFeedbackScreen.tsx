@@ -75,10 +75,12 @@ export default function RagCardFeedbackScreen({
   const currentDialog = dialogueSequence[Math.min(dialogIndex, dialogueSequence.length - 1)]
   const isLastDialog = dialogIndex >= dialogueSequence.length - 1
   const isResidentCardScanPanel = selectedCard === 'resident'
-    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && dialogIndex === 0))
+    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
   const isResidentAnswerSummary = selectedCard === 'resident'
     && scanPhase === 'done'
-    && dialogIndex > 0
+    && dialogIndex === 1
+  const shouldShowAdvanceButton = scanPhase !== 'scanning-card'
+    && (!isLastDialog || (isResidentCardScanPanel && dialogIndex === 2))
 
   return (
     <RagMissionFrame
@@ -108,10 +110,10 @@ export default function RagCardFeedbackScreen({
             : undefined}
           typewriterSpeed={60}
           onTypewriterComplete={scanPhase === 'scanning-card' ? onScanTypewriterComplete : undefined}
-          advanceDisabled={scanPhase === 'scanning-card' ? true : isLastDialog}
-          advanceLabel={isLastDialog ? undefined : '다음'}
-          canAdvance={scanPhase === 'scanning-card' ? false : !isLastDialog}
-          onAdvance={scanPhase === 'scanning-card' || isLastDialog ? undefined : onAdvanceDialog}
+          advanceDisabled={scanPhase === 'scanning-card' ? true : !shouldShowAdvanceButton}
+          advanceLabel={shouldShowAdvanceButton ? '다음' : undefined}
+          canAdvance={shouldShowAdvanceButton}
+          onAdvance={shouldShowAdvanceButton ? onAdvanceDialog : undefined}
         >
           <p>{scanPhase === 'scanning-card' ? '카드에서 질문에 대한 답을 찾고 있어요' : currentDialog.text}</p>
         </RagCharacterDialoguePanel>
@@ -141,7 +143,7 @@ export default function RagCardFeedbackScreen({
     }
 
     if (selectedCard === 'resident') {
-      return dialogIndex === 0 ? renderScanPanel(true) : renderResidentAnswerPanel()
+      return dialogIndex === 0 || dialogIndex === 2 ? renderScanPanel(true) : renderResidentAnswerPanel()
     }
 
     if (selectedCard === 'rumor') {
@@ -441,6 +443,7 @@ function getDialogueSequence({
     return [
       { speaker: 'ai', text: '카드에서 답을 찾았어요!\n찾은 내용을 바탕으로 답변을 정리할게요!' },
       { speaker: 'ai', text: '이제 찾은 내용을 바탕으로 답할게요!' },
+      { speaker: 'ai', text: '저는 이 정보를 찾아보고 답했어요!' },
     ]
   }
 
