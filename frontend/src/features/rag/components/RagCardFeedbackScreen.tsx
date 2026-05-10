@@ -6,6 +6,7 @@ import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
 import ragA5BubbleIconSrc from '@/assets/images/story/rag/rag-2/find.webp'
 import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
 import ragB5BookEmptySrc from '@/assets/images/story/rag/rag-2/book-3-empty.webp'
+import ragCIconSrc from '@/assets/images/story/rag/rag-2/c-icon.webp'
 import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
 import ragB5ColorIconSrc from '@/assets/images/story/rag/rag-2/color.webp'
 import ragB5FoodIconSrc from '@/assets/images/story/rag/rag-2/food.webp'
@@ -18,6 +19,7 @@ import ragA5EvidenceButtonSrc from '@/assets/images/story/rag/rag-5/a-button.web
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 import ragB5BotQuestionSrc from '@/assets/sprites/characters/bot/rag/bot_question.webp'
+import ragC5BotEmptySrc from '@/assets/sprites/characters/bot/rag/bot_empty.webp'
 import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
@@ -77,14 +79,17 @@ export default function RagCardFeedbackScreen({
   })
   const currentDialog = dialogueSequence[Math.min(dialogIndex, dialogueSequence.length - 1)]
   const isLastDialog = dialogIndex >= dialogueSequence.length - 1
-  const isCardScanPanel = (selectedCard === 'resident' || selectedCard === 'rumor')
-    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
+  const isCardScanPanel = (selectedCard === 'resident' || selectedCard === 'rumor' || selectedCard === 'empty')
+    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || (selectedCard === 'resident' && dialogIndex === 2))))
   const isResidentCardScanPanel = selectedCard === 'resident'
     && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
   const isResidentAnswerSummary = selectedCard === 'resident'
     && scanPhase === 'done'
     && dialogIndex === 1
   const isRumorMismatchPanel = selectedCard === 'rumor'
+    && scanPhase === 'done'
+    && dialogIndex === 1
+  const isEmptyUnknownPanel = selectedCard === 'empty'
     && scanPhase === 'done'
     && dialogIndex === 1
   const shouldShowAdvanceButton = scanPhase !== 'scanning-card'
@@ -94,8 +99,8 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isRumorMismatchPanel ? 'rag-b5-main' : isCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
-      scene={scanPhase === 'searching-db' || isCardScanPanel || isResidentAnswerSummary || isRumorMismatchPanel ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isRumorMismatchPanel ? 'rag-b5-main' : isEmptyUnknownPanel ? 'rag-c5-main' : isCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || isCardScanPanel || isResidentAnswerSummary || isRumorMismatchPanel || isEmptyUnknownPanel ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -105,11 +110,11 @@ export default function RagCardFeedbackScreen({
           />
         </RagSceneLayer>
       )}
-      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && !isRumorMismatchPanel && currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && !isRumorMismatchPanel && !isEmptyUnknownPanel && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
-          characterImageSrc={scanPhase === 'scanning-card' ? ragA3AiSrc : isCardScanPanel ? ragA4AiSrc : undefined}
+          characterImageSrc={scanPhase === 'scanning-card' || selectedCard === 'rumor' || selectedCard === 'empty' ? ragA3AiSrc : isCardScanPanel ? ragA4AiSrc : undefined}
           portraitClassName={isCardScanPanel ? 'rag-a3-dialogue-ai' : undefined}
           typewriterText={isCardScanPanel
             ? scanPhase === 'scanning-card'
@@ -156,6 +161,10 @@ export default function RagCardFeedbackScreen({
 
     if (selectedCard === 'rumor') {
       return dialogIndex === 1 ? renderRumorMismatchPanel() : renderScanPanel(true)
+    }
+
+    if (selectedCard === 'empty') {
+      return dialogIndex === 0 ? renderScanPanel(true) : renderEmptyUnknownPanel()
     }
 
     return renderUnknownPanel()
@@ -216,8 +225,9 @@ export default function RagCardFeedbackScreen({
   }
 
   function renderScanPanel(found: boolean) {
-    if (selectedCard === 'resident' || selectedCard === 'rumor') {
+    if (selectedCard === 'resident' || selectedCard === 'rumor' || selectedCard === 'empty') {
       const isRumor = selectedCard === 'rumor'
+      const isEmpty = selectedCard === 'empty'
 
       return (
         <section className={`rag-a3-scan-panel ${found ? 'found' : ''} type-${selectedCard}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
@@ -227,7 +237,7 @@ export default function RagCardFeedbackScreen({
             <img src={ragPlayerImageSrc} alt="" />
           </div>
           <h2>{residentProfile.nickname}</h2>
-          {isRumor ? (
+          {isEmpty ? null : isRumor ? (
             <p>
               누가 그랬는데,
               <br />
@@ -387,6 +397,27 @@ export default function RagCardFeedbackScreen({
     )
   }
 
+  function renderEmptyUnknownPanel() {
+    return (
+      <section className="rag-c5-empty-panel" aria-label="정보가 없어서 모르겠어요">
+        <img className="rag-c5-bot" src={ragC5BotEmptySrc} alt="" aria-hidden="true" />
+        <div className="rag-c5-bubble">
+          <img src={ragB5SpeechBubbleSrc} alt="" aria-hidden="true" />
+          <img className="rag-c5-icon" src={ragCIconSrc} alt="" aria-hidden="true" />
+          <p className="rag-c5-text">
+            정보가 없어서
+            <br />
+            모르겠어요<span className="rag-c5-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+          </p>
+          <button type="button" className="rag-c5-next-button" onClick={onAdvanceDialog}>
+            <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
+            <span>왜 그럴까요?</span>
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   function renderAction() {
     if (scanPhase !== 'done') return null
 
@@ -475,6 +506,14 @@ function getDialogueSequence({
       { speaker: 'ai', text: '카드에서 답을 찾았어요!\n찾은 내용을 바탕으로 답변을 정리할게요!' },
       { speaker: 'ai', text: '이제 찾은 내용을 바탕으로 답할게요!' },
       { speaker: 'ai', text: '저는 이 정보를 찾아보고 답했어요!' },
+    ]
+  }
+
+
+  if (selectedCard === 'empty' && answerStatus !== 'error') {
+    return [
+      { speaker: 'ai', text: '카드에 정보가 비어있어요..' },
+      { speaker: 'ai', text: '정보가 없는 자료로는 답을 찾기 어려워요.' },
     ]
   }
 

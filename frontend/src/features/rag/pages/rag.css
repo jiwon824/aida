@@ -2074,7 +2074,8 @@
 }
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait,
-.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait {
+.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait,
+.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait {
   left: -74px;
   top: -121px;
   width: 450px;
@@ -2082,7 +2083,8 @@
 }
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img,
-.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait img {
+.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait img,
+.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait img {
   width: 450px;
   height: 450px;
 }
@@ -4607,6 +4609,211 @@
 
 .rag-b5-card-field.food span {
   display: none;
+}
+
+.rag-c5-main {
+  inset: 0;
+  z-index: 1;
+}
+
+.rag-c5-empty-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.rag-c5-empty-panel::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.rag-c5-bot {
+  position: absolute;
+  left: 65px;
+  top: 355px;
+  z-index: 1;
+  width: 398px;
+  height: 649px;
+  object-fit: contain;
+}
+
+.rag-c5-bubble {
+  position: absolute;
+  left: 489px;
+  top: 134px;
+  z-index: 1;
+  width: 654px;
+  height: 555.68px;
+  transform-origin: 44% 56%;
+  animation: ragC5BubbleIn 360ms ease-out both;
+}
+
+.rag-c5-bubble img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.rag-c5-bubble .rag-c5-icon {
+  left: 286px;
+  top: 80px;
+  z-index: 1;
+  width: 86px;
+  height: 116px;
+  object-fit: contain;
+  opacity: 0.82;
+  animation: ragC5TextIn 280ms ease-out 240ms both;
+}
+
+.rag-c5-bubble p {
+  position: absolute;
+  left: 223px;
+  top: 236px;
+  z-index: 1;
+  width: 234px;
+  margin: 0;
+  font-family: DungGeunMo, monospace;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 50px;
+  color: #000;
+  text-align: center;
+  animation: ragC5TextIn 280ms ease-out 350ms both;
+}
+
+.rag-c5-dots {
+  display: inline-flex;
+  width: 31px;
+  justify-content: flex-start;
+}
+
+.rag-c5-dots i {
+  display: inline-block;
+  font-style: normal;
+  animation: ragC5DotRoll 540ms ease-out 900ms both;
+}
+
+.rag-c5-dots i:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.rag-c5-dots i:nth-child(3) {
+  animation-delay: 1.1s;
+}
+
+.rag-c5-next-button {
+  position: absolute;
+  left: 175px;
+  top: 376px;
+  z-index: 2;
+  width: 303px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  animation: ragC5ButtonAppear 320ms ease-out 1.15s forwards;
+}
+
+.rag-c5-next-button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.rag-c5-next-button span {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  z-index: 1;
+  width: 100%;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 44px;
+  color: #fff;
+  text-align: center;
+}
+
+.rag-c5-next-button:hover,
+.rag-c5-next-button:focus-visible {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.rag-c5-next-button:active {
+  transform: translateY(1px);
+}
+
+@keyframes ragC5BubbleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.015) translateY(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ragC5TextIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragC5DotRoll {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragC5ButtonAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes ragB5DimIn {
