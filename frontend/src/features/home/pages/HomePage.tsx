@@ -16,6 +16,7 @@ export default function HomePage() {
             key={mode.id}
             to={mode.to}
             title={mode.title}
+            description={mode.description}
             iconSrc={mode.iconSrc}
             tone={mode.tone}
           />
