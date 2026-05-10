@@ -52,7 +52,7 @@ export default function NavBar() {
           {isUserMenuOpen && (
             <div className="app-navbar-menu" role="menu">
               <button type="button" className="app-navbar-logout" role="menuitem" onClick={handleLogout}>
-                마을 나가기
+                로그아웃
               </button>
             </div>
           )}

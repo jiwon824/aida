@@ -91,24 +91,30 @@ body {
 }
 
 .app-navbar-user {
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 8px 16px 10px;
   font-family: inherit;
-  font-size: 18px;
-  color: #4a2a0a;
-  background-image: url('./assets/images/common/button/button-cream-default.webp');
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  font-size: 16px;
+  color: #2f2924;
+  background: #ffd86b;
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 #8b5a24,
+    0 12px 24px rgba(64, 77, 43, 0.16),
+    inset 0 0 0 2px rgb(255 255 255 / 42%);
   cursor: pointer;
   image-rendering: pixelated;
 }
 
 .app-navbar-user:hover,
 .app-navbar-user[aria-expanded='true'] {
-  background-image: url('./assets/images/common/button/button-cream-pressed.webp');
+  transform: translateY(2px);
+  background: #ffe58f;
+  box-shadow:
+    0 3px 0 #8b5a24,
+    0 10px 20px rgba(64, 77, 43, 0.18),
+    inset 0 0 0 2px rgb(255 255 255 / 54%);
 }
 
 .app-navbar-menu {
@@ -118,10 +124,13 @@ body {
   z-index: 10;
   min-width: 128px;
   padding: 4px;
-  background: rgba(255, 243, 208, 0.96);
-  border: 2px solid rgba(166, 124, 82, 0.42);
-  border-radius: 10px;
-  box-shadow: 0 10px 24px rgba(90, 58, 10, 0.18);
+  background: rgb(255 248 232 / 94%);
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 #8b5a24,
+    0 14px 26px rgba(64, 77, 43, 0.16),
+    inset 0 0 0 2px rgb(255 255 255 / 42%);
 }
 
 .app-navbar-logout {
@@ -129,8 +138,8 @@ body {
   padding: 9px 12px;
   font-size: 16px;
   font-family: inherit;
-  color: #8f3a24;
-  background: transparent;
+  color: #2f2924;
+  background: rgb(255 248 232 / 94%);
   border: 0;
   border-radius: 6px;
   cursor: pointer;
@@ -139,11 +148,11 @@ body {
 }
 
 .app-navbar-logout:hover {
-  background: rgba(207, 93, 72, 0.12);
+  background: #fffdf4;
 }
 
 .app-navbar-logout:active {
-  background: rgba(207, 93, 72, 0.18);
+  background: rgb(240 222 185 / 94%);
 }
 
 .app-main {
