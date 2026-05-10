@@ -5291,6 +5291,31 @@
   animation: ragA7ImportantPop 760ms ease-out 240ms both;
 }
 
+.rag-a7-bubble-icon {
+  position: absolute;
+  left: 578px;
+  top: 128px;
+  z-index: 3;
+  width: 131px;
+  height: 80px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: center center;
+  animation: ragB6SirenPop 420ms ease-out 260ms both;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-bubble-line-small {
+  top: 226px;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-bubble-line-large {
+  top: 288px;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-bubble-line-large strong {
+  color: #c73325;
+}
+
 .rag-a7-next-button {
   position: absolute;
   left: 441px;
@@ -5309,7 +5334,7 @@
   animation: ragA7ButtonReady 320ms ease-out 760ms forwards;
 }
 
-.rag-a7-next-button img {
+.rag-a7-next-button > img:not(.rag-a7-retry-icon) {
   position: absolute;
   inset: 0;
   width: 399px;
@@ -5332,6 +5357,34 @@
   letter-spacing: 0;
 }
 
+.rag-a7-panel.type-rumor .rag-a7-next-button {
+  top: 470px;
+  transform-origin: center center;
+  animation:
+    ragA7ButtonReady 320ms ease-out 760ms forwards,
+    ragB6RetryBreath 4s ease-in-out 1.2s infinite;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-next-button span {
+  left: 128px;
+  top: 24px;
+  width: 233px;
+  font-size: 32px;
+  line-height: 44px;
+  text-align: left;
+}
+
+.rag-a7-retry-icon {
+  position: absolute;
+  left: 58px;
+  top: 24px;
+  z-index: 2;
+  width: 51px;
+  height: 47px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 .rag-a7-source-card {
   position: absolute;
   left: 965px;
@@ -5349,6 +5402,10 @@
   animation: ragA7CardFloat 4.2s ease-in-out 900ms infinite;
 }
 
+.rag-a7-panel.type-rumor .rag-a7-source-card {
+  border-color: #ff830f;
+}
+
 .rag-a7-card-title {
   position: absolute;
   left: 34.52px;
@@ -5357,6 +5414,13 @@
   height: 53.14px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-card-title {
+  left: 31px;
+  top: 27px;
+  width: 198px;
+  height: 56px;
 }
 
 .rag-a7-card-title-text {
@@ -5371,6 +5435,12 @@
   text-align: center;
 }
 
+.rag-a7-panel.type-rumor .rag-a7-card-title-text {
+  left: 86px;
+  top: 36px;
+  color: #fff;
+}
+
 .rag-a7-card-icon {
   position: absolute;
   left: 62.66px;
@@ -5379,6 +5449,13 @@
   height: 130.64px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-card-icon {
+  left: 48px;
+  top: 96px;
+  width: 166px;
+  height: 148px;
 }
 
 .rag-a7-card-caption {
@@ -5391,6 +5468,12 @@
   font-weight: 700;
   line-height: 22px;
   text-align: center;
+}
+
+.rag-a7-panel.type-rumor .rag-a7-card-caption {
+  left: 57px;
+  top: 255px;
+  width: 145px;
 }
 
 .rag-a7-memory-box {
@@ -5507,6 +5590,33 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes ragB6RetryBreath {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes ragB6SirenPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

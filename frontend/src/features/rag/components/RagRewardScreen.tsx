@@ -1,58 +1,92 @@
-import ragA7CardIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
-import ragA7CardTitleSrc from '@/assets/images/story/rag/rag-2/a-title.webp'
-import ragA7ThinkSrc from '@/assets/images/story/rag/rag-2/ai_think.webp'
-import ragA7LightSrc from '@/assets/images/story/rag/rag-2/light.webp'
-import ragA7SpeechBubbleSrc from '@/assets/images/story/rag/rag-2/speach_bubble2.webp'
-import ragA7ButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
+import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
+import residentTitleSrc from '@/assets/images/story/rag/rag-2/a-title.webp'
+import rumorIconSrc from '@/assets/images/story/rag/rag-2/b-icon.webp'
+import rumorTitleSrc from '@/assets/images/story/rag/rag-2/b-title.webp'
+import thinkCharacterSrc from '@/assets/images/story/rag/rag-2/ai_think.webp'
+import lightSrc from '@/assets/images/story/rag/rag-2/light.webp'
+import sirenSrc from '@/assets/images/story/rag/rag-2/siren.webp'
+import speechBubbleSrc from '@/assets/images/story/rag/rag-2/speach_bubble2.webp'
+import retryOrangeSrc from '@/assets/images/story/rag/rag-2/retry_orange.webp'
+import residentButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
+import rumorButtonSrc from '@/assets/images/story/rag/rag-5/b-button.webp'
 
-import type { RagResidentProfile } from '../types'
+import type { RagResidentProfile, RagSourceCardType } from '../types'
 import RagMissionFrame from './RagMissionFrame'
 
 type RagRewardScreenProps = {
   profile: RagResidentProfile
+  cardType?: RagSourceCardType
   onGoQuiz: () => void
 }
 
 export default function RagRewardScreen({
+  cardType = 'resident',
   onGoQuiz,
 }: RagRewardScreenProps) {
+  const isRumor = cardType === 'rumor'
+  const cardTitleSrc = isRumor ? rumorTitleSrc : residentTitleSrc
+  const cardIconSrc = isRumor ? rumorIconSrc : residentIconSrc
+  const buttonSrc = isRumor ? rumorButtonSrc : residentButtonSrc
+
   return (
     <RagMissionFrame
       title="RAG 자료 확인 정리"
       progressLabel="5 / 7"
       mainClassName="rag-a7-main"
     >
-      <section className="rag-a7-panel" aria-label="자료 확인 안내">
-        <img className="rag-a7-think-character" src={ragA7ThinkSrc} alt="" aria-hidden="true" />
+      <section className={`rag-a7-panel type-${cardType}`} aria-label="자료 확인 안내">
+        <img className="rag-a7-think-character" src={thinkCharacterSrc} alt="" aria-hidden="true" />
 
-        <img className="rag-a7-speech-bubble" src={ragA7SpeechBubbleSrc} alt="" aria-hidden="true" />
-        <p className="rag-a7-bubble-line rag-a7-bubble-line-small">어떤 자료를 보느냐가</p>
+        <img className="rag-a7-speech-bubble" src={speechBubbleSrc} alt="" aria-hidden="true" />
+        {isRumor ? <img className="rag-a7-bubble-icon" src={sirenSrc} alt="" aria-hidden="true" /> : null}
+        <p className="rag-a7-bubble-line rag-a7-bubble-line-small">
+          {isRumor ? '잘못된 자료를 넣으면' : '어떤 자료를 보느냐가'}
+        </p>
         <p className="rag-a7-bubble-line rag-a7-bubble-line-large">
-          정말 <strong>중요해요!</strong>
+          {isRumor ? (
+            <>
+              AI도 <strong>잘못 답해!</strong>
+            </>
+          ) : (
+            <>
+              정말 <strong>중요해요!</strong>
+            </>
+          )}
         </p>
 
         <button type="button" className="rag-a7-next-button" onClick={onGoQuiz}>
-          <img src={ragA7ButtonSrc} alt="" aria-hidden="true" />
-          <span>다음으로!</span>
+          <img src={buttonSrc} alt="" aria-hidden="true" />
+          {isRumor ? <img className="rag-a7-retry-icon" src={retryOrangeSrc} alt="" aria-hidden="true" /> : null}
+          <span>
+            {isRumor ? '다시 골라볼래!' : '다음으로!'}
+          </span>
         </button>
 
-        <article className="rag-a7-source-card" aria-label="주민 카드">
-          <img className="rag-a7-card-title" src={ragA7CardTitleSrc} alt="" aria-hidden="true" />
-          <strong className="rag-a7-card-title-text">주민 카드</strong>
-          <img className="rag-a7-card-icon" src={ragA7CardIconSrc} alt="" aria-hidden="true" />
-          <span className="rag-a7-card-caption">직접 등록한 정보</span>
+        <article className="rag-a7-source-card" aria-label={isRumor ? '소문 카드' : '주민 카드'}>
+          <img className="rag-a7-card-title" src={cardTitleSrc} alt="" aria-hidden="true" />
+          <strong className="rag-a7-card-title-text">{isRumor ? '소문 카드' : '주민 카드'}</strong>
+          <img className="rag-a7-card-icon" src={cardIconSrc} alt="" aria-hidden="true" />
+          <span className="rag-a7-card-caption">{isRumor ? '누가 말한 이야기' : '직접 등록한 정보'}</span>
         </article>
 
         <aside className="rag-a7-memory-box" aria-label="기억해요">
           <div className="rag-a7-memory-inner" aria-hidden="true" />
           <div className="rag-a7-memory-badge">
-            <img src={ragA7LightSrc} alt="" aria-hidden="true" />
+            <img src={lightSrc} alt="" aria-hidden="true" />
             <strong>기억해요!</strong>
           </div>
           <p className="rag-a7-memory-text">
             AI는 넣어준 자료를 보고 답을 해요.
             <br />
-            <span>어떤 자료를 봤는지</span> 확인해 보면 더 믿을 수 있어요!
+            {isRumor ? (
+              <>
+                <span>자료가 틀리면 답도 틀릴</span> 수 있어요!
+              </>
+            ) : (
+              <>
+                <span>어떤 자료를 봤는지</span> 확인해 보면 더 믿을 수 있어요!
+              </>
+            )}
           </p>
         </aside>
       </section>

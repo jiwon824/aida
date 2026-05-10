@@ -237,7 +237,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'rag-b-5':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done', dialogIndex: 1 }
     case 'rag-b-6':
-      return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done' }
+      return { ...base, step: 'reward', selectedCard: 'rumor', scanPhase: 'done', answerStatus: 'success', answer, evidence }
     case 'rag-c-1':
     case 'empty-card-added':
       return { ...base, step: 'source-card-added', selectedCard: 'empty' }
@@ -570,6 +570,17 @@ export default function RagPage() {
     goEvidence()
   }, [debugStep, goEvidence, searchParams, setSearchParams])
 
+  const goRewardNextForCurrentMode = useCallback(() => {
+    if (debugStep === 'rag-b-6') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-3')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    goQuiz()
+  }, [debugStep, goQuiz, searchParams, setSearchParams])
+
   useEffect(() => {
     if (
       effectiveState.step !== 'card-feedback'
@@ -687,7 +698,8 @@ export default function RagPage() {
       return (
         <RagRewardScreen
           profile={residentProfile}
-          onGoQuiz={goQuiz}
+          cardType={effectiveState.selectedCard ?? 'resident'}
+          onGoQuiz={goRewardNextForCurrentMode}
         />
       )
 
