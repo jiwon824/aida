@@ -40,6 +40,7 @@
 }
 
 .story-mnist-background::after {
+  display: none;
   position: absolute;
   inset: 0;
   content: "";
@@ -101,7 +102,8 @@
   display: grid;
   place-items: center;
   pointer-events: none;
-  animation: story-mnist-wonni-reaction-pop 520ms cubic-bezier(0.2, 1.3, 0.34, 1) both;
+  animation: story-mnist-wonni-reaction-pop 520ms
+    cubic-bezier(0.2, 1.3, 0.34, 1) both;
 }
 
 .story-mnist-character-reaction img {
@@ -148,7 +150,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  animation: story-mnist-wonni-reaction-pop 520ms cubic-bezier(0.2, 1.3, 0.34, 1) both;
+  animation: story-mnist-wonni-reaction-pop 520ms
+    cubic-bezier(0.2, 1.3, 0.34, 1) both;
 }
 
 .story-mnist-ready-cheer-character img {
@@ -2065,7 +2068,7 @@
  * 자식 말풍선이 빈 공간 없이 로봇 머리 위에 붙음.
  */
 .mnist-character-ai {
-  top: 28%;
+  top: 35%;
   left: 50%;
   width: 9%;
   aspect-ratio: 1 / 1;
@@ -2290,9 +2293,9 @@
  * 폭을 1.31배 키워 본체 세로를 워니와 맞추고, 늘어난 letterbox만큼 bottom을 내려 발 위치 유지.
  */
 .mnist-character-guide {
-  bottom: 22%;
+  bottom: 24%;
   left: 40%;
-  width: 11.8%;
+  width: 10%;
   aspect-ratio: 1 / 1.6;
 }
 
@@ -2303,9 +2306,9 @@
 
 /* 나 (플레이어) — 오른쪽 */
 .mnist-character-player {
-  bottom: 25%;
-  right: 40%;
-  width: 9%;
+  bottom: 29%;
+  right: 42%;
+  width: 8%;
   aspect-ratio: 1 / 1.6;
 }
 

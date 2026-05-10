@@ -119,7 +119,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
       {
         id: "아이",
         name: "아이",
-        position: "right",
+        position: "left",
         speaking: true,
       },
     ],
@@ -356,7 +356,9 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     title: "오답 — 똑같은 3만 반복",
     speaker: "아이",
     body: "AI가 처음 보는 3을 모른다고 하는 장면",
-    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
+    characters: [
+      { id: "아이", name: "아이", position: "left", speaking: true },
+    ],
     nextSceneId: "mnist-s152",
   },
   {
@@ -368,7 +370,9 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     title: "오답 — 예쁜 숫자만",
     speaker: "아이",
     body: "AI가 처음 보는 3을 모른다고 하는 장면",
-    characters: [{ id: "아이", name: "아이", position: "left", speaking: true }],
+    characters: [
+      { id: "아이", name: "아이", position: "left", speaking: true },
+    ],
     nextSceneId: "mnist-s156",
   },
   {
@@ -967,11 +971,22 @@ export function isMnistCorrectOverlayScene(sceneId: string) {
 }
 
 export function isMnistWrongFeedbackScene(sceneId: string) {
-  return sceneId === "mnist-wrong-visual-same" || sceneId === "mnist-wrong-visual-pretty";
+  return (
+    sceneId === "mnist-wrong-visual-same" ||
+    sceneId === "mnist-wrong-visual-pretty"
+  );
 }
 
 export function isMnistWrongOverlayScene(sceneId: string) {
-  return ["mnist-s152", "mnist-s153", "mnist-s154", "mnist-s156", "mnist-s157", "mnist-s158", "mnist-s159"].includes(sceneId);
+  return [
+    "mnist-s152",
+    "mnist-s153",
+    "mnist-s154",
+    "mnist-s156",
+    "mnist-s157",
+    "mnist-s158",
+    "mnist-s159",
+  ].includes(sceneId);
 }
 
 export function isMnistDiscoveryHandwritingScene(sceneId: string) {

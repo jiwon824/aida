@@ -301,6 +301,14 @@
   image-rendering: pixelated;
 }
 
+/* 시선 방향 — 항상 대화 본문(반대쪽)을 바라보게.
+ * sprite 기본은 오른쪽 보는 방향이므로 left 위치는 그대로(=오른쪽 봄),
+ * right 위치(플레이어)만 좌우반전해서 왼쪽 보게 함.
+ */
+.story-character-dialogue.right .story-character-portrait img {
+  transform: scaleX(-1);
+}
+
 .story-character-portrait span {
   display: grid;
   place-items: center;

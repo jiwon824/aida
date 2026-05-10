@@ -1,3 +1,4 @@
+import { getMnistSceneSpeakerPortrait } from '../mnist/utils/mnistSpeakerPortrait'
 import type { StoryCharacter, StoryScene } from '../types'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
@@ -21,12 +22,16 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     return null
   }
 
+  const mnistOverride = getMnistSceneSpeakerPortrait(scene, speakingCharacter.name)
+
   return {
     characterName: speakingCharacter.name,
-    characterImageSrc: resolveStoryCharacterPortrait({
-      portraitKey: speakingCharacter.portraitKey,
-      characterName: speakingCharacter.name,
-    }),
+    characterImageSrc:
+      mnistOverride ??
+      resolveStoryCharacterPortrait({
+        portraitKey: speakingCharacter.portraitKey,
+        characterName: speakingCharacter.name,
+      }),
     position: speakingCharacter.position,
   }
 }

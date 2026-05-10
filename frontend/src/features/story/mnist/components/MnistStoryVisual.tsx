@@ -5,11 +5,13 @@ import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffi
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.padded.webp";
 import aiIdle7Src from "@/assets/sprites/characters/ai/ai-idle-7.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
 import wonniConfusedStop2Src from "@/assets/sprites/characters/wonni/wonni-confused-stop-2.webp";
+import wonniIdle1Src from "@/assets/sprites/characters/wonni/wonni-idle-1.webp";
+import wonniIdleStopSrc from "@/assets/sprites/characters/wonni/wonni-idle-stop.webp";
 import wonniConfusedWalk1Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp";
 import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp";
 
@@ -49,6 +51,8 @@ function parseMnistSceneNumber(sourceId: string | undefined): number | null {
 const WONNI_NEAR_GUIDE_FROM = 128;
 // 단 S148부터는 아이가 다시 우향 (선택지/피드백 단계에서 플레이어 쪽으로 돌아섬)
 const GUIDE_FACES_RIGHT_FROM = 148;
+// S148부터 워니가 더 이상 헷갈려하지 않음 → 말할 때 idle 톤의 제스처로 전환
+const WONNI_RESOLVED_FROM = 148;
 
 export default function MnistStoryVisual({
   scene,
@@ -70,6 +74,17 @@ export default function MnistStoryVisual({
     isWonniNearGuide &&
     sceneNumber !== null &&
     sceneNumber < GUIDE_FACES_RIGHT_FROM;
+  // S148+ 워니가 헷갈림 해소 후 — 정지/말하기 모두 idle 톤으로 전환
+  // still: 가만히 있는 프레임 (talking 토글의 A 프레임도 겸함)
+  // gesture: 양팔 제스처 프레임 (talking 토글 B 프레임 전용)
+  const isWonniResolved =
+    sceneNumber !== null && sceneNumber >= WONNI_RESOLVED_FROM;
+  const wonniNearGuideStillSrc = isWonniResolved
+    ? wonniIdle1Src
+    : wonniConfusedStopSrc;
+  const wonniNearGuideGestureSrc = isWonniResolved
+    ? wonniIdleStopSrc
+    : wonniConfusedStop2Src;
   // S136 — 우체국 AI가 "3"을 "5"로 잘못 인식한 순간을 시각화
   const showAiMisreadBubble = sceneNumber === 136;
   // S131 — 3번 편지가 5번지로 잘못 간 사례 (3번 편지 + 빨간 X)
@@ -468,12 +483,12 @@ export default function MnistStoryVisual({
               <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide mnist-character-wonni-talking">
                 <img
                   className="mnist-character-frame"
-                  src={wonniConfusedStopSrc}
+                  src={wonniNearGuideStillSrc}
                   alt=""
                 />
                 <img
                   className="mnist-character-frame"
-                  src={wonniConfusedStop2Src}
+                  src={wonniNearGuideGestureSrc}
                   alt=""
                 />
                 {wonniWrongLetterBubble}
@@ -486,7 +501,7 @@ export default function MnistStoryVisual({
               <div className="mnist-character mnist-character-wonni mnist-character-wonni-near-guide">
                 <img
                   className="mnist-character-image"
-                  src={wonniConfusedStopSrc}
+                  src={wonniNearGuideStillSrc}
                   alt=""
                 />
                 {wonniWrongLetterBubble}
