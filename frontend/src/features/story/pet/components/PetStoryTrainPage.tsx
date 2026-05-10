@@ -24,11 +24,11 @@ import {
 } from '@/features/pet/utils/datasetLoader'
 import { buildDemoReflection } from '@/features/pet/utils/petDemoFallback'
 import { getPetFlowCopy } from '@/features/pet/utils/petFlowCopy'
-import playerCurious1Src from '@/assets/sprites/characters/player/player_curious_1.png'
-import playerCurious2Src from '@/assets/sprites/characters/player/player_curious_2.png'
-import playerCurious3Src from '@/assets/sprites/characters/player/player_curious_3.png'
-import playerCurious4Src from '@/assets/sprites/characters/player/player_curious_4.png'
-import shelterBotPortraitSrc from '@/assets/images/story/pet/botwihtpet1.webp'
+import {
+  TRAIN1_BOT_PORTRAIT_SRC,
+  TRAIN1_REFLECTION_DIALOGUE,
+  TRAIN1_SQUIRREL_ANIMATION_FRAMES,
+} from '@/features/story/pet/pages/train/trainStoryOverrides'
 import {
   shouldRedirectToLogin,
   shouldResetStoryPetSession,
@@ -42,7 +42,6 @@ import {
 const IMAGE_LOAD_CONCURRENCY = 3
 
 type StoryTrainPhase = 'round1' | 'round2'
-type ReflectionDialogueLine = { speaker: 'bot' | 'squirrel'; text: string }
 
 interface PetStoryTrainPageProps {
   phase: StoryTrainPhase
@@ -69,16 +68,6 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const [busy, setBusy] = useState(false)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
   const flowCopy = getPetFlowCopy(phase === 'round1' ? 'story-round1' : 'story-round2')
-  const train1ReflectionDialogue: ReflectionDialogueLine[] = [
-    { speaker: 'squirrel', text: '아직 많이 헷갈리는 거 같은데..' },
-    { speaker: 'bot', text: '와! 20장이나 배웠어요!' },
-  ]
-  const train1SquirrelAnimationFrames = [
-    playerCurious1Src,
-    playerCurious2Src,
-    playerCurious3Src,
-    playerCurious4Src,
-  ]
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
     const response = await fetch(url, {
@@ -520,9 +509,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   currentLabel={flowCopy.reflect1.currentLabel}
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleRound1Continue}
-                  dialogueLinesOverride={phase === 'round1' ? train1ReflectionDialogue : undefined}
-                  leftCharacterAnimationFrames={phase === 'round1' ? train1SquirrelAnimationFrames : undefined}
-                  rightCharacterImageSrc={phase === 'round1' ? shelterBotPortraitSrc : undefined}
+                  dialogueLinesOverride={phase === 'round1' ? TRAIN1_REFLECTION_DIALOGUE : undefined}
+                  leftCharacterAnimationFrames={phase === 'round1' ? TRAIN1_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  rightCharacterImageSrc={phase === 'round1' ? TRAIN1_BOT_PORTRAIT_SRC : undefined}
                 />
               </div>
             )}

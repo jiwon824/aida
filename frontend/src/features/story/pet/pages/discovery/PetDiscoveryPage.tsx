@@ -29,7 +29,7 @@ import {
 } from "@/features/story/pet/pages/discovery/discovery.script";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 type PetDiscoveryPageProps = {
   onComplete?: () => void;

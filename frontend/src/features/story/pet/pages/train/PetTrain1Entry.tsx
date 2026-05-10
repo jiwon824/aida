@@ -3,10 +3,12 @@ import PetStoryTrainPage from "@/features/story/pet/components/PetStoryTrainPage
 
 import "@/features/story/shared/story.css";
 
-export default function PetTrain2PlaceholderPage() {
+export default function PetTrain1Entry() {
   return (
-    <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
-      <PetStoryTrainPage phase="round2" />
+    <PetStoryRouteGuard requireDatasets>
+      <PetStoryTrainPage phase="round1" />
     </PetStoryRouteGuard>
   );
 }
+
+

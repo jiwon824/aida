@@ -25,7 +25,7 @@ import {
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 import { INTRO_SCENES } from "./intro.script";
 import PetTrainReadyPage from "./PetTrainReadyPage";
