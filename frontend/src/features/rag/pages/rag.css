@@ -1580,7 +1580,7 @@
 }
 
 .rag-dialogue-highlight-card.type-rumor {
-  color: #f07a16;
+  color: #ff830f;
 }
 
 .rag-dialogue-highlight-card.type-empty {
@@ -2073,14 +2073,16 @@
   }
 }
 
-.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait {
+.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait,
+.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait {
   left: -74px;
   top: -121px;
   width: 450px;
   height: 450px;
 }
 
-.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img {
+.rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img,
+.rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait img {
   width: 450px;
   height: 450px;
 }
@@ -3872,6 +3874,14 @@
   height: 216px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.rag-a3-scan-panel.type-rumor .rag-a3-profile-frame img {
+  left: 0;
+  top: 0;
+  width: 198px;
+  height: 198px;
+  object-fit: contain;
 }
 
 .rag-a3-scan-panel h2 {

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 type RagTypewriterTextProps = {
   text: string
   className?: string
+  highlightText?: string
+  highlightClassName?: string
   speed?: number
   completeDelay?: number
   onComplete?: () => void
@@ -11,6 +13,8 @@ type RagTypewriterTextProps = {
 export default function RagTypewriterText({
   text,
   className,
+  highlightText,
+  highlightClassName,
   speed = 35,
   completeDelay = 450,
   onComplete,
@@ -46,9 +50,39 @@ export default function RagTypewriterText({
     }
   }, [completeDelay, speed, text])
 
+  if (!highlightText) {
+    return (
+      <p className={className}>
+        {displayedText}
+      </p>
+    )
+  }
+
+  const highlightStart = text.indexOf(highlightText)
+  const highlightEnd = highlightStart + highlightText.length
+
+  if (highlightStart < 0) {
+    return (
+      <p className={className}>
+        {displayedText}
+      </p>
+    )
+  }
+
+  const displayedLength = displayedText.length
+  const beforeText = text.slice(0, Math.min(displayedLength, highlightStart))
+  const highlightedText = displayedLength > highlightStart
+    ? text.slice(highlightStart, Math.min(displayedLength, highlightEnd))
+    : ''
+  const afterText = displayedLength > highlightEnd
+    ? text.slice(highlightEnd, displayedLength)
+    : ''
+
   return (
     <p className={className}>
-      {displayedText}
+      {beforeText}
+      {highlightedText ? <span className={highlightClassName}>{highlightedText}</span> : null}
+      {afterText}
     </p>
   )
 }

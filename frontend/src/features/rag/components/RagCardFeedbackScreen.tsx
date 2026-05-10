@@ -74,6 +74,8 @@ export default function RagCardFeedbackScreen({
   })
   const currentDialog = dialogueSequence[Math.min(dialogIndex, dialogueSequence.length - 1)]
   const isLastDialog = dialogIndex >= dialogueSequence.length - 1
+  const isCardScanPanel = (selectedCard === 'resident' || selectedCard === 'rumor')
+    && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
   const isResidentCardScanPanel = selectedCard === 'resident'
     && (scanPhase === 'scanning-card' || (scanPhase === 'done' && (dialogIndex === 0 || dialogIndex === 2)))
   const isResidentAnswerSummary = selectedCard === 'resident'
@@ -86,8 +88,8 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isResidentCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
-      scene={scanPhase === 'searching-db' || isResidentCardScanPanel || isResidentAnswerSummary ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || isCardScanPanel || isResidentAnswerSummary ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -101,9 +103,9 @@ export default function RagCardFeedbackScreen({
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
-          characterImageSrc={scanPhase === 'scanning-card' ? ragA3AiSrc : isResidentCardScanPanel ? ragA4AiSrc : undefined}
-          portraitClassName={isResidentCardScanPanel ? 'rag-a3-dialogue-ai' : undefined}
-          typewriterText={isResidentCardScanPanel
+          characterImageSrc={scanPhase === 'scanning-card' ? ragA3AiSrc : isCardScanPanel ? ragA4AiSrc : undefined}
+          portraitClassName={isCardScanPanel ? 'rag-a3-dialogue-ai' : undefined}
+          typewriterText={isCardScanPanel
             ? scanPhase === 'scanning-card'
               ? '카드에서 질문에 대한 답을 찾고 있어요'
               : currentDialog.text
@@ -147,7 +149,7 @@ export default function RagCardFeedbackScreen({
     }
 
     if (selectedCard === 'rumor') {
-      return renderWrongAnswerPanel()
+      return renderScanPanel(true)
     }
 
     return renderUnknownPanel()
@@ -210,20 +212,30 @@ export default function RagCardFeedbackScreen({
   function renderScanPanel(found: boolean) {
     const tone = selectedCard
 
-    if (selectedCard === 'resident') {
+    if (selectedCard === 'resident' || selectedCard === 'rumor') {
+      const isRumor = selectedCard === 'rumor'
+
       return (
-        <section className={`rag-a3-scan-panel ${found ? 'found' : ''}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
+        <section className={`rag-a3-scan-panel type-${selectedCard} ${found ? 'found' : ''}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
           <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
           {!found && <span className="rag-a3-scan-line" aria-hidden="true" />}
           <div className="rag-a3-profile-frame" aria-hidden="true">
             <img src={ragPlayerImageSrc} alt="" />
           </div>
           <h2>{residentProfile.nickname}</h2>
-          <p>
-            저는 <mark className={found ? 'active' : ''}>{residentProfile.favoriteColor}</mark>을 좋아하고,
-            <br />
-            <mark className={found ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
-          </p>
+          {isRumor ? (
+            <p>
+              누가 그러는데,
+              <br />
+              {residentProfile.nickname}는 <mark className={found ? 'active' : ''}>당근 케이크</mark>를 좋아한대!
+            </p>
+          ) : (
+            <p>
+              저는 <mark className={found ? 'active' : ''}>{residentProfile.favoriteColor}</mark>을 좋아하고,
+              <br />
+              <mark className={found ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
+            </p>
+          )}
         </section>
       )
     }
@@ -439,7 +451,7 @@ function getDialogueSequence({
     return [{ speaker: 'ai', text: `${getRagMissionCard(selectedCard).title}에서 질문에 대한 답을 찾고 있어요.` }]
   }
 
-  if (selectedCard === 'resident' && answerStatus !== 'error') {
+  if ((selectedCard === 'resident' || selectedCard === 'rumor') && answerStatus !== 'error') {
     return [
       { speaker: 'ai', text: '카드에서 답을 찾았어요!\n찾은 내용을 바탕으로 답변을 정리할게요!' },
       { speaker: 'ai', text: '이제 찾은 내용을 바탕으로 답할게요!' },
@@ -455,12 +467,6 @@ function getDialogueSequence({
     return [
       { speaker: 'ai', text: '카드에서 답을 찾았어요! 찾은 내용을 바탕으로 답변을 정리할게요!' },
       { speaker: 'ai', text: '저는 이 정보를 찾아보고 답했어요!' },
-    ]
-  }
-
-  if (selectedCard === 'rumor') {
-    return [
-      { speaker: 'hoho', text: '자료가 다르면 답도 달라질 수 있어요!' },
     ]
   }
 

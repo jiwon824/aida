@@ -22,6 +22,8 @@ type RagCharacterDialoguePanelProps = {
   characterImageSrc?: string
   portraitClassName?: string
   typewriterText?: string
+  typewriterHighlightText?: string
+  typewriterHighlightClassName?: string
   typewriterSpeed?: number
   typewriterCompleteDelay?: number
   onTypewriterComplete?: () => void
@@ -81,6 +83,8 @@ export default function RagCharacterDialoguePanel({
   characterImageSrc,
   portraitClassName,
   typewriterText,
+  typewriterHighlightText,
+  typewriterHighlightClassName,
   typewriterSpeed,
   typewriterCompleteDelay,
   onTypewriterComplete,
@@ -106,6 +110,8 @@ export default function RagCharacterDialoguePanel({
         <RagTypewriterText
           text={typewriterText}
           className="story-dialogue-text"
+          highlightText={typewriterHighlightText}
+          highlightClassName={typewriterHighlightClassName}
           speed={typewriterSpeed}
           completeDelay={typewriterCompleteDelay}
           onComplete={onTypewriterComplete}

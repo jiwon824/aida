@@ -375,13 +375,25 @@ export default function RagPage() {
       : cardSelectionEnabled
 
   useEffect(() => {
-    if (debugStep !== 'rag-a-2' && debugStep !== 'rag-5' && debugStep !== 'searching-db' && debugStep !== 'resident-search') {
+    if (
+      debugStep !== 'rag-a-2'
+      && debugStep !== 'rag-b-2'
+      && debugStep !== 'rag-5'
+      && debugStep !== 'rag-9'
+      && debugStep !== 'searching-db'
+      && debugStep !== 'resident-search'
+      && debugStep !== 'rumor-search'
+    ) {
       return undefined
     }
 
     const timerId = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', debugStep === 'rag-5' ? 'rag-6' : 'rag-a-3')
+      nextParams.set('debugStep', debugStep === 'rag-b-2' || debugStep === 'rag-9' || debugStep === 'rumor-search'
+        ? 'rag-b-3'
+        : debugStep === 'rag-5'
+          ? 'rag-6'
+          : 'rag-a-3')
       setSearchParams(nextParams, { replace: true })
     }, 3000)
 
@@ -490,7 +502,15 @@ export default function RagPage() {
   }
 
   const completeScanTypewriterForCurrentMode = useCallback(() => {
-    if (debugStep !== 'rag-a-3' && debugStep !== 'rag-6' && debugStep !== 'scanning-card' && debugStep !== 'resident-scan') {
+    if (
+      debugStep !== 'rag-a-3'
+      && debugStep !== 'rag-b-3'
+      && debugStep !== 'rag-6'
+      && debugStep !== 'rag-10'
+      && debugStep !== 'scanning-card'
+      && debugStep !== 'resident-scan'
+      && debugStep !== 'rumor-scan'
+    ) {
       return
     }
 
@@ -500,7 +520,7 @@ export default function RagPage() {
 
     scanTypewriterTimerRef.current = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', 'rag-a-4')
+      nextParams.set('debugStep', debugStep === 'rag-b-3' || debugStep === 'rag-10' || debugStep === 'rumor-scan' ? 'rag-b-4' : 'rag-a-4')
       setSearchParams(nextParams, { replace: true })
       scanTypewriterTimerRef.current = undefined
     }, 3000)
