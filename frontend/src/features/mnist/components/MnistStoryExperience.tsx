@@ -53,6 +53,14 @@ function wait(ms: number) {
   })
 }
 
+function waitForNextPaint() {
+  return new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
 function isCardCollectionStep(step: MnistStoryExperienceStep) {
   return step === 'collect-cards'
 }
@@ -234,6 +242,9 @@ export default function MnistStoryExperience({
     let cancelled = false
 
     const trainAndAdvance = async () => {
+      await waitForNextPaint()
+      if (cancelled) return
+
       const trainingTask = (async () => {
         await onTrainSamplesRef.current?.(localCollectedSamplesRef.current)
       })().catch((error) => {

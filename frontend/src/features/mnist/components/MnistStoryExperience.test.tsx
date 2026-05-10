@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -347,6 +349,18 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('AI가 여러 모양의 손글씨 숫자를 보고 있어요')
     expect(html).not.toContain('mnist-story-guide')
     expect(html).not.toContain('시작하기')
+  })
+
+  it('lets the augmentation screen paint before starting browser training work', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('function waitForNextPaint')
+    expect(source).toMatch(
+      /await waitForNextPaint\(\)[\s\S]*await onTrainSamplesRef\.current\?\.\(localCollectedSamplesRef\.current\)/,
+    )
   })
 
   it('asks the learner to start AI training after all cards are collected', () => {
