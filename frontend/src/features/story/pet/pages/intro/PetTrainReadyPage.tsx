@@ -17,9 +17,10 @@ import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./intro.script";
 
@@ -77,6 +78,11 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     }
     setIndex((prev) => prev + 1);
   };
+
+  useAdvanceOnSpace({
+    enabled: scene.kind !== "labeling-intro",
+    onAdvance: goNext,
+  });
 
   const beginLabelingIntroTransition = () => {
     if (scene.kind !== "labeling-intro" || labelingIntroExiting) return;

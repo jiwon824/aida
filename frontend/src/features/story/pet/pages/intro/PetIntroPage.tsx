@@ -23,9 +23,10 @@ import {
   usePetStorySessionDispatch,
 } from "@/features/story/pet/state/petStorySessionStore";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 import { INTRO_SCENES } from "./intro.script";
 import PetTrainReadyPage from "./PetTrainReadyPage";
@@ -119,7 +120,7 @@ export default function PetIntroPage() {
     setIsNamiWorried(true);
 
     const scheduleRandomToggle = () => {
-      const randomDelay = 200 + Math.floor(Math.random() * 501);
+      const randomDelay = 250 + Math.floor(Math.random() * 621);
       frameTimer = setTimeout(() => {
         setIsNamiFrameAlt((prev) => !prev);
         setIsNamiFlipped(Math.random() < 0.3);
@@ -133,7 +134,7 @@ export default function PetIntroPage() {
       setIsNamiWorried(false);
       setIsNamiFrameAlt(false);
       setIsNamiFlipped(false);
-    }, 2400);
+    }, 5000);
 
     return () => {
       if (frameTimer) {
@@ -185,7 +186,7 @@ export default function PetIntroPage() {
     const targetLeft = targetLeftBase;
     const stopEarlySteps = 5;
     const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
-    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps);
+    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps + 100);
     const totalSteps = Math.max(4, Math.ceil(deltaX / S066_WALK_STEP_PX));
     let step = 0;
 
@@ -217,6 +218,8 @@ export default function PetIntroPage() {
     }
     setIndex((prev) => prev + 1);
   };
+
+  useAdvanceOnSpace({ onAdvance: goNext });
 
   const s066TranslateX = isS066Walking && s066TotalSteps > 0
     ? (s066WalkDeltaX * s066WalkStep) / s066TotalSteps

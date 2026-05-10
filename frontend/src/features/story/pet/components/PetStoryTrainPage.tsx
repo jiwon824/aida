@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { type RoundEmbeddingLabeledItem, type PetLabel } from '@/api/pet'
 import PetLabelingScreen from '@/features/pet/components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '@/features/pet/components/PetReflectionScreen'
+import PetSharedBoardLayout from '@/features/pet/components/PetSharedBoardLayout'
 import PetStageBar from '@/features/pet/components/PetStageBar'
 import PetTrainingScreen from '@/features/pet/components/PetTrainingScreen'
 import useModel from '@/features/pet/hooks/useModel'
@@ -22,6 +23,14 @@ import {
   type DatasetItem,
 } from '@/features/pet/utils/datasetLoader'
 import { buildDemoReflection } from '@/features/pet/utils/petDemoFallback'
+import { getPetFlowCopy } from '@/features/pet/utils/petFlowCopy'
+import {
+  TRAIN1_BOT_PORTRAIT_SRC,
+  TRAIN1_REFLECTION_DIALOGUE,
+  TRAIN1_SQUIRREL_ANIMATION_FRAMES,
+  TRAIN2_REFLECTION_DIALOGUE,
+  TRAIN2_SQUIRREL_ANIMATION_FRAMES,
+} from '@/features/story/pet/pages/train/trainStoryOverrides'
 import {
   shouldRedirectToLogin,
   shouldResetStoryPetSession,
@@ -60,6 +69,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
   const [busy, setBusy] = useState(false)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
+  const flowCopy = getPetFlowCopy(phase === 'round1' ? 'story-round1' : 'story-round2')
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
     const response = await fetch(url, {
@@ -435,16 +445,12 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     navigate('/story/pet/complete')
   }, [navigate])
 
+  const showBusyOverlay = busy && currentStep !== 'training-1' && currentStep !== 'training-2'
+
   return (
     <section className="pet-main">
-      <div className="modal-9slice pet-frame story-pet-frame">
-        <div className="label-header">
-          <div className="lh-left" />
-          <div className="lh-mid">동물유치원</div>
-          <div className="lh-right" />
-        </div>
-
-        <div className="pet-inner">
+      <PetSharedBoardLayout showHeader={false}>
+        <div className="pet-intro-stage-area">
           <PetStageBar
             steps={PET_FLOW_STEPS}
             currentIndex={currentStageIndex}
@@ -455,15 +461,17 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             canGoBack={canGoBack}
             disabled={busy}
           />
+        </div>
 
+        <div className="pet-intro-content">
           {storySession.lastError && <div className="pet-error">{storySession.lastError}</div>}
 
           <div className="pet-body">
             {currentStep === 'training-1' && (
               <PetTrainingScreen
                 round="round1"
-                title="동보 AI가 이름표를 배우고 있어요"
-                description="방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요."
+                title={flowCopy.training1.title}
+                description={flowCopy.training1.description}
                 imageCount={storySession.biasedData.length}
                 progress={progress}
               />
@@ -472,8 +480,8 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             {currentStep === 'training-2' && (
               <PetTrainingScreen
                 round="round2"
-                title="다양한 사진으로 다시 배우는 중이에요"
-                description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
+                title={flowCopy.training2.title}
+                description={flowCopy.training2.description}
                 imageCount={storySession.biasedData.length + storySession.diverseData.length}
                 progress={progress}
               />
@@ -481,9 +489,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
             {currentStep === 'labeling-1' && (
               <PetLabelingScreen
-                stageLabel="1차 선택"
-                title="사진 속 친구에게 이름표를 붙여요"
-                description="마지막 장까지 고르면 동보 AI가 네 이름표를 보고 배워요."
+                stageLabel={flowCopy.labeling1.stageLabel}
+                title={flowCopy.labeling1.title}
+                description={flowCopy.labeling1.description}
                 item={currentRound1Item}
                 currentIndex={round1Index}
                 total={storySession.biasedData.length}
@@ -493,23 +501,28 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             )}
 
             {currentStep === 'reflect-1' && (
-              <PetReflectionScreen
-                stageLabel="1차 결과"
-                title="첫번째 학습 결과"
-                description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
-                accuracy={storySession.round1Acc}
-                results={storySession.round1Results}
-                currentLabel="1차 시험"
-                ctaLabel="스토리 이어보기"
-                onContinue={handleRound1Continue}
-              />
+              <div className={phase === 'round1' ? 'story-pet-train1-reflect' : undefined}>
+                <PetReflectionScreen
+                  stageLabel={flowCopy.reflect1.stageLabel}
+                  title={flowCopy.reflect1.title}
+                  description={flowCopy.reflect1.description}
+                  accuracy={storySession.round1Acc}
+                  results={storySession.round1Results}
+                  currentLabel={flowCopy.reflect1.currentLabel}
+                  ctaLabel={flowCopy.reflect1.ctaLabel}
+                  onContinue={handleRound1Continue}
+                  dialogueLinesOverride={phase === 'round1' ? TRAIN1_REFLECTION_DIALOGUE : undefined}
+                  leftCharacterAnimationFrames={phase === 'round1' ? TRAIN1_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  rightCharacterImageSrc={phase === 'round1' ? TRAIN1_BOT_PORTRAIT_SRC : undefined}
+                />
+              </div>
             )}
 
             {currentStep === 'labeling-2' && (
               <PetLabelingScreen
-                stageLabel="2차 선택"
-                title="다양한 사진에도 이름표를 붙여요"
-                description="배경이 달라도 사진 속 친구를 보고 같은 기준으로 골라 주세요."
+                stageLabel={flowCopy.labeling2.stageLabel}
+                title={flowCopy.labeling2.title}
+                description={flowCopy.labeling2.description}
                 item={currentRound2Item}
                 currentIndex={round2Index}
                 total={storySession.diverseData.length}
@@ -519,25 +532,32 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
             )}
 
             {currentStep === 'reflect-2' && (
-              <PetReflectionScreen
-                stageLabel="비교 결과"
-                title="두번째 학습 결과"
-                description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
-                accuracy={storySession.round2Acc}
-                results={storySession.round2Results}
-                currentLabel="2차 시험"
-                comparison={{
-                  label: '1차 시험',
-                  accuracy: storySession.round1Acc,
-                  results: storySession.round1Results,
-                }}
-                ctaLabel="다음 이야기로"
-                onContinue={handleRound2Continue}
-              />
+              <div className={phase === 'round2' ? 'story-pet-train1-reflect' : undefined}>
+                <PetReflectionScreen
+                  stageLabel={flowCopy.reflect2.stageLabel}
+                  title={flowCopy.reflect2.title}
+                  description={flowCopy.reflect2.description}
+                  accuracy={storySession.round2Acc}
+                  results={storySession.round2Results}
+                  currentLabel={flowCopy.reflect2.currentLabel}
+                  comparison={{
+                    label: flowCopy.reflect1.currentLabel,
+                    accuracy: storySession.round1Acc,
+                    results: storySession.round1Results,
+                  }}
+                  ctaLabel={flowCopy.reflect2.ctaLabel}
+                  onContinue={handleRound2Continue}
+                  dialogueLinesOverride={phase === 'round2' ? TRAIN2_REFLECTION_DIALOGUE : undefined}
+                  leftCharacterAnimationFrames={phase === 'round2' ? TRAIN2_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  // leftCharacterScale={phase === 'round2' ? 0.9 : undefined}
+                />
+              </div>
             )}
           </div>
+
+          {showBusyOverlay && <div className="pet-busy">잠시만 기다려 주세요...</div>}
         </div>
-      </div>
+      </PetSharedBoardLayout>
     </section>
   )
 }

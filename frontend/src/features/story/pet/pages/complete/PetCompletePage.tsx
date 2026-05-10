@@ -21,6 +21,7 @@ import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelte
 import shelterBotObj2Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj2.webp";
 import shelterBotObj3Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj3.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -30,7 +31,7 @@ import {
 } from "./complete.script";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 const ZOOM_OUT_DURATION_MS = 900;
 
@@ -159,6 +160,16 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     }
     goNext();
   };
+
+  useAdvanceOnSpace({
+    onAdvance: () => {
+      if (isQuizScene) {
+        handleQuizAdvance();
+        return;
+      }
+      goNext();
+    },
+  });
 
   return (
     <main className="story-page">
