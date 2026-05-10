@@ -34,7 +34,8 @@ describe('RagCardFeedbackScreen', () => {
     expect(html).toContain('다음')
     expect(html).toContain('파란색')
     expect(html).toContain('샌드위치')
-    expect(html).toContain('rag-found-row')
+    expect(html).toContain('rag-a3-scan-panel found')
+    expect(html).toContain('mark class="active"')
   })
 
   it('shows the evidence action on the final resident-card answer', () => {

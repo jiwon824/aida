@@ -15,7 +15,9 @@ export default function RagTypewriterText({
   completeDelay = 450,
   onComplete,
 }: RagTypewriterTextProps) {
-  const [displayedText, setDisplayedText] = useState('')
+  const [displayedText, setDisplayedText] = useState(() => (
+    typeof window === 'undefined' ? text : ''
+  ))
   const onCompleteRef = useRef(onComplete)
 
   useEffect(() => {

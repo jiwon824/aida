@@ -125,11 +125,11 @@ export function useRagMission(
 
       searchDelayFinishedRef.current = true
 
-      if (stateRef.current.candidateStatus === 'loading') {
+      if (selectedCard === 'resident' && stateRef.current.candidateStatus === 'loading') {
         return
       }
 
-      if (stateRef.current.candidateStatus === 'error') {
+      if (selectedCard === 'resident' && stateRef.current.candidateStatus === 'error') {
         return
       }
 

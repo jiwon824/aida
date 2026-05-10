@@ -4073,6 +4073,15 @@
   word-break: keep-all;
 }
 
+.rag-a5-legacy-dialogue-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .rag-a5-result-line {
   display: block;
   opacity: 0;

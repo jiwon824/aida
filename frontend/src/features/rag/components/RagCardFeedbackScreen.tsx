@@ -230,7 +230,7 @@ export default function RagCardFeedbackScreen({
       <section className={`rag-book-scan-panel type-${tone} ${found ? 'found' : ''}`}>
         <div className="rag-book-scan-card">
           <span className={found ? 'rag-found-row' : 'rag-document-scan-line'} aria-hidden="true" />
-          {selectedCard === 'resident' ? (
+          {(selectedCard as RagSourceCardType) === 'resident' ? (
             <>
               <img className="rag-book-profile" src={residentIconSrc} alt="" aria-hidden="true" />
               <div className="rag-book-copy">
@@ -266,7 +266,11 @@ export default function RagCardFeedbackScreen({
 
   function renderResidentAnswerPanel() {
     return (
-      <section className="rag-a5-answer-panel" aria-label="AI가 카드에서 찾은 답변">
+      <section
+        className="rag-a5-answer-panel rag-answer-bubble-panel resident"
+        aria-label="AI가 카드에서 찾은 답변"
+        data-answer={answer || createResidentAnswer(residentProfile)}
+      >
         <img className="rag-a5-answer-bot" src={ragA4AiSrc} alt="" aria-hidden="true" />
         <div className="rag-a5-answer-bubble">
           <img className="rag-a5-speech-bubble" src={ragA5SpeechBubbleSrc} alt="" aria-hidden="true" />
@@ -287,9 +291,12 @@ export default function RagCardFeedbackScreen({
               <span className="rag-a5-result-keyword">{residentProfile.favoriteFood}</span>이군요!
             </span>
           </p>
+          <span className="rag-a5-legacy-dialogue-text">{currentDialog.text}</span>
+          <span className="rag-a5-legacy-dialogue-text">저는 이 정보를 찾아보고 답했어요!</span>
           <button
             type="button"
-            className="rag-a5-evidence-button"
+            className="rag-a5-evidence-button rag-action-button evidence-button"
+            aria-label="근거 보기"
             onClick={onGoEvidence}
           >
             <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
