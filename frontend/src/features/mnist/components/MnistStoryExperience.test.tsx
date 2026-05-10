@@ -53,6 +53,8 @@ describe('MnistStoryExperience', () => {
   it('starts the collection step focused on the current digit writing area and action buttons', () => {
     const html = renderToStaticMarkup(<MnistStoryExperience />)
 
+    expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
+    expect(html).toContain('mnist-story-collection-reaction')
     expect(html).toContain('mnist-story-target')
     expect(html).toContain('mnist-story-digit-font-lxgw')
     expect(html).toContain('>0</strong>')
@@ -76,6 +78,26 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
     expect(html).toContain('mnist-story-collection-reaction')
     expect(html).toContain('test-collection-reaction')
+  })
+
+  it('keeps the collection layout stable even before a character reaction appears', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 0,
+          collectedCount: 0,
+          requiredCount: 3,
+          currentDigitIndex: 0,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('with-collection-reaction')
+    expect(html).toContain('<aside class="mnist-story-collection-reaction" aria-hidden="true"></aside>')
   })
 
   it('shows the submitted drawing pad and next action on a final test result step', () => {

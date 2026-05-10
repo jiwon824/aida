@@ -114,7 +114,8 @@ export default function MnistStoryExperience({
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
-  const showCollectionReaction = showCards && collectionReactionSlot !== undefined && collectionReactionSlot !== null
+  const reservesCollectionReactionSlot = showCards
+  const showCollectionReaction = collectionReactionSlot !== undefined && collectionReactionSlot !== null
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
@@ -356,15 +357,15 @@ export default function MnistStoryExperience({
       className={[
         'mnist-story-experience',
         state.step,
-        showCollectionReaction ? 'with-collection-reaction' : '',
+        reservesCollectionReactionSlot ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
       ].filter(Boolean).join(' ')}
       aria-label={EXPERIENCE_LABEL}
     >
-      {showCollectionReaction ? (
-        <aside className="mnist-story-collection-reaction">
-          {collectionReactionSlot}
+      {reservesCollectionReactionSlot ? (
+        <aside className="mnist-story-collection-reaction" aria-hidden="true">
+          {showCollectionReaction ? collectionReactionSlot : null}
         </aside>
       ) : null}
       <div className="mnist-story-workspace">
