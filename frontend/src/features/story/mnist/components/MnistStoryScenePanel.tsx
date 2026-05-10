@@ -231,37 +231,39 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             characterReaction !== null && isFocusedTestReaction ? (
               isPredicting || characterReaction.speaker === '우체국 AI' ? (
                 <div className="mnist-story-guide-reaction" aria-hidden="true">
-                  <div
-                    className={['mnist-story-postoffice-sprite', isPredicting ? 'is-scanning' : 'is-idle'].filter(Boolean).join(' ')}
-                  >
-                    {isPredicting ? (
-                      [
-                        postOfficeBotPixelScan1Src,
-                        postOfficeBotPixelScan2Src,
-                        postOfficeBotPixelScan3Src,
-                        postOfficeBotPixelScan4Src,
-                      ].map((source, index) => (
+                  <div className="mnist-story-postoffice-ai">
+                    <div
+                      className={['mnist-story-postoffice-sprite', isPredicting ? 'is-scanning' : 'is-idle'].filter(Boolean).join(' ')}
+                    >
+                      {isPredicting ? (
+                        [
+                          postOfficeBotPixelScan1Src,
+                          postOfficeBotPixelScan2Src,
+                          postOfficeBotPixelScan3Src,
+                          postOfficeBotPixelScan4Src,
+                        ].map((source, index) => (
+                          <img
+                            key={source}
+                            className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                            src={source}
+                            alt=""
+                            aria-hidden="true"
+                          />
+                        ))
+                      ) : (
                         <img
-                          key={source}
-                          className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
-                          src={source}
+                          className="mnist-story-postoffice-sprite-frame frame-1"
+                          src={postOfficeBotPixelIdle1Src}
                           alt=""
                           aria-hidden="true"
                         />
-                      ))
-                    ) : (
-                      <img
-                        className="mnist-story-postoffice-sprite-frame frame-1"
-                        src={postOfficeBotPixelIdle1Src}
-                        alt=""
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <div 
-                    className={['mnist-speech-bubble', 'mnist-speech-bubble-left', 'mnist-story-postoffice-bubble', isPredicting ? 'is-scanning' : ''].filter(Boolean).join(' ')}
-                  >
-                    {isPredicting ? '살펴보는 중입니다.' : characterReaction.message}
+                      )}
+                    </div>
+                    <div
+                      className={['mnist-speech-bubble', 'mnist-speech-bubble-left', 'mnist-story-postoffice-bubble', isPredicting ? 'is-scanning' : ''].filter(Boolean).join(' ')}
+                    >
+                      {isPredicting ? '살펴보는 중입니다.' : characterReaction.message}
+                    </div>
                   </div>
                 </div>
               ) : (

@@ -133,7 +133,7 @@ export default function MnistStoryExperience({
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showPadExample = !(
     isPredicting ||
-    state.step === 'test-result' ||
+    (state.step === 'test-result' && submittedDrawingUrl !== null) ||
     (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
   const augmentSamples = localCollectedSamples.length > 0
