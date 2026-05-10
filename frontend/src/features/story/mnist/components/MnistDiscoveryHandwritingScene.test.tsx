@@ -44,6 +44,18 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).not.toContain('mnist-handwriting-pad')
   })
 
+  it('shows a temporary development skip button only for the early handwriting test', () => {
+    const writeTestHtml = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene phase="write-test" onComplete={() => {}} />,
+    )
+    const padIntroHtml = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene phase="pad-intro" onComplete={() => {}} />,
+    )
+
+    expect(writeTestHtml).toContain('story-mnist-discovery-dev-skip')
+    expect(padIntroHtml).not.toContain('story-mnist-discovery-dev-skip')
+  })
+
   it('shows the post office AI result overlay with the predicted digit', () => {
     const html = renderToStaticMarkup(
       <MnistDiscoveryHandwritingScene
