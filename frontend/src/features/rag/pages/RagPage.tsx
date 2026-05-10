@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
@@ -137,6 +137,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'empty-card-detail':
       return { ...base, step: 'card-select', selectedCard: 'empty' }
     case 'rag-a-1':
+    case 'rag-0a-1':
     case 'resident-card-added':
       return { ...base, step: 'source-card-added', selectedCard: 'resident' }
     case 'rag-a-2':
@@ -273,6 +274,7 @@ export default function RagPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
+  const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
   const fromStory = searchParams.get('fromStory') === '1'
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
 
@@ -375,6 +377,12 @@ export default function RagPage() {
     }
   }, [debugStep, searchParams, setSearchParams])
 
+  useEffect(() => () => {
+    if (scanTypewriterTimerRef.current !== undefined) {
+      window.clearTimeout(scanTypewriterTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     if (debugState) return undefined
 
@@ -468,6 +476,23 @@ export default function RagPage() {
     await selectResidentCardAndAsk()
   }
 
+  const completeScanTypewriterForCurrentMode = useCallback(() => {
+    if (debugStep !== 'rag-a-3' && debugStep !== 'rag-6' && debugStep !== 'scanning-card' && debugStep !== 'resident-scan') {
+      return
+    }
+
+    if (scanTypewriterTimerRef.current !== undefined) {
+      window.clearTimeout(scanTypewriterTimerRef.current)
+    }
+
+    scanTypewriterTimerRef.current = window.setTimeout(() => {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-a-4')
+      setSearchParams(nextParams, { replace: true })
+      scanTypewriterTimerRef.current = undefined
+    }, 3000)
+  }, [debugStep, searchParams, setSearchParams])
+
   switch (effectiveState.step) {
     case 'intro':
       return <RagIntroScreen onNext={startCardSelectIntro} />
@@ -525,6 +550,7 @@ export default function RagPage() {
           onGoEvidence={goEvidence}
           onRetryAsk={retryAsk}
           onRetrySelection={resetSelection}
+          onScanTypewriterComplete={completeScanTypewriterForCurrentMode}
         />
       )
 

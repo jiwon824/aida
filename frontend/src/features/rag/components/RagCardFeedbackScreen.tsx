@@ -5,8 +5,11 @@ import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
 import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
 import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
 import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
+import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
+import ragPlayerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
+import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagMissionCard } from '../data/ragMissionCards'
@@ -30,6 +33,7 @@ type RagCardFeedbackScreenProps = {
   onGoEvidence: () => void
   onRetryAsk: () => Promise<void>
   onRetrySelection: () => void
+  onScanTypewriterComplete?: () => void
 }
 
 type DialogueLine = {
@@ -55,6 +59,7 @@ export default function RagCardFeedbackScreen({
   onGoEvidence,
   onRetryAsk,
   onRetrySelection,
+  onScanTypewriterComplete,
 }: RagCardFeedbackScreenProps) {
   const dialogueSequence = getDialogueSequence({
     selectedCard,
@@ -69,8 +74,8 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : undefined}
-      scene={scanPhase === 'searching-db' ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : scanPhase === 'scanning-card' ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || scanPhase === 'scanning-card' ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -84,12 +89,17 @@ export default function RagCardFeedbackScreen({
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
-          advanceDisabled={isLastDialog}
+          characterImageSrc={scanPhase === 'scanning-card' ? ragA3AiSrc : undefined}
+          portraitClassName={scanPhase === 'scanning-card' ? 'rag-a3-dialogue-ai' : undefined}
+          typewriterText={scanPhase === 'scanning-card' ? '카드에서 질문에 대한 답을 찾고 있어요' : undefined}
+          typewriterSpeed={60}
+          onTypewriterComplete={scanPhase === 'scanning-card' ? onScanTypewriterComplete : undefined}
+          advanceDisabled={scanPhase === 'scanning-card' ? true : isLastDialog}
           advanceLabel={isLastDialog ? undefined : '다음'}
-          canAdvance={!isLastDialog}
-          onAdvance={isLastDialog ? undefined : onAdvanceDialog}
+          canAdvance={scanPhase === 'scanning-card' ? false : !isLastDialog}
+          onAdvance={scanPhase === 'scanning-card' || isLastDialog ? undefined : onAdvanceDialog}
         >
-          <p>{currentDialog.text}</p>
+          <p>{scanPhase === 'scanning-card' ? '카드에서 질문에 대한 답을 찾고 있어요' : currentDialog.text}</p>
         </RagCharacterDialoguePanel>
       )}
     >
@@ -183,6 +193,25 @@ export default function RagCardFeedbackScreen({
 
   function renderScanPanel(found: boolean) {
     const tone = selectedCard
+
+    if (selectedCard === 'resident' && !found) {
+      return (
+        <section className="rag-a3-scan-panel" aria-label="카드에서 질문에 대한 답을 찾고 있어요">
+          <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
+          <span className="rag-a3-scan-line" aria-hidden="true" />
+          <div className="rag-a3-profile-frame" aria-hidden="true">
+            <img src={ragPlayerImageSrc} alt="" />
+          </div>
+          <h2>{residentProfile.nickname}</h2>
+          <p>
+            저는 {residentProfile.favoriteColor}을 좋아하고,
+            <br />
+            {residentProfile.favoriteFood}을 즐겨 먹는답니다.
+          </p>
+        </section>
+      )
+    }
+
     return (
       <section className={`rag-book-scan-panel type-${tone} ${found ? 'found' : ''}`}>
         <div className="rag-book-scan-card">
