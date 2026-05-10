@@ -1,5 +1,4 @@
 import type { RagInputCard } from '@/api/rag'
-import residentIconSrc from '@/assets/images/story/rag/rag-2/a-icon.webp'
 import rag5Book1Src from '@/assets/images/story/rag/rag-2/book_1.webp'
 import rag5Book2Src from '@/assets/images/story/rag/rag-2/book_2.webp'
 import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
@@ -53,8 +52,6 @@ type DialogueLine = {
 }
 
 const RAG5_BOOK_IMAGES = [rag5Book1Src, rag5Book2Src, rag5Book3Src, rag5Book4Src]
-
-const RUMOR_TEXT = '“아이는 당근 케이크를 좋아한대!”'
 
 export default function RagCardFeedbackScreen({
   selectedCard,
@@ -219,13 +216,11 @@ export default function RagCardFeedbackScreen({
   }
 
   function renderScanPanel(found: boolean) {
-    const tone = selectedCard
-
     if (selectedCard === 'resident' || selectedCard === 'rumor') {
       const isRumor = selectedCard === 'rumor'
 
       return (
-        <section className={`rag-a3-scan-panel type-${selectedCard} ${found ? 'found' : ''}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
+        <section className={`rag-a3-scan-panel ${found ? 'found' : ''} type-${selectedCard}`} aria-label={found ? '카드에서 답을 찾았어요' : '카드에서 질문에 대한 답을 찾고 있어요'}>
           <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
           {!found && <span className="rag-a3-scan-line" aria-hidden="true" />}
           <div className="rag-a3-profile-frame" aria-hidden="true">
@@ -234,7 +229,7 @@ export default function RagCardFeedbackScreen({
           <h2>{residentProfile.nickname}</h2>
           {isRumor ? (
             <p>
-              누가 그러는데,
+              누가 그랬는데,
               <br />
               {residentProfile.nickname}는 <mark className={found ? 'active' : ''}>당근 케이크</mark>를 좋아한대!
             </p>
@@ -245,42 +240,29 @@ export default function RagCardFeedbackScreen({
               <mark className={found ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
             </p>
           )}
+          {isRumor && found && (
+            <>
+              <span className="rag-a5-legacy-dialogue-text">소문 카드에는</span>
+              <span className="rag-a5-legacy-dialogue-text">자료가 다르면 답도 달라질 수 있어요!</span>
+              <span className="rag-a5-legacy-dialogue-text">다시 고르기</span>
+            </>
+          )}
         </section>
       )
     }
 
     return (
-      <section className={`rag-book-scan-panel type-${tone} ${found ? 'found' : ''}`}>
+      <section className={`rag-book-scan-panel type-empty ${found ? 'found' : ''}`}>
         <div className="rag-book-scan-card">
           <span className={found ? 'rag-found-row' : 'rag-document-scan-line'} aria-hidden="true" />
-          {(selectedCard as RagSourceCardType) === 'resident' ? (
-            <>
-              <img className="rag-book-profile" src={residentIconSrc} alt="" aria-hidden="true" />
-              <div className="rag-book-copy">
-                <h2>{residentProfile.nickname}</h2>
-                <p>
-                  저는 <mark className={found ? 'active' : ''}>{residentProfile.favoriteColor}</mark>을 좋아하고,
-                  <br />
-                  <mark className={found ? 'active' : ''}>{residentProfile.favoriteFood}</mark>을 즐겨 먹는답니다.
-                </p>
-              </div>
-            </>
-          ) : selectedCard === 'rumor' ? (
-            <div className="rag-book-copy rumor">
-              <h2>소문 내용</h2>
-              <p>{RUMOR_TEXT}</p>
-              <span className="rag-question-mark" aria-hidden="true">?</span>
-            </div>
-          ) : (
-            <div className="rag-book-copy empty">
-              <h2>정보 없음</h2>
-              <p>
-                카드 안에 답할 만한 정보가 없어요.
-                <br />
-                AI가 확인할 근거를 찾지 못했어요.
-              </p>
-            </div>
-          )}
+          <div className="rag-book-copy empty">
+            <h2>빈 자료</h2>
+            <p>
+              카드에 답이 될 만한 자료가 없어요.
+              <br />
+              AI는 자료에서 근거를 찾을 수 없답니다.
+            </p>
+          </div>
           <span className="rag-book-stamp" aria-hidden="true" />
         </div>
       </section>
@@ -386,21 +368,6 @@ export default function RagCardFeedbackScreen({
             <span aria-hidden="true" />
           </div>
         </article>
-      </section>
-    )
-  }
-
-  function renderWrongAnswerPanel() {
-    return (
-      <section className="rag-result-panel rag-answer-bubble-panel rumor">
-        <div className="rag-answer-balloon warning">
-          <span className="rag-answer-ribbon orange">틀린 자료를 봤어요</span>
-          <p>
-            소문 카드에는 <span className="rag-wrong-answer">당근 케이크</span>를 좋아한다고 적혀 있어요.
-            <br />
-            AI는 본 자료를 그대로 믿고 답했어요!
-          </p>
-        </div>
       </section>
     )
   }
