@@ -322,6 +322,13 @@ export function getMnistStoryExperienceCoachingDialogue(
   state: MnistStoryExperienceState,
   nickname?: string,
 ): MnistStoryExperienceCoachingDialogue | null {
+  if (state.step === "ready-to-train") {
+    return {
+      speaker: "아이",
+      message: "이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!",
+    };
+  }
+
   if (state.step !== "collect-cards") return null;
 
   if (state.collectedCount === 0) {

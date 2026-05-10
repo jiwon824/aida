@@ -330,7 +330,7 @@ describe("mnistStoryExperience", () => {
     });
   });
 
-  it("does not use a lower coaching dialogue after all cards are collected", () => {
+  it("uses child coaching dialogue to start AI training after all cards are collected", () => {
     const ready = {
       ...createInitialMnistStoryExperienceState(),
       step: "ready-to-train" as const,
@@ -339,7 +339,10 @@ describe("mnistStoryExperience", () => {
       collectedCount: 3,
     };
 
-    expect(getMnistStoryExperienceCoachingDialogue(ready)).toBeNull();
+    expect(getMnistStoryExperienceCoachingDialogue(ready)).toEqual({
+      speaker: "아이",
+      message: "이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!",
+    });
   });
 
   it("uses character reactions during the repeated final handwritten tests", () => {
