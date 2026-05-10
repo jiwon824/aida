@@ -23,6 +23,7 @@ import {
   usePetStorySessionDispatch,
 } from "@/features/story/pet/state/petStorySessionStore";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -217,6 +218,8 @@ export default function PetIntroPage() {
     }
     setIndex((prev) => prev + 1);
   };
+
+  useAdvanceOnSpace({ onAdvance: goNext });
 
   const s066TranslateX = isS066Walking && s066TotalSteps > 0
     ? (s066WalkDeltaX * s066WalkStep) / s066TotalSteps

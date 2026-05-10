@@ -19,6 +19,7 @@ import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGuard";
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import {
   BRANCH_END_NEXT,
   CHOICE_START,
@@ -129,6 +130,11 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
       setCurrentSceneId(next);
     }
   };
+
+  useAdvanceOnSpace({
+    enabled: !isQuizScene,
+    onAdvance: handleAdvance,
+  });
 
   return (
     <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
