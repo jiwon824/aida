@@ -51,26 +51,27 @@ export default function RagMissionFrame({
     <main className="story-page rag-page">
       <StoryMiniGameShell>
         <div className="rag-stage-viewport">
+          <div className="story-scene-background rag-mission-background rag-background-layer" aria-hidden="true">
+            <img
+              className="rag-mission-background-image"
+              src={communityCenterBgSrc}
+              alt=""
+            />
+          </div>
+          <div className="story-scene-frame rag-main-frame-layer" aria-hidden="true" />
           <section
-            className="story-scene-frame dialogue rag-mission-frame rag-stage-fixed"
+            className="story-scene-frame dialogue rag-mission-frame rag-stage-fixed rag-ratio-stage"
             aria-label={title}
             style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
           >
-            <div className="story-scene-background rag-mission-background" aria-hidden="true">
-              <img
-                className="rag-mission-background-image"
-                src={communityCenterBgSrc}
-                alt=""
-              />
-            </div>
             {scene}
             <main className={mainClassName ? `rag-mission-main ${mainClassName}` : 'rag-mission-main'}>
               {children}
             </main>
-            <div className="story-scene-content">
-              {dialogue}
-            </div>
           </section>
+          <div className="story-scene-content rag-dialogue-layer">
+            {dialogue}
+          </div>
         </div>
       </StoryMiniGameShell>
     </main>

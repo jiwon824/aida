@@ -7,10 +7,13 @@ import { describe, expect, it } from 'vitest'
 import RagMissionFrame, { calculateRagStageScale } from './RagMissionFrame'
 
 describe('RagMissionFrame', () => {
-  it('keeps the whole RAG mission UI in a 1280x800 fixed stage', () => {
+  it('keeps the ratio stage in a 1280x800 fixed frame', () => {
     const css = readFileSync(resolve(__dirname, '../pages/rag.css'), 'utf8')
 
-    expect(css).toContain('.rag-page .rag-mission-frame')
+    expect(css).toContain('.rag-ratio-stage')
+    expect(css).toContain('.rag-background-layer')
+    expect(css).toContain('.rag-main-frame-layer')
+    expect(css).toContain('.rag-dialogue-layer')
     expect(css).toContain('width: 1280px;')
     expect(css).toContain('height: 800px;')
     expect(css).not.toContain('width: min(100vw, 1280px);')
@@ -37,13 +40,15 @@ describe('RagMissionFrame', () => {
     expect(html).toContain('story-page')
     expect(html).toContain('story-mini-game-shell')
     expect(html).toContain('rag-stage-viewport')
-    expect(html).toContain('class="story-scene-frame dialogue rag-mission-frame rag-stage-fixed"')
+    expect(html).toContain('rag-background-layer')
+    expect(html).toContain('rag-main-frame-layer')
+    expect(html).toContain('class="story-scene-frame dialogue rag-mission-frame rag-stage-fixed rag-ratio-stage"')
     expect(html).toContain('transform:translate(-50%, -50%) scale(1)')
     expect(html).toContain('story-scene-frame')
     expect(html).toContain('rag-mission-background')
     expect(html).toContain('rag-mission-background-image')
     expect(html).toContain('community_center_bg_bigger.webp')
-    expect(html).toContain('story-scene-content')
+    expect(html).toContain('story-scene-content rag-dialogue-layer')
     expect(html).toContain('aria-label="RAG mission"')
     expect(html).not.toContain('rag-mission-header')
     expect(html).not.toContain('rag-mission-title')
