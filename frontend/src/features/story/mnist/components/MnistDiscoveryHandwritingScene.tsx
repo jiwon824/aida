@@ -198,10 +198,39 @@ export default function MnistDiscoveryHandwritingScene({
     setIsAnalyzing(false)
   }
 
+  const handleDevSkip = () => {
+    onComplete(TARGET_DIGIT, canvasRef.current?.toDataURL() ?? undefined)
+  }
+
   return (
     <section
       className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase}`}
     >
+      {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
+      {phase === 'write-test' ? (
+        <button
+          type="button"
+          className="story-mnist-discovery-dev-skip"
+          onClick={handleDevSkip}
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            zIndex: 10,
+            padding: '6px 12px',
+            background: '#ff6b6b',
+            color: '#ffffff',
+            border: '2px solid #2f2924',
+            borderRadius: 6,
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          테스트 건너뛰기 (임시)
+        </button>
+      ) : null}
+      {/* /TODO[dev] */}
       <div className="mnist-story-experience">
         <div className="mnist-story-workspace">
           <div
@@ -239,9 +268,11 @@ export default function MnistDiscoveryHandwritingScene({
                 aria-hidden="true"
               />
             ) : null}
-            <div className="mnist-story-pad-placeholder">
+            {!isAnalyzing && !hasResult && phase !== 'result' ? (
+              <div className="mnist-story-pad-placeholder">
               <strong className="mnist-story-digit-font-ongleip">{TARGET_DIGIT}</strong>
             </div>
+            ) : null}
           </div>
         </div>
 

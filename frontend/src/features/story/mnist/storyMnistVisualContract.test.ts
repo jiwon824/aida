@@ -105,6 +105,18 @@ describe('story MNIST visual contract', () => {
     expect(focusFrontBlock).toContain('outline: 4px solid rgb(255 211 106 / 78%)')
   })
 
+  it('keeps the correct choice feedback speech bubble slightly above the orbit stage', () => {
+    const correctBubbleBlock = cssBlock('.story-mnist-correct-bubble')
+
+    expect(correctBubbleBlock).toContain('bottom: calc(50% + clamp(150px, 19vh, 230px) + 24px)')
+  })
+
+  it('leaves more vertical room between wrong choice cards and the AI feedback', () => {
+    const wrongFeedbackBlock = cssBlock('.story-mnist-wrong-feedback-scene')
+
+    expect(wrongFeedbackBlock).toContain('gap: clamp(86px, 11vh, 124px)')
+  })
+
   it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
     const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
     const interactionOverlayBlock = cssBlock('.story-mnist-interaction-layer::before')
@@ -145,6 +157,51 @@ describe('story MNIST visual contract', () => {
     expect(padBlock).not.toContain('0 8px 0 #8b5a24')
     expect(slotBlock).not.toContain('0 4px 0')
     expect(filledSlotBlock).not.toContain('0 5px 0 #8b5a24')
+  })
+
+  it('keeps collection character guidance in a reserved grid column instead of an overlay', () => {
+    const collectionExperienceBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.with-collection-reaction',
+    )
+    const collectionSlotBlock = cssBlock(
+      '.story-mnist-interaction-layer .mnist-story-experience.with-collection-reaction .mnist-story-collection-reaction',
+    )
+    const collectionReactionBlock = cssBlock('.story-mnist-collection-reaction')
+    const collectionCharacterBlock = cssBlock('.story-mnist-collection-reaction-character')
+    const collectionCharacterImageBlock = cssBlock('.story-mnist-collection-reaction-character img')
+    const legacyReactionBlock = cssBlock('.story-mnist-character-reaction')
+
+    expect(collectionExperienceBlock).toContain(
+      'grid-template-columns: minmax(160px, 220px) minmax(320px, 380px) minmax(260px, 360px)',
+    )
+    expect(collectionSlotBlock).toContain('grid-column: 1')
+    expect(collectionSlotBlock).toContain('align-self: center')
+    expect(collectionSlotBlock).toContain('justify-self: stretch')
+    expect(collectionSlotBlock).toContain('width: 100%')
+    expect(collectionReactionBlock).toContain('position: relative')
+    expect(collectionCharacterBlock).toContain('position: relative')
+    expect(collectionCharacterBlock).toContain('display: inline-grid')
+    expect(collectionCharacterImageBlock).toContain('width: clamp(72px, 12vmin, 112px)')
+    expect(legacyReactionBlock).toContain('position: absolute')
+  })
+
+  it('anchors collection reaction bubbles above the actual character box', () => {
+    const collectionBubbleBlock = cssBlock(
+      '.story-mnist-collection-reaction-character .story-mnist-collection-reaction-bubble',
+    )
+
+    expect(collectionBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
+    expect(collectionBubbleBlock).toContain('left: 50%')
+    expect(collectionBubbleBlock).toContain('transform: translateX(-50%)')
+    expect(collectionBubbleBlock).toContain('width: min(190px, 36vw)')
+    expect(collectionBubbleBlock).toContain('overflow-wrap: keep-all')
+  })
+
+  it('centers the collection reaction bubble tail toward the centered character', () => {
+    const collectionBubbleTailBlock = cssBlock('.story-mnist-collection-reaction-bubble::after')
+
+    expect(collectionBubbleTailBlock).toContain('left: 50%')
+    expect(collectionBubbleTailBlock).toContain('transform: translateX(-50%) rotate(45deg)')
   })
 
   it('inherits the late test action button styling for the discovery handwriting actions', () => {

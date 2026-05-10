@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -53,6 +55,8 @@ describe('MnistStoryExperience', () => {
   it('starts the collection step focused on the current digit writing area and action buttons', () => {
     const html = renderToStaticMarkup(<MnistStoryExperience />)
 
+    expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
+    expect(html).toContain('mnist-story-collection-reaction')
     expect(html).toContain('mnist-story-target')
     expect(html).toContain('mnist-story-digit-font-lxgw')
     expect(html).toContain('>0</strong>')
@@ -64,6 +68,38 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('여기에 크게 써요')
+  })
+
+  it('places collection character guidance in a dedicated layout column', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        collectionReactionSlot={<div className="test-collection-reaction">ì¹´ë“œë„¤!</div>}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
+    expect(html).toContain('mnist-story-collection-reaction')
+    expect(html).toContain('test-collection-reaction')
+  })
+
+  it('keeps the collection layout stable even before a character reaction appears', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 0,
+          collectedCount: 0,
+          requiredCount: 3,
+          currentDigitIndex: 0,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('with-collection-reaction')
+    expect(html).toContain('<aside class="mnist-story-collection-reaction" aria-hidden="true"></aside>')
   })
 
   it('shows the submitted drawing pad and next action on a final test result step', () => {
@@ -201,6 +237,27 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
+  it('renders a completed digit collection preview with all three slots filled and no pad example', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 3,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('12/30')
+    expect(html.match(/mnist-story-card-slot filled/g)).toHaveLength(3)
+    expect(html).not.toContain('mnist-story-pad-example')
+  })
+
   it('shows total card collection progress gauge during collection', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
@@ -292,6 +349,40 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('AI가 여러 모양의 손글씨 숫자를 보고 있어요')
     expect(html).not.toContain('mnist-story-guide')
     expect(html).not.toContain('시작하기')
+  })
+
+  it('lets the augmentation screen paint before starting browser training work', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('function waitForNextPaint')
+    expect(source).toMatch(
+      /await waitForNextPaint\(\)[\s\S]*await onTrainSamplesRef\.current\?\.\(localCollectedSamplesRef\.current\)/,
+    )
+  })
+
+  it('does not force a long fake loading delay after browser training completes', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 900')
+    expect(source).not.toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 3200')
+  })
+
+  it('resets the story experience when a development preview initial state changes', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('if (!initialState) return')
+    expect(source).toContain('setState(initialState)')
+    expect(source).toContain('setLocalCollectedSamples(collectedSamples)')
+    expect(source).toContain('setSubmittedDrawingUrl(null)')
   })
 
   it('asks the learner to start AI training after all cards are collected', () => {

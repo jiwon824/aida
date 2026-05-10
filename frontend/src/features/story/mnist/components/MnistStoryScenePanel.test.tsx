@@ -54,7 +54,17 @@ describe('MnistStoryScenePanel', () => {
     expect(source).toContain('story-mnist-character-reaction-bubble')
   })
 
-  it('renders the ready-to-train screen as a character celebration without the lower AI dialogue', () => {
+  it('wires collection character guidance into the MNIST experience layout', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('collectionReactionSlot')
+    expect(source).toContain("experienceState.step === 'collect-cards'")
+    expect(source).toContain('story-mnist-collection-reaction')
+    expect(source).toContain('story-mnist-collection-reaction-character')
+    expect(source).toContain('!showCollectionReaction')
+  })
+
+  it('renders the ready-to-train screen as a character celebration with child training guidance', () => {
     const html = renderToStaticMarkup(
       <MnistStoryScenePanel onComplete={() => {}} previewStep="ready-to-train" />,
     )
@@ -67,8 +77,8 @@ describe('MnistStoryScenePanel', () => {
     expect(html).not.toContain('와, 다 모았다!')
     expect(html).toContain('player_idle_1.webp')
     expect(html).not.toContain('temp_user.webp')
-    expect(html).not.toContain('story-character-dialogue')
-    expect(html).not.toContain('우체국 AI')
+    expect(html).toContain('story-character-dialogue')
+    expect(html).toContain('아이')
   })
 
   it('uses canvas-confetti for the ready completion celebration instead of static confetti spans', () => {
@@ -80,6 +90,16 @@ describe('MnistStoryScenePanel', () => {
     expect(source).toContain('particleCount')
     expect(source).not.toContain('READY_CONFETTI_PIECES')
     expect(source).not.toContain('story-mnist-confetti-piece')
+  })
+
+  it('shows child dialogue that asks the learner to start AI training', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryScenePanel onComplete={() => {}} previewStep="ready-to-train" />,
+    )
+
+    expect(html).toContain('story-character-dialogue')
+    expect(html).toContain('아이')
+    expect(html).toContain('이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!')
   })
 
   it('connects collection and training handlers for the story-frame experience', () => {
@@ -97,6 +117,14 @@ describe('MnistStoryScenePanel', () => {
     expect(html).toContain('mnist-story-experience augmenting')
     expect(html).toContain('mnist-story-augment-stage')
     expect(html).toContain('mnist-story-augment-card')
+  })
+
+  it('passes a stable memoized preview initial state into the MNIST experience', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('const initialExperienceState = useMemo')
+    expect(source).toContain('initialState={previewStep ? initialExperienceState : undefined}')
+    expect(source).not.toContain('initialState={previewStep ? createPreviewInitialState(previewStep) : undefined}')
   })
 
   it('renders the final handwritten test instruction as a focused character bubble', () => {

@@ -115,6 +115,21 @@ export function getNextMnistStoryExperienceStep(
   return NEXT_STEP[step];
 }
 
+export function isMnistStoryDigitCompletionSample(
+  state: MnistStoryExperienceState,
+) {
+  return state.step === "collect-cards" && state.collectedCount === state.requiredCount - 1;
+}
+
+export function getMnistStoryDigitCompletionPreviewState(
+  state: MnistStoryExperienceState,
+): MnistStoryExperienceState {
+  return {
+    ...state,
+    collectedCount: state.requiredCount,
+  };
+}
+
 export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
   options: { predictedDigit?: number } = {},
@@ -322,6 +337,13 @@ export function getMnistStoryExperienceCoachingDialogue(
   state: MnistStoryExperienceState,
   nickname?: string,
 ): MnistStoryExperienceCoachingDialogue | null {
+  if (state.step === "ready-to-train") {
+    return {
+      speaker: "아이",
+      message: "이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!",
+    };
+  }
+
   if (state.step !== "collect-cards") return null;
 
   if (state.collectedCount === 0) {

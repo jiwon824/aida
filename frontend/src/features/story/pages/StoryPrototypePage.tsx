@@ -47,7 +47,9 @@ import {
   shouldRenderOnboardingSceneAsVisualBeat,
 } from "../intro/onboardingVisualLayout";
 import type { StoryScene } from "../types";
-import MnistStoryScenePanel from "../mnist/components/MnistStoryScenePanel";
+import MnistStoryScenePanel, {
+  type MnistStoryPreviewStep,
+} from "../mnist/components/MnistStoryScenePanel";
 import MnistStoryVisual from "../mnist/components/MnistStoryVisual";
 import RagStoryScenePanel from "../rag/components/RagStoryScenePanel";
 import RagStoryVisual from "../rag/components/RagStoryVisual";
@@ -152,6 +154,23 @@ function normalizeScenarioCode(
   return null;
 }
 
+function getMnistPreviewStep(
+  searchParams: URLSearchParams,
+): MnistStoryPreviewStep | null {
+  const step = searchParams.get("mnistStep");
+
+  if (
+    step === "ready-to-train" ||
+    step === "augmenting" ||
+    step === "test-draw" ||
+    step === "test-result"
+  ) {
+    return step;
+  }
+
+  return null;
+}
+
 function replaceStoryTokens(value: string, profile: StoryProfileDraft) {
   return value
     .replaceAll("[닉네임]", profile.nickname)
@@ -181,6 +200,8 @@ export default function StoryPrototypePage({
   const [searchParams] = useSearchParams();
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
+  const mnistPreviewStep =
+    requestedScenarioCode === "MNIST" ? getMnistPreviewStep(searchParams) : null;
   const mnistPreviewSceneId =
     requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "pad-intro"
       ? "mnist-s134"
@@ -188,6 +209,8 @@ export default function StoryPrototypePage({
         ? "mnist-s135"
         : requestedScenarioCode === "MNIST" && searchParams.get("mnistScene") === "mnist-s133"
       ? "mnist-s133"
+      : requestedScenarioCode === "MNIST" && mnistPreviewStep
+        ? "mnist-interaction"
       : null;
   const ragPhase =
     phaseParam === "complete"
@@ -1158,7 +1181,10 @@ export default function StoryPrototypePage({
                 renderStandardScenePanel()
               ) : isMnistScenario &&
               isMnistStoryInteractionScene(resolvedScene.id) ? (
-                <MnistStoryScenePanel onComplete={advanceStory} />
+                <MnistStoryScenePanel
+                  onComplete={advanceStory}
+                  previewStep={mnistPreviewStep ?? undefined}
+                />
               ) : isRagScenario ? (
                 <RagStoryScenePanel
                   scene={resolvedScene}
