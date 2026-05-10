@@ -1911,10 +1911,12 @@
 
 .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-coachmark {
   position: absolute;
-  top: 0;
-  left: 78px;
+  bottom: 136px;
+  left: clamp(20px, 3vw, 40px);
+  top: auto;
   z-index: 3;
-  width: min(210px, 100%);
+  max-width: min(210px, 100%);
+  text-align: center;
 }
 
 .story-mnist-discovery-copy {
