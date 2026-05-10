@@ -19,13 +19,43 @@
   transform-origin: center center;
 }
 
-.rag-stage-fixed .story-scene-background {
+.rag-background-layer {
   position: absolute;
   inset: 0;
+  z-index: 0;
+}
+
+.rag-main-frame-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.rag-main-frame-layer::after {
+  border-width: 40px;
+}
+
+.rag-ratio-stage {
+  z-index: 2;
+  background: transparent;
+}
+
+.rag-ratio-stage::after {
+  display: none;
+}
+
+.rag-dialogue-layer {
+  z-index: 6;
+  pointer-events: none;
 }
 
 .rag-mission-frame {
-  background-color: #d9c2a3;
+  background-color: transparent;
 }
 
 .rag-mission-frame::after {
@@ -1575,6 +1605,14 @@
   line-height: 32px;
 }
 
+.rag-dialogue-layer .rag-character-dialogue-panel {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: 100%;
+}
+
 .rag-dialogue-highlight-card.type-resident {
   color: #4b9c21;
 }
@@ -2075,7 +2113,10 @@
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait,
 .rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait,
-.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait {
+.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait,
+.rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
+.rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
+.rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait {
   left: -74px;
   top: -121px;
   width: 450px;
@@ -2084,7 +2125,10 @@
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img,
 .rag-mission-frame:has(.rag-source-card-added.type-rumor) .rag-character-dialogue-panel .story-character-portrait img,
-.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait img {
+.rag-mission-frame:has(.rag-source-card-added.type-empty) .rag-character-dialogue-panel .story-character-portrait img,
+.rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
+.rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
+.rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img {
   width: 450px;
   height: 450px;
 }
@@ -3927,7 +3971,8 @@
   animation: ragA4HighlightBreath 1.8s ease-in-out infinite;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-dialogue-text {
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-dialogue-text,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-dialogue-text {
   white-space: pre-line;
 }
 
@@ -3953,7 +3998,8 @@
   }
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel {
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel {
   top: 602px;
   height: 198px;
   border-top: 0;
@@ -3961,28 +4007,38 @@
   box-shadow: none;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait {
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel {
+  top: auto;
+  bottom: 0;
+}
+
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait {
   left: -54px;
   top: -132px;
   width: 456px;
   height: 456px;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait img {
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait img,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img {
   width: 456px;
   height: 456px;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker {
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker {
   left: 329px;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
+.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
+.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
   left: 340px;
   top: 96px;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel.found) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
+.rag-mission-frame:has(.rag-a3-scan-panel.found) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
+.rag-stage-viewport:has(.rag-a3-scan-panel.found) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
   top: 86px;
 }
 
