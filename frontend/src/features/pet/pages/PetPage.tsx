@@ -617,7 +617,7 @@ export default function PetPage() {
 
   return (
     <section className="pet-main">
-      <PetSharedBoardLayout showHeader={step === 'intro'}>
+      <PetSharedBoardLayout showHeader={false}>
         <div className="pet-dev-screen-jump" aria-label="개발용 화면 이동">
           <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(1)} disabled={busy}>1</button>
           <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(2)} disabled={busy}>2</button>
