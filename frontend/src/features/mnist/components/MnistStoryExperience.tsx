@@ -46,10 +46,11 @@ const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
-const AUGMENT_HEADLINE = '삐뚤빼뚤한 글씨도 잘 알아보고 싶어!'
-const AUGMENT_DETAIL = '같은 글씨를 빙글빙글 돌리고 쭉쭉 늘려서 더 많이 만들어 볼게!'
+const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
+const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
+const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
 const DIGIT_COMPLETION_FEEDBACK_MS = 600
-const MIN_TRAINING_VISUAL_DURATION_MS = 4500
+const MIN_TRAINING_VISUAL_DURATION_MS = 7000
 const MIN_ANALYSIS_DURATION_MS = 2400
 
 function wait(ms: number) {
@@ -146,11 +147,16 @@ export default function MnistStoryExperience({
   }, [localCollectedSamples, state.targetDigit])
   const [fontsReadyToken, setFontsReadyToken] = useState(0)
   useEffect(() => {
-    if (typeof document === 'undefined' || !document.fonts?.ready) return
+    if (typeof document === 'undefined' || !document.fonts?.load) return
     let cancelled = false
-    void document.fonts.ready.then(() => {
-      if (!cancelled) setFontsReadyToken((n) => n + 1)
-    })
+    void document.fonts
+      .load('700 22px "Ownglyph wiseelist"')
+      .then(() => {
+        if (!cancelled) setFontsReadyToken((n) => n + 1)
+      })
+      .catch(() => {
+        /* 폰트 로드 실패해도 fallback으로 진행 */
+      })
     return () => {
       cancelled = true
     }
@@ -497,13 +503,26 @@ export default function MnistStoryExperience({
           <div className="mnist-story-augment-fullscreen">
             <div className="mnist-story-augment-guide">
               <img className="mnist-story-augment-character" src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
-              <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-augment-bubble">
+              <div className="mnist-story-augment-bubble">
                 <span className="mnist-story-augment-bubble-headline">{AUGMENT_HEADLINE}</span>
-                <span className="mnist-story-augment-bubble-detail">{AUGMENT_DETAIL}</span>
+                <span className="mnist-story-augment-bubble-detail">
+                  {AUGMENT_DETAIL_PHRASES.map((phrase, index) => (
+                    <span
+                      key={phrase}
+                      className={`mnist-story-augment-bubble-phrase phrase-${index + 1}`}
+                    >
+                      {phrase}
+                      {index < AUGMENT_DETAIL_PHRASES.length - 1 ? ' ' : ''}
+                    </span>
+                  ))}
+                </span>
               </div>
             </div>
 
-            <div className="mnist-story-augment-mega-stage" aria-label={`${AUGMENT_HEADLINE} ${AUGMENT_DETAIL}`}>
+            <div
+              className="mnist-story-augment-mega-stage"
+              aria-label={`${AUGMENT_HEADLINE} ${AUGMENT_DETAIL_PHRASES.join(' ')}`}
+            >
               {augmentBaseSample ? (
                 <div className="mnist-story-augment-original-card">
                   <span className="mnist-story-augment-original-label">원본</span>
@@ -511,14 +530,17 @@ export default function MnistStoryExperience({
                 </div>
               ) : null}
 
-              {augmentVariantSamples.map((sample, index) => (
-                <div
-                  key={sample.id ?? `augment-variant-${index}`}
-                  className={`mnist-story-augment-mega-card variant-${index + 1}`}
-                >
-                  <SampleThumbnail sample={sample} size={92} />
-                </div>
-              ))}
+              {augmentVariantSamples.map((sample, index) => {
+                const kind = AUGMENT_VARIANT_KINDS[index] ?? 'spin'
+                return (
+                  <div
+                    key={sample.id ?? `augment-variant-${index}`}
+                    className={`mnist-story-augment-mega-card variant-${index + 1} kind-${kind}`}
+                  >
+                    <SampleThumbnail sample={sample} size={92} />
+                  </div>
+                )
+              })}
             </div>
           </div>
         ) : null}

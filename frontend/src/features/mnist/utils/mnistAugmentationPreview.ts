@@ -16,12 +16,9 @@ type AugmentVariantSpec = {
 }
 
 const PREVIEW_VARIANTS: AugmentVariantSpec[] = [
-  { id: 'rotate-ccw', rotateDeg: -18 },
-  { id: 'rotate-cw', rotateDeg: 16 },
-  { id: 'shrink', scale: 0.7 },
-  { id: 'enlarge', scale: 1.25 },
-  { id: 'shift-up-left', translateX: -3, translateY: -3, rotateDeg: -6 },
-  { id: 'shift-down-right', translateX: 3, translateY: 3, rotateDeg: 8 },
+  { id: 'spin', rotateDeg: -25 },
+  { id: 'stretch', scale: 1.4 },
+  { id: 'twist', rotateDeg: 28, translateX: 2, translateY: -1 },
 ]
 
 function applyVariant(imageData: Float32Array, variant: AugmentVariantSpec): Float32Array {
@@ -80,7 +77,7 @@ export function createAugmentPreviewSamples(base: MnistSample): MnistSample[] {
 export function createDigitFontSample(
   digit: number,
   fontFamily: string,
-  options: { id?: string; label?: number } = {},
+  options: { id?: string; label?: number; fontSize?: number } = {},
 ): MnistSample {
   const fallback: MnistSample = {
     id: options.id ?? `font-digit-${digit}`,
@@ -96,12 +93,15 @@ export function createDigitFontSample(
   const ctx = canvas.getContext('2d')
   if (!ctx) return fallback
 
+  const fontSize = options.fontSize ?? 22
+  const fontSpec = `700 ${fontSize}px "${fontFamily}", "DungGeunMo", sans-serif`
+
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, SIZE, SIZE)
   ctx.fillStyle = '#fff'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `700 24px "${fontFamily}", "DungGeunMo", sans-serif`
+  ctx.font = fontSpec
   ctx.fillText(String(digit), SIZE / 2, SIZE / 2 + 1)
 
   const out = ctx.getImageData(0, 0, SIZE, SIZE)
