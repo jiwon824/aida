@@ -119,6 +119,14 @@ describe('MnistStoryScenePanel', () => {
     expect(html).toContain('mnist-story-augment-card')
   })
 
+  it('passes a stable memoized preview initial state into the MNIST experience', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('const initialExperienceState = useMemo')
+    expect(source).toContain('initialState={previewStep ? initialExperienceState : undefined}')
+    expect(source).not.toContain('initialState={previewStep ? createPreviewInitialState(previewStep) : undefined}')
+  })
+
   it('renders the final handwritten test instruction as a focused character bubble', () => {
     const html = renderToStaticMarkup(
       <MnistStoryScenePanel onComplete={() => {}} previewStep="test-draw" />,

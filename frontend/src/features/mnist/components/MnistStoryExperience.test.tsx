@@ -363,6 +363,28 @@ describe('MnistStoryExperience', () => {
     )
   })
 
+  it('does not force a long fake loading delay after browser training completes', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 900')
+    expect(source).not.toContain('const MIN_TRAINING_VISUAL_DURATION_MS = 3200')
+  })
+
+  it('resets the story experience when a development preview initial state changes', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('if (!initialState) return')
+    expect(source).toContain('setState(initialState)')
+    expect(source).toContain('setLocalCollectedSamples(collectedSamples)')
+    expect(source).toContain('setSubmittedDrawingUrl(null)')
+  })
+
   it('asks the learner to start AI training after all cards are collected', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
