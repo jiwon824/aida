@@ -157,6 +157,16 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
     }
   }
 
+  const syncSavedSampleToBackend = async (sample: MnistSample) => {
+    const remoteImageId = await uploadSample(sample)
+
+    if (remoteImageId === null || !sample.id) {
+      return
+    }
+
+    await updateStoredMnistSample(ownerKey, sample.id, { remoteImageId })
+  }
+
   const deleteRemoteImage = async (remoteImageId: number | undefined) => {
     if (!shouldSyncBackend || remoteImageId === undefined) return
 
@@ -251,14 +261,8 @@ export function createLocalStorageMnistStorage(ownerKey: string): MnistStorage {
     getSamples: async () => importRemoteSamples(await getStoredMnistSamples(ownerKey)),
     addCumulativeSample: async (sample) => {
       const savedSample = await addStoredMnistSample(ownerKey, sample)
-      const remoteImageId = await uploadSample(savedSample)
-
-      if (remoteImageId === null || !savedSample.id) {
-        return savedSample
-      }
-
-      await updateStoredMnistSample(ownerKey, savedSample.id, { remoteImageId })
-      return { ...savedSample, remoteImageId }
+      void syncSavedSampleToBackend(savedSample)
+      return savedSample
     },
     updateSample: async (id, patch) => {
       const samples = await getStoredMnistSamples(ownerKey)
