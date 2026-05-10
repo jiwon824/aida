@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp";
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
-import aiIdle6Src from "@/assets/sprites/characters/ai/ai-idle-6.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.padded.webp";
+import aiIdle7Src from "@/assets/sprites/characters/ai/ai-idle-7.webp";
 import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
@@ -524,7 +524,7 @@ export default function MnistStoryVisual({
           {isGuideSpeaking ? (
             <>
               <img className="mnist-character-frame" src={aiIdleSrc} alt="" />
-              <img className="mnist-character-frame" src={aiIdle6Src} alt="" />
+              <img className="mnist-character-frame" src={aiIdle7Src} alt="" />
             </>
           ) : (
             <img className="mnist-character-image" src={aiIdleSrc} alt="" />

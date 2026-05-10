@@ -1918,8 +1918,9 @@
   animation: mnist-wonni-confused-frame-b 0.6s steps(1) infinite;
 }
 
-/* 화자가 아이(가이드)일 때 — ai-idle-1 ↔ ai-idle-6 양팔 제스처 반복.
- * idle-6 이미지를 사전에 161x210로 정규화(fit:cover)해서 본체 크기 통일됨.
+/* 화자가 아이(가이드)일 때 — ai-idle-1.padded ↔ ai-idle-7 양팔 제스처 반복.
+ * 두 프레임 모두 203×210 캔버스로 통일(idle-1을 좌우 21px 투명 패딩) →
+ * object-fit:contain 스케일이 동일해져 본체 크기 펄스 없음.
  */
 .mnist-character-guide-talking .mnist-character-frame:nth-child(1) {
   animation: mnist-wonni-confused-frame-a 0.6s steps(1) infinite;
