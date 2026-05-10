@@ -22,7 +22,7 @@ describe('login visual contract', () => {
     expect(loginSource).not.toContain('login-copy')
     expect(loginSource).not.toContain('이어하기')
     expect(loginSource).not.toContain('AI 학습 여정을 다시 시작해요.')
-    expect(loginSource).toContain('to="/onboarding"')
+    expect(loginSource).toContain('to="/story/onboarding"')
     expect(loginSource).not.toContain('to="/signup"')
   })
 

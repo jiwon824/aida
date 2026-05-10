@@ -123,7 +123,7 @@ export default function LoginPage() {
           개발용 임시 로그인
         </button>
 
-        <Link to="/onboarding" className="btn-cancel">
+        <Link to="/story/onboarding" className="btn-cancel">
           <span className="ui-icon ui-arrow-right" aria-hidden="true" /> 회원가입
         </Link>
       </form>
