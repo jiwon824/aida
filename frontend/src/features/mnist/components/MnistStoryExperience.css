@@ -172,98 +172,249 @@
   pointer-events: none;
 }
 
-.mnist-story-augment-stage {
-  position: relative;
-  display: grid;
-  width: min(340px, 100%, 42dvh);
-  aspect-ratio: 1;
-  place-items: center;
-  border: 4px solid #2f2924;
-  border-radius: 8px;
-  background:
-    radial-gradient(circle at 50% 44%, rgb(255 226 127 / 38%), transparent 46%),
-    #fff9e7;
-  box-shadow: 0 16px 0 rgb(28 21 16 / 24%), 0 24px 30px rgb(0 0 0 / 18%);
-  overflow: hidden;
+.mnist-story-augment-fullscreen {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 40px;
+  animation: mnist-story-augment-fade-in 0.4s ease-out;
 }
 
-.mnist-story-augment-note {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  left: 18px;
-  z-index: 2;
-  padding: 10px 12px;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  background: rgb(255 247 223 / 94%);
-  box-shadow: 0 5px 0 rgb(47 41 36 / 18%);
-  color: #2f2924;
-  font-size: 0.92rem;
-  font-weight: 900;
-  line-height: 1.35;
+@keyframes mnist-story-augment-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mnist-story-augment-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+  max-width: 400px;
+}
+
+.mnist-story-augment-character {
+  width: 180px;
+  image-rendering: pixelated;
+  animation: mnist-story-augment-pop-flipped 0.5s cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-augment-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 1.1rem;
+  line-height: 1.5;
   text-align: center;
-}
-
-.mnist-story-augment-card {
-  position: absolute;
-  display: grid;
-  width: 82px;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  background: #fff7df;
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 18px;
   color: #2f2924;
-  box-shadow: 0 6px 0 rgb(47 41 36 / 20%);
-  animation: mnist-story-augment-float 1.4s ease-in-out infinite alternate;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+  animation: mnist-story-augment-pop 0.6s cubic-bezier(0.2, 1.35, 0.34, 1) 0.2s both;
 }
 
-.mnist-story-augment-card canvas {
-  width: 58px;
-  height: 58px;
+.mnist-story-augment-bubble-headline {
+  font-weight: 700;
+  animation: mnist-story-augment-line-in 0.45s ease-out 0.4s both;
+}
+
+.mnist-story-augment-bubble-detail {
+  font-size: 1rem;
+  animation: mnist-story-augment-line-in 0.45s ease-out 1.4s both;
+}
+
+@keyframes mnist-story-augment-line-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mnist-story-augment-pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes mnist-story-augment-pop-flipped {
+  0% { transform: scale(-0.8, 0.8); opacity: 0; }
+  60% { transform: scale(-1.05, 1.05); opacity: 1; }
+  100% { transform: scale(-1, 1); opacity: 1; }
+}
+
+.mnist-story-augment-mega-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  max-width: 600px;
+  aspect-ratio: 1;
+}
+
+.mnist-story-augment-original-card {
+  position: absolute;
+  z-index: 10;
+  width: 180px;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 14px;
+  background: #fff;
+  border: 4px solid #2f2924;
+  border-radius: 24px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2);
+}
+
+.mnist-story-augment-original-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #2f2924;
+  background: #ffe8a3;
+  border: 2px solid #2f2924;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.mnist-story-augment-original-card canvas {
+  width: 140px;
+  height: 140px;
   image-rendering: pixelated;
 }
 
-.mnist-story-augment-card.variant-1 {
-  transform: translate(-92px, -72px) rotate(-10deg) scale(0.86);
-  animation-delay: 0ms;
+.mnist-story-augment-mega-card {
+  position: absolute;
+  display: grid;
+  width: 110px;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 6px;
+  background: #fff;
+  border: 3px solid #2f2924;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  z-index: 5;
+  animation:
+    mnist-story-augment-spawn-mega 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    mnist-story-augment-float-mega 2.4s ease-in-out infinite alternate;
 }
 
-.mnist-story-augment-card.variant-2 {
-  transform: translate(76px, -78px) rotate(8deg) scale(1.08);
-  animation-delay: 120ms;
+.mnist-story-augment-mega-card canvas {
+  width: 92px;
+  height: 92px;
+  image-rendering: pixelated;
 }
 
-.mnist-story-augment-card.variant-3 {
-  transform: translate(-18px, -12px) rotate(-3deg) scale(1.28);
-  animation-delay: 240ms;
+.mnist-story-augment-mega-card.variant-1 {
+  --target-transform: translate(-200px, -150px) rotate(-15deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 0.3s, 1.1s;
 }
 
-.mnist-story-augment-card.variant-4 {
-  transform: translate(-98px, 76px) rotate(7deg) scale(1.02);
-  animation-delay: 360ms;
+.mnist-story-augment-mega-card.variant-2 {
+  --target-transform: translate(180px, -170px) rotate(12deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 0.85s, 1.65s;
 }
 
-.mnist-story-augment-card.variant-5 {
-  transform: translate(94px, 68px) rotate(-9deg) scale(0.92);
-  animation-delay: 480ms;
+.mnist-story-augment-mega-card.variant-3 {
+  --target-transform: translate(-240px, 40px) rotate(-6deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 1.4s, 2.2s;
 }
 
-.mnist-story-augment-card.variant-6 {
-  transform: translate(8px, 98px) rotate(12deg) scale(0.78);
-  animation-delay: 600ms;
+.mnist-story-augment-mega-card.variant-4 {
+  --target-transform: translate(210px, 20px) rotate(10deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 1.95s, 2.75s;
 }
 
-@keyframes mnist-story-augment-float {
+.mnist-story-augment-mega-card.variant-5 {
+  --target-transform: translate(-150px, 200px) rotate(-12deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 2.5s, 3.3s;
+}
+
+.mnist-story-augment-mega-card.variant-6 {
+  --target-transform: translate(160px, 220px) rotate(18deg) scale(1);
+  transform: var(--target-transform);
+  animation-delay: 3.05s, 3.85s;
+}
+
+@keyframes mnist-story-augment-spawn-mega {
   0% {
-    margin-top: -8px;
-    filter: brightness(0.98);
+    transform: translate(0, 0) rotate(0deg) scale(0.1);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(0, 0) rotate(20deg) scale(1.4) skewX(20deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(0, 0) rotate(-15deg) scale(0.8, 1.5) skewY(-15deg);
   }
   100% {
-    margin-top: 10px;
-    filter: brightness(1.05);
+    transform: var(--target-transform);
+    opacity: 1;
   }
+}
+
+@keyframes mnist-story-augment-float-mega {
+  0% {
+    margin-top: -22px;
+    filter: brightness(0.94);
+    transform: var(--target-transform) rotate(-7deg);
+  }
+  100% {
+    margin-top: 22px;
+    filter: brightness(1.06);
+    transform: var(--target-transform) rotate(8deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .mnist-story-augment-fullscreen {
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+  }
+  .mnist-story-augment-character {
+    width: 120px;
+  }
+  .mnist-story-augment-original-card {
+    width: 120px;
+  }
+  .mnist-story-augment-original-card canvas {
+    width: 88px;
+    height: 88px;
+  }
+  .mnist-story-augment-mega-card {
+    width: 76px;
+  }
+  .mnist-story-augment-mega-card canvas {
+    width: 60px;
+    height: 60px;
+  }
+  .mnist-story-augment-mega-card.variant-1 { --target-transform: translate(-100px, -80px) rotate(-15deg) scale(0.9); }
+  .mnist-story-augment-mega-card.variant-2 { --target-transform: translate(90px, -90px) rotate(12deg) scale(1.1); }
+  .mnist-story-augment-mega-card.variant-3 { --target-transform: translate(-120px, 20px) rotate(-6deg) scale(1.3); }
+  .mnist-story-augment-mega-card.variant-4 { --target-transform: translate(110px, 10px) rotate(10deg) scale(1.0); }
+  .mnist-story-augment-mega-card.variant-5 { --target-transform: translate(-80px, 100px) rotate(-12deg) scale(0.85); }
+  .mnist-story-augment-mega-card.variant-6 { --target-transform: translate(80px, 120px) rotate(18deg) scale(0.75); }
 }
 
 @media (prefers-reduced-motion: reduce) {

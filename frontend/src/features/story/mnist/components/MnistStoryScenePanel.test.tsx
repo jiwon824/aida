@@ -115,8 +115,8 @@ describe('MnistStoryScenePanel', () => {
     )
 
     expect(html).toContain('mnist-story-experience augmenting')
-    expect(html).toContain('mnist-story-augment-stage')
-    expect(html).toContain('mnist-story-augment-card')
+    expect(html).toContain('mnist-story-augment-mega-stage')
+    expect(html).toContain('mnist-story-augment-mega-card')
   })
 
   it('passes a stable memoized preview initial state into the MNIST experience', () => {

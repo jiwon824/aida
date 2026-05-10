@@ -22,7 +22,7 @@ describe('MnistSceneBackground', () => {
 
     expect(html).toContain('story-mnist-preview-layer')
     expect(html).toContain('mnist-story-experience augmenting')
-    expect(html).toContain('mnist-story-augment-stage')
+    expect(html).toContain('mnist-story-augment-mega-stage')
   })
 
   it('can render the discovery handwriting preview over the MNIST background', () => {

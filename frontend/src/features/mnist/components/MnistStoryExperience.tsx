@@ -16,8 +16,10 @@ import {
 } from '../utils/mnistStoryExperience'
 import type { MnistSample } from '../types'
 import { canvasToMnistImageData } from '../utils/mnistCanvasSample'
+import { createAugmentPreviewSamples, createDigitFontSample } from '../utils/mnistAugmentationPreview'
 import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
+import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 
 import './MnistStoryExperience.css'
 
@@ -44,9 +46,10 @@ const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
-const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
+const AUGMENT_HEADLINE = '삐뚤빼뚤한 글씨도 잘 알아보고 싶어!'
+const AUGMENT_DETAIL = '같은 글씨를 빙글빙글 돌리고 쭉쭉 늘려서 더 많이 만들어 볼게!'
 const DIGIT_COMPLETION_FEEDBACK_MS = 600
-const MIN_TRAINING_VISUAL_DURATION_MS = 900
+const MIN_TRAINING_VISUAL_DURATION_MS = 4500
 const MIN_ANALYSIS_DURATION_MS = 2400
 
 function wait(ms: number) {
@@ -136,9 +139,33 @@ export default function MnistStoryExperience({
     (state.step === 'test-result' && submittedDrawingUrl !== null) ||
     (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
-  const augmentSamples = localCollectedSamples.length > 0
-    ? localCollectedSamples.slice(-6)
-    : []
+  const augmentDigit = useMemo(() => {
+    const last = localCollectedSamples.at(-1)
+    if (last) return last.label
+    return state.targetDigit
+  }, [localCollectedSamples, state.targetDigit])
+  const [fontsReadyToken, setFontsReadyToken] = useState(0)
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.fonts?.ready) return
+    let cancelled = false
+    void document.fonts.ready.then(() => {
+      if (!cancelled) setFontsReadyToken((n) => n + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const augmentBaseSample = useMemo<MnistSample | null>(() => {
+    if (state.step !== 'augmenting') return null
+    return createDigitFontSample(augmentDigit, 'Ownglyph wiseelist', {
+      id: `augment-base-${augmentDigit}-${fontsReadyToken}`,
+      label: augmentDigit,
+    })
+  }, [state.step, augmentDigit, fontsReadyToken])
+  const augmentVariantSamples = useMemo(
+    () => (augmentBaseSample ? createAugmentPreviewSamples(augmentBaseSample) : []),
+    [augmentBaseSample],
+  )
   const cardSlots = useMemo(
     () => Array.from(
       { length: state.requiredCount },
@@ -467,16 +494,32 @@ export default function MnistStoryExperience({
         ) : null}
 
         {showAugmenting ? (
-          <div className="mnist-story-augment-stage" aria-label={AUGMENT_NOTE}>
-            <div className="mnist-story-augment-note">{AUGMENT_NOTE}</div>
-            {augmentSamples.map((sample, index) => (
-              <div
-                key={sample.id ?? `${sample.label}-${sample.collectedAt}-${index}`}
-                className={`mnist-story-augment-card variant-${index + 1}`}
-              >
-                <SampleThumbnail sample={sample} size={58} />
+          <div className="mnist-story-augment-fullscreen">
+            <div className="mnist-story-augment-guide">
+              <img className="mnist-story-augment-character" src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
+              <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-augment-bubble">
+                <span className="mnist-story-augment-bubble-headline">{AUGMENT_HEADLINE}</span>
+                <span className="mnist-story-augment-bubble-detail">{AUGMENT_DETAIL}</span>
               </div>
-            ))}
+            </div>
+
+            <div className="mnist-story-augment-mega-stage" aria-label={`${AUGMENT_HEADLINE} ${AUGMENT_DETAIL}`}>
+              {augmentBaseSample ? (
+                <div className="mnist-story-augment-original-card">
+                  <span className="mnist-story-augment-original-label">원본</span>
+                  <SampleThumbnail sample={augmentBaseSample} size={140} />
+                </div>
+              ) : null}
+
+              {augmentVariantSamples.map((sample, index) => (
+                <div
+                  key={sample.id ?? `augment-variant-${index}`}
+                  className={`mnist-story-augment-mega-card variant-${index + 1}`}
+                >
+                  <SampleThumbnail sample={sample} size={92} />
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
 
