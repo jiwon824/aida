@@ -105,6 +105,18 @@ describe('story MNIST visual contract', () => {
     expect(focusFrontBlock).toContain('outline: 4px solid rgb(255 211 106 / 78%)')
   })
 
+  it('keeps the correct choice feedback speech bubble slightly above the orbit stage', () => {
+    const correctBubbleBlock = cssBlock('.story-mnist-correct-bubble')
+
+    expect(correctBubbleBlock).toContain('bottom: calc(50% + clamp(150px, 19vh, 230px) + 24px)')
+  })
+
+  it('leaves more vertical room between wrong choice cards and the AI feedback', () => {
+    const wrongFeedbackBlock = cssBlock('.story-mnist-wrong-feedback-scene')
+
+    expect(wrongFeedbackBlock).toContain('gap: clamp(86px, 11vh, 124px)')
+  })
+
   it('matches the focused MNIST test overlay darkness to the existing story overlays', () => {
     const miniChoiceOverlayBlock = cssBlock('.story-mnist-mini-choice-scene::before')
     const interactionOverlayBlock = cssBlock('.story-mnist-interaction-layer::before')

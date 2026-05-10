@@ -932,7 +932,7 @@
 .story-mnist-correct-bubble {
   position: absolute;
   top: auto;
-  bottom: calc(50% + clamp(150px, 19vh, 230px) + 12px);
+  bottom: calc(50% + clamp(150px, 19vh, 230px) + 24px);
   left: 0;
   right: 0;
   z-index: 10;
@@ -977,7 +977,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(70px, 9vh, 100px);
+  gap: clamp(86px, 11vh, 124px);
   pointer-events: none;
 }
 
