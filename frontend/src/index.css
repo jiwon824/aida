@@ -3821,6 +3821,19 @@ body {
   font-size: 12px;
 }
 
+.pet-warning-toast {
+  margin: 0 auto 10px;
+  width: min(100%, 960px);
+  padding: 10px 14px;
+  border: 2px solid rgba(180, 109, 34, 0.5);
+  border-radius: 10px;
+  background: #fff4de;
+  color: #5f3206;
+  font-size: 15px;
+  line-height: 1.35;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+}
+
 @media (max-width: 1024px) {
   .pet-result-map {
     width: min(720px, calc(100% - 72px));

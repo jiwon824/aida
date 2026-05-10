@@ -48,6 +48,53 @@ const IMAGE_LOAD_CONCURRENCY = 3
 const TEST_DATA_WAIT_RETRY_COUNT = 6
 const TEST_DATA_WAIT_MS = 50
 const DEV_LOG = import.meta.env.DEV
+const SKEW_WARNING_RATIO = 0.9
+const WARNING_TOAST_MS = 3200
+
+interface LabelSkewInfo {
+  total: number
+  catCount: number
+  dogCount: number
+  dominantLabel: 'CAT' | 'DOG'
+  dominantRatio: number
+  severity: 'single' | 'high'
+}
+
+function analyzeLabelSkew(items: DatasetItem[]): LabelSkewInfo | null {
+  if (items.length === 0) return null
+  const catCount = items.filter((item) => item.label === 0).length
+  const dogCount = items.filter((item) => item.label === 1).length
+  const total = catCount + dogCount
+  if (total === 0) return null
+
+  const dominantIsCat = catCount >= dogCount
+  const dominantCount = dominantIsCat ? catCount : dogCount
+  const dominantRatio = dominantCount / total
+
+  if (catCount === 0 || dogCount === 0) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'single',
+    }
+  }
+
+  if (dominantRatio >= SKEW_WARNING_RATIO) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'high',
+    }
+  }
+
+  return null
+}
 
 export default function PetPage() {
   const navigate = useNavigate()
@@ -67,9 +114,27 @@ export default function PetPage() {
   const [secondAcc, setSecondAcc] = useState(0)
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
+  const warningTimerRef = useRef<number | null>(null)
+
+  const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
+    if (!skew) return
+    const message = skew.severity === 'single'
+      ? `현재 학습 데이터가 ${skew.dominantLabel} 라벨만 포함되어 있어요. AI가 모든 동물을 같은 종류로 판단할 수 있어요.`
+      : '현재 학습 데이터가 한쪽 라벨로 많이 치우쳐 있어요. AI 판단이 한쪽으로 쏠릴 수 있어요.'
+
+    if (warningTimerRef.current) {
+      window.clearTimeout(warningTimerRef.current)
+    }
+    setTrainingWarning(message)
+    warningTimerRef.current = window.setTimeout(() => {
+      setTrainingWarning(null)
+      warningTimerRef.current = null
+    }, WARNING_TOAST_MS)
+  }, [])
 
   const resetSecondRound = useCallback(() => {
     setDiverseLabels(new Array(diverseData.length).fill(null))
@@ -328,6 +393,7 @@ export default function PetPage() {
   }, [])
 
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew(trainingItems))
     setBusy(true)
     setStep('training-1')
 
@@ -366,9 +432,10 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew([...firstRoundItems, ...secondRoundItems]))
     setBusy(true)
     setStep('training-2')
     resetClassifier()
@@ -417,7 +484,7 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -483,6 +550,14 @@ export default function PetPage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [step, busy, handleBiasedPick, handleDiversePick])
+
+  useEffect(() => {
+    return () => {
+      if (warningTimerRef.current) {
+        window.clearTimeout(warningTimerRef.current)
+      }
+    }
+  }, [])
 
   const currentBiasedItem = biasedData[biasedIndex] ?? null
   const currentDiverseItem = diverseData[diverseIndex] ?? null
@@ -583,6 +658,7 @@ export default function PetPage() {
         {step !== 'intro' && (
           <div className="pet-intro-content">
             {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
+            {trainingWarning && <div className="pet-warning-toast" role="status" aria-live="polite">{trainingWarning}</div>}
 
             <div className="pet-body">
               {step === 'training-1' && (
