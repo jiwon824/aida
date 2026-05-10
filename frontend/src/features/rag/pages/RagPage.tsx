@@ -493,6 +493,17 @@ export default function RagPage() {
     }, 3000)
   }, [debugStep, searchParams, setSearchParams])
 
+  const advanceFeedbackDialogForCurrentMode = useCallback(() => {
+    if (debugStep === 'rag-a-4') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-a-5')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    advanceDialog()
+  }, [advanceDialog, debugStep, searchParams, setSearchParams])
+
   switch (effectiveState.step) {
     case 'intro':
       return <RagIntroScreen onNext={startCardSelectIntro} />
@@ -546,7 +557,7 @@ export default function RagPage() {
           answer={effectiveState.answer}
           errorMessage={effectiveState.errorMessage}
           dialogIndex={effectiveState.dialogIndex}
-          onAdvanceDialog={advanceDialog}
+          onAdvanceDialog={advanceFeedbackDialogForCurrentMode}
           onGoEvidence={goEvidence}
           onRetryAsk={retryAsk}
           onRetrySelection={resetSelection}
