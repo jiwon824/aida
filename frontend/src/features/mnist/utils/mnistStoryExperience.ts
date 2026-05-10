@@ -344,6 +344,29 @@ export function getMnistStoryExperienceCoachingDialogue(
     };
   }
 
+  // 후반 test 결과 단계에서 아이가 학습 효과를 narrative로 정리해 AI 오개념을 막는다.
+  // testIndex 0(=3): "이제 몰랐던 3을 학습했네!"
+  // testIndex 1(오답): "아직 학습 못했나봐. AI 답 한번 더 확인하는 거 잊지마."
+  // testIndex 2(정답): "이건 학습을 했네!"
+  if (state.step === "test-result") {
+    if (state.testIndex === 0) {
+      return {
+        speaker: "아이",
+        message: `이제 몰랐던 ${state.targetDigit}을 학습했네!`,
+      };
+    }
+    if (state.testIndex === 1) {
+      return {
+        speaker: "아이",
+        message: "이건 아직 학습 못했나봐. AI 답 한번 더 확인하는 거 잊지마!",
+      };
+    }
+    return {
+      speaker: "아이",
+      message: "이건 학습을 했네!",
+    };
+  }
+
   if (state.step !== "collect-cards") return null;
 
   if (state.collectedCount === 0) {

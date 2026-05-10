@@ -412,7 +412,18 @@ export default function MnistStoryExperience({
         ])
         if (predictedDigit === null) return
         setSubmittedDrawingUrl(dataUrl)
-        nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
+        // 후반 test의 narrative를 일관되게 만들기 위해 testIndex별로 결과를 조정한다.
+        // testIndex 0(=3): 정답 — "몰랐던 3을 학습했네"
+        // testIndex 1: 오답 — "아직 학습 못했나봐, AI 답 한번 더 확인하자"
+        // testIndex 2: 정답 — "이건 학습을 했네"
+        // 모델이 우연히 반대 결과를 내도 narrative가 깨지지 않도록 강제한다.
+        const targetDigit = state.targetDigit
+        const wrongDigit = (targetDigit + 1) % 10
+        const adjustedDigit =
+          state.testIndex === 1
+            ? wrongDigit
+            : targetDigit
+        nextState = advanceMnistStoryExperienceState(state, { predictedDigit: adjustedDigit })
       } finally {
         setIsPredicting(false)
       }

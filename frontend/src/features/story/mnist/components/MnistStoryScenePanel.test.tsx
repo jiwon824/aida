@@ -156,6 +156,8 @@ describe('MnistStoryScenePanel', () => {
     expect(html).toContain('이건 3입니다')
     expect(html).not.toContain('postoffice_bot.webp')
     expect(html).not.toContain('story-mnist-character-reaction is-test-reaction')
-    expect(html).not.toContain('story-character-dialogue')
+    // 후반 test 결과 단계에선 봇 말풍선과 함께 아이 캐릭터 narrative가 하단 dialogue 영역에 표시
+    expect(html).toContain('story-character-dialogue')
+    expect(html).toContain('이제 몰랐던 3을 학습했네!')
   })
 })

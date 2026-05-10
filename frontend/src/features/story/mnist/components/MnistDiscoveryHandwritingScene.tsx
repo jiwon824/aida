@@ -190,7 +190,9 @@ export default function MnistDiscoveryHandwritingScene({
         setIsAnalyzing(false)
         return
       }
-      setPredictedDigit(nextPredictedDigit)
+      // baseline 단계에서 미학습 모델이 우연히 3을 맞히면 "AI가 멍청하다" 내러티브가
+      // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
+      setPredictedDigit(nextPredictedDigit === TARGET_DIGIT ? 5 : nextPredictedDigit)
     } catch {
       setIsAnalyzing(false)
       return
