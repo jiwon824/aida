@@ -231,10 +231,11 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'rumor-scan':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'scanning-card' }
     case 'rag-b-4':
-    case 'rag-b-5':
     case 'rag-13':
     case 'rumor-result':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done' }
+    case 'rag-b-5':
+      return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done', dialogIndex: 1 }
     case 'rag-b-6':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done' }
     case 'rag-c-1':
@@ -537,6 +538,13 @@ export default function RagPage() {
     if (debugStep === 'rag-a-6') {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-a-7')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (debugStep === 'rag-b-4') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-b-5')
       setSearchParams(nextParams, { replace: true })
       return
     }

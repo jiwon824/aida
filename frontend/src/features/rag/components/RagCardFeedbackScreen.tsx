@@ -6,13 +6,19 @@ import rag5Book3Src from '@/assets/images/story/rag/rag-2/book_3.webp'
 import rag5Book4Src from '@/assets/images/story/rag/rag-2/book_4.webp'
 import ragA5BubbleIconSrc from '@/assets/images/story/rag/rag-2/find.webp'
 import ragSearchLightSrc from '@/assets/images/story/rag/rag-2/light_1.webp'
+import ragB5BookEmptySrc from '@/assets/images/story/rag/rag-2/book-3-empty.webp'
 import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
+import ragB5ColorIconSrc from '@/assets/images/story/rag/rag-2/color.webp'
+import ragB5FoodIconSrc from '@/assets/images/story/rag/rag-2/food.webp'
+import ragB5SpeechBubbleSrc from '@/assets/images/story/rag/rag-2/speach_bubble3.webp'
 import ragA5SpeechBubbleSrc from '@/assets/images/story/rag/rag-2/speech_bubble_1.webp'
 import ragA5TitleCorrectSrc from '@/assets/images/story/rag/rag-2/title_correct.webp'
+import ragB5WrongAnswerSrc from '@/assets/images/story/rag/rag-2/wrong_answer.webp'
 import ragPlayerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import ragA5EvidenceButtonSrc from '@/assets/images/story/rag/rag-5/a-button.webp'
 import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.webp'
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
+import ragB5BotQuestionSrc from '@/assets/sprites/characters/bot/rag/bot_question.webp'
 import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
@@ -81,6 +87,9 @@ export default function RagCardFeedbackScreen({
   const isResidentAnswerSummary = selectedCard === 'resident'
     && scanPhase === 'done'
     && dialogIndex === 1
+  const isRumorMismatchPanel = selectedCard === 'rumor'
+    && scanPhase === 'done'
+    && dialogIndex === 1
   const shouldShowAdvanceButton = scanPhase !== 'scanning-card'
     && (!isLastDialog || (isResidentCardScanPanel && dialogIndex === 2))
 
@@ -88,8 +97,8 @@ export default function RagCardFeedbackScreen({
     <RagMissionFrame
       title={scanPhase === 'searching-db' ? '자료 확인' : getProgressTitle(selectedCard, scanPhase)}
       progressLabel="3 / 7"
-      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
-      scene={scanPhase === 'searching-db' || isCardScanPanel || isResidentAnswerSummary ? undefined : (
+      mainClassName={scanPhase === 'searching-db' ? 'rag-db-search-main' : isRumorMismatchPanel ? 'rag-b5-main' : isCardScanPanel || isResidentAnswerSummary ? 'rag-a3-main' : undefined}
+      scene={scanPhase === 'searching-db' || isCardScanPanel || isResidentAnswerSummary || isRumorMismatchPanel ? undefined : (
         <RagSceneLayer className={`rag-feedback-scene type-${selectedCard}`}>
           <RagCharacterSlot
             name="ai"
@@ -99,7 +108,7 @@ export default function RagCardFeedbackScreen({
           />
         </RagSceneLayer>
       )}
-      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && currentDialog && (
+      dialogue={scanPhase !== 'searching-db' && !isResidentAnswerSummary && !isRumorMismatchPanel && currentDialog && (
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
@@ -149,7 +158,7 @@ export default function RagCardFeedbackScreen({
     }
 
     if (selectedCard === 'rumor') {
-      return renderScanPanel(true)
+      return dialogIndex === 1 ? renderRumorMismatchPanel() : renderScanPanel(true)
     }
 
     return renderUnknownPanel()
@@ -334,6 +343,45 @@ export default function RagCardFeedbackScreen({
             근거 확인하기
           </button>
         </div>
+      </section>
+    )
+  }
+
+  function renderRumorMismatchPanel() {
+    return (
+      <section className="rag-b5-mismatch-panel" aria-label="확인 결과가 달라요">
+        <img className="rag-b5-wrong-answer" src={ragB5WrongAnswerSrc} alt="" aria-hidden="true" />
+        <strong className="rag-b5-wrong-title">확인 결과가 달라요!</strong>
+
+        <img className="rag-b5-bot" src={ragB5BotQuestionSrc} alt="" aria-hidden="true" />
+
+        <div className="rag-b5-bubble">
+          <img src={ragB5SpeechBubbleSrc} alt="" aria-hidden="true" />
+          <p>
+            {residentProfile.nickname}님이
+            <br />
+            <mark>당근케이크</mark>를 좋아한다고
+            <br />
+            적혀있어요
+          </p>
+        </div>
+
+        <article className="rag-b5-card" aria-label="확인한 주민 카드">
+          <img className="rag-b5-card-book" src={ragB5BookEmptySrc} alt="" aria-hidden="true" />
+          <div className="rag-b5-card-profile">
+            <img src={ragPlayerImageSrc} alt="" aria-hidden="true" />
+          </div>
+          <h2>{residentProfile.nickname}</h2>
+          <div className="rag-b5-card-field color">
+            <img src={ragB5ColorIconSrc} alt="" aria-hidden="true" />
+            <strong>{residentProfile.favoriteColor}</strong>
+          </div>
+          <div className="rag-b5-card-field food">
+            <img src={ragB5FoodIconSrc} alt="" aria-hidden="true" />
+            <strong>{residentProfile.favoriteFood}</strong>
+            <span aria-hidden="true" />
+          </div>
+        </article>
       </section>
     )
   }
