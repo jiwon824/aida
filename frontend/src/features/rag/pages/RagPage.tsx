@@ -504,6 +504,46 @@ export default function RagPage() {
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
+  useEffect(() => {
+    if (
+      effectiveState.step !== 'card-feedback'
+      || effectiveState.scanPhase !== 'done'
+      || effectiveState.dialogIndex !== 0
+      || effectiveState.answerStatus === 'error'
+    ) {
+      return undefined
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space') return
+      if (event.repeat) return
+
+      const target = event.target
+      if (
+        target instanceof HTMLInputElement
+        || target instanceof HTMLTextAreaElement
+        || target instanceof HTMLSelectElement
+        || (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      advanceFeedbackDialogForCurrentMode()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [
+    advanceFeedbackDialogForCurrentMode,
+    effectiveState.answerStatus,
+    effectiveState.dialogIndex,
+    effectiveState.scanPhase,
+    effectiveState.step,
+  ])
+
   switch (effectiveState.step) {
     case 'intro':
       return <RagIntroScreen onNext={startCardSelectIntro} />
