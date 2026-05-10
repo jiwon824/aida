@@ -45,7 +45,7 @@ const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
 const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
 const DIGIT_COMPLETION_FEEDBACK_MS = 600
-const MIN_TRAINING_VISUAL_DURATION_MS = 3200
+const MIN_TRAINING_VISUAL_DURATION_MS = 900
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -163,6 +163,16 @@ export default function MnistStoryExperience({
   }, [prepareCanvas, state.step])
 
   useEffect(() => {
+    if (!initialState) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(initialState)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLocalCollectedSamples(collectedSamples)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubmittedDrawingUrl(null)
+  }, [initialState]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalCollectedSamples((prev) =>
       collectedSamples.length > prev.length ? collectedSamples : prev,
@@ -248,6 +258,9 @@ export default function MnistStoryExperience({
 
     const trainAndAdvance = async () => {
       await waitForNextPaint()
+      // Give the browser enough idle time to composite and display
+      // the augmenting stage before heavy TF.js work begins.
+      await wait(300)
       if (cancelled) return
 
       const trainingTask = (async () => {
