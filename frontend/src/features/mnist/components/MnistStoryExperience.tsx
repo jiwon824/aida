@@ -9,7 +9,6 @@ import {
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
-  getMnistStoryExperienceVerdict,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
@@ -38,7 +37,6 @@ const EXPERIENCE_LABEL = '우체국 숫자 카드 체험'
 const CURRENT_DIGIT_LABEL = '숫자 이름표'
 const HANDWRITING_PAD_LABEL = '손글씨 입력 영역'
 const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
-const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
@@ -97,13 +95,13 @@ export default function MnistStoryExperience({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [submittedDrawingUrl, setSubmittedDrawingUrl] = useState<string | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
-  const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
@@ -293,13 +291,18 @@ export default function MnistStoryExperience({
 
       setIsPredicting(true)
       try {
+        const dataUrl = canvas.toDataURL()
         const predictedDigit = await predictDigit(canvas)
         if (predictedDigit === null) return
+        setSubmittedDrawingUrl(dataUrl)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
       } finally {
         setIsPredicting(false)
       }
     } else {
+      if (state.step === 'test-result') {
+        setSubmittedDrawingUrl(null)
+      }
       nextState = advanceMnistStoryExperienceState(state)
     }
 
@@ -330,40 +333,43 @@ export default function MnistStoryExperience({
           </div>
         ) : null}
 
-        {requiresDrawing(state.step) ? (
+        {requiresDrawing(state.step) || state.step === 'test-result' ? (
           <div className="mnist-story-pad" aria-label={HANDWRITING_PAD_LABEL}>
-            <canvas
-              ref={setCanvasNode}
-              className="mnist-story-canvas"
-              width={CANVAS_SIZE}
-              height={CANVAS_SIZE}
-              aria-label={HANDWRITING_CANVAS_LABEL}
-              onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
-              onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
-              onMouseUp={endStroke}
-              onMouseLeave={endStroke}
-              onTouchStart={(event) => {
-                const touch = event.touches[0]
-                if (touch) startStroke(touch.clientX, touch.clientY)
-              }}
-              onTouchMove={(event) => {
-                const touch = event.touches[0]
-                if (touch) continueStroke(touch.clientX, touch.clientY)
-              }}
-              onTouchEnd={endStroke}
-            />
+            {requiresDrawing(state.step) ? (
+              <canvas
+                ref={setCanvasNode}
+                className="mnist-story-canvas"
+                width={CANVAS_SIZE}
+                height={CANVAS_SIZE}
+                aria-label={HANDWRITING_CANVAS_LABEL}
+                onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
+                onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
+                onMouseUp={endStroke}
+                onMouseLeave={endStroke}
+                onTouchStart={(event) => {
+                  const touch = event.touches[0]
+                  if (touch) startStroke(touch.clientX, touch.clientY)
+                }}
+                onTouchMove={(event) => {
+                  const touch = event.touches[0]
+                  if (touch) continueStroke(touch.clientX, touch.clientY)
+                }}
+                onTouchEnd={endStroke}
+              />
+            ) : null}
+            {state.step === 'test-result' && submittedDrawingUrl ? (
+              <img
+                className="mnist-story-submitted-drawing"
+                src={submittedDrawingUrl}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : null}
             {showPadExample ? (
               <div className="mnist-story-pad-placeholder">
                 <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
               </div>
             ) : null}
-          </div>
-        ) : null}
-
-        {verdict !== null ? (
-          <div className="mnist-story-verdict mnist-story-verdict-card" aria-label={AI_VERDICT_LABEL}>
-            <span>{AI_VERDICT_LABEL}</span>
-            <strong>{verdict}</strong>
           </div>
         ) : null}
 
@@ -444,6 +450,36 @@ export default function MnistStoryExperience({
               {CLEAR_LABEL}
             </button>
           ) : null}
+          {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
+          {state.step === 'collect-cards' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setState((prev) => ({
+                  ...prev,
+                  step: 'ready-to-train',
+                  collectedCount: prev.requiredCount,
+                  currentDigitIndex: 9,
+                  targetDigit: 9,
+                }))
+                clearCanvas()
+              }}
+              style={{
+                marginTop: 4,
+                padding: '6px 12px',
+                background: '#ff6b6b',
+                color: '#ffffff',
+                border: '2px solid #2f2924',
+                borderRadius: 6,
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              수집 스킵 (임시)
+            </button>
+          ) : null}
+          {/* /TODO[dev] */}
         </aside>
       ) : null}
 

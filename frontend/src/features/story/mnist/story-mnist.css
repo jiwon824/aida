@@ -83,7 +83,7 @@
 .story-mnist-interaction-layer .mnist-story-experience.focused-test {
   grid-template-columns: minmax(300px, max-content) minmax(190px, 250px);
   justify-content: center;
-  column-gap: clamp(18px, 2vw, 26px);
+  column-gap: clamp(16px, 2.4vw, 28px);
   width: min(900px, 100%);
   height: min(620px, 100%);
 }
@@ -118,24 +118,6 @@
   user-select: none;
 }
 
-.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict {
-  width: min(330px, 100%, 42dvh);
-  aspect-ratio: 0.82 / 1;
-  border: 0;
-  background:
-    linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 36px 36px, 36px 36px, auto;
-  box-shadow:
-    0 0 0 8px rgb(255 211 106 / 72%),
-    0 0 0 999px rgb(0 0 0 / 0%),
-    0 16px 0 rgb(28 21 16 / 28%),
-    0 24px 30px rgb(0 0 0 / 20%);
-  overflow: hidden;
-  user-select: none;
-}
-
 .story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad::before {
   position: absolute;
   inset: 0;
@@ -147,28 +129,6 @@
     radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
     radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
   pointer-events: none;
-}
-
-.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict::before {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  content: "";
-  background:
-    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
-    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
-    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
-    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
-  pointer-events: none;
-}
-
-.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict span {
-  display: none;
-}
-
-.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict strong {
-  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
-  font-size: clamp(10rem, 30dvh, 16rem);
 }
 
 .story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-pad-placeholder strong {
@@ -208,10 +168,9 @@
 
 .story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction-bubble {
   position: absolute;
-  top: 0;
-  left: 78px;
+  bottom: 136px;
+  left: clamp(20px, 3vw, 40px);
   z-index: 3;
-  width: min(230px, 100%);
   text-align: center;
 }
 
@@ -257,9 +216,6 @@
   max-width: min(210px, 26vw);
   overflow-wrap: keep-all;
   transform: translateX(-22%);
-  font-size: clamp(0.9rem, 1.8vmin, 1.05rem);
-  font-weight: 900;
-  line-height: 1.35;
   text-align: center;
 }
 
@@ -312,9 +268,6 @@
   width: min(190px, 18vw);
   max-width: min(190px, 18vw);
   transform: translateX(-50%);
-  font-size: clamp(0.88rem, 1.65vmin, 1.05rem);
-  font-weight: 900;
-  line-height: 1.35;
   text-align: center;
 }
 
@@ -913,27 +866,17 @@
   pointer-events: none;
 }
 
-.story-mnist-correct-bubble.mnist-story-postoffice-bubble {
+.story-mnist-correct-bubble {
   position: absolute;
   top: clamp(40px, 7vh, 72px);
-  left: calc(50% - min(160px, 36vw));
+  left: 0;
+  right: 0;
   bottom: auto;
   z-index: 10;
-  width: min(320px, 72vw);
-  animation: story-mnist-correct-bubble-pop 560ms
-    cubic-bezier(0.2, 1.35, 0.34, 1) both;
-}
-
-.story-mnist-correct-bubble.mnist-story-postoffice-bubble::before {
-  top: auto;
-  bottom: -14px;
-  left: 50%;
-  margin-left: -11px;
-  border-top: none;
-  border-left: none;
-  border-bottom: 3px solid #2f2924;
-  border-right: 3px solid #2f2924;
-  transform: rotate(45deg);
+  width: fit-content;
+  max-width: min(320px, 72vw);
+  margin-inline: auto;
+  animation: story-mnist-correct-bubble-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 @keyframes story-mnist-correct-bubble-pop {
@@ -978,11 +921,6 @@
 .story-mnist-wrong-feedback-scene:not(.is-overlay) {
   pointer-events: auto;
   padding-bottom: clamp(144px, 20dvh, 176px);
-}
-
-.story-mnist-wrong-feedback-scene:not(.is-overlay)
-  .story-mnist-wrong-bubble.mnist-story-postoffice-bubble {
-  bottom: calc(clamp(120px, 20vh, 180px) + clamp(144px, 20dvh, 176px));
 }
 
 .story-mnist-wrong-feedback-scene.is-overlay {
@@ -1088,29 +1026,17 @@
   height: clamp(150px, 19vw, 210px);
 }
 
-.story-mnist-wrong-bubble.mnist-story-postoffice-bubble {
+.story-mnist-wrong-bubble {
   position: absolute;
-  right: clamp(100px, 16vw, 200px);
-  bottom: clamp(120px, 20vh, 180px);
+  bottom: calc(100% + 12px);
+  left: 0;
+  right: 0;
   top: auto;
-  left: auto;
   z-index: 3;
-  width: min(260px, 48vw);
-  animation: story-mnist-correct-bubble-pop 400ms
-    cubic-bezier(0.2, 1.35, 0.34, 1) both;
-}
-
-.story-mnist-wrong-bubble.mnist-story-postoffice-bubble::before {
-  top: 50%;
-  bottom: auto;
-  left: -14px;
-  margin-left: 0;
-  margin-top: -11px;
-  border-top: none;
-  border-right: none;
-  border-bottom: 3px solid #2f2924;
-  border-left: 3px solid #2f2924;
-  transform: rotate(45deg);
+  width: fit-content;
+  max-width: min(260px, 48vw);
+  margin-inline: auto;
+  animation: story-mnist-correct-bubble-pop 400ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .story-mnist-wrong-overlay-coachmark {
@@ -1240,7 +1166,7 @@
   z-index: 1;
   grid-template-columns: minmax(300px, max-content) minmax(190px, 250px);
   justify-content: center;
-  column-gap: clamp(18px, 2vw, 26px);
+  column-gap: clamp(16px, 2.4vw, 28px);
   width: min(900px, 100%);
   height: min(620px, 100%);
 }
@@ -1536,40 +1462,15 @@
 
 .mnist-story-postoffice-bubble {
   position: absolute;
-  bottom: clamp(104px, 11vw, 132px);
-  left: clamp(104px, 12vw, 138px);
+  bottom: calc(clamp(112px, 13vw, 150px) + 12px);
+  left: clamp(20px, 3vw, 40px);
   z-index: 3;
-  width: min(230px, 100%);
-  padding: 14px 16px;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  background: #fff7df;
-  color: #2f2924;
-  box-shadow: 0 8px 0 rgb(47 41 36 / 18%);
-  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1)
-    both;
+  max-width: min(230px, 100%);
+  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-postoffice-bubble.is-scanning {
   animation: story-mnist-coachmark-pop 360ms 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
-}
-
-.mnist-story-postoffice-bubble::before {
-  position: absolute;
-  bottom: 18px;
-  left: -14px;
-  width: 22px;
-  height: 22px;
-  content: "";
-  background: #fff7df;
-  border-bottom: 3px solid #2f2924;
-  border-left: 3px solid #2f2924;
-  transform: rotate(45deg);
-}
-
-.mnist-story-postoffice-bubble strong {
-  font-size: 1.05rem;
-  line-height: 1.35;
 }
 
 .story-mnist-discovery-story-ui.pad-intro .mnist-story-pad {
@@ -2005,10 +1906,10 @@
 }
 
 .story-mnist-discovery-guide {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  align-items: end;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .story-mnist-discovery-guide img {
@@ -2036,38 +1937,6 @@
 
 .story-mnist-discovery-coachmark {
   position: relative;
-  display: grid;
-  gap: 6px;
-  padding: 14px 16px;
-  color: #2f2924;
-  background: #fff7df;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  box-shadow: 0 8px 0 rgb(47 41 36 / 18%);
-}
-
-.story-mnist-discovery-coachmark::before {
-  position: absolute;
-  bottom: 22px;
-  left: -14px;
-  width: 22px;
-  height: 22px;
-  content: "";
-  background: #fff7df;
-  border-bottom: 3px solid #2f2924;
-  border-left: 3px solid #2f2924;
-  transform: rotate(45deg);
-}
-
-.story-mnist-discovery-coachmark span {
-  color: #8a5a1d;
-  font-size: 0.85rem;
-  font-weight: 900;
-}
-
-.story-mnist-discovery-coachmark strong {
-  font-size: 1rem;
-  line-height: 1.45;
 }
 
 .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-coachmark {
@@ -2076,16 +1945,6 @@
   left: 78px;
   z-index: 3;
   width: min(210px, 100%);
-}
-
-.story-mnist-discovery-story-ui.write-test
-  .story-mnist-discovery-coachmark::before {
-  bottom: -13px;
-  left: 24px;
-  border: 0;
-  border-right: 3px solid #2f2924;
-  border-bottom: 3px solid #2f2924;
-  transform: rotate(45deg);
 }
 
 .story-mnist-discovery-copy {
@@ -2506,9 +2365,9 @@
   border: 3px solid #3a2618;
   border-radius: 12px;
 
-  font-size: 14px;
+  font-size: clamp(0.95rem, 1.85vmin, 1.08rem);
   font-weight: 900;
-  line-height: 1.45;
+  line-height: 1.4;
   image-rendering: pixelated;
   box-shadow:
     inset -3px -3px 0 #e3bd78,

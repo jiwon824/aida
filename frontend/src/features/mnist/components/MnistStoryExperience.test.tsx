@@ -6,7 +6,6 @@ import type { MnistSample } from '../types'
 
 const CARD_SAVE_LABEL = '손글씨 숫자 카드 저장'
 const AI_TRAIN_LABEL = 'AI 학습 시작'
-const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const NEXT_LABEL = '다음'
 const MISSION_LABEL = '미션'
 
@@ -67,7 +66,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('여기에 크게 써요')
   })
 
-  it('shows only the AI result and next action on a final test result step', () => {
+  it('shows the submitted drawing pad and next action on a final test result step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -83,11 +82,12 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain(AI_VERDICT_LABEL)
     expect(html).toContain('mnist-story-experience test-result focused-test')
-    expect(html).toContain('mnist-story-verdict-card')
-    expect(html).toContain('<strong>5</strong>')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).toContain('mnist-story-pad-example')
     expect(html).toContain(NEXT_LABEL)
+    expect(html).not.toContain('mnist-story-verdict')
+    expect(html).not.toContain('AI가 본 숫자')
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('3을 5로 헷갈렸어요')
     expect(html).not.toContain('숫자 카드 모으기')

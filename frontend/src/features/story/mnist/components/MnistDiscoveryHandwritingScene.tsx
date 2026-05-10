@@ -263,7 +263,7 @@ export default function MnistDiscoveryHandwritingScene({
                 ))}
               </div>
               <div
-                className={`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`}
+                className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`}
                 role="status"
               >
                 <strong>
@@ -273,10 +273,10 @@ export default function MnistDiscoveryHandwritingScene({
             </div>
           ) : (
             <div className="story-mnist-discovery-guide">
-              <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
-              <div className="story-mnist-discovery-coachmark" role="note">
+              <div className="mnist-speech-bubble mnist-speech-bubble-left story-mnist-discovery-coachmark" role="note">
                 <strong>{coachmarkText}</strong>
               </div>
+              <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
             </div>
           )}
 

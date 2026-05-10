@@ -221,7 +221,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="mnist-story-postoffice-bubble">
+                  <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble">
                     <strong>{characterReaction.message}</strong>
                   </div>
                 </div>

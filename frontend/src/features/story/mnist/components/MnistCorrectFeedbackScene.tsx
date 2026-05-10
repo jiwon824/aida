@@ -81,7 +81,7 @@ export default function MnistCorrectFeedbackScene({ overlay = false, onComplete 
         </div>
       </div>
 
-      <div className={`mnist-story-postoffice-bubble story-mnist-correct-bubble ${phase === 'scanning' ? 'is-scanning' : ''}`}>
+      <div className={`mnist-speech-bubble mnist-speech-bubble-center story-mnist-correct-bubble ${phase === 'scanning' ? 'is-scanning' : ''}`}>
         <strong>
           {phase === 'scanning'
             ? '오, 숫자가 이렇게 다양한 모양이군요...'

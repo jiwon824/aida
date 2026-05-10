@@ -128,7 +128,7 @@ describe('story MNIST visual contract', () => {
     const filledSlotBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-card-slot.filled')
 
     expect(experienceBlock).toContain('grid-template-columns: minmax(300px, 0.95fr) minmax(240px, 0.62fr)')
-    expect(experienceBlock).toContain('width: min(820px, calc(100vw - 32px))')
+    expect(experienceBlock).toContain('width: min(900px, calc(100vw - 32px))')
     expect(targetBlock).toContain('border: 3px solid #5b3b1e')
     expect(targetBlock).toContain('background: #ffcf6f')
     expect(targetBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
@@ -206,13 +206,6 @@ describe('story MNIST visual contract', () => {
     const guideReactionBubbleBlock = cssBlock(
       '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction-bubble',
     )
-    const focusedVerdictLabelBlock = cssBlock(
-      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict span',
-    )
-    const focusedVerdictDigitBlock = cssBlock(
-      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict strong',
-    )
-
     expect(focusedExperienceBlock).toContain(
       'grid-template-columns: minmax(300px, max-content) minmax(190px, 250px)',
     )
@@ -226,13 +219,8 @@ describe('story MNIST visual contract', () => {
     expect(guideReactionBlock).toContain('width: min(270px, 100%)')
     expect(guideReactionBlock).toContain('min-height: 190px')
     expect(guideReactionImageBlock).toContain('width: 124px')
-    expect(guideReactionBubbleBlock).toContain('top: 0')
-    expect(guideReactionBubbleBlock).toContain('left: 78px')
-    expect(focusedVerdictLabelBlock).toContain('display: none')
-    expect(focusedVerdictDigitBlock).toContain("font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive")
-    expect(cssBlock(
-      '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-verdict',
-    )).toContain('overflow: hidden')
+    expect(guideReactionBubbleBlock).toContain('bottom: 136px')
+    expect(guideReactionBubbleBlock).toContain('left: clamp(20px, 3vw, 40px)')
   })
 
   it('uses one speech bubble text weight across MNIST story bubbles', () => {

@@ -107,7 +107,7 @@ describe('MnistDiscoveryHandwritingScene', () => {
     )
 
     expect(source).toContain("isAnalyzing ? '살펴보는 중입니다.' :")
-    expect(source).toContain("`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
+    expect(source).toContain("`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
     expect(source).toContain("const shouldRenderActions = !isAnalyzing &&")
     expect(source).not.toContain("'살펴보는 중...'")
   })
