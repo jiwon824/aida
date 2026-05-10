@@ -3394,6 +3394,152 @@ body {
   pointer-events: auto;
 }
 
+.pet-intro-board .pet-intro-v2 {
+  position: absolute;
+  inset: 0;
+}
+
+.pet-intro-board .pet-intro-v2-title-wrap {
+  position: absolute;
+  left: 50%;
+  top: 63px;   /* 유치원 AI 체험하기 이미지 위치 조절 */
+  width: min(100%, 500px);
+  transform: translateX(-50%);
+}
+
+.pet-intro-board .pet-intro-v2-title-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.pet-intro-board .pet-intro-v2-title-text {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 30px;
+  color: #5b3a1e;
+  text-shadow:
+    1px 1px 0 rgba(255, 240, 200, 0.65),
+    -1px -1px 0 rgba(120, 70, 20, 0.18);
+  letter-spacing: 0.01em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.pet-intro-board .pet-intro-v2-steps {
+  position: absolute;
+  left: 50%;
+  top: 180px;
+  width: min(100%, 970px);
+  height: 410px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pet-intro-board .pet-intro-v2-steps img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pet-intro-board .pet-intro-v2-guide {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  width: min(100%, 990px);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+}
+
+.pet-intro-board .pet-intro-v2-guide-ai {
+  width: 144px;
+  height: auto;
+  object-fit: contain;
+}
+
+.pet-intro-board .pet-intro-v2-guide-bubble-wrap {
+  position: relative;
+  min-height: 130px;
+  padding: 18px 36px 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pet-intro-board .pet-intro-v2-guide-bubble-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.pet-intro-board .pet-intro-v2-guide-text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  color: #123f1a;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(18px, 1.85vw, 21px);
+  line-height: 1.35;
+}
+
+.pet-intro-board .pet-intro-v2-guide-highlight {
+  color: #083b00;
+  background: #fae1b1;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.pet-intro-board .pet-intro-v2-start-btn {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  min-width: 160px;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b8a3e;
+  color: #fffdf3;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1a5e2a;
+}
+
+.pet-intro-board .pet-intro-v2-start-btn:hover:not(:disabled) {
+  background: #2fa347;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #1a5e2a;
+}
+
+.pet-intro-board .pet-intro-v2-start-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1a5e2a;
+}
+
+.pet-intro-board .pet-intro-v2-start-btn:disabled {
+  background: #9ca38f;
+  box-shadow: 0 4px 0 #7a8070;
+  cursor: not-allowed;
+}
+
 .pet-intro-board .pet-body {
   position: absolute;
   top: 168px;

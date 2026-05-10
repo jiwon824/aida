@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback } from 'react'
 import aiSittingSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
-
-/* ── 아이 말풍선 대사 (스토리 스크립트 기반) ── */
-const AI_BUBBLES = [
-  '동보 AI가 자꾸 동물을 헷갈려 하는데, 우리가 도와줄까?',
-  '사진에 이름표를 붙이면 AI가 그걸 보고 배운대!',
-  '준비됐지? 이름표를 붙여보자!',
-]
+import step1Image from '@/assets/images/story/pet/step1.webp'
+import step2Image from '@/assets/images/story/pet/step2.webp'
+import step3Image from '@/assets/images/story/pet/step3.webp'
+import mainTitleImage from '@/assets/images/story/pet/main_title.webp'
+import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 
 interface IntroNote {
   title: string
@@ -23,68 +21,49 @@ interface PetIntroScreenProps {
 export default function PetIntroScreen({
   onStart,
   biasedCount,
-  introNotes,
+  introNotes: _introNotes,
 }: PetIntroScreenProps) {
-  const [bubbleIndex, setBubbleIndex] = useState(0)
-
-  /* ── 말풍선 자동 전환 ── */
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBubbleIndex((prev) => (prev + 1) % AI_BUBBLES.length)
-    }, 4000)
-    return () => clearInterval(timer)
-  }, [])
-
-  const handleBubbleClick = useCallback(() => {
-    setBubbleIndex((prev) => (prev + 1) % AI_BUBBLES.length)
-  }, [])
+  const handleStart = useCallback(() => {
+    if (!biasedCount) return
+    onStart()
+  }, [biasedCount, onStart])
 
   return (
-    <>
-      {/* ── 내부 콘텐츠 ── */}
-      <div className="pet-intro-content">
-        {/* 노트 패널 — warm 카드 하나에 세 줄 모아넣기 */}
-        <div className="pet-intro-note-panel">
-          {introNotes.map((note) => (
-            <div key={note.title} className="pet-intro-note-line">
-              <span className="pet-intro-note-label">{note.title}</span>
-              <span className="pet-intro-note-text">{note.body}</span>
-            </div>
-          ))}
+    <div className="pet-intro-content">
+      <div className="pet-intro-v2">
+        <div className="pet-intro-v2-title-wrap">
+          <img className="pet-intro-v2-title-img" src={mainTitleImage} alt="" aria-hidden />
+          <span className="pet-intro-v2-title-text" aria-label="동물 분류 AI 체험하기">
+            유치원 AI 체험하기
+          </span>
         </div>
 
-        {/* CTA 버튼 */}
-        <div className="pet-intro-cta-area">
-          <button
-            type="button"
-            className="pet-intro-cta-btn"
-            onClick={onStart}
-            disabled={!biasedCount}
-          >
-            <span className="pet-intro-cta-label">이름표 붙이기</span>
-          </button>
+        <div className="pet-intro-v2-steps" aria-label="체험 단계 안내">
+          <img src={step1Image} alt="1단계 이름표 붙이기" />
+          <img src={step2Image} alt="2단계 AI 테스트" />
+          <img src={step3Image} alt="3단계 왜 틀렸을까?" />
         </div>
-      </div>
 
-      {/* ── 아이 캐릭터 + 말풍선 (게시판 좌측, 걸치는 느낌) ── */}
-      <div className="pet-intro-ai-companion">
-        <div
-          className="pet-intro-ai-bubble"
-          onClick={handleBubbleClick}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleBubbleClick() }}
-        >
-          <p key={bubbleIndex} className="pet-intro-ai-bubble-text">
-            {AI_BUBBLES[bubbleIndex]}
-          </p>
+        <div className="pet-intro-v2-guide">
+          <img className="pet-intro-v2-guide-ai" src={aiSittingSrc} alt="" aria-hidden />
+          <div className="pet-intro-v2-guide-bubble-wrap">
+            <img className="pet-intro-v2-guide-bubble-art" src={speechBubbleImage} alt="" aria-hidden />
+            <p className="pet-intro-v2-guide-text">
+              유치원 AI에게 동물을 가르쳐주고, 결과를 생각해보아요!
+              <br />
+              먼저, <span className="pet-intro-v2-guide-highlight">사진에 알맞은 이름표를 붙여볼까요?</span>
+            </p>
+            <button
+              type="button"
+              className="pet-intro-v2-start-btn"
+              onClick={handleStart}
+              disabled={!biasedCount}
+            >
+              시작하기
+            </button>
+          </div>
         </div>
-        <img
-          className="pet-intro-ai-sprite"
-          src={aiSittingSrc}
-          alt="안내하는 아이"
-        />
       </div>
-    </>
+    </div>
   )
 }
