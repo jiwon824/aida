@@ -282,9 +282,7 @@ export default function MnistDiscoveryHandwritingScene({
 
           {shouldRenderActions ? (
             <div
-              className={`mnist-story-actions ${showActions ? 'is-visible' : ''} ${
-                showPostOfficeAi ? 'mnist-story-next-corner' : ''
-              }`}
+              className={`mnist-story-actions ${showActions ? 'is-visible' : ''}`}
               aria-hidden={!showActions}
             >
               <button

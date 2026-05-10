@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-const storyMnistCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8')
+const storyMnistCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8').replace(/\r\n/g, '\n')
 const mnistStoryExperienceCss = readFileSync(
   'src/features/mnist/components/MnistStoryExperience.css',
   'utf8',
-)
+).replace(/\r\n/g, '\n')
 
 function cssBlock(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -147,22 +147,22 @@ describe('story MNIST visual contract', () => {
     expect(filledSlotBlock).not.toContain('0 5px 0 #8b5a24')
   })
 
-  it('uses the onboarding-style 3D block treatment for the discovery handwriting actions', () => {
-    const primaryActionBlock = cssBlocks('.story-mnist-discovery-story-ui .mnist-story-action')
-    const secondaryActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-clear')
-    const activeActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-action:not(:disabled):active')
-    const nextCornerActionBlock = cssBlock('.story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner .mnist-story-action')
+  it('inherits the late test action button styling for the discovery handwriting actions', () => {
+    const baseActionBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-action')
+    const baseActiveBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-action:active')
+    const baseClearBlock = cssBlockFrom(mnistStoryExperienceCss, '.mnist-story-clear')
+    const discoveryActionBlock = cssBlocks('.story-mnist-discovery-story-ui .mnist-story-action')
+    const discoveryClearBlock = cssBlocks('.story-mnist-discovery-story-ui .mnist-story-clear')
 
-    expect(primaryActionBlock).toContain('border: 3px solid #5b3b1e')
-    expect(primaryActionBlock).toContain('border-radius: 8px')
-    expect(primaryActionBlock).toContain('background: #ffb84d')
-    expect(primaryActionBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
-    expect(activeActionBlock).toContain('transform: translateY(3px)')
-    expect(activeActionBlock).toContain('box-shadow: 0 3px 0 #8b5a24')
-    expect(secondaryActionBlock).toContain('background: #fff8e8')
-    expect(secondaryActionBlock).toContain('box-shadow: 0 5px 0 #8b5a24')
-    expect(nextCornerActionBlock).toContain('box-shadow: 0 6px 0 #8b5a24')
-    expect(nextCornerActionBlock).not.toContain('story-mnist-next-sparkle')
+    expect(baseActionBlock).toContain('background: #ffb84d')
+    expect(baseActionBlock).toContain('box-shadow: 0 5px 0 #8b5a24')
+    expect(baseActiveBlock).toContain('transform: translateY(2px)')
+    expect(baseActiveBlock).toContain('box-shadow: 0 3px 0 #8b5a24')
+    expect(baseClearBlock).toContain('background: #fff8e8')
+    expect(baseClearBlock).toContain('box-shadow: 0 5px 0 #8b5a24')
+    expect(discoveryActionBlock).toContain('width: min(360px, 100%)')
+    expect(discoveryClearBlock).toContain('width: min(360px, 100%)')
+    expect(storyMnistCss).not.toContain('mnist-story-next-corner')
   })
 
   it('keeps the S160 interaction card completion animation scoped to filled slots', () => {

@@ -66,7 +66,7 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('이건 5입니다')
     expect(html).toContain('mnist-story-action')
     expect(html).toContain('다음')
-    expect(html).toContain('mnist-story-next-corner')
+    expect(html).not.toContain('mnist-story-next-corner')
   })
 
   it('keeps the submitted handwriting image visible in the following result scene', () => {
@@ -108,7 +108,7 @@ describe('MnistDiscoveryHandwritingScene', () => {
 
     expect(source).toContain("isAnalyzing ? '살펴보는 중입니다.' :")
     expect(source).toContain("`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
-    expect(source).toContain("const shouldRenderActions = !isAnalyzing &&")
+    expect(source).toContain('const shouldRenderActions = !isAnalyzing &&')
     expect(source).not.toContain("'살펴보는 중...'")
   })
 })

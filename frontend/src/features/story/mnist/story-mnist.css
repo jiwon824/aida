@@ -1269,25 +1269,10 @@
   font-size: clamp(10rem, 30dvh, 16rem);
 }
 
-.story-mnist-discovery-story-ui .mnist-story-action {
-  width: min(360px, 100%);
-  min-height: 54px;
-  border: 3px solid #5b3b1e;
-  border-radius: 8px;
-  background: #ffb84d;
-  color: #2f2419;
-  box-shadow: 0 6px 0 #8b5a24;
-  transition:
-    background-color 180ms ease,
-    box-shadow 180ms ease,
-    filter 180ms ease,
-    opacity 180ms ease,
-    transform 120ms ease;
-}
-
 .story-mnist-discovery-story-ui .mnist-story-actions {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 12px;
   min-height: 112px;
   pointer-events: none;
@@ -1301,21 +1286,9 @@
     both;
 }
 
-.story-mnist-discovery-story-ui .mnist-story-actions.mnist-story-next-corner {
-  position: absolute;
-  right: clamp(14px, 2.5vw, 28px);
-  bottom: clamp(14px, 2.5vh, 28px);
-  z-index: 8;
-  justify-items: end;
-  min-height: auto;
-}
-
-.story-mnist-discovery-story-ui
-  .mnist-story-actions.mnist-story-next-corner
-  .mnist-story-action {
-  width: min(180px, calc(100vw - 32px));
-  min-height: 48px;
-  box-shadow: 0 6px 0 #8b5a24;
+.story-mnist-discovery-story-ui .mnist-story-action {
+  width: min(360px, 100%);
+  min-height: 54px;
 }
 
 .story-mnist-discovery-story-ui .mnist-story-action:disabled {
@@ -1800,6 +1773,25 @@
   }
 }
 
+@keyframes story-mnist-actions-spring {
+  0% {
+    transform: translateY(18px) scale(0.96);
+    opacity: 0;
+  }
+  58% {
+    transform: translateY(-6px) scale(1.025);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(2px) scale(0.99);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 @keyframes story-mnist-action-pulse {
   0%,
   100% {
@@ -1830,25 +1822,6 @@
   }
   68% {
     transform: translateY(-6px) scale(1.035);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes story-mnist-actions-spring {
-  0% {
-    transform: translateY(18px) scale(0.96);
-    opacity: 0;
-  }
-  58% {
-    transform: translateY(-6px) scale(1.025);
-    opacity: 1;
-  }
-  78% {
-    transform: translateY(2px) scale(0.99);
     opacity: 1;
   }
   100% {
@@ -1892,9 +1865,6 @@
   .story-mnist-discovery-story-ui.write-test .story-mnist-discovery-coachmark,
   .story-mnist-discovery-story-ui .mnist-story-postoffice-sprite,
   .story-mnist-discovery-story-ui .mnist-story-postoffice-sprite-frame,
-  .story-mnist-discovery-story-ui
-    .mnist-story-actions.mnist-story-next-corner
-    .mnist-story-action,
   .story-mnist-discovery-story-ui .mnist-story-actions.is-visible {
     animation: none;
   }
