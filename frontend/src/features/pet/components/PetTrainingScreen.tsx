@@ -13,7 +13,7 @@ export default function PetTrainingScreen({
   round,
   title,
   description,
-  imageCount,
+  imageCount: _imageCount,
   progress,
 }: PetTrainingScreenProps) {
   const percent = progress ? Math.min(100, Math.round((progress.epoch / progress.totalEpochs) * 100)) : 12
