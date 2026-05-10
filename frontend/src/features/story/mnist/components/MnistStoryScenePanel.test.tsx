@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -10,7 +11,7 @@ vi.mock('@/hooks/useAuth', () => ({
 }))
 
 describe('MnistStoryScenePanel', () => {
-  it('renders the MNIST interaction inside a story-frame layer with an AI character coaching panel', () => {
+  it('renders the MNIST interaction inside a story-frame layer with a coaching dialogue panel', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-mnist-interaction-layer')
@@ -21,11 +22,64 @@ describe('MnistStoryScenePanel', () => {
     expect(html).not.toContain('mnist-story-page')
   })
 
-  it('shows coaching message as the AI guide character dialogue in the lower area', () => {
+  it('shows coaching message as character dialogue in the lower area', () => {
     const html = renderToStaticMarkup(<MnistStoryScenePanel onComplete={() => {}} />)
 
     expect(html).toContain('story-character-dialogue')
-    expect(html).toContain('회색 숫자를 따라 써봐!')
+    expect(html).toContain('화면에 나온 숫자를 보고 손글씨로 써보자.')
+  })
+
+  it('uses the speaker-aware coaching dialogue and portrait mapping', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('getMnistStoryExperienceCoachingDialogue')
+    expect(source).toContain('getMnistStoryExperienceCharacterReaction')
+    expect(source).not.toContain('getMnistStoryExperienceCollectionFeedbackDialogue')
+    expect(source).not.toContain('onCollectionFeedback')
+    expect(source).not.toContain('setTimeout')
+    expect(source).not.toContain('clearTimeout')
+    expect(source).toContain('wonni-idle-1.webp')
+    expect(source).toContain('wonni-jump-1.webp')
+    expect(source).toContain('postoffice_bot.webp')
+  })
+
+  it('renders repeated collection guidance as a lightweight Wonni bubble instead of the lower dialogue area', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain('visibleCoachingDialogue')
+    expect(source).toContain('characterReaction')
+    expect(source).not.toContain('reactionMessageIndex')
+    expect(source).toContain('CHARACTER_REACTION_IMAGES')
+    expect(source).toContain('story-mnist-character-reaction')
+    expect(source).toContain('story-mnist-character-reaction-bubble')
+  })
+
+  it('renders the ready-to-train screen as a character celebration without the lower AI dialogue', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryScenePanel onComplete={() => {}} previewStep="ready-to-train" />,
+    )
+
+    expect(html).not.toContain('mnist-story-train-ready')
+    expect(html).toContain('story-mnist-ready-cheer')
+    expect(html).toContain('30장 다 모았다!')
+    expect(html).toContain('최고야, 카드가 가득 찼어!')
+    expect(html).toContain('내가 해냈어!')
+    expect(html).not.toContain('와, 다 모았다!')
+    expect(html).toContain('player_idle_1.webp')
+    expect(html).not.toContain('temp_user.webp')
+    expect(html).not.toContain('story-character-dialogue')
+    expect(html).not.toContain('우체국 AI')
+  })
+
+  it('uses canvas-confetti for the ready completion celebration instead of static confetti spans', () => {
+    const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
+
+    expect(source).toContain("import confetti from 'canvas-confetti'")
+    expect(source).toContain('fireMnistReadyConfetti')
+    expect(source).toContain('requestAnimationFrame')
+    expect(source).toContain('particleCount')
+    expect(source).not.toContain('READY_CONFETTI_PIECES')
+    expect(source).not.toContain('story-mnist-confetti-piece')
   })
 
   it('connects collection and training handlers for the story-frame experience', () => {

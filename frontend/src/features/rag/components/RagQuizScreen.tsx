@@ -1,8 +1,5 @@
-import { getRagCharacterImage } from '../data/ragCharacterImages'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
-import RagCharacterSlot from './RagCharacterSlot'
 import RagMissionFrame from './RagMissionFrame'
-import RagSceneLayer from './RagSceneLayer'
 
 type RagQuizScreenProps = {
   quizAnswered: boolean
@@ -21,16 +18,6 @@ export default function RagQuizScreen({
     <RagMissionFrame
       title="학습 확인"
       progressLabel="6 / 7"
-      scene={(
-        <RagSceneLayer>
-          <RagCharacterSlot
-            name="hoho"
-            src={getRagCharacterImage('hoho', 'sitting')}
-            position="left"
-            size="md"
-          />
-        </RagSceneLayer>
-      )}
       dialogue={(
         <RagCharacterDialoguePanel
           speaker="hoho"
@@ -49,6 +36,7 @@ export default function RagQuizScreen({
       )}
     >
       <section className="rag-quiz-panel">
+        <h2>AI가 정확하게 답하려면?</h2>
         <div className="rag-quiz-options">
           <button
             type="button"

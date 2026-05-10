@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario, fetchLearningScenarioProgress } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -14,7 +14,8 @@ import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.w
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotObj2Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj2.webp";
@@ -33,22 +34,42 @@ import "@/features/story/pet/css/story-pet.css";
 
 const ZOOM_OUT_DURATION_MS = 900;
 
+export const PET_COMPLETE_QUIZ_SCENE_ID: SceneId = "S123B";
+const PET_COMPLETE_QUIZ_TOP_COPY = "그럼 오늘 배운 걸 확인해볼까?";
+const PET_COMPLETE_QUIZ_QUESTION = "AI가 검은 강아지를 고양이라고 한 까닭은?";
+const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에 치우쳐 있었기 때문!";
+
+export type PetCompleteQuizStep = "intro" | "question" | "answer";
+
+export function getNextPetCompleteQuizStep(step: PetCompleteQuizStep): PetCompleteQuizStep | null {
+  if (step === "intro") return "question";
+  if (step === "question") return "answer";
+  return null;
+}
+
 type PetCompletePageProps = {
   onComplete?: () => void;
+  initialSceneId?: SceneId;
 };
 
-export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
+export default function PetCompletePage({ onComplete, initialSceneId }: PetCompletePageProps) {
   const navigate = useNavigate();
   const { user, refreshSession } = useAuth();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    if (!initialSceneId) return 0;
+    const initialIndex = SCENE_ORDER.indexOf(initialSceneId);
+    return initialIndex >= 0 ? initialIndex : 0;
+  });
   const [isZoomingOut, setIsZoomingOut] = useState(false);
   const [botFrameIndex, setBotFrameIndex] = useState(0);
+  const [quizStep, setQuizStep] = useState<PetCompleteQuizStep>("intro");
   const sceneId = SCENE_ORDER[index] as SceneId;
   const scene = PET_TRAIN2_COMPLETE_SCENES[sceneId];
   const isLastScene = index === SCENE_ORDER.length - 1;
+  const isQuizScene = sceneId === PET_COMPLETE_QUIZ_SCENE_ID;
   const isBotLearningScene = sceneId === "S107";
   const isBotLoopScene = ["S116", "S117", "S118", "S119", "S120"].includes(sceneId);
-  const isBotObj3Scene = ["S121", "S122", "S123", "S123A", "S123B", "S124", "S125", "S126"].includes(sceneId);
+  const isBotObj3Scene = ["S121", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
   const isCatBadgeHeldScene = ["S112", "S113"].includes(sceneId);
   const isDogBadgeHeldScene = ["S110", "S111"].includes(sceneId);
   const isCat2BadgeHeldScene = ["S114", "S115", "S116"].includes(sceneId);
@@ -62,10 +83,14 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미") return namiSadSrc;
-    if (scene.speaker === "플레이어") return tempUserSrc;
+    if (scene.speaker === "플레이어") return playerPortraitSrc;
     if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
     return undefined;
   }, [scene.speaker]);
+
+  useEffect(() => {
+    setQuizStep(isQuizScene ? "intro" : "intro");
+  }, [isQuizScene, sceneId]);
 
   useEffect(() => {
     if (!isBotLoopScene) {
@@ -125,6 +150,16 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
     }, ZOOM_OUT_DURATION_MS);
   };
 
+  const handleQuizAdvance = () => {
+    if (isZoomingOut) return;
+    const nextStep = getNextPetCompleteQuizStep(quizStep);
+    if (nextStep) {
+      setQuizStep(nextStep);
+      return;
+    }
+    goNext();
+  };
+
   return (
     <main className="story-page">
       <StoryMiniGameShell>
@@ -132,47 +167,80 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
               <img className="pet-intro-background-image" src={shelterBackground} alt="" />
-              <div className="pet-intro-actor actor-player pet-train2-complete-player" aria-label="플레이어 위치">
-                <img src={tempUserSrc} alt="플레이어" />
-              </div>
-              <div className="pet-intro-actor actor-ai pet-train2-complete-ai" aria-label="아이 위치">
-                <img src={aiIdleSrc} alt="아이" />
-              </div>
-              <div className="pet-intro-actor actor-nami train-round1-nami pet-discovery-nami-s066-position nami-actor-wrapper" aria-label="나미 위치">
-                <img src={namiSceneSrc} alt="나미" className="pet-discovery-nami-image is-sad" />
-              </div>
-              <div
-                className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge${isCatBadgeHeldScene ? "" : " is-cat-lowered"}`}
-                aria-hidden="true"
-              >
-                <img src={namiCatSrc} alt="" />
-              </div>
-              <div
-                className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat2-badge${isCat2BadgeHeldScene ? "" : " is-cat-lowered"}`}
-                aria-hidden="true"
-              >
-                <img src={namiCat2Src} alt="" />
-              </div>
-              <div
-                className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge${isDogBadgeHeldScene ? "" : " is-dog-lowered"}`}
-                aria-hidden="true"
-              >
-                <img src={namiDogSrc} alt="" />
-              </div>
-              <div
-                className={`pet-intro-actor actor-bot train-round1-bot pet-discovery-robot-container${isBotLearningScene ? " is-learning" : ""}`}
-                aria-label="유치원 AI 위치"
-              >
-                <span className="data-particles data-particles-layer-b" aria-hidden="true" />
-                <span className="data-particles data-particles-layer-c" aria-hidden="true" />
-                <span className="data-particles" aria-hidden="true" />
-                <img src={botSceneSrc} alt="유치원 AI" className="pet-discovery-bot-sprite actor-robot" />
-              </div>
+              {isQuizScene ? <div className="pet-complete-quiz-dim" /> : null}
+              {isQuizScene ? null : (
+                <>
+                  <div className="pet-intro-actor actor-player pet-train2-complete-player" aria-label="플레이어 위치">
+                    <img src={PlayerSrc} alt="플레이어" />
+                  </div>
+                  <div className="pet-intro-actor actor-ai pet-train2-complete-ai" aria-label="아이 위치">
+                    <img src={aiIdleSrc} alt="아이" />
+                  </div>
+                  <div className="pet-intro-actor actor-nami train-round1-nami pet-discovery-nami-s066-position nami-actor-wrapper" aria-label="나미 위치">
+                    <img src={namiSceneSrc} alt="나미" className="pet-discovery-nami-image is-sad" />
+                  </div>
+                  <div
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge${isCatBadgeHeldScene ? "" : " is-cat-lowered"}`}
+                    aria-hidden="true"
+                  >
+                    <img src={namiCatSrc} alt="" />
+                  </div>
+                  <div
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat2-badge${isCat2BadgeHeldScene ? "" : " is-cat-lowered"}`}
+                    aria-hidden="true"
+                  >
+                    <img src={namiCat2Src} alt="" />
+                  </div>
+                  <div
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge${isDogBadgeHeldScene ? "" : " is-dog-lowered"}`}
+                    aria-hidden="true"
+                  >
+                    <img src={namiDogSrc} alt="" />
+                  </div>
+                  <div
+                    className={`pet-intro-actor actor-bot train-round1-bot pet-discovery-robot-container${isBotLearningScene ? " is-learning" : ""}`}
+                    aria-label="유치원 AI 위치"
+                  >
+                    <span className="data-particles data-particles-layer-b" aria-hidden="true" />
+                    <span className="data-particles data-particles-layer-c" aria-hidden="true" />
+                    <span className="data-particles" aria-hidden="true" />
+                    <img src={botSceneSrc} alt="유치원 AI" className="pet-discovery-bot-sprite actor-robot" />
+                  </div>
+                </>
+              )}
             </div>
           </PetFixedStage>
 
           <div className="story-scene-content">
-            {scene.speaker === null ? (
+            {isQuizScene ? (
+              <div className="pet-complete-quiz-scene" onClick={handleQuizAdvance}>
+                <div className="pet-complete-quiz-top-copy">
+                  <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_TOP_COPY}</p>
+                </div>
+
+                {(quizStep === "question" || quizStep === "answer") ? (
+                  <div className="pet-complete-quiz-bubble pet-complete-quiz-bubble-left">
+                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
+                      <img src={aiIdleSrc} alt="" />
+                    </div>
+                    <div className="pet-complete-quiz-bubble-body">
+                      <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_QUESTION}</p>
+                    </div>
+                  </div>
+                ) : null}
+
+                {quizStep === "answer" ? (
+                  <div className="pet-complete-quiz-bubble pet-complete-quiz-bubble-right">
+                    <div className="pet-complete-quiz-bubble-body">
+                      <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_ANSWER}</p>
+                    </div>
+                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
+                      <img src={playerPortraitSrc} alt="" />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : scene.speaker === null ? (
               <StoryDialoguePanel
                 canAdvance={!isZoomingOut}
                 onAdvance={goNext}
@@ -204,12 +272,9 @@ export default function PetCompletePage({ onComplete }: PetCompletePageProps) {
                 <p className="story-dialogue-text">{scene.subtitle}</p>
               </StoryCharacterDialogueLeft>
             )}
-
           </div>
         </section>
       </StoryMiniGameShell>
     </main>
   );
 }
-
-

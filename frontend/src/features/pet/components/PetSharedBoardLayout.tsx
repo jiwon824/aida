@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const BOARD_W = 1200
+const BOARD_W = 1280
 const BOARD_H = 800
 
 interface PetSharedBoardLayoutProps {

@@ -1,6 +1,6 @@
 import type { StoryScene } from '../types'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character'
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -528,7 +528,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s029"
+      "nextSceneId": "onboarding-s030"
     },
     {
       "id": "onboarding-s029",
@@ -543,7 +543,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "sceneDescription": "대본 소제목 기반 UI/분기 장면",
       "characters": [],
       "placeholder": true,
-      "nextSceneId": "onboarding-s030"
+      "nextSceneId": "onboarding-s033"
     },
     {
       "id": "onboarding-s030",
@@ -563,7 +563,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s031"
+      "nextSceneId": "onboarding-s029"
     },
     {
       "id": "onboarding-s031",
@@ -725,9 +725,9 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "chapter": "인트로: 마을 입주 신청",
       "section": "1:10 ~ 1:40 | 체험용 마을 등록",
       "kind": "dialogue",
-      "title": "카피_AI 친구들이 자료가 부족한데도 그냥 맞는 척 말해버려서…",
+      "title": "카피_AI는 자료가 부족해도 그럴듯하게 말할 수 있어요. 그래서 주민 카드처럼 정확한 근거가 필요해요.",
       "speaker": "카피",
-      "body": "AI 친구들이 자료가 부족한데도 그냥 맞는 척 말해버려서…",
+      "body": "AI는 자료가 부족해도 그럴듯하게 말할 수 있어요. 그래서 주민 카드처럼 정확한 근거가 필요해요.",
       "backgroundKey": "townRegistration",
       "characters": [
         {
@@ -737,7 +737,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s040"
+      "nextSceneId": "onboarding-s042"
     },
     {
       "id": "onboarding-s040",
@@ -749,7 +749,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "speaker": "",
       "body": "플레이어 머리 위에 ❓ 말풍선",
       "backgroundKey": "townRegistration",
-      "sceneDescription": "플레이어 머리 위에 ❓ 말풍선",
+      "sceneDescription": "에셋 작업용: 카피가 주민 카드에 적힌 정보를 확인하는 장면",
       "characters": [],
       "nextSceneId": "onboarding-s041"
     },
@@ -811,7 +811,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
-      "nextSceneId": "onboarding-s044"
+      "nextSceneId": "onboarding-s045"
     },
     {
       "id": "onboarding-s044",
@@ -823,7 +823,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "speaker": "",
       "body": "주민 카드를 가방에 소중히 넣음",
       "backgroundKey": "townRegistration",
-      "sceneDescription": "주민 카드를 가방에 소중히 넣음",
+      "sceneDescription": "에셋 작업용: 카피가 주민 카드를 가방에 소중히 넣는 장면",
       "characters": [],
       "nextSceneId": "onboarding-s045"
     },
@@ -1126,18 +1126,39 @@ export function getOnboardingStoryScene(sceneId: string) {
   return ONBOARDING_STORY_SCENES.find((scene) => scene.id === sceneId) ?? getInitialOnboardingStoryScene()
 }
 
+function shouldSkipOnboardingScene(scene: StoryScene) {
+  return scene.kind === 'stage'
+}
+
 export function getNextOnboardingStorySceneId(sceneId: string) {
-  return getOnboardingStoryScene(sceneId).nextSceneId ?? null
+  let nextSceneId = getOnboardingStoryScene(sceneId).nextSceneId ?? null
+
+  while (nextSceneId) {
+    const nextScene = getOnboardingStoryScene(nextSceneId)
+    if (!shouldSkipOnboardingScene(nextScene)) return nextSceneId
+    nextSceneId = nextScene.nextSceneId ?? null
+  }
+
+  return null
 }
 
 export function getPreviousOnboardingStorySceneId(sceneId: string) {
-  return ONBOARDING_STORY_SCENES.find((scene) => scene.nextSceneId === sceneId)?.id ?? null
+  let previousSceneId = ONBOARDING_STORY_SCENES.find((scene) => scene.nextSceneId === sceneId)?.id ?? null
+
+  while (previousSceneId) {
+    const previousScene = getOnboardingStoryScene(previousSceneId)
+    if (!shouldSkipOnboardingScene(previousScene)) return previousSceneId
+    previousSceneId = ONBOARDING_STORY_SCENES.find((scene) => scene.nextSceneId === previousSceneId)?.id ?? null
+  }
+
+  return null
 }
 
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
-  if (sceneId === 'onboarding-s031') return 'nickname'
+  if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
   if (sceneId === 'onboarding-s036') return 'character'
+  if (sceneId === 'onboarding-s038') return 'preference'
 
   return null
 }

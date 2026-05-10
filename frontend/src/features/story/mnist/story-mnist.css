@@ -93,6 +93,130 @@
   z-index: 2;
 }
 
+.story-mnist-character-reaction {
+  position: absolute;
+  left: clamp(16px, 5vw, 72px);
+  bottom: clamp(8px, 4vh, 42px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: story-mnist-wonni-reaction-pop 520ms cubic-bezier(0.2, 1.3, 0.34, 1) both;
+}
+
+.story-mnist-character-reaction img {
+  width: clamp(72px, 12vmin, 112px);
+  height: auto;
+  filter: drop-shadow(0 5px 0 rgb(28 21 16 / 18%));
+  image-rendering: auto;
+  animation: story-mnist-wonni-reaction-bounce 900ms ease-out both;
+}
+
+.story-mnist-character-reaction .story-mnist-character-reaction-bubble {
+  position: absolute;
+  left: 58%;
+  bottom: calc(100% - 4px);
+  width: min(210px, 26vw);
+  max-width: min(210px, 26vw);
+  overflow-wrap: keep-all;
+  transform: translateX(-22%);
+  font-size: clamp(0.9rem, 1.8vmin, 1.05rem);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.story-mnist-character-reaction-bubble::after {
+  left: 42px;
+}
+
+.story-mnist-ready-cheer {
+  position: absolute;
+  top: 54%;
+  left: 32%;
+  z-index: 3;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(42px, 6vw, 92px);
+  width: min(720px, 58vw);
+  transform: translate(-50%, -48%);
+  pointer-events: none;
+}
+
+.story-mnist-ready-cheer-character {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: story-mnist-wonni-reaction-pop 520ms cubic-bezier(0.2, 1.3, 0.34, 1) both;
+}
+
+.story-mnist-ready-cheer-character img {
+  width: clamp(88px, 13vmin, 142px);
+  height: auto;
+  filter: drop-shadow(0 5px 0 rgb(28 21 16 / 18%));
+  image-rendering: auto;
+}
+
+.story-mnist-ready-cheer-character.wonni img {
+  width: clamp(96px, 14vmin, 152px);
+  animation: story-mnist-wonni-reaction-bounce 900ms ease-out both;
+}
+
+.story-mnist-ready-cheer-character.player img {
+  transform: scaleX(-1);
+}
+
+.story-mnist-ready-cheer-bubble {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: min(190px, 18vw);
+  max-width: min(190px, 18vw);
+  transform: translateX(-50%);
+  font-size: clamp(0.88rem, 1.65vmin, 1.05rem);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.story-mnist-ready-cheer-bubble::after {
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes story-mnist-wonni-reaction-pop {
+  0% {
+    transform: translateY(16px) scale(0.92);
+    opacity: 0;
+  }
+
+  70% {
+    transform: translateY(-2px) scale(1.03);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-wonni-reaction-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  38% {
+    transform: translateY(-10px);
+  }
+
+  68% {
+    transform: translateY(2px);
+  }
+}
+
 .story-mnist-mini-choice-scene {
   position: absolute;
   inset: 0;
@@ -2183,6 +2307,10 @@
   right: 40%;
   width: 9%;
   aspect-ratio: 1 / 1.6;
+}
+
+.mnist-character-player .mnist-character-image {
+  transform: scaleX(-1);
 }
 
 /* 말풍선 — 픽셀 아트 톤. 가장 가까운 positioned 조상(.mnist-stage 등) 기준 절대 배치.

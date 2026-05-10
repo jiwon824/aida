@@ -17,6 +17,7 @@ import PetCompletePage from "@/features/story/pet/pages/complete/PetCompletePage
 import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
 import PetStoryNextPage from "@/features/story/pet/pages/next/PetStoryNextPage";
 import { PetStorySessionProvider } from "@/features/story/pet/state/petStorySessionStore";
+import EndingStoryPage from "@/features/story/ending/pages/EndingStoryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
@@ -69,6 +70,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/story" element={<StoryPrototypePage />} />
+              <Route path="/story/ending" element={<EndingStoryPage />} />
               <Route
                 path="/story/:scenarioCode"
                 element={<StoryPrototypePage />}

@@ -397,6 +397,7 @@ export default function PetPage() {
   const displayError = datasetError
 
   const currentStageIndex = getStageIndex(step)
+  const isRound2Step = getStageIndex(step) >= getStageIndex('labeling-2')
   const canGoBack = !busy && canGoBackFromStage(step)
   const currentStageChipLabel = step === 'intro'
     ? '실험 시작'
@@ -432,6 +433,18 @@ export default function PetPage() {
     setStep('labeling-2')
   }, [resetSecondRound])
 
+  const handleDevScreenJump = useCallback((screenNo: 1 | 2 | 3) => {
+    if (busy) return
+
+    const targetStep: PetFlowStage = (() => {
+      if (screenNo === 1) return isRound2Step ? 'labeling-2' : 'labeling-1'
+      if (screenNo === 2) return isRound2Step ? 'training-2' : 'training-1'
+      return isRound2Step ? 'reflect-2' : 'reflect-1'
+    })()
+
+    setStep(targetStep)
+  }, [busy, isRound2Step])
+
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
   const introNotes: Array<{ title: string; tone: 'warm' | 'cool' | 'plain'; body: string }> = [
     {
@@ -454,6 +467,11 @@ export default function PetPage() {
   return (
     <section className="pet-main">
       <PetSharedBoardLayout showHeader={step === 'intro'}>
+        <div className="pet-dev-screen-jump" aria-label="개발용 화면 이동">
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(1)} disabled={busy}>1</button>
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(2)} disabled={busy}>2</button>
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(3)} disabled={busy}>3</button>
+        </div>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar
@@ -527,7 +545,7 @@ export default function PetPage() {
               {step === 'reflect-1' && (
                 <PetReflectionScreen
                   stageLabel="1차 결과"
-                  title="첫 결과를 마당으로 볼게요"
+                  title="1차 학습 결과"
                   description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
                   accuracy={firstAcc}
                   results={firstResults}
@@ -553,7 +571,7 @@ export default function PetPage() {
               {step === 'reflect-2' && (
                 <PetReflectionScreen
                   stageLabel="비교 결과"
-                  title="두 결과를 바꿔 보며 비교해요"
+                  title="2차 결과 확인"
                   description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
                   accuracy={secondAcc}
                   results={secondResults}

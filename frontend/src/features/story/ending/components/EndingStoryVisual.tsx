@@ -1,0 +1,60 @@
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
+import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
+import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
+import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
+
+import type { StoryScene } from '../../types'
+
+type EndingCharacter = {
+  id: string
+  name: string
+  imageSrc: string
+}
+
+const ENDING_CHARACTERS: EndingCharacter[] = [
+  { id: 'nami', name: '나미', imageSrc: namiIdleSrc },
+  { id: 'wonni', name: '워니', imageSrc: wonniIdleSrc },
+  { id: 'hoho', name: '호호', imageSrc: hohoIdleSrc },
+  { id: 'cappy', name: '카피', imageSrc: cappyIdleSrc },
+  { id: 'player', name: '플레이어', imageSrc: playerIdleSrc },
+  { id: 'ai', name: '아이', imageSrc: aiIdleSrc },
+]
+
+function getSpeakingCharacterId(scene: StoryScene) {
+  return scene.characters?.find((character) => character.speaking)?.id ?? null
+}
+
+export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
+  const speakingCharacterId = getSpeakingCharacterId(scene)
+  const isFinalScene = scene.sourceId === 'S276'
+
+  return (
+    <div className={`ending-story-visual${isFinalScene ? ' is-final' : ''}`}>
+      <div className="ending-story-sky" aria-hidden="true" />
+      <div className="ending-story-plaza" aria-hidden="true">
+        <div className="ending-story-fountain" />
+        <div className="ending-story-glow" />
+      </div>
+      <div className="ending-story-cast" aria-hidden="true">
+        {ENDING_CHARACTERS.map((character) => (
+          <div
+            key={character.id}
+            className={`ending-story-character ending-story-character-${character.id}${
+              speakingCharacterId === character.id ? ' is-speaking' : ''
+            }`}
+          >
+            <img src={character.imageSrc} alt="" draggable="false" />
+            <span>{character.name}</span>
+          </div>
+        ))}
+      </div>
+      {isFinalScene ? (
+        <div className="ending-story-final-caption" aria-hidden="true">
+          AI가 틀리는 순간, 배움이 시작된다.
+        </div>
+      ) : null}
+    </div>
+  )
+}

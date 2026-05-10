@@ -84,14 +84,21 @@
 }
 
 .pet-intro-actor.actor-player {
-  left: calc(28% - 50px);
-  top: 48%;
+  left: calc(13% - 50px);
+  bottom: 45%;
+  z-index: 2;
   background: transparent;
+}
+
+.pet-intro-actor.actor-player img {
+  transform: scale(0.7);
+  transform-origin: 50% 100%;
 }
 
 .pet-intro-actor.actor-ai {
   left: calc(18% - 50px);
   top: 40%;
+  z-index: 1;
   background: transparent;
 }
 
@@ -103,17 +110,34 @@
 .pet-intro-actor.actor-nami {
   left: calc(var(--nami-help-pos-x) - 150px);
   top: var(--nami-help-pos-y);
-  transform: scale(1.2); 
+  transform: scale(1.2);
   background: transparent;
 }
 
 @keyframes nami-worried-complex {
-  0%   { transform: translateX(0) translateY(-2px) scale(1.1); }
-  15%  { transform: translateX(-1px) translateY(-2px) scale(1.1); }
-  35%  { transform: translateX(1px) translateY(-2px) scale(1.1); }
-  55%  { transform: translateX(-1px) translateY(-2px) scale(1.1); }
-  75%  { transform: translateX(1px) translateY(-2px) scale(1.1); }
-  100% { transform: translateX(0) translateY(-2px) scale(1.1); }
+  0% {
+    transform: translateX(0) translateY(-2px) scale(1.1);
+  }
+
+  15% {
+    transform: translateX(-1px) translateY(-2px) scale(1.1);
+  }
+
+  35% {
+    transform: translateX(1px) translateY(-2px) scale(1.1);
+  }
+
+  55% {
+    transform: translateX(-1px) translateY(-2px) scale(1.1);
+  }
+
+  75% {
+    transform: translateX(1px) translateY(-2px) scale(1.1);
+  }
+
+  100% {
+    transform: translateX(0) translateY(-2px) scale(1.1);
+  }
 }
 
 .actor-nami.is-worried {
@@ -136,9 +160,12 @@
 }
 
 @keyframes nami-walk-bob {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0) scale(0.65);
   }
+
   50% {
     transform: translateY(-2px) scale(0.65);
   }
@@ -164,6 +191,6 @@
 .pet-intro-actor.actor-bot {
   left: 63%;
   top: calc(30% + 20px);
-  transform: scale(1.5); 
+  transform: scale(1.5);
   background: transparent;
 }

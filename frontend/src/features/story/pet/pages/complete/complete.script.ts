@@ -1,4 +1,4 @@
-﻿export type SceneSpeaker = "나미" | "아이" | "플레이어" | "유치원 AI" | null;
+export type SceneSpeaker = "나미" | "아이" | "플레이어" | "유치원 AI" | null;
 
 export type SceneId =
   | "S107"
@@ -20,8 +20,6 @@ export type SceneId =
   | "S123"
   | "S123A"
   | "S123B"
-  | "S124"
-  | "S125"
   | "S126";
 
 export type PetTrain2CompleteScene = {
@@ -50,8 +48,6 @@ export const PET_TRAIN2_COMPLETE_SCENES: Record<SceneId, PetTrain2CompleteScene>
   S123: { id: "S123", speaker: "아이", subtitle: "흰 강아지랑 검은 고양이 사진이 많았지?" },
   S123A: { id: "S123A", speaker: "아이", subtitle: "그래서 유치원 AI가 색깔에 너무 집중해서 배운 거야." },
   S123B: { id: "S123B", speaker: "아이", subtitle: "그럼 오늘 배운 걸 확인해볼까?" },
-  S124: { id: "S124", speaker: "아이", subtitle: "AI가 검은 강아지를 고양이라고 한 까닭은?" },
-  S125: { id: "S125", speaker: null, subtitle: "정답: 학습한 사진이 색깔에 치우쳐 있었기 때문." },
   S126: { id: "S126", speaker: "아이", subtitle: "좋아! 다음은 우체국 광장이야. 가볼까?" },
 };
 
@@ -75,8 +71,5 @@ export const SCENE_ORDER: SceneId[] = [
   "S123",
   "S123A",
   "S123B",
-  "S124",
-  "S125",
   "S126",
 ];
-

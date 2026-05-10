@@ -1,0 +1,74 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { ONBOARDING_STORY_SCENES } from '../../data/onboardingStory'
+import OnboardingStoryVisual from './OnboardingStoryVisual'
+
+function scene(sourceId: string) {
+  const found = ONBOARDING_STORY_SCENES.find((item) => item.sourceId === sourceId)
+  if (!found) throw new Error(`Missing scene ${sourceId}`)
+  return found
+}
+
+describe('OnboardingStoryVisual', () => {
+  it('renders the opening town state for the first onboarding scene', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S001')} />)
+
+    expect(html).toContain('onboarding-story-visual')
+    expect(html).toContain('place-town')
+    expect(html).toContain('tone-bright')
+  })
+
+  it('renders minor beats as speech bubbles inside the visual area', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S007')} />)
+
+    expect(html).toContain('onboarding-speech-bubble')
+    expect(html).toContain('이 편지는 1번지로 갑니다!')
+    expect(html).toContain('아니, 7번지인데요!')
+  })
+
+  it('renders wrong-answer beats with scenario-specific backgrounds, robots, and residents', () => {
+    const petHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} />)
+    const mnistHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S007')} />)
+    const ragHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S008')} />)
+
+    expect(petHtml).toContain('scenario-pet')
+    expect(petHtml).toContain('animal_shelter_background')
+    expect(petHtml).toContain('animal_shelter_bot_pixel')
+    expect(petHtml).toContain('resident-nami')
+
+    expect(mnistHtml).toContain('scenario-mnist')
+    expect(mnistHtml).toContain('story-mnist-post-office-background')
+    expect(mnistHtml).toContain('postoffice_bot_pixel')
+    expect(mnistHtml).toContain('resident-wonni')
+
+    expect(ragHtml).toContain('scenario-rag')
+    expect(ragHtml).toContain('community_center_bg')
+    expect(ragHtml).toContain('community_center_bot')
+    expect(ragHtml).toContain('resident-hoho')
+  })
+
+  it('renders Cappy, the player, and letter props for the entry sequence', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
+
+    expect(html).toContain('onboarding-cappy')
+    expect(html).toContain('onboarding-player')
+    expect(html).toContain('onboarding-letter letter-1')
+  })
+
+  it('keeps rendering the player when Cappy asks who arrived', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
+
+    expect(html).toContain('onboarding-player')
+    expect(html).toContain('player_idle_1')
+  })
+
+  it('renders the guide child in the visual area after Ai appears', () => {
+    const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
+    const aiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+
+    expect(beforeAiHtml).not.toContain('onboarding-guide-child')
+    expect(aiHtml).toContain('onboarding-guide-child')
+    expect(aiHtml).toContain('ai-idle-1')
+  })
+})
