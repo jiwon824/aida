@@ -231,12 +231,13 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
     case 'rumor-scan':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'scanning-card' }
     case 'rag-b-4':
-    case 'rag-b-5':
     case 'rag-13':
     case 'rumor-result':
       return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done' }
+    case 'rag-b-5':
+      return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done', dialogIndex: 1 }
     case 'rag-b-6':
-      return { ...base, step: 'card-feedback', selectedCard: 'rumor', scanPhase: 'done' }
+      return { ...base, step: 'reward', selectedCard: 'rumor', scanPhase: 'done', answerStatus: 'success', answer, evidence }
     case 'rag-c-1':
     case 'empty-card-added':
       return { ...base, step: 'source-card-added', selectedCard: 'empty' }
@@ -375,13 +376,25 @@ export default function RagPage() {
       : cardSelectionEnabled
 
   useEffect(() => {
-    if (debugStep !== 'rag-a-2' && debugStep !== 'rag-5' && debugStep !== 'searching-db' && debugStep !== 'resident-search') {
+    if (
+      debugStep !== 'rag-a-2'
+      && debugStep !== 'rag-b-2'
+      && debugStep !== 'rag-5'
+      && debugStep !== 'rag-9'
+      && debugStep !== 'searching-db'
+      && debugStep !== 'resident-search'
+      && debugStep !== 'rumor-search'
+    ) {
       return undefined
     }
 
     const timerId = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', debugStep === 'rag-5' ? 'rag-6' : 'rag-a-3')
+      nextParams.set('debugStep', debugStep === 'rag-b-2' || debugStep === 'rag-9' || debugStep === 'rumor-search'
+        ? 'rag-b-3'
+        : debugStep === 'rag-5'
+          ? 'rag-6'
+          : 'rag-a-3')
       setSearchParams(nextParams, { replace: true })
     }, 3000)
 
@@ -490,7 +503,15 @@ export default function RagPage() {
   }
 
   const completeScanTypewriterForCurrentMode = useCallback(() => {
-    if (debugStep !== 'rag-a-3' && debugStep !== 'rag-6' && debugStep !== 'scanning-card' && debugStep !== 'resident-scan') {
+    if (
+      debugStep !== 'rag-a-3'
+      && debugStep !== 'rag-b-3'
+      && debugStep !== 'rag-6'
+      && debugStep !== 'rag-10'
+      && debugStep !== 'scanning-card'
+      && debugStep !== 'resident-scan'
+      && debugStep !== 'rumor-scan'
+    ) {
       return
     }
 
@@ -500,7 +521,7 @@ export default function RagPage() {
 
     scanTypewriterTimerRef.current = window.setTimeout(() => {
       const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', 'rag-a-4')
+      nextParams.set('debugStep', debugStep === 'rag-b-3' || debugStep === 'rag-10' || debugStep === 'rumor-scan' ? 'rag-b-4' : 'rag-a-4')
       setSearchParams(nextParams, { replace: true })
       scanTypewriterTimerRef.current = undefined
     }, 3000)
@@ -521,6 +542,20 @@ export default function RagPage() {
       return
     }
 
+    if (debugStep === 'rag-b-4') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-b-5')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (debugStep === 'rag-b-5') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-b-6')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     advanceDialog()
   }, [advanceDialog, debugStep, searchParams, setSearchParams])
 
@@ -534,6 +569,17 @@ export default function RagPage() {
 
     goEvidence()
   }, [debugStep, goEvidence, searchParams, setSearchParams])
+
+  const goRewardNextForCurrentMode = useCallback(() => {
+    if (debugStep === 'rag-b-6') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-3')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    goQuiz()
+  }, [debugStep, goQuiz, searchParams, setSearchParams])
 
   useEffect(() => {
     if (
@@ -652,7 +698,8 @@ export default function RagPage() {
       return (
         <RagRewardScreen
           profile={residentProfile}
-          onGoQuiz={goQuiz}
+          cardType={effectiveState.selectedCard ?? 'resident'}
+          onGoQuiz={goRewardNextForCurrentMode}
         />
       )
 

@@ -64,10 +64,12 @@ export default function RagResidentCardAddedScreen({
       dialogue={(
         <RagCharacterDialoguePanel
           speaker="ai"
-          characterImageSrc={cardType === 'resident' ? aiCardAddedSrc : undefined}
-          portraitClassName={cardType === 'resident' ? 'rag-source-card-added-ai' : undefined}
+          characterImageSrc={aiCardAddedSrc}
+          portraitClassName="rag-source-card-added-ai"
           advanceLabel="다음 >"
           typewriterText={dialogueText}
+          typewriterHighlightText={sourceCard.title}
+          typewriterHighlightClassName={`rag-dialogue-highlight-card type-${cardType}`}
           typewriterSpeed={60}
           typewriterCompleteDelay={180}
           advanceDisabled={isSendingCard}
