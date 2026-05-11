@@ -172,62 +172,436 @@
   }
 }
 
+/* ── 게임 모드 레이아웃 (화면 상하 가득, 스크롤 방지) ── */
+.app-main:has(.mnist-layout-game) {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 42px 20px 0;
+  min-height: 100dvh;
+}
+
+.mnist-layout.mnist-layout-game {
+  width: min(1180px, 96%);
+  margin: 0 auto;
+  min-height: 0;
+  max-height: none;
+  height: calc(100dvh - 42px);
+  padding: 26px 28px 22px;
+  gap: 10px;
+}
+
+.mnist-game-back-button {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  z-index: 5;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #fdfaf2;
+  background: #6b8e3a;
+  border: 3px solid #4a6b1f;
+  border-radius: 8px;
+  cursor: pointer;
+  image-rendering: pixelated;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.mnist-game-back-button:hover {
+  background: #4a6b1f;
+}
+
+.mnist-game-back-button:active {
+  transform: translateY(1px);
+}
+
 /* ── 게임 모드 ── */
 .mnist-game-screen {
+  flex: 1;
   width: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .mnist-game-header {
   text-align: center;
+  margin-top: -8px;
 }
 
 .mnist-game-header h2 {
   margin: 0;
-  font-size: 32px;
+  font-size: 26px;
+  color: #fff7df;
+  text-shadow: 2px 2px 0 rgba(47, 24, 8, 0.65);
 }
 
 .mnist-game-header p {
-  margin: 6px 0 0;
-  font-size: 17px;
-  color: #6b3e15;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(47, 24, 8, 0.55);
 }
 
 .mnist-game-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 22vw, 290px);
+  gap: 12px;
 }
 
 .mnist-game-sky {
-  min-height: 320px;
-  padding: 18px;
+  position: relative;
+  min-height: 0;
+  padding: 14px;
   border: 4px solid #6b8e3a;
   border-radius: 14px;
   background: linear-gradient(180deg, #cbe6f5 0%, #f3f9d8 100%);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
-.mnist-game-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: 14px;
+/* ── 떨어지는 봉투 ── */
+.mnist-game-envelope {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  pointer-events: none;
+  z-index: 1;
+  top: -96px;
+  animation-name: mnist-envelope-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }
 
-.mnist-game-canvas-slot,
-.mnist-game-prediction-slot {
-  min-height: 180px;
-  padding: 18px;
+@keyframes mnist-envelope-fall {
+  from { top: -96px; }
+  to { top: calc(100% - 96px); }
+}
+
+/* 매칭 성공 → opening: 낙하 일시정지 + 살짝 떠오르며 사라지는 느낌 */
+.mnist-game-envelope-opening {
+  animation-play-state: paused;
+}
+
+.mnist-game-envelope-opening .mnist-game-envelope-img {
+  animation: mnist-envelope-clear 360ms ease-out forwards;
+}
+
+@keyframes mnist-envelope-clear {
+  0% { transform: scale(1) translateY(0); opacity: 1; }
+  60% { transform: scale(1.15) translateY(-4px); opacity: 1; }
+  100% { transform: scale(0.8) translateY(-18px); opacity: 0; }
+}
+
+/* 바닥 도달 → torn: 낙하 끝 위치에서 정지 */
+.mnist-game-envelope-torn {
+  animation-play-state: paused;
+}
+
+.mnist-game-envelope-torn .mnist-game-envelope-img {
+  animation: mnist-envelope-shake 360ms ease-out;
+}
+
+@keyframes mnist-envelope-shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+.mnist-game-envelope-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.mnist-game-envelope-digit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 38px;
+  font-weight: bold;
+  color: #4a2a0a;
+  text-shadow: 1px 1px 0 rgba(255, 247, 223, 0.6);
+  pointer-events: none;
+}
+
+/* ── 레벨 토스트 ── */
+.mnist-game-level-toast {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  z-index: 4;
+  padding: 14px 36px;
+  background: rgba(74, 42, 10, 0.92);
+  border: 4px solid #fff7df;
+  border-radius: 14px;
+  color: #fff7df;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 38px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: mnist-level-toast 1500ms ease-out forwards;
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+}
+
+@keyframes mnist-level-toast {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+  }
+}
+
+/* ── 점수 HUD (좌측 상단) ── */
+.mnist-game-score {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(74, 42, 10, 0.82);
+  border: 2px solid #4a2a0a;
+  border-radius: 10px;
+  color: #fdfaf2;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.mnist-game-score-label {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.mnist-game-score-value {
+  font-size: 22px;
+  font-weight: bold;
+  min-width: 22px;
+  text-align: right;
+}
+
+/* ── 목숨(하트) HUD ── */
+.mnist-game-hud {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+}
+
+.mnist-game-heart {
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(1px 1px 0 #4a2a0a);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mnist-game-heart.is-full {
+  color: #dc2626;
+}
+
+.mnist-game-heart.is-empty {
+  color: #d4c8a8;
+  opacity: 0.45;
+  transform: scale(0.9);
+}
+
+/* ── 오버레이 (시작/카운트다운/게임오버) ── */
+.mnist-game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.mnist-game-overlay-transparent {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.mnist-game-overlay-title {
+  margin: 0;
+  font-size: 36px;
+  color: #4a2a0a;
+  text-shadow: 2px 2px 0 rgba(255, 247, 223, 0.7);
+}
+
+.mnist-game-overlay-score {
+  margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 22px;
+  color: #4a2a0a;
+}
+
+.mnist-game-start-button {
+  font-size: 22px;
+  padding: 12px 32px;
+}
+
+.mnist-game-countdown {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 120px;
+  font-weight: bold;
+  color: #4a2a0a;
+  text-shadow: 4px 4px 0 rgba(255, 247, 223, 0.85);
+  animation: mnist-countdown-pop 800ms ease-out;
+}
+
+@keyframes mnist-countdown-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+.mnist-game-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.mnist-game-canvas-area {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mnist-game-canvas-slot {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 10px;
   border: 4px solid #a67c52;
   border-radius: 14px;
   background: #fdfaf2;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.mnist-game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #ffffff;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+.mnist-game-prediction-slot {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 14px;
+  border: 4px solid #a67c52;
+  border-radius: 14px;
+  background: #fdfaf2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mnist-game-prediction-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: mnist-prediction-pop 250ms ease-out;
+}
+
+.mnist-game-prediction-digit {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 68px;
+  font-weight: bold;
+  line-height: 1;
+  color: #4a2a0a;
+  text-shadow: 2px 2px 0 rgba(255, 247, 223, 0.7);
+}
+
+.mnist-game-prediction-confidence {
+  font-size: 16px;
+  color: #6b3e15;
+}
+
+@keyframes mnist-prediction-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.mnist-game-canvas-buttons {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mnist-game-canvas-buttons .mnist-game-action-button {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  padding: 8px 12px;
+}
+
+@media (max-width: 900px) {
+  .mnist-game-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .mnist-game-placeholder {

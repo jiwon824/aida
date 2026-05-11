@@ -96,12 +96,23 @@ function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
 }
 
 function MnistLearningPage() {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const phase = searchParams.get('phase')
+  const showModeSelect = !phase
+  const showGame = phase === 'game'
+
+  const enterPhase = (next: 'tutorial' | 'challenge' | 'game') => {
+    setSearchParams({ phase: next })
+  }
+  const replaceToModeSelect = () => {
+    if (phase !== null) setSearchParams({}, { replace: true })
+  }
+
   const { user } = useAuth()
   const ownerKey = user ? `user:${user.userId}` : 'dev-local'
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
 
-  const [showModeSelect, setShowModeSelect] = useState(true)
-  const [showGame, setShowGame] = useState(false)
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
   const [currentMode, setCurrentMode] = useState<MnistMode>('tutorial')
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
@@ -149,7 +160,7 @@ function MnistLearningPage() {
       setCurrentStage('baseline-test')
       setCurrentMode('tutorial')
       setCompletedStages(new Set())
-      setShowModeSelect(true)
+      replaceToModeSelect()
       setHasDrawing(false)
       setTestCount(0)
       setCumulativeSamples([])
@@ -159,7 +170,7 @@ function MnistLearningPage() {
 
     setCurrentStage(storage.getCurrentStage())
     setCompletedStages(new Set())
-    setShowModeSelect(true)
+    replaceToModeSelect()
     void refreshCumulativeSamples()
   }, [storage, trainingState?.trained])
 
@@ -206,12 +217,12 @@ function MnistLearningPage() {
     if (!tutorialCompleted) {
       resetLearningState()
       setCurrentMode('tutorial')
-      setShowModeSelect(false)
+      enterPhase('tutorial')
       return
     }
 
     setCurrentMode('tutorial')
-    setShowModeSelect(false)
+    enterPhase('tutorial')
     setCurrentStage(storage.getCurrentStage())
   }
 
@@ -234,7 +245,7 @@ function MnistLearningPage() {
       setChallengeBaselineBestAccuracy(null)
       setCurrentMode('tutorial')
       setDialog(null)
-      setShowModeSelect(false)
+      enterPhase('tutorial')
     } catch {
       setRestartTutorialError('서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
     } finally {
@@ -245,19 +256,17 @@ function MnistLearningPage() {
   const startChallenge = () => {
     setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null)
     setCurrentMode('challenge')
-    setShowModeSelect(false)
+    enterPhase('challenge')
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
   }
 
   const startGame = () => {
-    setShowModeSelect(false)
-    setShowGame(true)
+    enterPhase('game')
   }
 
   const exitGame = () => {
-    setShowGame(false)
-    setShowModeSelect(true)
+    navigate(-1)
   }
 
   const retryChallenge = () => {
@@ -279,7 +288,7 @@ function MnistLearningPage() {
     setHasDrawing(false)
     setTestCount(0)
     setChallengeBaselineBestAccuracy(null)
-    setShowModeSelect(true)
+    replaceToModeSelect()
     resetPrediction()
     void refreshTrainingState()
   }
@@ -501,7 +510,7 @@ function MnistLearningPage() {
               setCompletedStages(new Set())
               setHasDrawing(false)
               setTestCount(0)
-              setShowModeSelect(true)
+              replaceToModeSelect()
               resetPrediction()
               void refreshTrainingState()
             }}
@@ -512,14 +521,24 @@ function MnistLearningPage() {
   }
 
   return (
-    <section className={`modal-9slice mnist-layout${showModeSelect ? ' mnist-layout-intro' : ''}`}>
+    <section className={`modal-9slice mnist-layout${showModeSelect ? ' mnist-layout-intro' : ''}${showGame ? ' mnist-layout-game' : ''}`}>
+      {showGame && (
+        <button
+          type="button"
+          className="mnist-game-back-button"
+          onClick={() => navigate(-1)}
+          aria-label="이전 화면으로 돌아가기"
+        >
+          ← 이전
+        </button>
+      )}
       <div className="label-header">
         <div className="lh-left" />
         <div className="lh-mid">MNIST 숫자 학습소</div>
         <div className="lh-right" />
       </div>
 
-      {!showModeSelect && (
+      {!showModeSelect && !showGame && (
         <MnistStageIndicator
           currentStage={currentStage}
           completedStages={completedStages}

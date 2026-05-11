@@ -25,7 +25,7 @@ function formatAccuracy(accuracy: number | null | undefined) {
   return `${(accuracy * 100).toFixed(1)}%`;
 }
 
-type MnistModeIntroCardId = "intro" | "collect" | "challenge" | "speed";
+type MnistModeIntroCardId = "intro" | "collect" | "challenge" | "game";
 
 export default function MnistModeSelectScreen({
   tutorialCompleted,
@@ -53,8 +53,9 @@ export default function MnistModeSelectScreen({
     challenge: challengeLocked
       ? "숫자 카드를 계속 모아 다시 학습하고, AI 배달 실력을 확인해보자. 카드 모으기를 마치면 열려."
       : `더 많은 숫자 카드를 모아 다시 학습하고, 최고 기록을 올려보자. AI가 숫자 우편물을 얼마나 정확히 배달하는지 확인해보자. ${challengeStatus}`,
-    speed:
-      "쏟아지는 숫자 우편물을 빠르게 읽고 손글씨로 답해보자. 제한 시간 안에 얼마나 많이 분류하는지 확인할 수 있어.",
+    game: gameLocked
+      ? "처음 배우기를 끝내면 산성비 게임으로 내 AI를 시험해 볼 수 있어."
+      : "하늘에서 떨어지는 숫자를 손글씨로 그려서 내가 학습시킨 AI가 인식하면 비가 사라져.",
   }[activeCard];
 
   return (
@@ -129,11 +130,11 @@ export default function MnistModeSelectScreen({
 
           <button
             type="button"
-            className="mnist-mode-card locked"
-            onFocus={() => setActiveCard("speed")}
-            onMouseEnter={() => setActiveCard("speed")}
-            onClick={onLockedChallenge}
-            aria-disabled="true"
+            className={`mnist-mode-card${gameLocked ? " locked" : ""}`}
+            onFocus={() => setActiveCard("game")}
+            onMouseEnter={() => setActiveCard("game")}
+            onClick={gameLocked ? onLockedGame : onStartGame}
+            aria-disabled={gameLocked}
           >
             <div className="mnist-mode-card-back" aria-hidden="true" />
             <div className="mnist-mode-card-front">
@@ -145,23 +146,6 @@ export default function MnistModeSelectScreen({
               </span>
               <strong>쏟아지는 숫자 우편물</strong>
             </div>
-          </button>
-
-          <button
-            type="button"
-            className={`mnist-mode-card${gameLocked ? " locked" : ""}`}
-            onClick={gameLocked ? onLockedGame : onStartGame}
-            aria-disabled={gameLocked}
-          >
-            <span className="mnist-mode-tag">게임 모드</span>
-            <strong>
-              {gameLocked ? "아직 열리지 않았어요" : "산성비 게임 즐기기"}
-            </strong>
-            <p>
-              {gameLocked
-                ? "처음 배우기를 끝내면 산성비 게임으로 내 AI를 시험해 볼 수 있어요."
-                : "하늘에서 떨어지는 숫자를 손글씨로 그려서 내가 학습시킨 AI가 인식하면 비가 사라져요."}
-            </p>
           </button>
         </div>
 
