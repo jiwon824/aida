@@ -63,7 +63,7 @@ export default function RagMissionFrame({
           {world ? <div className="rag-world-layer">{world}</div> : null}
           <div className="story-scene-frame rag-main-frame-layer" aria-hidden="true" />
           <section
-            className="story-scene-frame dialogue rag-mission-frame rag-stage-fixed rag-ratio-stage"
+            className="story-scene-frame rag-mission-frame rag-stage-fixed rag-ratio-stage"
             aria-label={title}
             style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
           >

@@ -44,7 +44,7 @@ describe('RagMissionFrame', () => {
     expect(html).toContain('rag-stage-viewport')
     expect(html).toContain('rag-background-layer')
     expect(html).toContain('rag-main-frame-layer')
-    expect(html).toContain('class="story-scene-frame dialogue rag-mission-frame rag-stage-fixed rag-ratio-stage"')
+    expect(html).toContain('class="story-scene-frame rag-mission-frame rag-stage-fixed rag-ratio-stage"')
     expect(html).toContain('transform:translate(-50%, -50%) scale(1)')
     expect(html).toContain('story-scene-frame')
     expect(html).toContain('rag-mission-background')
