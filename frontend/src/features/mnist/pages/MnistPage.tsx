@@ -528,6 +528,7 @@ function MnistLearningPage() {
 
     return (
       <MnistCollectScreen
+        className="mnist-story-collect-board"
         collected={roundData.samples}
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
@@ -584,6 +585,7 @@ function MnistLearningPage() {
 
     return (
       <MnistTrainScreen
+        className="mnist-story-train-screen"
         samples={trainSamples}
         isRound2={round === 2}
         mode={currentMode}
@@ -621,10 +623,12 @@ function MnistLearningPage() {
       case 'baseline-insight':
       case 'insight-round2':
         return (
-          <MnistInsightScreen
-            isRound2={currentStage === 'insight-round2'}
-            onNext={goToNextStage}
-          />
+          <div className="mnist-story-result-screen">
+            <MnistInsightScreen
+              isRound2={currentStage === 'insight-round2'}
+              onNext={goToNextStage}
+            />
+          </div>
         )
       case 'collect-round1':
       case 'collect-round2':
@@ -642,35 +646,39 @@ function MnistLearningPage() {
         }
 
         return (
-          <MnistChallengeResultScreen
-            currentRun={currentRun}
-            previousBestRun={previousBestRun}
-            previousBestAccuracy={getHigherAccuracy(
-              challengeBaselineBestAccuracy,
-              previousBestRun?.accuracy,
-            )}
-            onRetry={retryChallenge}
-            onFinish={finishChallenge}
-          />
+          <div className="mnist-story-result-screen">
+            <MnistChallengeResultScreen
+              currentRun={currentRun}
+              previousBestRun={previousBestRun}
+              previousBestAccuracy={getHigherAccuracy(
+                challengeBaselineBestAccuracy,
+                previousBestRun?.accuracy,
+              )}
+              onRetry={retryChallenge}
+              onFinish={finishChallenge}
+            />
+          </div>
         )
       }
       case 'final-compare': {
         const r1Summary = storage.getRoundData(1).trainSummary
         const r2Summary = storage.getRoundData(2).trainSummary
         return (
-          <MnistCompareScreen
-            round1Summary={r1Summary}
-            round2Summary={r2Summary}
-            onFinish={() => {
-              setCurrentStage('baseline-test')
-              setCompletedStages(new Set())
-              setHasDrawing(false)
-              setTestCount(0)
-              replaceToModeSelect()
-              resetPrediction()
-              void refreshTrainingState()
-            }}
-          />
+          <div className="mnist-story-result-screen">
+            <MnistCompareScreen
+              round1Summary={r1Summary}
+              round2Summary={r2Summary}
+              onFinish={() => {
+                setCurrentStage('baseline-test')
+                setCompletedStages(new Set())
+                setHasDrawing(false)
+                setTestCount(0)
+                replaceToModeSelect()
+                resetPrediction()
+                void refreshTrainingState()
+              }}
+            />
+          </div>
         )
       }
     }
@@ -683,6 +691,7 @@ function MnistLearningPage() {
     showModeSelect ? 'mnist-layout-intro' : '',
     showGame ? 'mnist-layout-game' : '',
     isStoryLearningSurface ? 'mnist-layout-story' : '',
+    isStoryLearningSurface ? `mnist-layout-story-${currentStage}` : '',
   ].filter(Boolean).join(' ')
 
   return (

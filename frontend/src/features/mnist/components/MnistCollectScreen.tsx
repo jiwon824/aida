@@ -19,6 +19,7 @@ const IMBALANCE_MIN_DIGIT_COUNT = 5
 const IMBALANCE_RATIO = 0.4
 
 type MnistCollectScreenProps = {
+  className?: string
   collected: MnistSample[]
   gallerySamples: MnistSample[]
   isRound2: boolean
@@ -50,6 +51,7 @@ function readCanvasAsSample(canvas: HTMLCanvasElement) {
 }
 
 export default function MnistCollectScreen({
+  className = '',
   collected,
   gallerySamples,
   isRound2,
@@ -227,7 +229,7 @@ export default function MnistCollectScreen({
   }
 
   return (
-    <div className="mnist-board mnist-collect-board">
+    <div className={['mnist-board mnist-collect-board', className].filter(Boolean).join(' ')}>
       <section className="mnist-panel mnist-draw-panel">
         <div className="mnist-panel-head">
           <div>
