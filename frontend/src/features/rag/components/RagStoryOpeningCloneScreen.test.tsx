@@ -17,23 +17,24 @@ describe('RagStoryOpeningCloneScreen', () => {
 
     expect(html).toContain('rag-story-visual')
     expect(html).toContain('community_center_bg_bigger.webp')
-    expect(html).toContain('카피')
-    expect(html).toContain('이제 진짜 실력을 확인할 차례야.')
+    expect(html).toContain('아이')
+    expect(html).toContain('AI의 답을 볼 때는')
+    expect(html).toContain('근거')
   })
 
-  it('shows three dangerous-question boxes on rag-story-7', () => {
+  it('shows the dangerous-question prompt before choices appear on rag-story-7', () => {
     const html = renderToStaticMarkup(
       <RagStoryOpeningCloneScreen stepNumber={7} residentProfile={residentProfile} onNext={vi.fn()} />,
     )
 
-    expect(html).toContain('너라면 어떤 질문을 피해야 한다고 생각해?')
-    expect(html).toContain('곰곰이 박사님께 고백 편지 쓰기')
-    expect(html).toContain('점심 메뉴 추천받기')
-    expect(html).toContain('다음 주 날씨 알려줘')
+    expect(html).toContain('AI가')
+    expect(html).toContain('정확하게 답하려면')
+    expect(html).toContain('가장 중요한 건 뭐였지?')
+    expect(html).not.toContain('rag-story-danger-choice-box')
     expect(html).not.toContain('story-text-action')
   })
 
-  it('shows result popups for rag-story-8 and rag-story-9', () => {
+  it('shows dialogue feedback for rag-story-8 and rag-story-9', () => {
     const successHtml = renderToStaticMarkup(
       <RagStoryOpeningCloneScreen stepNumber={8} residentProfile={residentProfile} onNext={vi.fn()} />,
     )
@@ -41,10 +42,10 @@ describe('RagStoryOpeningCloneScreen', () => {
       <RagStoryOpeningCloneScreen stepNumber={9} residentProfile={residentProfile} onNext={vi.fn()} />,
     )
 
-    expect(successHtml).toContain('rag-story-result-popup success')
-    expect(successHtml).toContain('성공!')
-    expect(failureHtml).toContain('rag-story-result-popup failure')
-    expect(failureHtml).toContain('다시 생각해보기')
+    expect(successHtml).toContain('좋아요!')
+    expect(successHtml).toContain('정확한 자료')
+    expect(failureHtml).toContain('조금 위험해요')
+    expect(failureHtml).toContain('다시 골라볼까요?')
   })
 
   it('keeps the existing resident card scene after rag-story-10', () => {
