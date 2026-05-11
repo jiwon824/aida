@@ -16,6 +16,7 @@ import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectSc
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
+import MnistStoryTestPad from '@/features/mnist/components/MnistStoryTestPad'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
@@ -310,18 +311,24 @@ function MnistLearningPage() {
 
     const testBoard = (
       <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
-        <MnistDrawPanel
-          guideSteps={guideSteps}
-          isModelReady={isModelReady}
-          isPredicting={isPredicting}
-          predictLabel={isBaselineTest ? 'AI에게 보여주기' : undefined}
-          predictingLabel={isBaselineTest ? '살펴보는 중...' : undefined}
-          showTips={!isBaselineTest}
-          title={isBaselineTest ? '손글씨 숫자 보여주기' : undefined}
-          onClear={() => { setHasDrawing(false); resetPrediction() }}
-          onDrawChange={(drawing) => { setHasDrawing(drawing) }}
-          onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
-        />
+        {isBaselineTest ? (
+          <MnistStoryTestPad
+            isModelReady={isModelReady}
+            isPredicting={isPredicting}
+            onClear={() => { setHasDrawing(false); resetPrediction() }}
+            onDrawChange={(drawing) => { setHasDrawing(drawing) }}
+            onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+          />
+        ) : (
+          <MnistDrawPanel
+            guideSteps={guideSteps}
+            isModelReady={isModelReady}
+            isPredicting={isPredicting}
+            onClear={() => { setHasDrawing(false); resetPrediction() }}
+            onDrawChange={(drawing) => { setHasDrawing(drawing) }}
+            onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+          />
+        )}
 
         <section className="mnist-side-column mnist-test-side">
           {isBaselineTest && (
