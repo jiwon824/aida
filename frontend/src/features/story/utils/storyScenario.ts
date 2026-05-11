@@ -43,7 +43,7 @@ export async function resolveStoryScenario(
         }
       } catch {
         return {
-          scenarioCode: 'PET',
+          scenarioCode: 'PET' as LearningScenarioCode,
           redirectTo: null,
         }
       } finally {

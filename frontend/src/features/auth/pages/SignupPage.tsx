@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError, signup } from '@/api/auth'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
@@ -29,7 +29,6 @@ const initialForm: SignupForm = {
 
 export default function SignupPage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { login } = useAuth()
   const [form, setForm] = useState(initialForm)
   const [characters, setCharacters] = useState<CharacterSummary[]>([])

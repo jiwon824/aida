@@ -44,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const request = (async () => {
       const requestGeneration = refreshSessionGenerationRef.current
+      const thisRequest = refreshSessionRequestRef
 
       setLoading(true)
       try {
@@ -73,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
         return false
       } finally {
-        if (refreshSessionRequestRef.current === request) {
+        if (thisRequest === refreshSessionRequestRef) {
           refreshSessionRequestRef.current = null
         }
 
