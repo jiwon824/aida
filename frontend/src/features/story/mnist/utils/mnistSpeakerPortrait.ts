@@ -1,6 +1,6 @@
 import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj1.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
-import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniIdle1Src from "@/assets/sprites/characters/wonni/wonni-idle-1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
@@ -33,12 +33,12 @@ export function getMnistSceneSpeakerPortrait(
 ): string | null {
   if (!isMnistScene(scene)) return null;
 
-  if (characterName === "워니") {
+  if (characterName === "\uC6CC\uB2C8") {
     return getWonniSpriteForScene(parseMnistSceneNumber(scene.sourceId));
   }
-  if (characterName === "아이") return aiIdleSrc;
-  if (characterName === "우체국 AI") return postOfficeBotObj1Src;
-  if (characterName === "플레이어") return playerIdleSrc;
+  if (characterName === "\uC544\uC774") return aiIdleSrc;
+  if (characterName === "\uC6B0\uCCB4\uAD6D AI") return postOfficeBotObj1Src;
+  if (characterName === "\uD50C\uB808\uC774\uC5B4") return playerPortraitSrc;
 
   return null;
 }
