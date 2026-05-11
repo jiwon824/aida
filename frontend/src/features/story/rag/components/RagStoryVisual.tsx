@@ -66,15 +66,13 @@ export default function RagStoryVisual({
   const viewport = useRagViewport()
   const sceneNumber = getSceneNumber(scene)
   const phase =
-    scene.id === 'rag-handoff'
-      ? 'handoff'
-      : sceneNumber && sceneNumber >= 245
-        ? 'ending'
-        : sceneNumber && sceneNumber >= 212
-          ? 'delivery'
-          : sceneNumber && sceneNumber >= 196
-            ? 'guess'
-            : 'intro'
+    sceneNumber && sceneNumber >= 245
+      ? 'ending'
+      : sceneNumber && sceneNumber >= 212
+        ? 'delivery'
+        : sceneNumber && sceneNumber >= 196
+          ? 'guess'
+          : 'intro'
   const visualCharacters = resolveRagStoryVisualCharacters(scene, viewport)
   const showCappyTransition = isRagCappyTransitionActive(cappyTransition)
   const cappyTransitionTarget = getRagCappyTransitionTargetPlacement(viewport)
@@ -115,13 +113,6 @@ export default function RagStoryVisual({
               className="rag-story-cappy-transition-sprite"
             />
           </div>
-        </div>
-      ) : null}
-      {phase === 'handoff' ? (
-        <div className="rag-story-card-row" aria-hidden="true">
-          <div className="rag-story-card resident">주민 카드</div>
-          <div className="rag-story-card rumor">소문 카드</div>
-          <div className="rag-story-card blank">빈 카드</div>
         </div>
       ) : null}
       {phase === 'ending' ? (

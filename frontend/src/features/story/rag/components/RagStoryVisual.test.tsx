@@ -353,23 +353,6 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('community_center_bot_failure_1.webp')
   })
 
-  it('returns the office AI to the idle sprite after S218', () => {
-    const html = renderVisual({
-      id: 'rag-s219',
-      sourceId: 'S219',
-      chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'after-failure',
-      speaker: 'hoho',
-      body: '',
-      nextSceneId: 'rag-handoff',
-    })
-
-    expect(html).toContain('data-character-id="office-ai"')
-    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
-    expect(html).not.toContain('community_center_bot_failure_1.webp')
-  })
-
   it('prioritizes the failure sprite over the holding-book sprite when ranges overlap', () => {
     const html = renderVisual({
       id: 'rag-s207',
@@ -453,7 +436,7 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="cappy_delivery_idle"')
   })
 
-  it('animates the player through S219 while preserving the existing office layout', () => {
+  it('animates the player through S218 while preserving the existing office layout', () => {
     const introHtml = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -500,7 +483,7 @@ describe('RagStoryVisual', () => {
       title: 'still-visible',
       speaker: 'guide',
       body: '',
-      nextSceneId: 'rag-s219',
+      nextSceneId: null,
     })
 
     expect(s218Html).toContain('data-character-id="guide-ai"')
@@ -509,47 +492,11 @@ describe('RagStoryVisual', () => {
     expect(s218Html).toContain('data-sprite-key="player_animated_idle"')
     expect(s218Html).not.toContain('data-sprite-key="player_idle"')
 
-    const s219Scene: StoryScene = {
-      id: 'rag-s219',
-      sourceId: 'S219',
-      chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'hidden-after-range',
-      speaker: 'hoho',
-      body: '',
-      nextSceneId: 'rag-handoff',
-    }
-    const s219Html = renderVisual(s219Scene)
-
-    expect(s219Html).toContain('data-character-id="guide-ai"')
-    expect(s219Html).toContain('data-character-id="player"')
-    expect(s219Html).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(s219Html).toContain('data-sprite-key="player_animated_idle"')
-    expect(s219Html).toContain('--rag-character-left:60%')
-    expect(s219Html).toContain('--rag-character-bottom:30%')
-    expect(s219Html).toContain('--rag-character-left:65%')
-    expect(s219Html).toContain('--rag-character-bottom:24%')
-
-    const handoffScene: StoryScene = {
-      id: 'rag-handoff',
-      chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'handoff',
-      speaker: '',
-      body: '',
-    }
-    const handoffHtml = renderVisual(handoffScene)
-
-    expect(handoffHtml).toContain('rag-story-card-row')
-    expect(handoffHtml).toContain('data-character-id="guide-ai"')
-    expect(handoffHtml).toContain('data-character-id="player"')
-    expect(handoffHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
-    expect(handoffHtml).toContain('data-sprite-key="player_idle"')
-    expect(handoffHtml).not.toContain('data-sprite-key="player_animated_idle"')
-    expect(handoffHtml).toContain('--rag-character-left:60%')
-    expect(handoffHtml).toContain('--rag-character-bottom:30%')
-    expect(handoffHtml).toContain('--rag-character-left:65%')
-    expect(handoffHtml).toContain('--rag-character-bottom:24%')
+    expect(s218Html).toContain('--rag-character-left:60%')
+    expect(s218Html).toContain('--rag-character-bottom:30%')
+    expect(s218Html).toContain('--rag-character-left:65%')
+    expect(s218Html).toContain('--rag-character-bottom:24%')
+    expect(s218Html).not.toContain('rag-story-card-row')
   })
 
   it('keeps non-character rag object layout rules alongside sprite styles', () => {

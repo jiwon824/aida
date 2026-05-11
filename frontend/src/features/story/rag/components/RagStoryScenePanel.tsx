@@ -1,6 +1,5 @@
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 
-import { isRagStoryHandoffScene } from '../../data/ragStory'
 import type { StoryScene } from '../../types'
 import type { StoryEntryMode } from '../../utils/storyCompletionAction'
 import { getRagSpeakerDialogueConfig } from '../../utils/ragSpeakerDialogue'
@@ -29,7 +28,6 @@ type RagStoryScenePanelProps = {
   savingCompletion: boolean
   entryMode: StoryEntryMode
   onAdvance: () => void
-  onMoveToRagExperience: () => void
   onSelectChoice: (choiceId: string) => void
 }
 
@@ -52,7 +50,6 @@ export default function RagStoryScenePanel({
   savingCompletion,
   entryMode,
   onAdvance,
-  onMoveToRagExperience,
   onSelectChoice,
 }: RagStoryScenePanelProps) {
   if (isTransitioningCappy) return null
@@ -89,7 +86,7 @@ export default function RagStoryScenePanel({
    * 선택지 장면, handoff 장면, 플레이스홀더 장면은
    * 별도의 흐름이 있으므로 기본 "다음" 버튼을 숨깁니다.
    */
-  const showAdvanceAction = !scene.choices && !isRagStoryHandoffScene(scene.id) && !showPlaceholder
+  const showAdvanceAction = !scene.choices && !showPlaceholder
 
   /**
    * 예: `S248` -> `248`
@@ -114,35 +111,6 @@ export default function RagStoryScenePanel({
    * 이렇게 함수를 나누면 조건 분기가 많아져도 본문을 읽기 쉬워집니다.
    */
   const renderPlaceholder = () => {
-    if (scene.id === 'rag-s219') {
-      return (
-        <div className="story-placeholder">
-          <strong>{scene.title}</strong>
-          <p>{scene.body}</p>
-          <span>이 장면은 전용 UI 블록으로 구성됩니다.</span>
-          <div className="story-actions story-actions-inline">
-            <button className="story-text-action" type="button" onClick={onAdvance}>
-              개발용으로 건너뛰기
-            </button>
-          </div>
-        </div>
-      )
-    }
-
-    if (isRagStoryHandoffScene(scene.id)) {
-      return (
-        <div className="story-placeholder">
-          <strong>{scene.title}</strong>
-          <p>{scene.body}</p>
-          <span>자료 카드 선택 체험은 RAG 페이지에서 이어집니다.</span>
-          <div className="story-actions story-actions-inline">
-            <button className="story-text-action" type="button" onClick={onMoveToRagExperience}>
-              체험하러 가기
-            </button>
-          </div>
-        </div>
-      )
-    }
 
     if (scene.sourceId === 'S258') {
       return (

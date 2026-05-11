@@ -150,7 +150,7 @@ function getAmbientCharacters(sceneNumber: number | null, viewport: RagViewport)
  * 배달, 전달, 엔딩 단계에서만 필요한 캐피 배치를 반환한다.
  */
 function getCappyCharacters(phase: string, viewport: RagViewport): RagStoryCharacterPlacement[] {
-  if (phase !== 'delivery' && phase !== 'handoff' && phase !== 'ending') return []
+  if (phase !== 'delivery' && phase !== 'ending') return []
 
   return [getRagCappyPlacement(viewport)]
 }
@@ -166,15 +166,13 @@ export function resolveRagStoryVisualCharacters(
   const sceneSourceId = scene.sourceId ?? scene.id
   const sceneNumber = getSceneNumber(scene)
   const phase =
-    scene.id === 'rag-handoff'
-      ? 'handoff'
-      : sceneNumber && sceneNumber >= 245
-        ? 'ending'
-        : sceneNumber && sceneNumber >= 212
-          ? 'delivery'
-          : sceneNumber && sceneNumber >= 196
-            ? 'guess'
-            : 'intro'
+    sceneNumber && sceneNumber >= 245
+      ? 'ending'
+      : sceneNumber && sceneNumber >= 212
+        ? 'delivery'
+        : sceneNumber && sceneNumber >= 196
+          ? 'guess'
+          : 'intro'
 
   const baseCharacters = scene.visualCharacters ?? getBaseCharacters(viewport)
   const resolvedCharacters = baseCharacters.map<RagStoryCharacterPlacement>((character) =>
