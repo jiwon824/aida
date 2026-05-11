@@ -682,7 +682,8 @@
   display: none;
 }
 
-.app-main:has(.mnist-layout-intro) {
+.app-main:has(.mnist-layout-intro),
+.app-main:has(.mnist-layout-story) {
   align-items: stretch;
   justify-content: stretch;
   min-height: 100dvh;
@@ -702,6 +703,49 @@
 
 .mnist-layout-intro > .label-header {
   display: none;
+}
+
+.mnist-layout-story {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100dvh;
+  padding: clamp(28px, 4vmin, 48px);
+  overflow: hidden;
+  border-width: 0;
+  border-image: none;
+  background: #6d9555;
+  box-shadow: none;
+}
+
+.mnist-layout-story > :not(.mnist-learning-story-background) {
+  position: relative;
+  z-index: 1;
+}
+
+.mnist-layout-story > .label-header {
+  display: none;
+}
+
+.mnist-learning-story-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.mnist-layout-story::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(180deg, rgba(22, 14, 8, 0.22), rgba(22, 14, 8, 0.48)),
+    radial-gradient(circle at 50% 42%, rgba(255, 244, 210, 0.24) 0 24%, transparent 58%);
+  pointer-events: none;
 }
 
 .mnist-mode-intro {

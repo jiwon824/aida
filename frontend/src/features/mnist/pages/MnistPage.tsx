@@ -21,6 +21,7 @@ import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
 import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
+import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -520,8 +521,17 @@ function MnistLearningPage() {
     }
   }
 
+  const isStoryLearningSurface = !showModeSelect && currentMode === 'tutorial'
+  const layoutClassName = [
+    'modal-9slice',
+    'mnist-layout',
+    showModeSelect ? 'mnist-layout-intro' : '',
+    showGame ? 'mnist-layout-game' : '',
+    isStoryLearningSurface ? 'mnist-layout-story' : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <section className={`modal-9slice mnist-layout${showModeSelect ? ' mnist-layout-intro' : ''}${showGame ? ' mnist-layout-game' : ''}`}>
+    <section className={layoutClassName}>
       {showGame && (
         <button
           type="button"
@@ -531,6 +541,13 @@ function MnistLearningPage() {
         >
           ← 이전
         </button>
+      )}
+      {isStoryLearningSurface && (
+        <div
+          className="mnist-learning-story-background"
+          style={{ backgroundImage: `url(${mnistPostOfficeBackgroundSrc})` }}
+          aria-hidden="true"
+        />
       )}
       <div className="label-header">
         <div className="lh-left" />
