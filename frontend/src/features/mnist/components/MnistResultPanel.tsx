@@ -13,21 +13,27 @@ export type MnistPredictionState = {
 }
 
 type MnistResultPanelProps = {
+  featuredLabelText?: string
   prediction: MnistPredictionState
+  title?: string
 }
 
-export default function MnistResultPanel({ prediction }: MnistResultPanelProps) {
+export default function MnistResultPanel({
+  featuredLabelText = '가장 유력한 숫자',
+  prediction,
+  title = '예측 결과',
+}: MnistResultPanelProps) {
   return (
     <article className="mnist-panel mnist-result-panel">
       <div className="mnist-panel-head">
         <div>
-          <h2>예측 결과</h2>
+          <h2>{title}</h2>
         </div>
         <span className={`mnist-status ${prediction.status}`}>{prediction.statusLabel}</span>
       </div>
 
       <div className="mnist-highlight-card">
-        <p className="mnist-highlight-label">가장 유력한 숫자</p>
+        <p className="mnist-highlight-label">{featuredLabelText}</p>
         <div className="mnist-highlight-main">
           <strong>{prediction.featuredLabel}</strong>
           <span>{prediction.featuredScore}</span>

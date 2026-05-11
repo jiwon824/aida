@@ -7,6 +7,10 @@ type MnistDrawPanelProps = {
   isModelReady: boolean
   isPredicting: boolean
   guideSteps: string[]
+  predictLabel?: string
+  predictingLabel?: string
+  showTips?: boolean
+  title?: string
   onClear: () => void
   onDrawChange: (hasDrawing: boolean) => void
   onPredict: (canvas: HTMLCanvasElement) => void
@@ -16,6 +20,10 @@ export default function MnistDrawPanel({
   guideSteps,
   isModelReady,
   isPredicting,
+  predictLabel = '예측하기',
+  predictingLabel = '예측 중...',
+  showTips = true,
+  title = '숫자 그리기',
   onClear,
   onDrawChange,
   onPredict,
@@ -118,7 +126,7 @@ export default function MnistDrawPanel({
     <section className="mnist-panel mnist-draw-panel">
       <div className="mnist-panel-head">
         <div>
-          <h2>숫자 그리기</h2>
+          <h2>{title}</h2>
         </div>
       </div>
 
@@ -162,18 +170,20 @@ export default function MnistDrawPanel({
           onClick={handlePredict}
           disabled={!isModelReady || isPredicting}
         >
-          {isPredicting ? '예측 중...' : '예측하기'}
+          {isPredicting ? predictingLabel : predictLabel}
         </button>
       </div>
 
-      <div className="mnist-tip-box">
-        <p className="mnist-tip-title">팁</p>
-        <ul className="mnist-tip-list">
-          {guideSteps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ul>
-      </div>
+      {showTips && (
+        <div className="mnist-tip-box">
+          <p className="mnist-tip-title">팁</p>
+          <ul className="mnist-tip-list">
+            {guideSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }

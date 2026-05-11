@@ -23,6 +23,7 @@ import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, t
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -305,18 +306,37 @@ function MnistLearningPage() {
           guideSteps={guideSteps}
           isModelReady={isModelReady}
           isPredicting={isPredicting}
+          predictLabel={isBaselineTest ? 'AI에게 보여주기' : undefined}
+          predictingLabel={isBaselineTest ? '살펴보는 중...' : undefined}
+          showTips={!isBaselineTest}
+          title={isBaselineTest ? '손글씨 숫자 보여주기' : undefined}
           onClear={() => { setHasDrawing(false); resetPrediction() }}
           onDrawChange={(drawing) => { setHasDrawing(drawing) }}
           onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
         />
 
         <section className="mnist-side-column mnist-test-side">
+          {isBaselineTest && (
+            <div className="mnist-story-test-ai" aria-hidden="true">
+              <img src={postOfficeBotPixelIdle1Src} alt="" />
+              <div className="mnist-story-test-ai-bubble">
+                {isPredicting ? '살펴보는 중입니다.' : '숫자를 보여주면 제가 읽어볼게요.'}
+              </div>
+            </div>
+          )}
           <MnistResultPanel
+            featuredLabelText={isBaselineTest ? '우체국 AI가 읽은 숫자' : undefined}
             prediction={
               hasDrawing
                 ? prediction
-                : { ...prediction, description: '숫자를 그려야 AI의 결과를 볼 수 있어요.' }
+                : {
+                    ...prediction,
+                    description: isBaselineTest
+                      ? '손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요.'
+                      : '숫자를 그려야 AI의 결과를 볼 수 있어요.',
+                  }
             }
+            title={isBaselineTest ? '우체국 AI의 답' : undefined}
           />
           <article className="mnist-panel mnist-observe-card">
             <div className="mnist-panel-head">

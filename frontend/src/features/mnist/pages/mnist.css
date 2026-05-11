@@ -850,10 +850,105 @@
 .mnist-layout-story .mnist-story-test-board .mnist-test-side {
   align-self: center;
   min-height: 0;
+  grid-template-rows: auto auto auto auto;
 }
 
 .mnist-layout-story .mnist-story-test-board .mnist-test-side .mnist-result-panel {
   min-height: 0;
+}
+
+.mnist-story-test-ai {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.mnist-story-test-ai img {
+  display: block;
+  width: clamp(62px, 6vw, 84px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgba(33, 20, 9, 0.18));
+}
+
+.mnist-story-test-ai-bubble {
+  position: relative;
+  padding: 12px 16px;
+  border: 3px solid #2f2924;
+  border-radius: 14px;
+  background: #fff8dc;
+  color: #3d2814;
+  font-size: clamp(13px, 1.2vw, 15px);
+  line-height: 1.35;
+  word-break: keep-all;
+  box-shadow: 0 5px 0 rgba(54, 36, 17, 0.14);
+}
+
+.mnist-story-test-ai-bubble::after {
+  position: absolute;
+  left: -11px;
+  bottom: 14px;
+  width: 16px;
+  height: 16px;
+  border-left: 3px solid #2f2924;
+  border-bottom: 3px solid #2f2924;
+  background: #fff8dc;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-panel-head h2 {
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-highlight-card {
+  min-height: 130px;
+  border-color: #ffd36a;
+  background: #fffdf6;
+  box-shadow:
+    0 0 0 4px rgb(255 211 106 / 42%),
+    0 6px 0 rgb(28 21 16 / 12%);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-highlight-label {
+  color: #6a4b20;
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-highlight-main strong {
+  color: #2f2924;
+  font-size: clamp(3.2rem, 8vw, 5.4rem);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-highlight-copy {
+  min-height: 0;
+  color: #4a2b12;
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-ranking {
+  min-height: 0;
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-rank-item {
+  min-height: 86px;
+  border-color: #c8a050;
+  background: #fff8e8;
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-observe-card {
+  background: #fff8dc;
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-observe-card h2 {
+  font-size: clamp(18px, 1.8vw, 22px);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-observe-card p {
+  font-size: clamp(14px, 1.25vw, 16px);
+}
+
+.mnist-layout-story .mnist-story-test-board .mnist-observe-step.done {
+  background: #ffd36a;
+  border-color: #2f2924;
 }
 
 .mnist-mode-intro {
