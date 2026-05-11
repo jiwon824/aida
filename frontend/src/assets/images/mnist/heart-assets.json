@@ -1,0 +1,15 @@
+{
+  "spriteSheet": "heart-full-empty-spritesheet.webp",
+  "sourceSpriteSheet": "heart-lives-spritesheet-source.webp",
+  "full": "heart-full.webp",
+  "empty": "heart-empty.webp",
+  "lost": "heart-lost.webp",
+  "frameSize": {
+    "width": 128,
+    "height": 128
+  },
+  "usage": {
+    "lives": "Render three heart slots. Use full for remaining lives and empty for spent lives.",
+    "hit": "Use lost briefly as a damage feedback frame before settling to empty."
+  }
+}

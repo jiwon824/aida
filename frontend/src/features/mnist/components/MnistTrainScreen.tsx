@@ -59,8 +59,11 @@ export default function MnistTrainScreen({
     setErrorMessage('')
 
     try {
-      const result = await trainDenseHead(samples, (epoch, loss, accuracy) => {
-        setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
+      const result = await trainDenseHead(samples, {
+        onProgress: (epoch, loss, accuracy) => {
+          setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
+        },
+        includeExternalSamples: false,
       })
 
       setSummary(result)
