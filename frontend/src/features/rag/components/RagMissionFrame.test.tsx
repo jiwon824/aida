@@ -14,6 +14,8 @@ describe('RagMissionFrame', () => {
     expect(css).toContain('.rag-background-layer')
     expect(css).toContain('.rag-main-frame-layer')
     expect(css).toContain('.rag-dialogue-layer')
+    expect(css).toContain('.rag-dialogue-layer .story-scene-dialogue-panel')
+    expect(css).toContain('pointer-events: auto')
     expect(css).toContain('width: 1280px;')
     expect(css).toContain('height: 800px;')
     expect(css).not.toContain('width: min(100vw, 1280px);')
