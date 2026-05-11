@@ -15,6 +15,7 @@ import {
   createInitialRagMissionState,
   goToCardSelect,
   goToSourceCardAdded,
+  goToStoryOpening as moveToStoryOpening,
   goToDone as moveToDone,
   goToEvidence as moveToEvidence,
   goToQuiz as moveToQuiz,
@@ -50,6 +51,7 @@ export type UseRagMissionResult = {
   retryAsk: () => Promise<void>
   advanceDialog: () => void
   goNextResidentStoryScene: () => void
+  goStoryOpening: (dialogIndex?: number) => void
   goEvidence: () => void
   revealEvidence: () => void
   goReward: () => void
@@ -259,6 +261,11 @@ export function useRagMission(
     setMissionState(moveToEvidence(stateRef.current))
   }, [setMissionState])
 
+  const goStoryOpening = useCallback((dialogIndex = 5) => {
+    runIdRef.current += 1
+    setMissionState(moveToStoryOpening(stateRef.current, dialogIndex))
+  }, [setMissionState])
+
   const revealEvidence = useCallback(() => {
     setMissionState(revealRagEvidence(stateRef.current))
   }, [setMissionState])
@@ -298,6 +305,7 @@ export function useRagMission(
     retryAsk,
     advanceDialog,
     goNextResidentStoryScene: advanceDialog,
+    goStoryOpening,
     goEvidence,
     revealEvidence,
     goReward,

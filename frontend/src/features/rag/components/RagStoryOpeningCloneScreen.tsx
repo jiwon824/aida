@@ -115,7 +115,7 @@ function getScene(stepNumber: number): StoryCloneScene {
   if (stepNumber === 8) {
     return {
       speaker: '아이',
-      text: '좋아요! 정확한 자료를 골랐어요.',
+      text: '좋아! 정확한 자료를 골랐어.',
       highlightText: '정확한 자료',
       canAdvance: true,
     }
@@ -124,7 +124,7 @@ function getScene(stepNumber: number): StoryCloneScene {
   if (stepNumber === 9) {
     return {
       speaker: '아이',
-      text: '앗, 이 자료는 조금 위험해요! 정확한 자료를 다시 골라볼까요?',
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
       highlightText: '정확한 자료',
       canAdvance: true,
     }
@@ -345,7 +345,7 @@ export default function RagStoryOpeningCloneScreen({
   const scene = stepNumber === 7 && showWrongFeedback
     ? {
       ...baseScene,
-      text: '앗, 이 자료는 조금 위험해요! 정확한 자료를 다시 골라볼까요?',
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
       highlightText: '정확한 자료',
     }
     : baseScene

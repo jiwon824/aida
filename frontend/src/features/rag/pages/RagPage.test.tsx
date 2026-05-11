@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
 import RagPage, {
+  isInvalidCardRewardReturnState,
   isInvalidCardResultRewardBridgeState,
   isResidentAnswerDebugBridgeState,
   isResidentEvidenceExplainState,
@@ -38,6 +39,7 @@ const defaultMission: UseRagMissionResult = {
   retryAsk: vi.fn(),
   advanceDialog: vi.fn(),
   goNextResidentStoryScene: vi.fn(),
+  goStoryOpening: vi.fn(),
   goEvidence: vi.fn(),
   revealEvidence: vi.fn(),
   goReward: vi.fn(),
@@ -151,5 +153,29 @@ describe('RagPage', () => {
       scanPhase: 'done',
       dialogIndex: 1,
     })).toBe(true)
+  })
+
+  it('identifies rumor and empty reward steps before returning to card select', () => {
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'rumor',
+      scanPhase: 'done',
+    })).toBe(true)
+
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'empty',
+      scanPhase: 'done',
+    })).toBe(true)
+
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      answerStatus: 'success',
+    })).toBe(false)
   })
 })

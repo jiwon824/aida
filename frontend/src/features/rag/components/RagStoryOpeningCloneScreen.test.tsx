@@ -42,10 +42,10 @@ describe('RagStoryOpeningCloneScreen', () => {
       <RagStoryOpeningCloneScreen stepNumber={9} residentProfile={residentProfile} onNext={vi.fn()} />,
     )
 
-    expect(successHtml).toContain('좋아요!')
+    expect(successHtml).toContain('좋아!')
     expect(successHtml).toContain('정확한 자료')
-    expect(failureHtml).toContain('조금 위험해요')
-    expect(failureHtml).toContain('다시 골라볼까요?')
+    expect(failureHtml).toContain('조금 위험해')
+    expect(failureHtml).toContain('다시 골라보자!')
   })
 
   it('keeps the existing resident card scene after rag-story-10', () => {
