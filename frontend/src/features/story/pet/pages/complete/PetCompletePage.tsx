@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario, fetchLearningScenarioProgress } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -16,6 +16,7 @@ import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
+import shelterBotSmilePortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_smile_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotObj2Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj2.webp";
@@ -85,9 +86,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미") return namiSadSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
-    if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
+    if (scene.speaker === "\uC720\uCE58\uC6D0 AI") {
+      if (["S107", "S109", "S111", "S113", "S115"].includes(sceneId)) return shelterBotSmilePortraitSrc;
+      return shelterBotBreakdownSrc;
+    }
     return undefined;
-  }, [scene.speaker]);
+  }, [scene.speaker, sceneId]);
 
   useEffect(() => {
     setQuizStep(isQuizScene ? "intro" : "intro");
@@ -289,3 +293,5 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     </main>
   );
 }
+
+
