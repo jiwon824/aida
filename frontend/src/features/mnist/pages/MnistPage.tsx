@@ -22,6 +22,7 @@ import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localSt
 import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
@@ -296,9 +297,10 @@ function MnistLearningPage() {
 
   function renderTestScreen() {
     const canProceed = testCount >= 3
+    const isBaselineTest = currentStage === 'baseline-test'
 
-    return (
-      <div className="mnist-board">
+    const testBoard = (
+      <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
         <MnistDrawPanel
           guideSteps={guideSteps}
           isModelReady={isModelReady}
@@ -324,7 +326,9 @@ function MnistLearningPage() {
               <span className="mnist-badge">{Math.min(testCount, 3)} / 3</span>
             </div>
             <p>
-              숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.
+              {isBaselineTest
+                ? '숫자를 세 번 그려보고, 우체국 AI가 내 손글씨를 어떻게 읽는지 확인해 보세요.'
+                : '숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.'}
             </p>
             <div className="mnist-observe-steps" aria-label="관찰 미션 진행도">
               {Array.from({ length: 3 }, (_, index) => (
@@ -345,6 +349,24 @@ function MnistLearningPage() {
             </button>
           )}
         </section>
+      </div>
+    )
+
+    if (!isBaselineTest) return testBoard
+
+    return (
+      <div className="mnist-story-test-scene">
+        <aside className="mnist-story-test-dialogue" aria-label="학습 전 테스트 안내">
+          <img src={aiIdleSrc} alt="" aria-hidden="true" />
+          <div className="mnist-story-test-bubble">
+            <strong>아이</strong>
+            <p>
+              우체국 AI는 이미 숫자를 조금 알고 있지만, 네 손글씨는 아직 낯설 수 있어.
+              먼저 지금은 어떻게 읽는지 확인해보자.
+            </p>
+          </div>
+        </aside>
+        {testBoard}
       </div>
     )
   }
