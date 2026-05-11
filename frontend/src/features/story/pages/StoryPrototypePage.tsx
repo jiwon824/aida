@@ -28,7 +28,6 @@ import {
   normalizeSelectedCharacterId,
 } from "@/features/profile/utils/profileForm";
 import { useAuth } from "@/hooks/useAuth";
-import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
   isMnistCorrectFeedbackScene,
@@ -59,6 +58,7 @@ import {
 } from "../rag/utils/ragStoryTransition";
 import {
   getNextStoryPrototypeState,
+  isDirectRagExperienceEntryScene,
   getStoryPrototypeAdvanceLabel,
   getStoryPrototypeKeyboardAdvanceState,
 } from "./storyPrototypeRagTransition";
@@ -546,6 +546,25 @@ export default function StoryPrototypePage({
     navigate("/rag?fromStory=1", { replace: true });
   };
 
+  const shouldMoveDirectlyToRagExperience = isDirectRagExperienceEntryScene({
+    scenarioCode,
+    scene: resolvedScene,
+  });
+
+  const handleStandardAdvance = () => {
+    if (shouldMoveDirectlyToRagExperience) {
+      moveToRagExperience();
+      return;
+    }
+
+    if (resolvedScene.nextSceneId) {
+      goNext();
+      return;
+    }
+
+    void finishStory();
+  };
+
   const finishStory = async () => {
     if (savingCompletion) return;
 
@@ -630,6 +649,11 @@ export default function StoryPrototypePage({
   };
 
   const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    if (shouldMoveDirectlyToRagExperience) {
+      moveToRagExperience();
+      return;
+    }
+
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
       scene: resolvedScene,
@@ -1011,8 +1035,7 @@ export default function StoryPrototypePage({
     const showAdvanceAction =
       !registrationStep &&
       !resolvedScene.choices &&
-      !showPlaceholder &&
-      !isRagStoryHandoffScene(resolvedScene.id);
+      !showPlaceholder;
     const storySpeakerDialogue = onboardingVisualBeatNarration
       ? null
       : getStorySpeakerDialogueConfig(resolvedScene);
@@ -1047,7 +1070,7 @@ export default function StoryPrototypePage({
             <button
               className="story-text-action"
               type="button"
-              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              onClick={handleStandardAdvance}
               disabled={!resolvedScene.nextSceneId && savingCompletion}
             >
               {advanceLabel}
@@ -1074,7 +1097,7 @@ export default function StoryPrototypePage({
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,
-        onAdvance: resolvedScene.nextSceneId ? goNext : finishStory,
+        onAdvance: handleStandardAdvance,
       };
 
       if (storySpeakerDialogue.position === "left") {
@@ -1116,7 +1139,7 @@ export default function StoryPrototypePage({
             <button
               className="story-text-action"
               type="button"
-              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              onClick={handleStandardAdvance}
               disabled={!resolvedScene.nextSceneId && savingCompletion}
             >
               {advanceLabel}
@@ -1195,7 +1218,6 @@ export default function StoryPrototypePage({
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}
                   onAdvance={advanceStory}
-                  onMoveToRagExperience={moveToRagExperience}
                   onSelectChoice={selectChoice}
                 />
               ) : (

@@ -1,10 +1,10 @@
 import AiMissionFeedback from '@/components/guide/AiMissionFeedback'
 
-import { isRagStoryHandoffScene } from '../../data/ragStory'
 import type { StoryScene } from '../../types'
 import type { StoryEntryMode } from '../../utils/storyCompletionAction'
 import { getRagSpeakerDialogueConfig } from '../../utils/ragSpeakerDialogue'
 import type { StoryProfileDraft } from '../../utils/storyProfileDraft'
+import { getStoryPrototypeAdvanceLabel } from '../../pages/storyPrototypeRagTransition'
 import StoryChoice from '../../shared/components/StoryChoice'
 import {
   StoryCharacterDialogueLeft,
@@ -29,7 +29,6 @@ type RagStoryScenePanelProps = {
   savingCompletion: boolean
   entryMode: StoryEntryMode
   onAdvance: () => void
-  onMoveToRagExperience: () => void
   onSelectChoice: (choiceId: string) => void
 }
 
@@ -52,7 +51,6 @@ export default function RagStoryScenePanel({
   savingCompletion,
   entryMode,
   onAdvance,
-  onMoveToRagExperience,
   onSelectChoice,
 }: RagStoryScenePanelProps) {
   if (isTransitioningCappy) return null
@@ -72,7 +70,11 @@ export default function RagStoryScenePanel({
    * 마지막 장면인지, 온보딩 진입인지에 따라 버튼 문구를 바꿉니다.
    * 초심자 관점에서는 "상태에 따라 문자열을 계산한다" 정도로 이해하면 됩니다.
    */
-  const advanceLabel = scene.nextSceneId ? '다음' : entryMode === 'onboarding' ? '마을로 이동하기' : '스토리 완료'
+  const advanceLabel = getStoryPrototypeAdvanceLabel({
+    entryMode,
+    scenarioCode: 'RAG',
+    scene,
+  })
 
   /**
    * 마지막 장면을 저장 중일 때는 중복 클릭을 막기 위해 버튼을 잠급니다.
@@ -89,7 +91,7 @@ export default function RagStoryScenePanel({
    * 선택지 장면, handoff 장면, 플레이스홀더 장면은
    * 별도의 흐름이 있으므로 기본 "다음" 버튼을 숨깁니다.
    */
-  const showAdvanceAction = !scene.choices && !isRagStoryHandoffScene(scene.id) && !showPlaceholder
+  const showAdvanceAction = !scene.choices && !showPlaceholder
 
   /**
    * 예: `S248` -> `248`
@@ -114,35 +116,6 @@ export default function RagStoryScenePanel({
    * 이렇게 함수를 나누면 조건 분기가 많아져도 본문을 읽기 쉬워집니다.
    */
   const renderPlaceholder = () => {
-    if (scene.id === 'rag-s219') {
-      return (
-        <div className="story-placeholder">
-          <strong>{scene.title}</strong>
-          <p>{scene.body}</p>
-          <span>이 장면은 전용 UI 블록으로 구성됩니다.</span>
-          <div className="story-actions story-actions-inline">
-            <button className="story-text-action" type="button" onClick={onAdvance}>
-              개발용으로 건너뛰기
-            </button>
-          </div>
-        </div>
-      )
-    }
-
-    if (isRagStoryHandoffScene(scene.id)) {
-      return (
-        <div className="story-placeholder">
-          <strong>{scene.title}</strong>
-          <p>{scene.body}</p>
-          <span>자료 카드 선택 체험은 RAG 페이지에서 이어집니다.</span>
-          <div className="story-actions story-actions-inline">
-            <button className="story-text-action" type="button" onClick={onMoveToRagExperience}>
-              체험하러 가기
-            </button>
-          </div>
-        </div>
-      )
-    }
 
     if (scene.sourceId === 'S258') {
       return (
