@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import * as authApi from '@/api/auth'
 import type { AuthUser } from '@/api/auth'
@@ -13,6 +13,8 @@ import { AuthContext } from '@/hooks/authContext'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const canUseDevAuth =
     typeof window !== 'undefined' && isLocalDevAuthHost(window.location.hostname)
+  const refreshSessionRequestRef = useRef<Promise<boolean> | null>(null)
+  const refreshSessionGenerationRef = useRef(0)
   const [user, setUser] = useState<AuthUser | null>(() => {
     if (!canUseDevAuth || localStorage.getItem(DEV_AUTH_STORAGE_KEY) !== '1') {
       return null
@@ -22,31 +24,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
   const [loading, setLoading] = useState(false)
 
+  const isDevAuthEnabled = () => canUseDevAuth && localStorage.getItem(DEV_AUTH_STORAGE_KEY) === '1'
+
+  const invalidateRefreshSession = () => {
+    refreshSessionGenerationRef.current += 1
+    refreshSessionRequestRef.current = null
+    setLoading(false)
+  }
+
   const refreshSession = async () => {
-    if (canUseDevAuth && localStorage.getItem(DEV_AUTH_STORAGE_KEY) === '1') {
+    if (isDevAuthEnabled()) {
       setUser(createDevAuthUser())
       return true
     }
 
-    setLoading(true)
-    try {
-      const res = await authApi.fetchMe()
-      setUser(res.authenticated ? res.user : null)
-      return res.authenticated
-    } catch {
-      setUser(null)
-      return false
-    } finally {
-      setLoading(false)
+    if (refreshSessionRequestRef.current) {
+      return refreshSessionRequestRef.current
     }
+
+    const request = (async () => {
+      const requestGeneration = refreshSessionGenerationRef.current
+      const thisRequest = refreshSessionRequestRef
+
+      setLoading(true)
+      try {
+        const res = await authApi.fetchMe()
+
+        if (refreshSessionGenerationRef.current !== requestGeneration) {
+          return isDevAuthEnabled()
+        }
+
+        if (isDevAuthEnabled()) {
+          setUser(createDevAuthUser())
+          return true
+        }
+
+        setUser(res.authenticated ? res.user : null)
+        return res.authenticated
+      } catch {
+        if (refreshSessionGenerationRef.current !== requestGeneration) {
+          return isDevAuthEnabled()
+        }
+
+        if (isDevAuthEnabled()) {
+          setUser(createDevAuthUser())
+          return true
+        }
+
+        setUser(null)
+        return false
+      } finally {
+        if (thisRequest === refreshSessionRequestRef) {
+          refreshSessionRequestRef.current = null
+        }
+
+        if (refreshSessionGenerationRef.current === requestGeneration) {
+          setLoading(false)
+        }
+      }
+    })()
+
+    refreshSessionRequestRef.current = request
+    return request
   }
 
   const login = async (nickname: string, password: string) => {
     const nextUser = await authApi.login(nickname, password)
-    setUser(nextUser)
     if (canUseDevAuth) {
       localStorage.removeItem(DEV_AUTH_STORAGE_KEY)
     }
+
+    invalidateRefreshSession()
+    setUser(nextUser)
     void refreshSession()
   }
 
@@ -54,10 +103,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!canUseDevAuth) return
 
     localStorage.setItem(DEV_AUTH_STORAGE_KEY, '1')
+    invalidateRefreshSession()
     setUser(createDevAuthUser())
   }
 
   const logout = async () => {
+    invalidateRefreshSession()
+
     if (canUseDevAuth) {
       localStorage.removeItem(DEV_AUTH_STORAGE_KEY)
     }

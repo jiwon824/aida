@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError, signup } from '@/api/auth'
-import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
 } from '@/features/auth/utils/authForm'
-import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
 import {
   createVisibleCharacters,
   normalizeSelectedCharacterId,
@@ -31,7 +29,6 @@ const initialForm: SignupForm = {
 
 export default function SignupPage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { login } = useAuth()
   const [form, setForm] = useState(initialForm)
   const [characters, setCharacters] = useState<CharacterSummary[]>([])
@@ -114,8 +111,6 @@ export default function SignupPage() {
 
       try {
         await login(form.nickname.trim(), form.password)
-        const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
-        navigate(nextPath, { replace: true })
       } catch {
         navigate('/login', {
           replace: true,

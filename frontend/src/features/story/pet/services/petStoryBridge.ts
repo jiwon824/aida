@@ -9,6 +9,7 @@ import {
   type TestEmbeddingsData,
   type TestRoundName,
 } from '@/api/pet'
+import { DEV_AUTH_STORAGE_KEY } from '@/features/auth/utils/devAuth'
 import {
   loadBiasedDataset,
   loadDiverseDataset,
@@ -35,7 +36,9 @@ const PET_STORY_DEV_BYPASS_KEY = 'pet-story-dev-bypass'
 
 function isDevBypassEnabled() {
   if (!import.meta.env.DEV || typeof window === 'undefined') return false
+
   return window.sessionStorage.getItem(PET_STORY_DEV_BYPASS_KEY) === 'true'
+    || window.localStorage.getItem(DEV_AUTH_STORAGE_KEY) === '1'
 }
 
 export function setPetStoryDevBypass(enabled: boolean) {
