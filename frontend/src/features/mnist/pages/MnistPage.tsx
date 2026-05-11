@@ -494,7 +494,7 @@ function MnistLearningPage() {
   }
 
   return (
-    <section className="modal-9slice mnist-layout">
+    <section className={`modal-9slice mnist-layout${showModeSelect ? ' mnist-layout-intro' : ''}`}>
       <div className="label-header">
         <div className="lh-left" />
         <div className="lh-mid">MNIST 숫자 학습소</div>
