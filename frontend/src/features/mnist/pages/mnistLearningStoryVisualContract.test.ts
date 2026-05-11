@@ -21,10 +21,29 @@ function cssBlocks(selector: string) {
 
 describe('MNIST learning story visual contract', () => {
   it('maps the normal MNIST learning stages to story surface classes', () => {
-    expect(pageSource).toContain("mnist-layout-story-${currentStage}")
+    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
     expect(pageSource).toContain('mnist-story-train-screen')
     expect(pageSource).toContain('mnist-story-result-screen')
+  })
+
+  it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
+    expect(pageSource).toContain('showStoryPrelude')
+    expect(pageSource).toContain('MnistStoryPreludeScreen')
+    expect(pageSource).toContain('MNIST_STORY_PRELUDE_DIALOGUES')
+    expect(pageSource).toContain('setShowStoryPrelude(true)')
+    expect(pageSource).toContain('아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야')
+    expect(pageSource).toContain('먼저 네 손글씨도 어떻게 읽는지 테스트해보자')
+    expect(pageSource).not.toContain('고장')
+  })
+
+  it('paces the MNIST prelude dialogue with a typewriter step flow', () => {
+    expect(pageSource).toContain('function MnistPreludeTypewriterText')
+    expect(pageSource).toContain('preludeDialogueIndex')
+    expect(pageSource).toContain('isDialogueComplete')
+    expect(pageSource).toContain('disabled={!isDialogueComplete}')
+    expect(pageSource).toContain("{isLastDialogue ? '테스트해보기' : '다음'}")
+    expect(pageSource).not.toContain('<p>\n            우체국 AI가 일부러 틀리는 건 아니야')
   })
 
   it('uses the story post office background as a full-viewport learning stage', () => {
@@ -52,5 +71,30 @@ describe('MNIST learning story visual contract', () => {
     expect(css).toContain('box-shadow: 0 5px 0 #8b5a24')
     expect(css).toContain('.mnist-layout-story .mnist-story-train-screen .mnist-train-panel')
     expect(css).toContain('animation: mnist-story-element-enter')
+  })
+
+  it('uses story dialogue and character staging for the MNIST prelude', () => {
+    const preludeBlock = cssBlock('.mnist-story-prelude-scene')
+    const castBlock = cssBlock('.mnist-story-prelude-cast')
+    const dialogueBlock = cssBlock('.mnist-story-prelude-dialogue')
+
+    expect(preludeBlock).toContain('width: min(1040px, 100%)')
+    expect(preludeBlock).toContain('position: relative')
+    expect(preludeBlock).toContain('flex: 1')
+    expect(preludeBlock).toContain('place-items: center')
+    expect(preludeBlock).toContain('padding: clamp(20px, 3dvh, 34px) 0 clamp(190px, 25dvh, 232px)')
+    expect(castBlock).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(castBlock).toContain('width: 100%')
+    expect(castBlock).toContain('padding-top: clamp(34px, 7dvh, 70px)')
+    expect(castBlock).toContain('margin: 0')
+    expect(castBlock).not.toContain('transform:')
+    expect(dialogueBlock).toContain('position: absolute')
+    expect(dialogueBlock).toContain('bottom: 0')
+    expect(dialogueBlock).toContain('border: 3px solid #5b3b1e')
+    expect(dialogueBlock).toContain('background: #fff8dc')
+    expect(cssBlock('.mnist-story-prelude-copy')).toContain('min-height: clamp(94px, 12dvh, 118px)')
+    expect(css).toContain('story-mnist-prelude-caret')
+    expect(css).toContain('story-mnist-wonni-foot-tap')
+    expect(css).toContain('story-mnist-prelude-pop')
   })
 })

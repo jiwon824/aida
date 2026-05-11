@@ -1125,6 +1125,355 @@
   border-color: #2f2924;
 }
 
+.mnist-story-prelude-scene {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  width: min(1040px, 100%);
+  min-height: min(720px, calc(100dvh - clamp(48px, 8vmin, 92px)));
+  margin: 0 auto;
+  padding: clamp(20px, 3dvh, 34px) 0 clamp(190px, 25dvh, 232px);
+}
+
+.mnist-story-prelude-cast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: clamp(18px, 4vw, 42px);
+  width: 100%;
+  min-height: 0;
+  padding-top: clamp(34px, 7dvh, 70px);
+  margin: 0;
+}
+
+.mnist-story-prelude-character {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  min-height: clamp(210px, 34dvh, 330px);
+  animation: story-mnist-prelude-pop 520ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-prelude-character img {
+  display: block;
+  max-width: min(180px, 18vw);
+  max-height: clamp(160px, 28dvh, 270px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
+}
+
+.mnist-story-prelude-character.wonni {
+  animation-delay: 100ms;
+}
+
+.mnist-story-prelude-character.wonni img {
+  transform-origin: 50% 100%;
+  animation: story-mnist-wonni-foot-tap 620ms 700ms ease-in-out infinite;
+}
+
+.mnist-story-prelude-character.robot {
+  animation-delay: 220ms;
+}
+
+.mnist-story-prelude-mini-bubble {
+  position: absolute;
+  bottom: calc(100% - clamp(34px, 6dvh, 64px));
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: min(230px, 26vw);
+  transform: translateX(-50%);
+  text-align: center;
+  animation: story-mnist-coachmark-pop 520ms 260ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-prelude-demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: min(260px, 24vw);
+  aspect-ratio: 1;
+  animation: story-mnist-prelude-pop 520ms 60ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-story-prelude-letter {
+  display: grid;
+  place-items: center;
+  width: min(220px, 100%);
+  aspect-ratio: 0.82 / 1;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
+    #fff8e8;
+  background-size: 30px 30px, 30px 30px, auto;
+  box-shadow:
+    0 0 0 8px rgb(255 211 106 / 72%),
+    0 14px 0 rgb(28 21 16 / 22%),
+    0 22px 28px rgb(0 0 0 / 20%);
+}
+
+.mnist-story-prelude-letter span {
+  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
+  color: #221915;
+  font-size: clamp(7rem, 18dvh, 12rem);
+  line-height: 1;
+}
+
+.mnist-story-prelude-misread {
+  position: absolute;
+  top: clamp(4px, 1vw, 12px);
+  right: clamp(-28px, -3vw, -12px);
+  display: grid;
+  place-items: center;
+  min-width: clamp(76px, 8vw, 104px);
+  min-height: clamp(54px, 6vw, 74px);
+  border: 3px solid #3a2618;
+  border-radius: 12px;
+  background: #fff1c9;
+  color: #3a2618;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  font-weight: 900;
+  box-shadow:
+    inset -3px -3px 0 #e3bd78,
+    3px 3px 0 rgb(28 18 10 / 35%);
+  animation: story-mnist-prelude-question 900ms 420ms ease-out both;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite {
+  position: relative;
+  width: clamp(124px, 14vw, 178px);
+  aspect-ratio: 1 / 1;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
+  animation:
+    story-mnist-postoffice-scan-bob 720ms ease-in-out infinite,
+    story-mnist-postoffice-scan-glow 720ms ease-in-out infinite;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .mnist-story-postoffice-sprite-frame {
+  animation: story-mnist-prelude-fail-frame-a 1200ms steps(1) infinite;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .frame-2 {
+  animation-name: story-mnist-prelude-fail-frame-b;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .frame-3 {
+  animation-name: story-mnist-prelude-fail-frame-c;
+}
+
+.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .frame-4 {
+  animation-name: story-mnist-prelude-fail-frame-d;
+}
+
+.mnist-story-prelude-dialogue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  width: 100%;
+  min-height: clamp(144px, 20dvh, 176px);
+  padding: clamp(16px, 2vw, 22px) clamp(18px, 3vw, 32px);
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  background: #fff8dc;
+  box-shadow:
+    0 8px 0 rgb(54 36 17 / 20%),
+    inset 0 0 0 4px rgb(255 255 255 / 32%);
+  animation: mnist-story-element-enter 340ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mnist-story-prelude-guide {
+  width: clamp(74px, 8vw, 108px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgb(33 20 9 / 18%));
+}
+
+.mnist-story-prelude-copy {
+  display: grid;
+  gap: 8px;
+  min-height: clamp(94px, 12dvh, 118px);
+  align-content: center;
+  color: #3d2814;
+}
+
+.mnist-story-prelude-copy strong {
+  color: #4a6b1f;
+  font-size: clamp(17px, 1.5vw, 20px);
+}
+
+.mnist-story-prelude-copy p {
+  margin: 0;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.mnist-story-prelude-typewriter {
+  min-height: 3lh;
+}
+
+.mnist-story-prelude-caret {
+  display: inline-block;
+  margin-left: 2px;
+  animation: story-mnist-prelude-caret 780ms steps(1, end) infinite;
+}
+
+.mnist-story-prelude-dialogue .mnist-story-action {
+  width: min(220px, 22vw);
+  min-height: 56px;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  background: #ffb84d;
+  color: #2a2119;
+  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  font-weight: 900;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #8b5a24;
+  transition:
+    filter 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.mnist-story-prelude-dialogue .mnist-story-action:disabled {
+  background: rgb(255 248 232 / 76%);
+  box-shadow: 0 4px 0 rgb(95 78 56 / 48%);
+  color: rgb(47 36 25 / 62%);
+  cursor: not-allowed;
+  filter: grayscale(0.18);
+  opacity: 0.78;
+}
+
+.mnist-story-prelude-dialogue .mnist-story-action:not(:disabled):hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.mnist-story-prelude-dialogue .mnist-story-action:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
+@keyframes story-mnist-prelude-pop {
+  0% {
+    transform: translateY(16px) scale(0.95);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-prelude-question {
+  0% {
+    transform: translateY(10px) rotate(-4deg) scale(0.88);
+    opacity: 0;
+  }
+
+  60% {
+    transform: translateY(-4px) rotate(3deg) scale(1.05);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0) rotate(-2deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes story-mnist-prelude-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-mnist-wonni-foot-tap {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scaleY(1);
+  }
+
+  18% {
+    transform: translateY(-5px) rotate(-2deg) scaleY(1.02);
+  }
+
+  32% {
+    transform: translateY(2px) rotate(1deg) scaleY(0.98);
+  }
+
+  48% {
+    transform: translateY(-3px) rotate(2deg) scaleY(1.01);
+  }
+
+  64% {
+    transform: translateY(1px) rotate(-1deg) scaleY(0.99);
+  }
+}
+
+@keyframes story-mnist-prelude-fail-frame-a {
+  0%,
+  24.99% { opacity: 1; }
+  25%,
+  100% { opacity: 0; }
+}
+
+@keyframes story-mnist-prelude-fail-frame-b {
+  0%,
+  24.99%,
+  50%,
+  100% { opacity: 0; }
+  25%,
+  49.99% { opacity: 1; }
+}
+
+@keyframes story-mnist-prelude-fail-frame-c {
+  0%,
+  49.99%,
+  75%,
+  100% { opacity: 0; }
+  50%,
+  74.99% { opacity: 1; }
+}
+
+@keyframes story-mnist-prelude-fail-frame-d {
+  0%,
+  74.99% { opacity: 0; }
+  75%,
+  100% { opacity: 1; }
+}
+
 .mnist-layout-story .mnist-board,
 .mnist-layout-story .mnist-center-screen,
 .mnist-layout-story .mnist-story-result-screen {
@@ -1362,6 +1711,7 @@
   .mnist-layout-story .mnist-story-result-screen .mnist-insight-panel,
   .mnist-layout-story .mnist-story-result-screen .mnist-challenge-result-panel,
   .mnist-layout-story .mnist-story-result-screen .mnist-compare-panel,
+  .mnist-story-prelude-character.wonni img,
   .mnist-layout-story .mnist-train-subtitle {
     animation: none;
   }

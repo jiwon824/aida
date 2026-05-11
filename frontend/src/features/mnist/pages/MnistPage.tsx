@@ -24,6 +24,11 @@ import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, t
 import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import wonniConfusedStopSrc from '@/assets/sprites/characters/wonni/wonni-confused-stop.webp'
+import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
+import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
+import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
+import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
 import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp'
 import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
@@ -42,6 +47,13 @@ const postOfficeBotScanFrames = [
   postOfficeBotPixelScan2Src,
   postOfficeBotPixelScan3Src,
   postOfficeBotPixelScan4Src,
+]
+
+const postOfficeBotFailFrames = [
+  postOfficeBotPixelFail1Src,
+  postOfficeBotPixelFail2Src,
+  postOfficeBotPixelFail3Src,
+  postOfficeBotPixelFail4Src,
 ]
 
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400
@@ -86,6 +98,144 @@ function getHigherAccuracy(
   if (left === null || left === undefined) return right ?? null
   if (right === null || right === undefined) return left
   return Math.max(left, right)
+}
+
+const MNIST_STORY_PRELUDE_DIALOGUES = [
+  '우체국 AI가 일부러 틀리는 건 아니야. 아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야.',
+  '우리가 숫자 카드를 더 모아주면, AI가 다양한 손글씨 모양을 보고 다시 배울 수 있어.',
+  '먼저 네 손글씨도 어떻게 읽는지 테스트해보자.',
+]
+
+function MnistPreludeTypewriterText({
+  text,
+  className,
+  speed = 42,
+  completeDelay = 260,
+  onComplete,
+}: {
+  text: string
+  className?: string
+  speed?: number
+  completeDelay?: number
+  onComplete?: () => void
+}) {
+  const [displayedText, setDisplayedText] = useState(() => (
+    typeof window === 'undefined' ? text : ''
+  ))
+  const onCompleteRef = useRef(onComplete)
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReducedMotion) {
+      setDisplayedText(text)
+      const completeTimer = window.setTimeout(() => onCompleteRef.current?.(), completeDelay)
+      return () => window.clearTimeout(completeTimer)
+    }
+
+    setDisplayedText('')
+
+    let index = 0
+    let completeTimer: number | undefined
+
+    const timer = window.setInterval(() => {
+      index += 1
+      setDisplayedText(text.slice(0, index))
+
+      if (index >= text.length) {
+        window.clearInterval(timer)
+        completeTimer = window.setTimeout(() => onCompleteRef.current?.(), completeDelay)
+      }
+    }, speed)
+
+    return () => {
+      window.clearInterval(timer)
+      if (completeTimer) window.clearTimeout(completeTimer)
+    }
+  }, [completeDelay, speed, text])
+
+  return (
+    <p className={className} aria-live="polite">
+      {displayedText}
+      {displayedText.length < text.length && (
+        <span className="mnist-story-prelude-caret" aria-hidden="true">|</span>
+      )}
+    </p>
+  )
+}
+
+function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
+  const [preludeDialogueIndex, setPreludeDialogueIndex] = useState(0)
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false)
+  const isLastDialogue = preludeDialogueIndex === MNIST_STORY_PRELUDE_DIALOGUES.length - 1
+  const currentDialogue = MNIST_STORY_PRELUDE_DIALOGUES[preludeDialogueIndex]
+
+  const handleAdvanceDialogue = () => {
+    if (!isDialogueComplete) return
+    if (isLastDialogue) {
+      onStartTest()
+      return
+    }
+
+    setIsDialogueComplete(false)
+    setPreludeDialogueIndex((currentIndex) => currentIndex + 1)
+  }
+
+  return (
+    <div className="mnist-story-prelude-scene" aria-label="우체국 AI 손글씨 이야기">
+      <div className="mnist-story-prelude-cast" aria-hidden="true">
+        <div className="mnist-story-prelude-character wonni">
+          <div className="mnist-speech-bubble mnist-story-prelude-mini-bubble">또 5라고 했어!</div>
+          <img src={wonniConfusedStopSrc} alt="" />
+        </div>
+
+        <div className="mnist-story-prelude-demo">
+          <div className="mnist-story-prelude-letter">
+            <span>3</span>
+          </div>
+          <div className="mnist-story-prelude-misread">5?</div>
+        </div>
+
+        <div className="mnist-story-prelude-character robot">
+          <div className="mnist-story-postoffice-sprite is-fail">
+            {postOfficeBotFailFrames.map((source, index) => (
+              <img
+                key={source}
+                className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                src={source}
+                alt=""
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <aside className="mnist-story-prelude-dialogue" aria-label="아이의 우체국 AI 안내">
+        <img className="mnist-story-prelude-guide" src={aiIdleSrc} alt="" aria-hidden="true" />
+        <div className="mnist-story-prelude-copy">
+          <strong>아이</strong>
+          <MnistPreludeTypewriterText
+            key={currentDialogue}
+            className="mnist-story-prelude-typewriter"
+            text={currentDialogue}
+            onComplete={() => setIsDialogueComplete(true)}
+          />
+        </div>
+        <button
+          type="button"
+          className="mnist-story-action"
+          disabled={!isDialogueComplete}
+          onClick={handleAdvanceDialogue}
+        >
+          {isLastDialogue ? '테스트해보기' : '다음'}
+        </button>
+      </aside>
+    </div>
+  )
 }
 
 export default function MnistPage() {
@@ -157,6 +307,7 @@ function MnistLearningPage() {
   const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
   const [restartTutorialError, setRestartTutorialError] = useState('')
   const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false)
+  const [showStoryPrelude, setShowStoryPrelude] = useState(false)
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null)
 
   const tutorialCompleted = trainingState?.trained ?? false
@@ -194,6 +345,7 @@ function MnistLearningPage() {
       setCurrentMode('tutorial')
       setCompletedStages(new Set())
       replaceToModeSelect()
+      setShowStoryPrelude(false)
       setHasDrawing(false)
       setTestCount(0)
       setCumulativeSamples([])
@@ -240,6 +392,7 @@ function MnistLearningPage() {
     storage.reset()
     setCurrentStage('baseline-test')
     setCompletedStages(new Set())
+    setShowStoryPrelude(false)
     setHasDrawing(false)
     setTestCount(0)
     setCumulativeSamples([])
@@ -251,11 +404,13 @@ function MnistLearningPage() {
       resetLearningState()
       setCurrentMode('tutorial')
       enterPhase('tutorial')
+      setShowStoryPrelude(true)
       return
     }
 
     setCurrentMode('tutorial')
     enterPhase('tutorial')
+    setShowStoryPrelude(false)
     setCurrentStage(storage.getCurrentStage())
   }
 
@@ -279,6 +434,7 @@ function MnistLearningPage() {
       setCurrentMode('tutorial')
       setDialog(null)
       enterPhase('tutorial')
+      setShowStoryPrelude(true)
     } catch {
       setRestartTutorialError('서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
     } finally {
@@ -290,6 +446,7 @@ function MnistLearningPage() {
     setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null)
     setCurrentMode('challenge')
     enterPhase('challenge')
+    setShowStoryPrelude(false)
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
   }
@@ -309,6 +466,7 @@ function MnistLearningPage() {
     )
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
+    setShowStoryPrelude(false)
     setHasDrawing(false)
     setTestCount(0)
     resetPrediction()
@@ -321,6 +479,7 @@ function MnistLearningPage() {
     setHasDrawing(false)
     setTestCount(0)
     setChallengeBaselineBestAccuracy(null)
+    setShowStoryPrelude(false)
     replaceToModeSelect()
     resetPrediction()
     void refreshTrainingState()
@@ -615,6 +774,21 @@ function MnistLearningPage() {
       )
     }
 
+    if (showStoryPrelude) {
+      return (
+        <MnistStoryPreludeScreen
+          onStartTest={() => {
+            setCurrentStage('baseline-test')
+            setCompletedStages(new Set())
+            setHasDrawing(false)
+            setTestCount(0)
+            setShowStoryPrelude(false)
+            resetPrediction()
+          }}
+        />
+      )
+    }
+
     switch (currentStage) {
       case 'baseline-test':
       case 'retest-round1':
@@ -691,7 +865,7 @@ function MnistLearningPage() {
     showModeSelect ? 'mnist-layout-intro' : '',
     showGame ? 'mnist-layout-game' : '',
     isStoryLearningSurface ? 'mnist-layout-story' : '',
-    isStoryLearningSurface ? `mnist-layout-story-${currentStage}` : '',
+    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude ? 'prelude' : currentStage}` : '',
   ].filter(Boolean).join(' ')
 
   return (
