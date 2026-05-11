@@ -187,6 +187,25 @@ describe('ragMissionFlow', () => {
     expect(done.step).toBe('done')
   })
 
+  it('moves from the resident evidence explanation dialogue to reward', () => {
+    const explanation = advanceRagDialog(advanceRagDialog(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: 'äºŒì‡°??ê¹…ì¤‰ ï§¢ë‚†ë¿‰??ï§¡ì– ë¸¯?ëŒìŠ‚.',
+          evidence,
+        },
+      ),
+    ))
+
+    const reward = goToReward(explanation)
+
+    expect(explanation.step).toBe('card-feedback')
+    expect(explanation.dialogIndex).toBe(2)
+    expect(reward.step).toBe('reward')
+    expect(reward.dialogIndex).toBe(0)
+  })
+
   it('does not finish the quiz when the wrong answer is selected', () => {
     const evidenceState = goToEvidence(
       applyRagAnswerSuccess(

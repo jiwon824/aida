@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
-import RagPage from './RagPage'
+import RagPage, {
+  isResidentAnswerDebugBridgeState,
+  isResidentEvidenceExplainState,
+  isResidentRewardStoryBridgeState,
+} from './RagPage'
 
 const defaultMission: UseRagMissionResult = {
   state: {
@@ -96,5 +100,37 @@ describe('RagPage', () => {
     expect(html).toContain('rag-answer-bubble-panel')
     expect(html).toContain(MOCK_RAG_MISSION_RESPONSE.answer)
     expect(html).toContain('근거 보기')
+  })
+
+  it('identifies the normal /rag resident answer step before the debug rag-a-6 bridge', () => {
+    expect(isResidentAnswerDebugBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      dialogIndex: 1,
+      answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies the normal /rag resident evidence explanation step before reward', () => {
+    expect(isResidentEvidenceExplainState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      dialogIndex: 2,
+      answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies the normal /rag resident reward step before the story bridge', () => {
+    expect(isResidentRewardStoryBridgeState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      answerStatus: 'success',
+    })).toBe(true)
   })
 })

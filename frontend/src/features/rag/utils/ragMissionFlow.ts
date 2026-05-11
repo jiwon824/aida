@@ -209,7 +209,14 @@ export function revealRagEvidence(state: RagMissionState): RagMissionState {
 }
 
 export function goToReward(state: RagMissionState): RagMissionState {
-  if (state.step !== 'evidence' || !state.showEvidence) return state
+  const canEnterRewardFromEvidence = state.step === 'evidence' && state.showEvidence
+  const canEnterRewardFromResidentExplanation = state.step === 'card-feedback'
+    && state.selectedCard === 'resident'
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 2
+    && state.answerStatus === 'success'
+
+  if (!canEnterRewardFromEvidence && !canEnterRewardFromResidentExplanation) return state
 
   return {
     ...state,
