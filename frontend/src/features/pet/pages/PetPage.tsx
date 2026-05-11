@@ -19,6 +19,7 @@ import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetIntroScreen from '../components/PetIntroScreen'
 import PetSharedBoardLayout from '../components/PetSharedBoardLayout'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
+import PetReflectReadyScreen from '../components/PetReflectReadyScreen'
 import PetStageBar from '../components/PetStageBar'
 import PetTrainingScreen from '../components/PetTrainingScreen'
 import useModel from '../hooks/useModel'
@@ -118,10 +119,13 @@ export default function PetPage() {
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
   const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
+  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
   const warningTimerRef = useRef<number | null>(null)
+  const reflectReadyTimerRef = useRef<number | null>(null)
+  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
 
   const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
     if (!skew) return
@@ -153,6 +157,8 @@ export default function PetPage() {
     setFirstAcc(0)
     resetSecondRound()
     resetClassifier()
+    setPendingReflectStep(null)
+    reflectReadyShownRef.current = { reflect1: false, reflect2: false }
   }, [biasedData.length, resetClassifier, resetSecondRound])
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
@@ -555,9 +561,32 @@ export default function PetPage() {
   }, [step, busy, handleBiasedPick, handleDiversePick])
 
   useEffect(() => {
+    if (step !== 'reflect-1' && step !== 'reflect-2') {
+      setPendingReflectStep(null)
+      return
+    }
+
+    const shownKey = step === 'reflect-1' ? 'reflect1' : 'reflect2'
+    if (reflectReadyShownRef.current[shownKey]) return
+
+    reflectReadyShownRef.current[shownKey] = true
+    setPendingReflectStep(step)
+    if (reflectReadyTimerRef.current) {
+      window.clearTimeout(reflectReadyTimerRef.current)
+    }
+    reflectReadyTimerRef.current = window.setTimeout(() => {
+      setPendingReflectStep((prev) => (prev === step ? null : prev))
+      reflectReadyTimerRef.current = null
+    }, 5000) // 멈춰있는 시간 
+  }, [step])
+
+  useEffect(() => {
     return () => {
       if (warningTimerRef.current) {
         window.clearTimeout(warningTimerRef.current)
+      }
+      if (reflectReadyTimerRef.current) {
+        window.clearTimeout(reflectReadyTimerRef.current)
       }
     }
   }, [])
@@ -699,7 +728,11 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-1' && (
+              {step === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect1.stageLabel}
                   title={flowCopy.reflect1.title}
@@ -726,7 +759,11 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-2' && (
+              {step === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect2.stageLabel}
                   title={flowCopy.reflect2.title}

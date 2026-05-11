@@ -16,7 +16,6 @@ export default function PetTrainingScreen({
   progress,
 }: PetTrainingScreenProps) {
   const percent = progress ? Math.min(100, Math.round((progress.epoch / progress.totalEpochs) * 100)) : 12
-  const accuracy = progress ? Math.round(progress.accuracy * 100) : null
 
   return (
     <div className={`pet-training-screen ${round}`}>
