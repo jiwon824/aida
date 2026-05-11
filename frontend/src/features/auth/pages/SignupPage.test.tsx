@@ -2,7 +2,6 @@ import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { signup } from '@/api/auth'
-import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { fetchCharacters } from '@/api/user'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -32,10 +31,6 @@ vi.mock('react-router-dom', () => ({
 vi.mock('@/api/auth', () => ({
   ApiError: class ApiError extends Error {},
   signup: vi.fn(),
-}))
-
-vi.mock('@/api/learningScenarios', () => ({
-  fetchLearningScenarioProgress: vi.fn(),
 }))
 
 vi.mock('@/api/user', () => ({
@@ -96,12 +91,6 @@ describe('SignupPage', () => {
       selectedCharacter: null,
     })
     loginMock.mockResolvedValue(undefined)
-    vi.mocked(fetchLearningScenarioProgress).mockResolvedValue({
-      totalCount: 3,
-      completedCount: 1,
-      nextScenarioCode: 'MNIST',
-      scenarios: [],
-    })
     useStateMock
       .mockReturnValueOnce([
         { nickname: 'tester', password: '1234', passwordConfirm: '1234' },
@@ -115,7 +104,7 @@ describe('SignupPage', () => {
       .mockReturnValueOnce([false, vi.fn()])
   })
 
-  it('uses the post-login destination after signup and automatic login succeed', async () => {
+  it('leaves post-login redirection to the public route guard after signup and automatic login succeed', async () => {
     const page = SignupPage() as ReactElement
     const form = findElementByType(page, 'form')
 
@@ -123,7 +112,6 @@ describe('SignupPage', () => {
 
     expect(signup).toHaveBeenCalled()
     expect(loginMock).toHaveBeenCalledWith('tester', '1234')
-    expect(fetchLearningScenarioProgress).toHaveBeenCalled()
-    expect(navigateMock).toHaveBeenCalledWith('/story', { replace: true })
+    expect(navigateMock).not.toHaveBeenCalled()
   })
 })
