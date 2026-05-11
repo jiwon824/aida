@@ -29,6 +29,8 @@ import communityCenterBotIdleFrame1Src from '@/assets/sprites/story/rag/communit
 import communityCenterBotIdleFrame2Src from '@/assets/sprites/story/rag/community_center_bot_idle_2.webp'
 import communityCenterBotIdleFrame3Src from '@/assets/sprites/story/rag/community_center_bot_idle_3.webp'
 import communityCenterBotIdleFrame4Src from '@/assets/sprites/story/rag/community_center_bot_idle_4.webp'
+import communityCenterBotPixelIdleFrame1Src from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
+import communityCenterBotPixelIdleFrame2Src from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj4.webp'
 import aiIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import ragGuideAiIdleFrame1Src from '@/assets/sprites/story/rag/ai-idle-1.webp'
 import ragGuideAiIdleFrame2Src from '@/assets/sprites/story/rag/ai-idle-2.webp'
@@ -181,6 +183,15 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
     frameCount: 4,
     aspectRatio: '129 / 250',
     durationMs: 1200,
+  },
+  community_center_bot_pixel_idle: {
+    frames: [
+      communityCenterBotPixelIdleFrame1Src,
+      communityCenterBotPixelIdleFrame2Src,
+    ],
+    frameCount: 2,
+    aspectRatio: '1 / 1',
+    durationMs: 2600,
   },
   community_center_bot_failure: {
     frames: [
