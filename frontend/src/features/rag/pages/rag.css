@@ -40,6 +40,14 @@
   border-width: 40px;
 }
 
+.rag-world-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .rag-ratio-stage {
   z-index: 2;
   background: transparent;
@@ -52,6 +60,10 @@
 .rag-dialogue-layer {
   z-index: 6;
   pointer-events: none;
+}
+
+.rag-dialogue-layer .story-scene-dialogue-panel {
+  pointer-events: auto;
 }
 
 .rag-mission-frame {
@@ -5833,6 +5845,239 @@
 
 .rag-a7-memory-text span {
   color: #263f88;
+}
+
+.rag-story-opening-stage {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 800px;
+  pointer-events: none;
+}
+
+.rag-story-opening-main {
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.rag-story-opening-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rag-opening-character {
+  position: absolute;
+  left: var(--rag-opening-character-left);
+  bottom: var(--rag-opening-character-bottom);
+  z-index: var(--rag-opening-character-z-index);
+  width: var(--rag-opening-character-width);
+  aspect-ratio: var(--rag-opening-character-aspect-ratio);
+  image-rendering: pixelated;
+}
+
+.rag-opening-character-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.rag-opening-character img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.rag-story-opening-dialogue .story-dialogue-text,
+.rag-dialogue-layer .story-dialogue-text {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.rag-story-keyword-red {
+  color: #d62b20;
+}
+
+.rag-story-choice-panel {
+  position: absolute;
+  right: 168px;
+  top: 52px;
+  z-index: 8;
+  display: grid;
+  gap: 18px;
+  width: 430px;
+  padding: 24px 28px;
+  border: 4px solid #8b5a26;
+  border-radius: 22px;
+  background: #fff7df;
+  box-shadow: 0 8px 0 rgba(63, 35, 12, 0.2);
+  pointer-events: auto;
+  animation: ragStoryChoiceDrop 300ms ease-out both;
+}
+
+.rag-story-choice-option {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 2px solid #c7a571;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rag-story-choice-option:hover,
+.rag-story-choice-option:focus-visible {
+  color: #21408f;
+  transform: translateY(-1px);
+}
+
+.rag-story-choice-option span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #315d29;
+  border-radius: 50%;
+  background: #f6ffe8;
+  color: #111;
+  font-size: 16px;
+}
+
+.rag-story-resident-book {
+  position: absolute;
+  right: 180px;
+  top: 78px;
+  z-index: 7;
+  width: 560px;
+  height: 380px;
+  color: #111;
+  font-family: 'DungGeunMo', 'Noto Sans KR', sans-serif;
+  pointer-events: none;
+  animation: ragStoryBookIn 340ms ease-out both;
+}
+
+.rag-story-resident-book-frame {
+  position: absolute;
+  inset: 0;
+  width: 560px;
+  height: 380px;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.rag-story-resident-photo {
+  position: absolute;
+  left: 128px;
+  top: 110px;
+  z-index: 1;
+  width: 138px;
+  height: 138px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.rag-story-resident-book strong {
+  position: absolute;
+  left: 312px;
+  top: 128px;
+  z-index: 1;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.rag-story-resident-book dl {
+  position: absolute;
+  left: 312px;
+  top: 190px;
+  z-index: 1;
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.rag-story-resident-book dl div {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.rag-story-resident-book dt,
+.rag-story-resident-book dd {
+  margin: 0;
+}
+
+.rag-story-resident-book dt {
+  color: #6a5237;
+}
+
+.rag-story-resident-stamp {
+  position: absolute;
+  right: 72px;
+  bottom: 58px;
+  z-index: 2;
+  width: 190px;
+  height: auto;
+  image-rendering: pixelated;
+  transform: rotate(-8deg);
+  animation: ragStoryStampHit 420ms ease-out 220ms both;
+}
+
+@keyframes ragStoryChoiceDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragStoryBookIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ragStoryStampHit {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(1.25) rotate(-14deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(4px) scale(0.96) rotate(-8deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-8deg);
+  }
 }
 
 @keyframes ragA7ImportantPop {

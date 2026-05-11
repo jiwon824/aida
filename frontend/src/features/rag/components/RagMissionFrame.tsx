@@ -10,6 +10,7 @@ const RAG_STAGE_HEIGHT = 800
 type RagMissionFrameProps = {
   title?: string
   progressLabel?: string
+  world?: ReactNode
   scene?: ReactNode
   children: ReactNode
   dialogue?: ReactNode
@@ -33,6 +34,7 @@ function getRagStageScale() {
 
 export default function RagMissionFrame({
   title,
+  world,
   scene,
   children,
   dialogue,
@@ -58,6 +60,7 @@ export default function RagMissionFrame({
               alt=""
             />
           </div>
+          {world ? <div className="rag-world-layer">{world}</div> : null}
           <div className="story-scene-frame rag-main-frame-layer" aria-hidden="true" />
           <section
             className="story-scene-frame dialogue rag-mission-frame rag-stage-fixed rag-ratio-stage"

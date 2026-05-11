@@ -98,4 +98,10 @@ describe('story visual contract', () => {
 
     expect(rightSpeakerBlock).not.toContain('justify-self: end')
   })
+
+  it('does not mirror right-side character portraits', () => {
+    const rightPortraitImageBlock = cssBlock('.story-character-dialogue.right .story-character-portrait img')
+
+    expect(rightPortraitImageBlock).not.toContain('scaleX(-1)')
+  })
 })

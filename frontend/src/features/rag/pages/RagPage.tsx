@@ -17,6 +17,7 @@ import RagIntroScreen from '../components/RagIntroScreen'
 import RagQuizScreen from '../components/RagQuizScreen'
 import RagResidentCardAddedScreen from '../components/RagResidentCardAddedScreen'
 import RagRewardScreen from '../components/RagRewardScreen'
+import RagStoryOpeningCloneScreen from '../components/RagStoryOpeningCloneScreen'
 import { useRagMission } from '../hooks/useRagMission'
 import type { RagEvidence, RagMissionState, RagResidentProfile, RagSourceCardType } from '../types'
 import {
@@ -118,6 +119,22 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
   const normalizedDebugStep = debugStep.toLowerCase()
 
   switch (normalizedDebugStep) {
+    case 'rag-story-5':
+      return { ...base, step: 'story-opening', dialogIndex: 5 }
+    case 'rag-story-6':
+      return { ...base, step: 'story-opening', dialogIndex: 6 }
+    case 'rag-story-7':
+      return { ...base, step: 'story-opening', dialogIndex: 7 }
+    case 'rag-story-8':
+      return { ...base, step: 'story-opening', dialogIndex: 8 }
+    case 'rag-story-9':
+      return { ...base, step: 'story-opening', dialogIndex: 9 }
+    case 'rag-story-10':
+      return { ...base, step: 'story-opening', dialogIndex: 10 }
+    case 'rag-story-11':
+      return { ...base, step: 'story-opening', dialogIndex: 11 }
+    case 'rag-story-12':
+      return { ...base, step: 'story-opening', dialogIndex: 12 }
     case 'rag-1':
     case 'intro':
       return base
@@ -282,6 +299,36 @@ function getNextDebugStepAfterCardAdded(cardType: RagSourceCardType): string {
   if (cardType === 'resident') return 'rag-a-2'
   if (cardType === 'rumor') return 'rag-b-2'
   return 'rag-c-2'
+}
+
+export function isResidentAnswerDebugBridgeState(state: RagMissionState): boolean {
+  return state.step === 'card-feedback'
+    && state.selectedCard === 'resident'
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 1
+    && state.answerStatus === 'success'
+}
+
+export function isResidentEvidenceExplainState(state: RagMissionState): boolean {
+  return state.step === 'card-feedback'
+    && state.selectedCard === 'resident'
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 2
+    && state.answerStatus === 'success'
+}
+
+export function isResidentRewardStoryBridgeState(state: RagMissionState): boolean {
+  return state.step === 'reward'
+    && state.selectedCard === 'resident'
+    && state.scanPhase === 'done'
+    && state.answerStatus === 'success'
+}
+
+export function isInvalidCardResultRewardBridgeState(state: RagMissionState): boolean {
+  return state.step === 'card-feedback'
+    && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 1
 }
 
 export default function RagPage() {
@@ -460,10 +507,37 @@ export default function RagPage() {
     navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
   }
 
-  const startCardSelectIntro = () => {
+  const startCardSelectIntro = useCallback(() => {
     setCardSelectionEnabled(false)
     goIntroNext()
-  }
+  }, [goIntroNext])
+
+  const advanceStoryOpeningForCurrentMode = useCallback(() => {
+    const storyStepMatch = debugStep?.match(/^rag-story-(\d+)$/)
+    const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
+
+    if (storyStepNumber >= 5 && storyStepNumber < 12) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', `rag-story-${storyStepNumber + 1}`)
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (storyStepNumber >= 12) {
+      navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
+      return
+    }
+
+    startCardSelectIntro()
+  }, [
+    debugStep,
+    effectiveState.dialogIndex,
+    fromStory,
+    navigate,
+    searchParams,
+    setSearchParams,
+    startCardSelectIntro,
+  ])
 
   const enableCardSelection = () => {
     if (debugStep === 'rag-2' || debugStep === 'card-preview') {
@@ -583,8 +657,18 @@ export default function RagPage() {
       return
     }
 
+    if (!debugStep && isResidentEvidenceExplainState(effectiveState)) {
+      goReward()
+      return
+    }
+
+    if (!debugStep && isInvalidCardResultRewardBridgeState(effectiveState)) {
+      goReward()
+      return
+    }
+
     advanceDialog()
-  }, [advanceDialog, debugStep, searchParams, setSearchParams])
+  }, [advanceDialog, debugStep, effectiveState, goReward, searchParams, setSearchParams])
 
   const goEvidenceForCurrentMode = useCallback(() => {
     if (debugStep === 'rag-a-5') {
@@ -594,10 +678,29 @@ export default function RagPage() {
       return
     }
 
+    if (!debugStep && isResidentAnswerDebugBridgeState(effectiveState)) {
+      advanceDialog()
+      return
+    }
+
     goEvidence()
-  }, [debugStep, goEvidence, searchParams, setSearchParams])
+  }, [advanceDialog, debugStep, effectiveState, goEvidence, searchParams, setSearchParams])
 
   const goRewardNextForCurrentMode = useCallback(() => {
+    if (debugStep === 'rag-a-7') {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-story-5')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (!debugStep && isResidentRewardStoryBridgeState(effectiveState)) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-story-5')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
     if (debugStep === 'rag-b-6' || debugStep === 'rag-c-6') {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-3')
@@ -606,7 +709,34 @@ export default function RagPage() {
     }
 
     goQuiz()
-  }, [debugStep, goQuiz, searchParams, setSearchParams])
+  }, [debugStep, effectiveState, goQuiz, searchParams, setSearchParams])
+
+  useEffect(() => {
+    if (effectiveState.step !== 'story-opening') return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space') return
+      if (event.repeat) return
+
+      const target = event.target
+      if (
+        target instanceof HTMLInputElement
+        || target instanceof HTMLTextAreaElement
+        || target instanceof HTMLSelectElement
+        || (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      advanceStoryOpeningForCurrentMode()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [advanceStoryOpeningForCurrentMode, effectiveState.step])
 
   useEffect(() => {
     if (
@@ -651,6 +781,15 @@ export default function RagPage() {
   switch (effectiveState.step) {
     case 'intro':
       return <RagIntroScreen onNext={startCardSelectIntro} />
+
+    case 'story-opening':
+      return (
+        <RagStoryOpeningCloneScreen
+          stepNumber={effectiveState.dialogIndex}
+          residentProfile={residentProfile}
+          onNext={advanceStoryOpeningForCurrentMode}
+        />
+      )
 
     case 'card-select':
       return (
