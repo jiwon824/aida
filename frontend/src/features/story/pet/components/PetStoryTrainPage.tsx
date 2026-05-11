@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { type RoundEmbeddingLabeledItem, type PetLabel } from '@/api/pet'
 import PetLabelingScreen from '@/features/pet/components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '@/features/pet/components/PetReflectionScreen'
+import PetReflectReadyScreen from '@/features/pet/components/PetReflectReadyScreen'
 import PetSharedBoardLayout from '@/features/pet/components/PetSharedBoardLayout'
 import PetStageBar from '@/features/pet/components/PetStageBar'
 import PetTrainingScreen from '@/features/pet/components/PetTrainingScreen'
@@ -70,7 +71,10 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const dispatch = usePetStorySessionDispatch()
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
   const [busy, setBusy] = useState(false)
+  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
+  const reflectReadyTimerRef = useRef<number | null>(null)
+  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
   const flowCopy = getPetFlowCopy(phase === 'round1' ? 'story-round1' : 'story-round2')
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
@@ -412,6 +416,35 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   }, [busy, handleRound1Pick, handleRound2Pick, phase, storySession.currentStep])
 
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
+
+  useEffect(() => {
+    if (currentStep !== 'reflect-1' && currentStep !== 'reflect-2') {
+      setPendingReflectStep(null)
+      return
+    }
+
+    const shownKey = currentStep === 'reflect-1' ? 'reflect1' : 'reflect2'
+    if (reflectReadyShownRef.current[shownKey]) return
+
+    reflectReadyShownRef.current[shownKey] = true
+    setPendingReflectStep(currentStep)
+    if (reflectReadyTimerRef.current) {
+      window.clearTimeout(reflectReadyTimerRef.current)
+    }
+    const holdMs = currentStep === 'reflect-1' ? 4000 : 2000
+    reflectReadyTimerRef.current = window.setTimeout(() => {
+      setPendingReflectStep((prev) => (prev === currentStep ? null : prev))
+      reflectReadyTimerRef.current = null
+    }, holdMs)
+  }, [currentStep])
+
+  useEffect(() => {
+    return () => {
+      if (reflectReadyTimerRef.current) {
+        window.clearTimeout(reflectReadyTimerRef.current)
+      }
+    }
+  }, [])
   const currentRound1Item = storySession.biasedData[round1Index] ?? null
   const currentRound2Item = storySession.diverseData[round2Index] ?? null
   const currentPanelIndex = getStagePanelIndex(currentStep)
@@ -504,7 +537,11 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
               />
             )}
 
-            {currentStep === 'reflect-1' && (
+            {currentStep === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
+              <PetReflectReadyScreen />
+            )}
+
+            {currentStep === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
               <div className={phase === 'round1' ? 'story-pet-train1-reflect' : undefined}>
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect1.stageLabel}
@@ -535,7 +572,11 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
               />
             )}
 
-            {currentStep === 'reflect-2' && (
+            {currentStep === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
+              <PetReflectReadyScreen />
+            )}
+
+            {currentStep === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
               <div className={phase === 'round2' ? 'story-pet-train1-reflect' : undefined}>
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect2.stageLabel}

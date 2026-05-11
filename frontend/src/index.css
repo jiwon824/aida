@@ -4323,9 +4323,11 @@ body {
 }
 
 .pet-warning-toast {
-  margin: 0 auto 10px;
+  margin: 100px auto 10px;
   width: min(100%, 960px);
   padding: 10px 14px;
+  position: relative;
+  z-index: 2000;
   border: 2px solid rgba(180, 109, 34, 0.5);
   border-radius: 10px;
   background: #fff4de;
@@ -4389,6 +4391,14 @@ body {
 .pet-intro-board .pet-body:has(.pet-training-screen) .pet-training-screen {
   width: min(100%, 920px);
   margin: 0 auto;
+}
+
+.pet-intro-board .pet-body:has(.pet-reflect-ready-screen) {
+  left: 72px;
+  right: 72px;
+  width: auto;
+  top: 146px;
+  align-items: center;
 }
 
 .pet-intro-stage-area {
@@ -4717,7 +4727,7 @@ body {
   position: relative;
   z-index: 1;
   margin: 0;
-  font-size: clamp(34px, 2.55vw, 46px);
+  font-size: clamp(30px, 2.55vw, 32px);
   line-height: 1;
   color: #211005;
   font-family: 'DungGeunMo', system-ui, sans-serif;
@@ -4895,7 +4905,7 @@ body {
 }
 
 .pet-reflection-scene-comment-bubble.is-bot-bubble {
-  --pet-bubble-art-offset-y: 4px;
+  --pet-bubble-art-offset-y: -10px;
 }
 
 .pet-reflection-scene-comment-bubble > img {
@@ -4917,7 +4927,7 @@ body {
   /* border: 1px solid red; */
   text-align: left;
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: clamp(20px, 1.45vw, 26px);
+  font-size: clamp(20px, 1.45vw, 22px);
   color: #2a1709;
   line-height: 1.15;
   white-space: pre-line;
@@ -5039,5 +5049,126 @@ body {
 .pet-dev-screen-jump-btn:hover:not(:disabled) {
   background: rgba(255, 251, 240, 0.96);
   color: rgba(42, 23, 9, 0.95);
+}
+
+.pet-reflect-ready-screen {
+  position: relative;
+  width: min(100%, 920px);
+  height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  /* outline: 2px solid red; */
+  transform: translateX(13px);
+}
+
+.pet-reflect-ready-frame-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.pet-reflect-ready-card {
+  position: relative;
+  z-index: 1;
+  width: min(801px, 92%);
+  height: 438px;
+  margin-top: 36px;
+  border: 2px solid rgba(216, 155, 91, 0.35);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 68%, #2aff5b21 0 22%, transparent 38%),
+    linear-gradient(180deg, #fffaf1 0%, #f8efe0 100%);
+  box-shadow:
+    0 14px 28px rgba(91, 64, 39, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+
+.pet-reflect-ready-card::before {
+  content: '';
+  position: absolute;
+  inset: 18px;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle, rgba(216, 155, 91, 0.32) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 20%,
+    black 72%,
+    transparent 100%
+  );
+}
+
+.pet-reflect-ready-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: min(420px, 46%);
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(116, 178, 102, 0.35), transparent);
+}
+
+.pet-reflect-ready-title {
+  position: absolute;
+  width: calc(100% - 56px);
+  height: auto;
+  left: 50%;
+  top: 42px;
+  transform: translateX(-50%);
+  margin: 0;
+  text-align: center;
+  color: #000;
+  font-family: 'Inter', 'Pretendard', 'Noto Sans KR', sans-serif;
+  font-size: 30px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.pet-reflect-ready-title .accent-orange {
+  color: #e36a1f;
+}
+
+.pet-reflect-ready-title .accent-green {
+  color: #137937;
+}
+
+.pet-reflect-ready-subtitle {
+  position: absolute;
+  width: min(688px, calc(100% - 96px));
+  height: auto;
+  left: 50%;
+  top: 142px;
+  transform: translateX(-50%);
+  margin: 0;
+  text-align: center;
+  color: #5d4037;
+  font-family: 'Inter', 'Pretendard', 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.pet-reflect-ready-bot {
+  position: absolute;
+  width: 237px;
+  height: 255px;
+  left: 50%;
+  top: 164px;
+  transform: translateX(-50%);
+  object-fit: fill;
+  z-index: 1;
+  filter: drop-shadow(0 10px 12px rgba(91, 64, 39, 0.18));
 }
 
