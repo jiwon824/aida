@@ -431,10 +431,11 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     if (reflectReadyTimerRef.current) {
       window.clearTimeout(reflectReadyTimerRef.current)
     }
+    const holdMs = currentStep === 'reflect-1' ? 4000 : 2000
     reflectReadyTimerRef.current = window.setTimeout(() => {
       setPendingReflectStep((prev) => (prev === currentStep ? null : prev))
       reflectReadyTimerRef.current = null
-    }, 5000)
+    }, holdMs)
   }, [currentStep])
 
   useEffect(() => {
