@@ -301,6 +301,7 @@
   image-rendering: pixelated;
 }
 
+
 .story-character-portrait span {
   display: grid;
   place-items: center;

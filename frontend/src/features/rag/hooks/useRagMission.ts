@@ -14,6 +14,8 @@ import {
   chooseRagQuizAnswer,
   createInitialRagMissionState,
   goToCardSelect,
+  goToSourceCardAdded,
+  goToStoryOpening as moveToStoryOpening,
   goToDone as moveToDone,
   goToEvidence as moveToEvidence,
   goToQuiz as moveToQuiz,
@@ -43,10 +45,13 @@ export type UseRagMissionResult = {
   goIntroNext: () => void
   selectCard: (cardType: RagSourceCardType) => void
   confirmSelectedCard: () => void
+  previewSourceCard: (cardType: RagSourceCardType) => void
   selectResidentCardAndAsk: () => Promise<void>
+  confirmSourceCardAdded: () => void
   retryAsk: () => Promise<void>
   advanceDialog: () => void
   goNextResidentStoryScene: () => void
+  goStoryOpening: (dialogIndex?: number) => void
   goEvidence: () => void
   revealEvidence: () => void
   goReward: () => void
@@ -86,6 +91,7 @@ export function useRagMission(
   const stateRef = useRef(state)
   const runIdRef = useRef(0)
   const scanFinishedRef = useRef(false)
+  const searchDelayFinishedRef = useRef(false)
   const askRagMission = options.askRagMission ?? askRagMissionApi
   const askCandidateSearch = options.askCandidateSearch ?? askCandidateSearchApi
 
@@ -96,9 +102,8 @@ export function useRagMission(
 
   const isCurrentRun = useCallback((runId: number) => runIdRef.current === runId, [])
 
-  const runScan = useCallback(
+  const runScanningPhase = useCallback(
     async (runId: number, selectedCard: RagSourceCardType) => {
-      await wait(SEARCHING_DB_MS)
       if (!isCurrentRun(runId)) return
       setMissionState(setRagScanPhase(stateRef.current, 'scanning-card'))
 
@@ -113,6 +118,26 @@ export function useRagMission(
       setMissionState(setRagScanPhase(stateRef.current, 'done'))
     },
     [isCurrentRun, setMissionState],
+  )
+
+  const runScan = useCallback(
+    async (runId: number, selectedCard: RagSourceCardType) => {
+      await wait(SEARCHING_DB_MS)
+      if (!isCurrentRun(runId)) return
+
+      searchDelayFinishedRef.current = true
+
+      if (selectedCard === 'resident' && stateRef.current.candidateStatus === 'loading') {
+        return
+      }
+
+      if (selectedCard === 'resident' && stateRef.current.candidateStatus === 'error') {
+        return
+      }
+
+      await runScanningPhase(runId, selectedCard)
+    },
+    [isCurrentRun, runScanningPhase],
   )
 
   const runAsk = useCallback(
@@ -148,12 +173,21 @@ export function useRagMission(
           candidateCards: result.candidateCards,
           selectedCard: result.selectedCard,
         }))
+
+        const selectedCard = stateRef.current.selectedCard
+        if (
+          selectedCard &&
+          searchDelayFinishedRef.current &&
+          stateRef.current.scanPhase === 'searching-db'
+        ) {
+          await runScanningPhase(runId, selectedCard)
+        }
       } catch {
         if (!isCurrentRun(runId)) return
         setMissionState(applyRagCandidateSearchError(stateRef.current))
       }
     },
-    [askCandidateSearch, isCurrentRun, setMissionState],
+    [askCandidateSearch, isCurrentRun, runScanningPhase, setMissionState],
   )
 
   const startSelection = useCallback(
@@ -163,6 +197,7 @@ export function useRagMission(
       const runId = runIdRef.current + 1
       runIdRef.current = runId
       scanFinishedRef.current = false
+      searchDelayFinishedRef.current = false
 
       setMissionState(selectRagSourceCard(stateRef.current, cardType))
 
@@ -185,8 +220,21 @@ export function useRagMission(
     startSelection(stateRef.current.selectedCard)
   }, [startSelection])
 
+  const previewSourceCard = useCallback((cardType: RagSourceCardType) => {
+    if (stateRef.current.answerStatus === 'loading') return
+    runIdRef.current += 1
+    scanFinishedRef.current = false
+    searchDelayFinishedRef.current = false
+    setMissionState(goToSourceCardAdded(stateRef.current, cardType))
+  }, [setMissionState])
+
   const selectResidentCardAndAsk = useCallback(async () => {
-    startSelection('resident')
+    previewSourceCard('resident')
+  }, [previewSourceCard])
+
+  const confirmSourceCardAdded = useCallback(() => {
+    if (!stateRef.current.selectedCard) return
+    startSelection(stateRef.current.selectedCard)
   }, [startSelection])
 
   const retryAsk = useCallback(async () => {
@@ -198,6 +246,7 @@ export function useRagMission(
     const runId = runIdRef.current + 1
     runIdRef.current = runId
     scanFinishedRef.current = false
+    searchDelayFinishedRef.current = false
     setMissionState(retrying)
     void runScan(runId, 'resident')
     void runCandidateSearch(runId)
@@ -210,6 +259,11 @@ export function useRagMission(
 
   const goEvidence = useCallback(() => {
     setMissionState(moveToEvidence(stateRef.current))
+  }, [setMissionState])
+
+  const goStoryOpening = useCallback((dialogIndex = 5) => {
+    runIdRef.current += 1
+    setMissionState(moveToStoryOpening(stateRef.current, dialogIndex))
   }, [setMissionState])
 
   const revealEvidence = useCallback(() => {
@@ -245,10 +299,13 @@ export function useRagMission(
     goIntroNext,
     selectCard: startSelection,
     confirmSelectedCard,
+    previewSourceCard,
     selectResidentCardAndAsk,
+    confirmSourceCardAdded,
     retryAsk,
     advanceDialog,
     goNextResidentStoryScene: advanceDialog,
+    goStoryOpening,
     goEvidence,
     revealEvidence,
     goReward,

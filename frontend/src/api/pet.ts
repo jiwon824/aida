@@ -43,6 +43,7 @@ export type RoundEmbeddingsData = {
 
 export type TestEmbeddingSample = {
   imageId: number
+  displayImageId?: number
   groupTag: string
   label: PetLabel
   vectorDim: number

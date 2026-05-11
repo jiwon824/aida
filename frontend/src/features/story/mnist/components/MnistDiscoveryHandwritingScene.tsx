@@ -190,7 +190,9 @@ export default function MnistDiscoveryHandwritingScene({
         setIsAnalyzing(false)
         return
       }
-      setPredictedDigit(nextPredictedDigit)
+      // baseline 단계에서 미학습 모델이 우연히 3을 맞히면 "AI가 멍청하다" 내러티브가
+      // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
+      setPredictedDigit(nextPredictedDigit === TARGET_DIGIT ? 5 : nextPredictedDigit)
     } catch {
       setIsAnalyzing(false)
       return
@@ -198,10 +200,39 @@ export default function MnistDiscoveryHandwritingScene({
     setIsAnalyzing(false)
   }
 
+  const handleDevSkip = () => {
+    onComplete(TARGET_DIGIT, canvasRef.current?.toDataURL() ?? undefined)
+  }
+
   return (
     <section
       className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase}`}
     >
+      {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
+      {phase === 'write-test' ? (
+        <button
+          type="button"
+          className="story-mnist-discovery-dev-skip"
+          onClick={handleDevSkip}
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            zIndex: 10,
+            padding: '6px 12px',
+            background: '#ff6b6b',
+            color: '#ffffff',
+            border: '2px solid #2f2924',
+            borderRadius: 6,
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          테스트 건너뛰기 (임시)
+        </button>
+      ) : null}
+      {/* /TODO[dev] */}
       <div className="mnist-story-experience">
         <div className="mnist-story-workspace">
           <div
@@ -239,9 +270,11 @@ export default function MnistDiscoveryHandwritingScene({
                 aria-hidden="true"
               />
             ) : null}
-            <div className="mnist-story-pad-placeholder">
+            {!isAnalyzing && !hasResult && phase !== 'result' ? (
+              <div className="mnist-story-pad-placeholder">
               <strong className="mnist-story-digit-font-ongleip">{TARGET_DIGIT}</strong>
             </div>
+            ) : null}
           </div>
         </div>
 
@@ -263,7 +296,7 @@ export default function MnistDiscoveryHandwritingScene({
                 ))}
               </div>
               <div
-                className={`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`}
+                className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`}
                 role="status"
               >
                 <strong>
@@ -273,18 +306,16 @@ export default function MnistDiscoveryHandwritingScene({
             </div>
           ) : (
             <div className="story-mnist-discovery-guide">
-              <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
-              <div className="story-mnist-discovery-coachmark" role="note">
+              <div className="mnist-speech-bubble mnist-speech-bubble-left story-mnist-discovery-coachmark" role="note">
                 <strong>{coachmarkText}</strong>
               </div>
+              <img src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
             </div>
           )}
 
           {shouldRenderActions ? (
             <div
-              className={`mnist-story-actions ${showActions ? 'is-visible' : ''} ${
-                showPostOfficeAi ? 'mnist-story-next-corner' : ''
-              }`}
+              className={`mnist-story-actions ${showActions ? 'is-visible' : ''}`}
               aria-hidden={!showActions}
             >
               <button

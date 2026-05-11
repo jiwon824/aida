@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, signup } from '@/api/auth'
 import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
@@ -37,6 +38,7 @@ export default function SignupPage() {
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [characterError, setCharacterError] = useState('')
+  const [signupStep, setSignupStep] = useState<'form' | 'character'>('form')
   const [isLoading, setIsLoading] = useState(false)
 
   const visibleCharacters = useMemo(() => createVisibleCharacters(characters, null), [characters])
@@ -143,83 +145,110 @@ export default function SignupPage() {
         <div className="lh-right" />
       </div>
 
-      <div className="signup-left">
-        <h2>
-          새로운 농장으로
-          <br />
-          이사 오세요!
-        </h2>
+      <div className={`signup-left ${signupStep === 'character' ? 'is-character-step' : ''}`}>
+        {signupStep === 'form' && (
+          <>
+            <div className="signup-ai-bubble" aria-label="아이의 회원가입 안내">
+              <span>아이</span>
+              <p>아이다 마을에 온 걸 환영해! 마을 주민 등록을 시작하자.</p>
+            </div>
+            <img className="signup-ai-character" src={aiIdleSrc} alt="아이" draggable="false" />
+          </>
+        )}
+
+        {signupStep === 'character' && (
+          <fieldset className="profile-character-fieldset signup-character-panel">
+            <legend>캐릭터 선택</legend>
+            {characterError && <p className="profile-inline-note">{characterError}</p>}
+            <div className="profile-character-grid">
+              {visibleCharacters.map((character) => (
+                <button
+                  key={character.characterId}
+                  type="button"
+                  className={`profile-character-card ${selectedCharacterId === character.characterId ? 'selected' : ''}`}
+                  onClick={() => setSelectedCharacterId(normalizeSelectedCharacterId(character.characterId))}
+                  disabled={isLoading}
+                >
+                  <span className="profile-character-thumb">
+                    <span aria-hidden="true">{character.name.slice(0, 1)}</span>
+                    <img
+                      src={resolveCharacterImageSrc(character.imageUrl)}
+                      alt=""
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  </span>
+                  <strong>{character.name}</strong>
+                  {/* {character.description && <small>{character.description}</small>} */}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
       </div>
 
       <form className="signup-right" onSubmit={handleSubmit}>
-        <input
-          className="pixel-input"
-          type="text"
-          name="nickname"
-          placeholder="닉네임"
-          value={form.nickname}
-          onChange={handleChange}
-          autoComplete="username"
-          disabled={isLoading}
-        />
+        <label className="signup-field">
+          <span>닉네임</span>
+          <input
+            className="pixel-input"
+            type="text"
+            name="nickname"
+            placeholder="닉네임"
+            value={form.nickname}
+            onChange={handleChange}
+            autoComplete="username"
+            disabled={isLoading}
+          />
+        </label>
 
-        <input
-          className="pixel-input"
-          type="password"
-          name="password"
-          placeholder="숫자 4자리 비밀번호"
-          value={form.password}
-          onChange={handleChange}
-          autoComplete="new-password"
-          disabled={isLoading}
-        />
+        <label className="signup-field">
+          <span>비밀번호</span>
+          <input
+            className="pixel-input"
+            type="password"
+            name="password"
+            placeholder="숫자 4자리"
+            value={form.password}
+            onChange={handleChange}
+            autoComplete="new-password"
+            disabled={isLoading}
+          />
+        </label>
 
-        <input
-          className="pixel-input"
-          type="password"
-          name="passwordConfirm"
-          placeholder="비밀번호 확인"
-          value={form.passwordConfirm}
-          onChange={handleChange}
-          autoComplete="new-password"
-          disabled={isLoading}
-        />
+        <label className="signup-field">
+          <span>비밀번호 확인</span>
+          <input
+            className="pixel-input"
+            type="password"
+            name="passwordConfirm"
+            placeholder="한 번 더 입력"
+            value={form.passwordConfirm}
+            onChange={handleChange}
+            autoComplete="new-password"
+            disabled={isLoading}
+          />
+        </label>
 
-        <fieldset className="profile-character-fieldset signup-character-fieldset">
-          <legend>가입할 캐릭터를 골라주세요</legend>
-          {characterError && <p className="profile-inline-note">{characterError}</p>}
-          <div className="profile-character-grid">
-            {visibleCharacters.map((character) => (
-              <button
-                key={character.characterId}
-                type="button"
-                className={`profile-character-card ${selectedCharacterId === character.characterId ? 'selected' : ''}`}
-                onClick={() => setSelectedCharacterId(normalizeSelectedCharacterId(character.characterId))}
-                disabled={isLoading}
-              >
-                <span className="profile-character-thumb">
-                  <span aria-hidden="true">{character.name.slice(0, 1)}</span>
-                  <img
-                    src={resolveCharacterImageSrc(character.imageUrl)}
-                    alt=""
-                    onError={(event) => {
-                      event.currentTarget.style.display = 'none'
-                    }}
-                  />
-                </span>
-                <strong>{character.name}</strong>
-                {/* {character.description && <small>{character.description}</small>} */}
-              </button>
-            ))}
-          </div>
-        </fieldset>
 
         {error && <p className="login-error">{error}</p>}
-
-        <button className="btn-confirm login-submit" type="submit" disabled={isLoading}>
-          <span className="ui-icon ui-confirm" aria-hidden="true" />
-          {isLoading ? '가입 중..' : '가입하기'}
-        </button>
+        {signupStep === 'form' ? (
+          <button
+            className="btn-confirm login-submit signup-submit"
+            type="button"
+            disabled={isLoading}
+            onClick={() => setSignupStep('character')}
+          >
+            <span className="ui-icon ui-arrow-right" aria-hidden="true" />
+            캐릭터 선택
+          </button>
+        ) : (
+          <button className="btn-confirm login-submit signup-submit" type="submit" disabled={isLoading}>
+            <span className="ui-icon ui-confirm" aria-hidden="true" />
+            {isLoading ? '가입 중..' : '가입하기'}
+          </button>
+        )}
 
         <Link to="/login" className="btn-cancel">
           <span className="ui-icon ui-arrow-left" aria-hidden="true" /> 로그인하러 가기

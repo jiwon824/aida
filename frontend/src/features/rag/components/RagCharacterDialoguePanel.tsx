@@ -1,11 +1,14 @@
+import { Children, cloneElement, isValidElement } from 'react'
+
 import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
-import { Children, cloneElement, isValidElement } from 'react'
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
 } from '@/features/story/shared/components/StoryCharacterDialogue'
+
+import RagTypewriterText from './RagTypewriterText'
 
 type RagDialogueSpeaker = 'player' | 'hoho' | 'ai' | 'office-ai' | 'cappy'
 
@@ -16,6 +19,14 @@ type RagCharacterDialoguePanelProps = {
   advanceDisabled?: boolean
   advanceLabel?: string
   canAdvance?: boolean
+  characterImageSrc?: string
+  portraitClassName?: string
+  typewriterText?: string
+  typewriterHighlightText?: string
+  typewriterHighlightClassName?: string
+  typewriterSpeed?: number
+  typewriterCompleteDelay?: number
+  onTypewriterComplete?: () => void
   onAdvance?: () => void
 }
 
@@ -69,6 +80,14 @@ export default function RagCharacterDialoguePanel({
   advanceDisabled,
   advanceLabel,
   canAdvance,
+  characterImageSrc,
+  portraitClassName,
+  typewriterText,
+  typewriterHighlightText,
+  typewriterHighlightClassName,
+  typewriterSpeed,
+  typewriterCompleteDelay,
+  onTypewriterComplete,
   onAdvance,
 }: RagCharacterDialoguePanelProps) {
   const config = speakerConfig[speaker]
@@ -79,14 +98,27 @@ export default function RagCharacterDialoguePanel({
   return (
     <Component
       characterName={config.name}
-      characterImageSrc={config.imageSrc}
+      characterImageSrc={characterImageSrc ?? config.imageSrc}
+      portraitClassName={portraitClassName}
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
       onAdvance={onAdvance}
-      panelClassName="rag-character-dialogue-panel"
+      panelClassName={`rag-character-dialogue-panel speaker-${speaker}`}
     >
-      {renderDialogueChildren(children)}
+      {typewriterText ? (
+        <RagTypewriterText
+          text={typewriterText}
+          className="story-dialogue-text"
+          highlightText={typewriterHighlightText}
+          highlightClassName={typewriterHighlightClassName}
+          speed={typewriterSpeed}
+          completeDelay={typewriterCompleteDelay}
+          onComplete={onTypewriterComplete}
+        />
+      ) : (
+        renderDialogueChildren(children)
+      )}
       {action ? <div className="story-actions">{action}</div> : null}
     </Component>
   )

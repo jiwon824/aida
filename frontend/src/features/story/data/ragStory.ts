@@ -311,29 +311,7 @@ export const RAG_STORY_SCENES: StoryScene[] = [
     title: '이제 네가 고를 차례',
     speaker: '아이',
     body: '이제 어떤 자료를 AI에게 보여줘야 할지 네가 골라보자.',
-    nextSceneId: 'rag-s219',
-  },
-  {
-    id: 'rag-s219',
-    sourceId: 'S219',
-    chapter: 'Ch.03',
-    section: '8:00 ~ 8:45 | 자료 카드 선택 미션',
-    kind: 'ui',
-    title: '자료 카드 선택 미션',
-    speaker: '호호',
-    body: '사무소 AI가 참고할 자료가 세 장 있어요. 정확한 본인 확인을 하려면 어떤 자료를 넣어야 할까요?',
-    placeholder: true,
-    nextSceneId: 'rag-handoff',
-  },
-  {
-    id: 'rag-handoff',
-    chapter: 'Ch.03',
-    section: '8:00 ~ 8:45 | 자료 카드 선택 미션',
-    kind: 'ui',
-    title: 'RAG 체험으로 이동',
-    speaker: '',
-    body: '이제 자료 카드를 고르는 체험으로 넘어갑니다.',
-    placeholder: true,
+    nextSceneId: null,
   },
   {
     id: 'rag-s245',
@@ -574,12 +552,3 @@ export function isOfficeAiFailureScene(sourceId?: string) {
     && sceneNumber <= OFFICE_AI_FAILURE_END
 }
 
-/**
- * 자료 카드 체험 페이지로 넘겨주는 특수 handoff 장면인지 확인합니다.
- *
- * 이 장면은 일반 대화처럼 "다음"만 누르는 구조가 아니라
- * 실제 RAG 체험 화면으로 이동해야 하므로 별도 분기가 필요합니다.
- */
-export function isRagStoryHandoffScene(sceneId: string) {
-  return sceneId === 'rag-handoff'
-}

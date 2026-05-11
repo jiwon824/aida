@@ -25,13 +25,17 @@ export type StoryCharacter = {
 
 export type RagStoryCharacterSpriteKey =
   | 'guide_ai_idle'
+  | 'guide_ai_animated_idle'
   | 'player_idle'
+  | 'player_animated_idle'
   | 'hoho_idle'
   | 'hoho_plain_idle'
   | 'hoho_startle'
   | 'cappy_delivery_idle'
   | 'cappy_delivery_run'
+  | 'cappy_giving_a_letter'
   | 'community_center_bot_idle'
+  | 'community_center_bot_pixel_idle'
   | 'community_center_bot_failure'
   | 'community_center_bot_holding_book_idle'
 
@@ -72,5 +76,5 @@ export type StoryScene = {
   placeholder?: boolean
   mission?: string
   choices?: StoryChoice[]
-  nextSceneId?: string
+  nextSceneId?: string | null
 }

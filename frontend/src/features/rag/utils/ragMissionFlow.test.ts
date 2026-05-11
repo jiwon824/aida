@@ -15,6 +15,7 @@ import {
   goToEvidence,
   goToQuiz,
   goToReward,
+  goToStoryOpening,
   revealRagEvidence,
   resetRagMissionSelection,
   selectRagSourceCard,
@@ -185,6 +186,64 @@ describe('ragMissionFlow', () => {
     expect(quiz.step).toBe('quiz')
     expect(answeredQuiz.quizAnswered).toBe(true)
     expect(done.step).toBe('done')
+  })
+
+  it('moves from the resident evidence explanation dialogue to reward', () => {
+    const explanation = advanceRagDialog(advanceRagDialog(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: 'äºŒì‡°??ê¹…ì¤‰ ï§¢ë‚†ë¿‰??ï§¡ì– ë¸¯?ëŒìŠ‚.',
+          evidence,
+        },
+      ),
+    ))
+
+    const reward = goToReward(explanation)
+
+    expect(explanation.step).toBe('card-feedback')
+    expect(explanation.dialogIndex).toBe(2)
+    expect(reward.step).toBe('reward')
+    expect(reward.dialogIndex).toBe(0)
+  })
+
+  it('moves from rumor and empty result explanations to reward', () => {
+    const rumorResult = advanceRagDialog(
+      setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'rumor'), 'done'),
+    )
+    const emptyResult = advanceRagDialog(
+      setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'empty'), 'done'),
+    )
+
+    const rumorReward = goToReward(rumorResult)
+    const emptyReward = goToReward(emptyResult)
+
+    expect(rumorResult.dialogIndex).toBe(1)
+    expect(rumorReward.step).toBe('reward')
+    expect(rumorReward.selectedCard).toBe('rumor')
+    expect(emptyResult.dialogIndex).toBe(1)
+    expect(emptyReward.step).toBe('reward')
+    expect(emptyReward.selectedCard).toBe('empty')
+  })
+
+  it('enters the RAG story opening without using debug state', () => {
+    const reward = goToReward(revealRagEvidence(goToEvidence(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: '주민등록 책에서 찾았어요.',
+          evidence,
+        },
+      ),
+    )))
+
+    const story = goToStoryOpening(reward)
+    const nextStory = goToStoryOpening(story, 10)
+
+    expect(story.step).toBe('story-opening')
+    expect(story.dialogIndex).toBe(5)
+    expect(nextStory.step).toBe('story-opening')
+    expect(nextStory.dialogIndex).toBe(10)
   })
 
   it('does not finish the quiz when the wrong answer is selected', () => {

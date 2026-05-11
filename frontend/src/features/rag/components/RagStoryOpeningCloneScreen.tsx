@@ -1,0 +1,436 @@
+import { useEffect, useRef, useState } from 'react'
+
+import rag5Book3WideSrc from '@/assets/images/story/rag/rag-2/book3-empty-wide.webp'
+import choiceStampSrc from '@/assets/images/story/rag/stamp.webp'
+import playerImageSrc from '@/assets/images/story/rag/player_img.webp'
+import selectOption1Src from '@/assets/images/story/rag/rag-2/select_1.webp'
+import selectOption2Src from '@/assets/images/story/rag/rag-2/select_2.webp'
+import selectOption3Src from '@/assets/images/story/rag/rag-2/select_3.webp'
+import aiPortraitSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import hohoIdlePortraitSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import cappyPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
+import hohoPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.webp'
+import RagStoryVisual from '@/features/story/rag/components/RagStoryVisual'
+import '@/features/story/rag/story-rag.css'
+import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import type { StoryScene } from '@/features/story/types'
+
+import type { RagResidentProfile } from '../types'
+import RagMissionFrame from './RagMissionFrame'
+import RagTypewriterText from './RagTypewriterText'
+
+type RagStoryOpeningCloneScreenProps = {
+  stepNumber: number
+  residentProfile: RagResidentProfile
+  onTypingReadyChange?: (isReady: boolean) => void
+  onNext: (nextStepNumber?: number) => void
+}
+
+type StoryCloneScene = {
+  speaker?: '아이' | '카피' | '호호'
+  text?: string
+  highlightText?: string
+  showQuestion?: boolean
+  showResidentCard?: boolean
+  showStamp?: boolean
+  canAdvance?: boolean
+}
+
+const DANGER_QUESTION_CHOICES = [
+  {
+    id: 'many-info',
+    number: '1',
+    label: '아무 정보나 많이 주기',
+    iconSrc: selectOption1Src,
+    nextStepNumber: 9,
+  },
+  {
+    id: 'accurate-source',
+    number: '2',
+    label: '정확한 자료를 주고 답하게 하기',
+    iconSrc: selectOption2Src,
+    nextStepNumber: 8,
+  },
+  {
+    id: 'imagine-answer',
+    number: '3',
+    label: 'AI가 스스로 상상해서 대답하게 하기',
+    iconSrc: selectOption3Src,
+    nextStepNumber: 9,
+  },
+]
+
+const VISUAL_SCENE: StoryScene = {
+  id: 'rag-story-opening-clone',
+  sourceId: 'S191',
+  chapter: 'Ch.03',
+  section: 'RAG 미션 연결',
+  kind: 'dialogue',
+  title: '마을사무소에서 이어지는 RAG 미션',
+  speaker: '카피',
+  body: '',
+  visualCharacters: [
+    {
+      id: 'hoho',
+      spriteKey: 'hoho_idle',
+      animation: 'idle',
+      x: '20%',
+      y: '17%',
+      width: '13.5%',
+      zIndex: 3,
+    },
+    {
+      id: 'office-ai',
+      spriteKey: 'community_center_bot_pixel_idle',
+      animation: 'idle',
+      x: '35%',
+      y: '32%',
+      width: '18%',
+      zIndex: 3,
+    },
+  ],
+  nextSceneId: 'rag-story-opening-next',
+}
+
+function getScene(stepNumber: number): StoryCloneScene {
+  if (stepNumber === 6) {
+    return {
+      speaker: '아이',
+      text: '자료에 없으면, 모른다고 말하는 게 더 정확할 때도 있어.',
+      highlightText: '모른다고',
+      canAdvance: true,
+    }
+  }
+
+  if (stepNumber === 7) {
+    return {
+      speaker: '아이',
+      text: 'AI가 정확하게 답하려면 가장 중요한 건 뭐였지?',
+      highlightText: '정확하게 답하려면',
+      showQuestion: true,
+      canAdvance: false,
+    }
+  }
+
+  if (stepNumber === 8) {
+    return {
+      speaker: '아이',
+      text: '좋아! 정확한 자료를 골랐어.',
+      highlightText: '정확한 자료',
+      canAdvance: true,
+    }
+  }
+
+  if (stepNumber === 9) {
+    return {
+      speaker: '아이',
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
+      highlightText: '정확한 자료',
+      canAdvance: true,
+    }
+  }
+
+  if (stepNumber === 10) {
+    return {
+      speaker: '호호',
+      text: '이제 진짜 주민으로 등록할 수 있어요!',
+      canAdvance: true,
+    }
+  }
+
+  if (stepNumber === 11 || stepNumber === 12) {
+    return {
+      speaker: '호호',
+      text: '이제 진짜 우리 마을 주민이에요!',
+      showResidentCard: true,
+      showStamp: stepNumber === 12,
+      canAdvance: true,
+    }
+  }
+
+  return {
+    speaker: '아이',
+    text: 'AI의 답을 볼 때는 근거를 확인해야 해.',
+    highlightText: '근거',
+    canAdvance: true,
+  }
+}
+
+function StoryCloneQuestion({
+  attemptKey,
+  disableRevealAnimation,
+  onCorrect,
+  onWrong,
+}: {
+  attemptKey: number
+  disableRevealAnimation: boolean
+  onCorrect: () => void
+  onWrong: () => void
+}) {
+  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null)
+  const nextTimerRef = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    setSelectedChoiceId(null)
+  }, [attemptKey])
+
+  useEffect(() => () => {
+    if (nextTimerRef.current !== undefined) {
+      window.clearTimeout(nextTimerRef.current)
+    }
+  }, [])
+
+  const handleSelect = (choice: typeof DANGER_QUESTION_CHOICES[number]) => {
+    if (selectedChoiceId) return
+
+    setSelectedChoiceId(choice.id)
+    nextTimerRef.current = window.setTimeout(() => {
+      if (choice.id === 'accurate-source') {
+        onCorrect()
+        return
+      }
+
+      onWrong()
+    }, 760)
+  }
+
+  return (
+    <div className="rag-story-danger-choice-wrap">
+      <strong className="rag-story-danger-choice-title">정답을 골라보세요!</strong>
+      <div className="rag-story-danger-choice-panel" role="group" aria-label="AI가 정확하게 답하기 위한 조건 고르기">
+        {DANGER_QUESTION_CHOICES.map((choice) => {
+          const isAnswer = choice.id === 'accurate-source'
+          const isSelected = selectedChoiceId === choice.id
+          const isWrongSelected = Boolean(selectedChoiceId && selectedChoiceId !== 'accurate-source')
+          const feedbackClassName = isSelected
+            ? isAnswer
+              ? ' correct'
+              : ' wrong'
+            : isAnswer && isWrongSelected
+              ? ' answer-hint'
+              : ''
+
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              className={`rag-story-danger-choice-box${disableRevealAnimation ? ' no-reveal' : ''}${feedbackClassName}`}
+              onClick={() => handleSelect(choice)}
+              disabled={Boolean(selectedChoiceId)}
+            >
+              <span className="rag-story-danger-choice-icon">
+                <img src={choice.iconSrc} alt="" draggable="false" />
+                <span>{choice.number}</span>
+              </span>
+              <span className="rag-story-danger-choice-label">
+                {choice.label}
+              </span>
+              {isSelected && isAnswer ? (
+                <span className="rag-story-choice-sparkles" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function StoryCloneResidentCard({
+  profile,
+  showStamp,
+}: {
+  profile: RagResidentProfile
+  showStamp: boolean
+}) {
+  return (
+    <section className={`rag-story-resident-book${showStamp ? ' stamp-impact' : ''}`} aria-label="등록된 주민 카드">
+      <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
+      <div className="rag-a3-profile-frame" aria-hidden="true">
+        <img src={playerImageSrc} alt="" draggable="false" />
+      </div>
+      <h2 className="book-line name">{profile.nickname || '플레이어'}</h2>
+      <p>
+        <span className="book-line color">저는 {profile.favoriteColor}을 좋아하고,</span>
+        <span className="book-line food">{profile.favoriteFood}을 즐겨 먹는답니다.</span>
+      </p>
+      {showStamp ? <img className="rag-story-resident-stamp" src={choiceStampSrc} alt="등록 완료" /> : null}
+    </section>
+  )
+}
+
+function StoryCloneDialogue({
+  scene,
+  isTypingComplete,
+  disableTypewriter,
+  onTypingComplete,
+  onNext,
+}: {
+  scene: StoryCloneScene
+  isTypingComplete: boolean
+  disableTypewriter: boolean
+  onTypingComplete: () => void
+  onNext: () => void
+}) {
+  if (!scene.speaker || !scene.text) return null
+  const isHohoRegistrationIntro = scene.speaker === '호호'
+    && (
+      scene.text === '이제 진짜 주민으로 등록할 수 있어요!'
+      || scene.text === '이제 진짜 우리 마을 주민이에요!'
+    )
+  const portraitSrc = scene.speaker === '호호'
+    ? isHohoRegistrationIntro
+      ? hohoIdlePortraitSrc
+      : hohoPortraitSrc
+    : scene.speaker === '아이'
+      ? aiPortraitSrc
+      : cappyPortraitSrc
+  const portraitClassName = scene.speaker === '호호'
+    ? isHohoRegistrationIntro
+      ? 'rag-portrait rag-portrait-hoho rag-portrait-hoho-registration'
+      : 'rag-portrait rag-portrait-hoho'
+    : scene.speaker === '아이'
+      ? 'rag-portrait rag-portrait-ai'
+      : 'rag-portrait rag-portrait-cappy'
+
+  return (
+    <StoryCharacterDialogueLeft
+      characterName={scene.speaker}
+      characterImageSrc={portraitSrc}
+      portraitClassName={portraitClassName}
+      advanceLabel={scene.canAdvance && isTypingComplete ? '다음' : undefined}
+      canAdvance={Boolean(scene.canAdvance && isTypingComplete)}
+      onAdvance={onNext}
+    >
+      {disableTypewriter ? (
+        <p className="story-dialogue-text">
+          {scene.highlightText && scene.text.includes(scene.highlightText) ? (
+            <>
+              {scene.text.slice(0, scene.text.indexOf(scene.highlightText))}
+              <span className="rag-story-keyword-red">{scene.highlightText}</span>
+              {scene.text.slice(scene.text.indexOf(scene.highlightText) + scene.highlightText.length)}
+            </>
+          ) : scene.text}
+        </p>
+      ) : (
+        <RagTypewriterText
+          text={scene.text}
+          className="story-dialogue-text"
+          highlightText={scene.highlightText}
+          highlightClassName="rag-story-keyword-red"
+          speed={45}
+          completeDelay={0}
+          onComplete={onTypingComplete}
+        />
+      )}
+    </StoryCharacterDialogueLeft>
+  )
+}
+
+export default function RagStoryOpeningCloneScreen({
+  stepNumber,
+  residentProfile,
+  onTypingReadyChange,
+  onNext,
+}: RagStoryOpeningCloneScreenProps) {
+  const [showWrongFeedback, setShowWrongFeedback] = useState(false)
+  const [wrongAttemptKey, setWrongAttemptKey] = useState(0)
+  const wrongFeedbackResetTimerRef = useRef<number | undefined>(undefined)
+  const baseScene = getScene(stepNumber)
+  const scene = stepNumber === 7 && showWrongFeedback
+    ? {
+      ...baseScene,
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
+      highlightText: '정확한 자료',
+    }
+    : baseScene
+  const isRetryQuestion = stepNumber === 7 && wrongAttemptKey > 0 && !showWrongFeedback
+  const hasTypewriterDialogue = Boolean(scene.speaker && scene.text)
+  const [isTypingComplete, setIsTypingComplete] = useState(() => !hasTypewriterDialogue)
+
+  useEffect(() => {
+    if (wrongFeedbackResetTimerRef.current !== undefined) {
+      window.clearTimeout(wrongFeedbackResetTimerRef.current)
+      wrongFeedbackResetTimerRef.current = undefined
+    }
+    setShowWrongFeedback(false)
+  }, [stepNumber])
+
+  useEffect(() => () => {
+    if (wrongFeedbackResetTimerRef.current !== undefined) {
+      window.clearTimeout(wrongFeedbackResetTimerRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    const isReady = !hasTypewriterDialogue || isRetryQuestion
+    setIsTypingComplete(isReady)
+    onTypingReadyChange?.(isReady)
+  }, [hasTypewriterDialogue, isRetryQuestion, onTypingReadyChange, scene.text, stepNumber, wrongAttemptKey])
+
+  const completeTyping = () => {
+    setIsTypingComplete(true)
+    onTypingReadyChange?.(true)
+
+    if (stepNumber === 7 && showWrongFeedback) {
+      wrongFeedbackResetTimerRef.current = window.setTimeout(() => {
+        setIsTypingComplete(true)
+        onTypingReadyChange?.(true)
+        setShowWrongFeedback(false)
+        setWrongAttemptKey((current) => current + 1)
+        wrongFeedbackResetTimerRef.current = undefined
+      }, 900)
+    }
+  }
+
+  const handleCorrectChoice = () => {
+    setShowWrongFeedback(false)
+    onNext(8)
+  }
+
+  const handleWrongChoice = () => {
+    setShowWrongFeedback(true)
+  }
+
+  return (
+    <RagMissionFrame
+      title="RAG 스토리"
+      world={<RagStoryVisual scene={VISUAL_SCENE} />}
+      dialogue={(
+        <StoryCloneDialogue
+          scene={scene}
+          isTypingComplete={isTypingComplete}
+          disableTypewriter={isRetryQuestion}
+          onTypingComplete={completeTyping}
+          onNext={() => onNext()}
+        />
+      )}
+      mainClassName="rag-story-opening-main"
+    >
+      <div
+        className={[
+          'rag-story-opening-stage',
+          scene.showQuestion && (isTypingComplete || showWrongFeedback) ? 'choice-active' : '',
+          scene.showResidentCard ? 'resident-card-active' : '',
+        ].filter(Boolean).join(' ')}
+      >
+        {scene.showQuestion && (isTypingComplete || showWrongFeedback) ? (
+          <StoryCloneQuestion
+            attemptKey={wrongAttemptKey}
+            disableRevealAnimation={wrongAttemptKey > 0}
+            onCorrect={handleCorrectChoice}
+            onWrong={handleWrongChoice}
+          />
+        ) : null}
+        {scene.showResidentCard ? (
+          <StoryCloneResidentCard profile={residentProfile} showStamp={Boolean(scene.showStamp)} />
+        ) : null}
+      </div>
+    </RagMissionFrame>
+  )
+}

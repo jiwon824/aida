@@ -2,7 +2,9 @@ import type { RagInputCard } from '@/api/rag'
 
 export type RagMissionStep =
   | 'intro'
+  | 'story-opening'
   | 'card-select'
+  | 'source-card-added'
   | 'card-feedback'
   | 'evidence'
   | 'reward'

@@ -6,6 +6,7 @@ export type HomeModeOption = {
   id: 'pet' | 'mnist' | 'rag'
   to: string
   title: string
+  description: string
   iconSrc: string
   tone: 'featured' | 'default'
 }
@@ -15,6 +16,7 @@ export const HOME_MODE_OPTIONS: HomeModeOption[] = [
     id: 'pet',
     to: '/pet',
     title: '동물 보호소',
+    description: '동물 사진을 보고 고양이와 강아지를 구분하도록 AI를 가르쳐요.',
     iconSrc: animalShelterIcon,
     tone: 'featured',
   },
@@ -22,13 +24,15 @@ export const HOME_MODE_OPTIONS: HomeModeOption[] = [
     id: 'mnist',
     to: '/mnist',
     title: '우체국',
+    description: '손글씨 숫자 카드를 모아 숫자를 읽는 AI를 훈련해요.',
     iconSrc: postOfficeIcon,
     tone: 'default',
   },
   {
     id: 'rag',
     to: '/rag',
-    title: '마을사무소',
+    title: '마을 사무소',
+    description: '문서를 살펴보고 근거를 찾아 답하는 AI를 배워요.',
     iconSrc: townOfficeIcon,
     tone: 'default',
   },

@@ -11,12 +11,12 @@ import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
 import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
-import PetTrain1PlaceholderPage from "@/features/story/pet/pages/train1-temp/PetTrain1PlaceholderPage";
-import PetTrain2PlaceholderPage from "@/features/story/pet/pages/train2-temp/PetTrain2PlaceholderPage";
+import PetTrain1Entry from "@/features/story/pet/pages/train/PetTrain1Entry";
+import PetTrain2Entry from "@/features/story/pet/pages/train/PetTrain2Entry";
 import PetCompletePage from "@/features/story/pet/pages/complete/PetCompletePage";
 import PetDiscoveryPage from "@/features/story/pet/pages/discovery/PetDiscoveryPage";
-import PetStoryNextPage from "@/features/story/pet/pages/next/PetStoryNextPage";
 import { PetStorySessionProvider } from "@/features/story/pet/state/petStorySessionStore";
+import EndingStoryPage from "@/features/story/ending/pages/EndingStoryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
@@ -46,11 +46,18 @@ function App() {
                 path="/story/pet/intro/train-ready"
                 element={<Navigate to="/story/pet/intro" replace />}
               />
-              <Route path="/story/pet/train1/temp" element={<PetTrain1PlaceholderPage />} />
+              <Route path="/story/pet/train1" element={<PetTrain1Entry />} />
+              <Route
+                path="/story/pet/train1/temp"
+                element={<Navigate to="/story/pet/train1" replace />}
+              />
               <Route path="/story/pet/discovery" element={<PetDiscoveryPage />} />
-              <Route path="/story/pet/train2/temp" element={<PetTrain2PlaceholderPage />} />
+              <Route path="/story/pet/train2" element={<PetTrain2Entry />} />
+              <Route
+                path="/story/pet/train2/temp"
+                element={<Navigate to="/story/pet/train2" replace />}
+              />
               <Route path="/story/pet/complete" element={<PetCompletePage />} />
-              <Route path="/story/pet/next" element={<PetStoryNextPage />} />
             </Route>
             {/* 위 라우터 인증 필요쪽으로 옮기기 */}
             <Route element={<PublicOnlyRoute />}>
@@ -61,6 +68,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/story" element={<StoryPrototypePage />} />
+              <Route path="/story/ending" element={<EndingStoryPage />} />
               <Route
                 path="/story/:scenarioCode"
                 element={<StoryPrototypePage />}

@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceCoachingDialogue,
   createMnistStoryExperienceTestDigits,
   getMnistStoryExperienceCoachingMessage,
+  getMnistStoryExperienceCharacterReaction,
   getMnistStoryExperienceCollectionSummary,
   getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceDigitFontClass,
@@ -13,6 +15,8 @@ import {
   getMnistStoryExperienceTotalProgress,
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
+  getMnistStoryDigitCompletionPreviewState,
+  isMnistStoryDigitCompletionSample,
 } from "./mnistStoryExperience";
 
 const CARD_SAVE_LABEL = "손글씨 숫자 카드 저장";
@@ -92,6 +96,31 @@ describe("mnistStoryExperience", () => {
     expect(third.targetDigit).toBe(1);
     expect(third.currentDigitIndex).toBe(1);
     expect(third.collectedCount).toBe(0);
+  });
+
+  it("can preview the completed digit before advancing to the next digit", () => {
+    const collectingLastCard = {
+      ...createInitialMnistStoryExperienceState(),
+      targetDigit: 2,
+      currentDigitIndex: 2,
+      collectedCount: 2,
+    };
+
+    expect(isMnistStoryDigitCompletionSample(collectingLastCard)).toBe(true);
+    expect(getMnistStoryDigitCompletionPreviewState(collectingLastCard)).toMatchObject({
+      step: "collect-cards",
+      targetDigit: 2,
+      currentDigitIndex: 2,
+      collectedCount: 3,
+    });
+
+    const nextDigit = advanceMnistStoryExperienceState(collectingLastCard);
+    expect(nextDigit).toMatchObject({
+      step: "collect-cards",
+      targetDigit: 3,
+      currentDigitIndex: 3,
+      collectedCount: 0,
+    });
   });
 
   it("waits for the learner to start AI training after collecting all ten digits three times", () => {
@@ -195,35 +224,321 @@ describe("mnistStoryExperience", () => {
 
   it("tracks total collection progress as collected out of thirty cards", () => {
     const initial = createInitialMnistStoryExperienceState();
-    expect(getMnistStoryExperienceTotalProgress(initial)).toEqual({ collected: 0, total: 30 });
+    expect(getMnistStoryExperienceTotalProgress(initial)).toEqual({
+      collected: 0,
+      total: 30,
+    });
 
     const afterThree = advanceMnistStoryExperienceState(
       advanceMnistStoryExperienceState(
         advanceMnistStoryExperienceState(initial),
       ),
     );
-    expect(getMnistStoryExperienceTotalProgress(afterThree)).toEqual({ collected: 3, total: 30 });
+    expect(getMnistStoryExperienceTotalProgress(afterThree)).toEqual({
+      collected: 3,
+      total: 30,
+    });
   });
 
-  it("returns null total progress outside of card collection", () => {
-    const state = { ...createInitialMnistStoryExperienceState(), step: "ready-to-train" as const };
-    expect(getMnistStoryExperienceTotalProgress(state)).toBeNull();
+  it("keeps total progress complete on the training-ready step", () => {
+    let state = createInitialMnistStoryExperienceState();
+
+    for (let count = 0; count < 30; count += 1) {
+      state = advanceMnistStoryExperienceState(state);
+    }
+
+    expect(state.step).toBe("ready-to-train");
+    expect(getMnistStoryExperienceTotalProgress(state)).toEqual({
+      collected: 30,
+      total: 30,
+    });
   });
 
-  it("returns a different coaching message for each of the three collection slots", () => {
+  it("returns null total progress outside of collection and training-ready steps", () => {
+    const state = {
+      ...createInitialMnistStoryExperienceState(),
+      step: "ready-to-train" as const,
+    };
+    const testState = { ...state, step: "test-draw" as const };
+    expect(getMnistStoryExperienceTotalProgress(testState)).toBeNull();
+  });
+
+  it("uses direct writing guidance only for the first digit collection slots", () => {
     const base = createInitialMnistStoryExperienceState();
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 })).toBe("회색 숫자를 따라 써봐!");
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 })).toBe("이번엔 조금 다른 모양으로 써볼까?");
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 })).toBe("이번엔 예시 없이 써봐!");
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 }),
+    ).toBe("화면에 나온 숫자를 보고 손글씨로 써보자.");
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 }),
+    ).toBe("같은 0도 조금 다른 모양으로 써보면 좋아.");
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 }),
+    ).toBe("이번엔 예시 없이, 내 손글씨로 써보자.");
+  });
+
+  it("changes coaching after digit zero so the guide does not repeat the same instruction", () => {
+    const base = {
+      ...createInitialMnistStoryExperienceState(),
+      targetDigit: 1,
+      currentDigitIndex: 1,
+    };
+
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 0 }),
+    ).toBe("이번 숫자는 1이야. 손글씨 숫자 카드를 만들어보자.");
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 1 }),
+    ).toBe("같은 1도 사람마다 모양이 조금씩 달라.");
+    expect(
+      getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 }),
+    ).toBe("이번엔 예시 없이, 내 손글씨 1을 보여주자.");
   });
 
   it("includes the player nickname in the third-card coaching message when provided", () => {
+    const base = {
+      ...createInitialMnistStoryExperienceState(),
+      targetDigit: 7,
+      currentDigitIndex: 7,
+    };
+    expect(
+      getMnistStoryExperienceCoachingMessage(
+        { ...base, collectedCount: 2 },
+        "혜진",
+      ),
+    ).toBe("이번엔 예시 없이, 혜진의 손글씨 7을 보여주자.");
+  });
+
+  it("keeps the digit zero tutorial dialogue on the child speaker", () => {
     const base = createInitialMnistStoryExperienceState();
-    expect(getMnistStoryExperienceCoachingMessage({ ...base, collectedCount: 2 }, "혜진")).toBe("이번엔 예시 없이, 혜진의 손글씨로 써봐!");
+    const nextDigitBase = {
+      ...base,
+      targetDigit: 2,
+      currentDigitIndex: 2,
+    };
+
+    expect(
+      getMnistStoryExperienceCoachingDialogue({ ...base, collectedCount: 0 })
+        ?.speaker,
+    ).toBe("아이");
+    expect(
+      getMnistStoryExperienceCoachingDialogue({ ...base, collectedCount: 1 })
+        ?.speaker,
+    ).toBe("아이");
+    expect(
+      getMnistStoryExperienceCoachingDialogue({ ...base, collectedCount: 2 })
+        ?.speaker,
+    ).toBe("아이");
+    expect(
+      getMnistStoryExperienceCoachingDialogue({
+        ...nextDigitBase,
+        collectedCount: 0,
+      }),
+    ).toEqual({
+      speaker: "아이",
+      message: "이번 숫자는 2이야. 손글씨 숫자 카드를 만들어보자.",
+    });
+    expect(
+      getMnistStoryExperienceCoachingDialogue({
+        ...nextDigitBase,
+        collectedCount: 1,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "오, 같은 숫자인데 모양이 조금 다르다!",
+    });
+    expect(
+      getMnistStoryExperienceCoachingDialogue(
+        { ...nextDigitBase, collectedCount: 2 },
+        "혜진",
+      ),
+    ).toEqual({
+      speaker: "아이",
+      message: "이번엔 예시 없이, 혜진의 손글씨 2을 보여주자.",
+    });
+  });
+
+  it("uses child coaching dialogue to start AI training after all cards are collected", () => {
+    const ready = {
+      ...createInitialMnistStoryExperienceState(),
+      step: "ready-to-train" as const,
+      targetDigit: 9,
+      currentDigitIndex: 9,
+      collectedCount: 3,
+    };
+
+    expect(getMnistStoryExperienceCoachingDialogue(ready)).toEqual({
+      speaker: "아이",
+      message: "이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!",
+    });
+  });
+
+  it("uses character reactions during the repeated final handwritten tests", () => {
+    const testing = {
+      ...createInitialMnistStoryExperienceState(),
+      step: "test-draw" as const,
+      targetDigit: 3,
+      currentDigitIndex: 9,
+      collectedCount: 3,
+    };
+    const result = {
+      ...testing,
+      step: "test-result" as const,
+      predictedDigit: 3,
+    };
+
+    expect(getMnistStoryExperienceCoachingDialogue(testing)).toBeNull();
+    expect(getMnistStoryExperienceCharacterReaction(testing)).toEqual({
+      speaker: "아이",
+      message: "회색 3을 따라 써보자.",
+    });
+    expect(getMnistStoryExperienceCharacterReaction(result)).toEqual({
+      speaker: "우체국 AI",
+      message: "이건 3입니다",
+    });
+  });
+
+  it("uses short character reactions for repeated digit collection after the tutorial digit", () => {
+    const base = createInitialMnistStoryExperienceState();
+    const digitTwoBase = {
+      ...base,
+      targetDigit: 2,
+      currentDigitIndex: 2,
+    };
+    const digitSevenBase = {
+      ...base,
+      targetDigit: 7,
+      currentDigitIndex: 7,
+    };
+    const digitNineBase = {
+      ...base,
+      targetDigit: 9,
+      currentDigitIndex: 9,
+    };
+
+    expect(
+      getMnistStoryExperienceCharacterReaction({ ...base, collectedCount: 1 }),
+    ).toBeNull();
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...digitTwoBase,
+        collectedCount: 0,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "이번엔 2 차례야!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...digitSevenBase,
+        collectedCount: 0,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "7 카드도 시작해보자!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...digitTwoBase,
+        collectedCount: 1,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "오, 같은 숫자인데 모양이 다르다!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...digitNineBase,
+        collectedCount: 1,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "좋아, 카드가 하나 더 쌓였어!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction(
+        { ...digitTwoBase, collectedCount: 2 },
+        "혜진",
+      ),
+    ).toEqual({
+      speaker: "워니",
+      message: "혜진, 손글씨 카드네!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction(
+        { ...digitSevenBase, collectedCount: 2 },
+        "혜진",
+      ),
+    ).toEqual({
+      speaker: "워니",
+      message: "혜진, 세 번째 카드까지 모았다!",
+    });
+  });
+
+  it("uses the child instead of Wonni at selected checkpoints", () => {
+    const base = createInitialMnistStoryExperienceState();
+
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...base,
+        targetDigit: 5,
+        currentDigitIndex: 5,
+        collectedCount: 0,
+      }),
+    ).toEqual({
+      speaker: "아이",
+      message: "AI는 숫자를 외우지 않고 모양 단서를 봐.",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...base,
+        targetDigit: 5,
+        currentDigitIndex: 5,
+        collectedCount: 1,
+      }),
+    ).toEqual({
+      speaker: "아이",
+      message: "비슷한 모양은 AI도 헷갈릴 수 있어.",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...base,
+        targetDigit: 5,
+        currentDigitIndex: 5,
+        collectedCount: 2,
+      }),
+    ).toEqual({
+      speaker: "아이",
+      message: "그래서 AI의 답은 사람이 확인해야 해.",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...base,
+        targetDigit: 7,
+        currentDigitIndex: 7,
+        collectedCount: 0,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "7 카드도 시작해보자!",
+    });
+    expect(
+      getMnistStoryExperienceCharacterReaction({
+        ...base,
+        targetDigit: 9,
+        currentDigitIndex: 9,
+        collectedCount: 2,
+      }),
+    ).toEqual({
+      speaker: "워니",
+      message: "이제 다 왔어, 마지막 숫자야!",
+    });
   });
 
   it("returns null coaching message outside of card collection", () => {
-    const state = { ...createInitialMnistStoryExperienceState(), step: "test-draw" as const };
+    const state = {
+      ...createInitialMnistStoryExperienceState(),
+      step: "test-draw" as const,
+    };
     expect(getMnistStoryExperienceCoachingMessage(state)).toBeNull();
   });
 

@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
-import RagPage from './RagPage'
+import RagPage, {
+  isInvalidCardRewardReturnState,
+  isInvalidCardResultRewardBridgeState,
+  isResidentAnswerDebugBridgeState,
+  isResidentEvidenceExplainState,
+  isResidentRewardStoryBridgeState,
+} from './RagPage'
 
 const defaultMission: UseRagMissionResult = {
   state: {
@@ -27,10 +33,13 @@ const defaultMission: UseRagMissionResult = {
   goIntroNext: vi.fn(),
   selectCard: vi.fn(),
   confirmSelectedCard: vi.fn(),
+  previewSourceCard: vi.fn(),
   selectResidentCardAndAsk: vi.fn(),
+  confirmSourceCardAdded: vi.fn(),
   retryAsk: vi.fn(),
   advanceDialog: vi.fn(),
   goNextResidentStoryScene: vi.fn(),
+  goStoryOpening: vi.fn(),
   goEvidence: vi.fn(),
   revealEvidence: vi.fn(),
   goReward: vi.fn(),
@@ -94,5 +103,79 @@ describe('RagPage', () => {
     expect(html).toContain('rag-answer-bubble-panel')
     expect(html).toContain(MOCK_RAG_MISSION_RESPONSE.answer)
     expect(html).toContain('근거 보기')
+  })
+
+  it('identifies the normal /rag resident answer step before the debug rag-a-6 bridge', () => {
+    expect(isResidentAnswerDebugBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      dialogIndex: 1,
+      answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies the normal /rag resident evidence explanation step before reward', () => {
+    expect(isResidentEvidenceExplainState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      dialogIndex: 2,
+      answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies the normal /rag resident reward step before the story bridge', () => {
+    expect(isResidentRewardStoryBridgeState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies rumor and empty result steps before reward', () => {
+    expect(isInvalidCardResultRewardBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'rumor',
+      scanPhase: 'done',
+      dialogIndex: 1,
+    })).toBe(true)
+
+    expect(isInvalidCardResultRewardBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'empty',
+      scanPhase: 'done',
+      dialogIndex: 1,
+    })).toBe(true)
+  })
+
+  it('identifies rumor and empty reward steps before returning to card select', () => {
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'rumor',
+      scanPhase: 'done',
+    })).toBe(true)
+
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'empty',
+      scanPhase: 'done',
+    })).toBe(true)
+
+    expect(isInvalidCardRewardReturnState({
+      ...defaultMission.state,
+      step: 'reward',
+      selectedCard: 'resident',
+      scanPhase: 'done',
+      answerStatus: 'success',
+    })).toBe(false)
   })
 })

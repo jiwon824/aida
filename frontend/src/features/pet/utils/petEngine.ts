@@ -502,8 +502,8 @@ export async function trainClassifier(
   options: TrainOptions = {},
 ): Promise<{ ok: true; epochs: number; finalAcc: number }> {
   const stats = getStats()
-  if (!stats.isTrainable) {
-    throw new Error('Need at least one cat and one dog sample.')
+  if (stats.total === 0) {
+    throw new Error('Need at least one sample for training.')
   }
 
   const epochs = options.epochs ?? 50
@@ -514,9 +514,26 @@ export async function trainClassifier(
   const seed = options.seed ?? null
   const deterministic = seed !== null
 
-  const trainingSet = deterministic
+  const baseTrainingSet = deterministic
     ? fisherYatesShuffle(featureVectors, labels, seed)
     : { vectors: featureVectors, labels }
+
+  const trainingSet = (() => {
+    if (stats.isTrainable) return baseTrainingSet
+    const dominantLabel = stats.byLabel.cat > 0 ? 0 : 1
+    const oppositeLabel = dominantLabel === 0 ? 1 : 0
+    const dominantSample = baseTrainingSet.vectors[0]
+    if (!dominantSample || dominantSample.length === 0) {
+      throw new Error('No feature vector available for single-class fallback.')
+    }
+
+    // Single-class guard: add one tiny-jitter opposite sample to keep softmax training numerically stable.
+    const jitteredOpposite = dominantSample.map((value, index) => value + ((index % 2 === 0) ? 1e-6 : -1e-6))
+    return {
+      vectors: [...baseTrainingSet.vectors, jitteredOpposite],
+      labels: [...baseTrainingSet.labels, oppositeLabel as PetLabelIndex],
+    }
+  })()
 
   const inputDim = trainingSet.vectors[0]?.length ?? 0
   if (inputDim <= 0) {

@@ -67,6 +67,11 @@ export default function MnistWrongFeedbackScene({ overlay = false, onComplete }:
       </div>
 
       <div className="story-mnist-wrong-sprite-wrap">
+        {phase !== 'showing' && (
+          <div className="mnist-speech-bubble mnist-speech-bubble-center story-mnist-wrong-bubble">
+            <strong>이런 3은... 처음 봐요!</strong>
+          </div>
+        )}
         <div
           className={`mnist-story-postoffice-sprite ${phase !== 'showing' ? 'is-fail' : 'is-idle'}`}
           aria-hidden="true"
@@ -89,12 +94,6 @@ export default function MnistWrongFeedbackScene({ overlay = false, onComplete }:
               )}
         </div>
       </div>
-
-      {phase !== 'showing' && (
-        <div className="mnist-story-postoffice-bubble story-mnist-wrong-bubble">
-          <strong>이런 3은... 처음 봐요!</strong>
-        </div>
-      )}
 
       {phase === 'done' && !overlay && (
         <button

@@ -1,8 +1,5 @@
-import { getRagCharacterImage } from '../data/ragCharacterImages'
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
-import RagCharacterSlot from './RagCharacterSlot'
 import RagMissionFrame from './RagMissionFrame'
-import RagSceneLayer from './RagSceneLayer'
 
 type RagDoneScreenProps = {
   onNext: () => void
@@ -13,22 +10,6 @@ export default function RagDoneScreen({ onNext }: RagDoneScreenProps) {
     <RagMissionFrame
       title="미션 완료"
       progressLabel="7 / 7"
-      scene={(
-        <RagSceneLayer>
-          <RagCharacterSlot
-            name="hoho"
-            src={getRagCharacterImage('hoho', 'talking')}
-            position="left"
-            size="md"
-          />
-          <RagCharacterSlot
-            name="ai"
-            src={getRagCharacterImage('ai', 'idle')}
-            position="center"
-            size="lg"
-          />
-        </RagSceneLayer>
-      )}
       dialogue={(
         <RagCharacterDialoguePanel
           speaker="hoho"
@@ -43,8 +24,12 @@ export default function RagDoneScreen({ onNext }: RagDoneScreenProps) {
       )}
     >
       <section className="rag-done-panel">
-        <strong>미션 완료!</strong>
-        <p>AI의 답을 볼 때는 근거를 확인해야 한다는 걸 배웠어요.</p>
+        <strong>기억해요!</strong>
+        <ul>
+          <li>어떤 자료를 봤는지 확인하기</li>
+          <li>자료가 없으면 모른다고 말하기</li>
+          <li>정확한 자료가 가장 중요해요</li>
+        </ul>
       </section>
     </RagMissionFrame>
   )

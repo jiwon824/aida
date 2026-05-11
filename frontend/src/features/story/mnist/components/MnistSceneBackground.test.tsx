@@ -22,7 +22,7 @@ describe('MnistSceneBackground', () => {
 
     expect(html).toContain('story-mnist-preview-layer')
     expect(html).toContain('mnist-story-experience augmenting')
-    expect(html).toContain('mnist-story-augment-stage')
+    expect(html).toContain('mnist-story-augment-mega-stage')
   })
 
   it('can render the discovery handwriting preview over the MNIST background', () => {
@@ -117,10 +117,10 @@ describe('MnistSceneBackground', () => {
     const css = readFileSync(resolve(__dirname, '../story-mnist.css'), 'utf8')
 
     expect(css).toMatch(
-      /\.mnist-story-postoffice-bubble\s*{[^}]*bottom:\s*clamp\(104px, 11vw, 132px\);/s,
+      /\.mnist-story-postoffice-bubble\s*{[^}]*bottom:\s*calc\(clamp\(112px, 13vw, 150px\) \+ 12px\);/s,
     )
     expect(css).toMatch(
-      /\.mnist-story-postoffice-bubble\s*{[^}]*left:\s*clamp\(104px, 12vw, 138px\);/s,
+      /\.mnist-story-postoffice-bubble\s*{[^}]*left:\s*clamp\(20px, 3vw, 40px\);/s,
     )
   })
 })

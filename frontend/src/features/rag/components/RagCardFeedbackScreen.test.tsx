@@ -11,7 +11,7 @@ const residentProfile = {
 }
 
 describe('RagCardFeedbackScreen', () => {
-  it('shows an advance button before the final resident-card dialogue', () => {
+  it('shows a scanned resident card before the final resident answer', () => {
     const html = renderToStaticMarkup(
       <RagCardFeedbackScreen
         selectedCard="resident"
@@ -34,9 +34,11 @@ describe('RagCardFeedbackScreen', () => {
     expect(html).toContain('다음')
     expect(html).toContain('파란색')
     expect(html).toContain('샌드위치')
+    expect(html).toContain('rag-a3-scan-panel found')
+    expect(html).toContain('mark class="active"')
   })
 
-  it('shows the evidence action on the final resident-card dialogue', () => {
+  it('shows the evidence action on the final resident-card answer', () => {
     const html = renderToStaticMarkup(
       <RagCardFeedbackScreen
         selectedCard="resident"
@@ -54,9 +56,9 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('AI가 어떤 자료를 보고 말했는지 확인해보자!')
+    expect(html).toContain('저는 이 정보를 찾아보고 답했어요!')
     expect(html).toContain('rag-action-button evidence-button')
-    expect(html).toContain('근거 보기')
+    expect(html).toContain('근거 확인하기')
   })
 
   it('renders real candidate cards in the database search phase', () => {
@@ -87,10 +89,39 @@ describe('RagCardFeedbackScreen', () => {
       />,
     )
 
-    expect(html).toContain('답하기 전에')
+    expect(html).toContain('답하기 전에,')
     expect(html).toContain('먼저 자료')
     expect(html).toContain('민준')
     expect(html).toContain('rag5-book-card target')
+  })
+
+  it('renders the database search as a sequential evidence scan', () => {
+    const html = renderToStaticMarkup(
+      <RagCardFeedbackScreen
+        selectedCard="resident"
+        scanPhase="searching-db"
+        residentProfile={residentProfile}
+        candidateCards={[]}
+        answerStatus="loading"
+        answer=""
+        errorMessage=""
+        dialogIndex={0}
+        onAdvanceDialog={vi.fn()}
+        onGoEvidence={vi.fn()}
+        onRetryAsk={vi.fn()}
+        onRetrySelection={vi.fn()}
+      />,
+    )
+
+    expect(html).toContain('답하기 전에,')
+    expect(html).toContain('먼저 자료')
+    expect(html).toContain('rag5-search-progress')
+    expect(html).toContain('rag5-book-scan-line')
+    expect(html).toContain('rag5-book-found-glow')
+    expect(html).toContain('data-scan-index="1"')
+    expect(html).toContain('data-scan-index="2"')
+    expect(html).toContain('data-scan-index="3"')
+    expect(html).toContain('data-scan-index="4"')
   })
 
   it('renders invalid-card feedback for rumor cards', () => {
@@ -112,7 +143,7 @@ describe('RagCardFeedbackScreen', () => {
     )
 
     expect(html).toContain('소문 카드에는')
-    expect(html).toContain('확인되지 않은 자료를 사용하면 답이 틀릴 수 있어!')
+    expect(html).toContain('자료가 다르면 답도 달라질 수 있어요!')
     expect(html).toContain('다시 고르기')
   })
 })

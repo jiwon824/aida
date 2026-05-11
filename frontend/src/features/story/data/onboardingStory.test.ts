@@ -30,17 +30,21 @@ describe('onboardingStory', () => {
     expect(placeholders.every((scene) => scene.placeholder)).toBe(true)
   })
 
-  it('links the onboarding scenes linearly through the intro script', () => {
+  it('links the onboarding scenes while skipping asset-only stage beats in playback', () => {
     expect(getNextOnboardingStorySceneId('onboarding-s001')).toBe('onboarding-s002')
+    expect(getNextOnboardingStorySceneId('onboarding-s002')).toBe('onboarding-s004')
     expect(getNextOnboardingStorySceneId('onboarding-s060')).toBeNull()
-    expect(getPreviousOnboardingStorySceneId('onboarding-s002')).toBe('onboarding-s001')
+    expect(getPreviousOnboardingStorySceneId('onboarding-s002')).toBeNull()
+    expect(getPreviousOnboardingStorySceneId('onboarding-s004')).toBe('onboarding-s002')
     expect(getPreviousOnboardingStorySceneId('onboarding-s001')).toBeNull()
   })
 
   it('maps story registration beats to signup input steps', () => {
-    expect(getOnboardingRegistrationStep('onboarding-s031')).toBe('nickname')
+    expect(getOnboardingRegistrationStep('onboarding-s029')).toBe('nickname')
+    expect(getOnboardingRegistrationStep('onboarding-s031')).toBeNull()
     expect(getOnboardingRegistrationStep('onboarding-s035')).toBe('password')
     expect(getOnboardingRegistrationStep('onboarding-s036')).toBe('character')
+    expect(getOnboardingRegistrationStep('onboarding-s038')).toBe('preference')
     expect(getOnboardingRegistrationStep('onboarding-s030')).toBeNull()
   })
 })

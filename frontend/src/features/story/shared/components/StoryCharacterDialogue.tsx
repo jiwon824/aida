@@ -3,6 +3,7 @@ import StoryDialoguePanel from './StoryDialoguePanel'
 type StoryCharacterDialogueProps = {
   characterName: string
   characterImageSrc?: string
+  portraitClassName?: string
   children: React.ReactNode
   advanceDisabled?: boolean
   advanceLabel?: string
@@ -18,6 +19,7 @@ type StoryCharacterDialogueBaseProps = StoryCharacterDialogueProps & {
 function StoryCharacterDialogueBase({
   characterName,
   characterImageSrc,
+  portraitClassName,
   children,
   advanceDisabled,
   advanceLabel,
@@ -35,7 +37,10 @@ function StoryCharacterDialogueBase({
       onAdvance={onAdvance}
     >
       <div className={`story-character-dialogue ${position}`}>
-        <div className="story-character-portrait" aria-hidden="true">
+        <div
+          className={portraitClassName ? `story-character-portrait ${portraitClassName}` : 'story-character-portrait'}
+          aria-hidden="true"
+        >
           {characterImageSrc ? <img src={characterImageSrc} alt="" /> : <span>{characterName.slice(0, 1)}</span>}
         </div>
         <div className="story-character-dialogue-body">

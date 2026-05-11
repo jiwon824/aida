@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PetPage — 이미지 분류 편향 체험 학습
  *
  * 현재 버전:
@@ -19,6 +19,7 @@ import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetIntroScreen from '../components/PetIntroScreen'
 import PetSharedBoardLayout from '../components/PetSharedBoardLayout'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
+import PetReflectReadyScreen from '../components/PetReflectReadyScreen'
 import PetStageBar from '../components/PetStageBar'
 import PetTrainingScreen from '../components/PetTrainingScreen'
 import useModel from '../hooks/useModel'
@@ -35,19 +36,74 @@ import {
 } from '../utils/petRound2Corpus'
 import {
   PET_FLOW_STEPS,
+  PET_STAGE_PANEL_STEPS,
   canGoBackFromStage,
   getStageIndex,
+  getStagePanelIndex,
+  getStagePanelState,
   getPreviousStage,
   getStageStatusText,
   type PetFlowStage,
 } from '../utils/petFlow'
 import { getRound2ReplayConfig, type PetRound } from '../utils/petRoundConfig'
+import { getPetFlowCopy, getPetIntroNotesCopy } from '../utils/petFlowCopy'
 
 const IMAGE_LOAD_CONCURRENCY = 3
+const TEST_DATA_WAIT_RETRY_COUNT = 6
+const TEST_DATA_WAIT_MS = 50
+const DEV_LOG = import.meta.env.DEV
+const SKEW_WARNING_RATIO = 0.9
+const WARNING_TOAST_MS = 3000
+
+interface LabelSkewInfo {
+  total: number
+  catCount: number
+  dogCount: number
+  dominantLabel: 'CAT' | 'DOG'
+  dominantRatio: number
+  severity: 'single' | 'high'
+}
+
+function analyzeLabelSkew(items: DatasetItem[]): LabelSkewInfo | null {
+  if (items.length === 0) return null
+  const catCount = items.filter((item) => item.label === 0).length
+  const dogCount = items.filter((item) => item.label === 1).length
+  const total = catCount + dogCount
+  if (total === 0) return null
+
+  const dominantIsCat = catCount >= dogCount
+  const dominantCount = dominantIsCat ? catCount : dogCount
+  const dominantRatio = dominantCount / total
+
+  if (catCount === 0 || dogCount === 0) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'single',
+    }
+  }
+
+  if (dominantRatio >= SKEW_WARNING_RATIO) {
+    return {
+      total,
+      catCount,
+      dogCount,
+      dominantLabel: dominantIsCat ? 'CAT' : 'DOG',
+      dominantRatio,
+      severity: 'high',
+    }
+  }
+
+  return null
+}
 
 export default function PetPage() {
   const navigate = useNavigate()
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
+  const flowCopy = getPetFlowCopy('pet')
   const [step, setStep] = useState<PetFlowStage>('intro')
   const [biasedData, setBiasedData] = useState<DatasetItem[]>([])
   const [testData, setTestData] = useState<DatasetItem[]>([])
@@ -62,9 +118,30 @@ export default function PetPage() {
   const [secondAcc, setSecondAcc] = useState(0)
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
+  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
+  const warningTimerRef = useRef<number | null>(null)
+  const reflectReadyTimerRef = useRef<number | null>(null)
+  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
+
+  const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
+    if (!skew) return
+    const message = skew.severity === 'single'
+      ? `현재 학습 데이터가 ${skew.dominantLabel} 라벨만 포함되어 있어요. AI가 모든 동물을 같은 종류로 판단할 수 있어요.`
+      : '현재 학습 데이터가 한쪽 라벨로 많이 치우쳐 있어요. AI 판단이 한쪽으로 쏠릴 수 있어요.'
+
+    if (warningTimerRef.current) {
+      window.clearTimeout(warningTimerRef.current)
+    }
+    setTrainingWarning(message)
+    warningTimerRef.current = window.setTimeout(() => {
+      setTrainingWarning(null)
+      warningTimerRef.current = null
+    }, WARNING_TOAST_MS)
+  }, [])
 
   const resetSecondRound = useCallback(() => {
     setDiverseLabels(new Array(diverseData.length).fill(null))
@@ -80,6 +157,8 @@ export default function PetPage() {
     setFirstAcc(0)
     resetSecondRound()
     resetClassifier()
+    setPendingReflectStep(null)
+    reflectReadyShownRef.current = { reflect1: false, reflect2: false }
   }, [biasedData.length, resetClassifier, resetSecondRound])
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
@@ -154,29 +233,89 @@ export default function PetPage() {
   const evaluateModel = useCallback(async (round: PetRound) => {
     const testRound = round === 'round1' ? 'round1_test' as const : 'round2_test' as const
 
-    // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
+        // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
     if (sessionId && fixedTestSetId) {
       try {
+        if (DEV_LOG) {
+              console.info(`[PET][테스트] 서버 임베딩 경로로 추론을 시작합니다. (${round})`, {
+            sessionId,
+            fixedTestSetId,
+            testDataCount: testData.length,
+          })
+        }
+
+        let readyTestData = testData
+        if (readyTestData.length === 0) {
+          if (DEV_LOG) {
+                        console.warn('[PET][테스트] testData가 아직 비어 있어 잠시 대기 후 재확인합니다.')
+          }
+          for (let retry = 0; retry < TEST_DATA_WAIT_RETRY_COUNT; retry += 1) {
+            await new Promise((resolve) => window.setTimeout(resolve, TEST_DATA_WAIT_MS))
+            if (testData.length > 0) {
+              readyTestData = testData
+              break
+            }
+          }
+        }
+
+        const pathById = new Map<number, string>()
+        readyTestData.forEach((item) => {
+          const normalizedId = Number(item.id)
+          if (Number.isFinite(normalizedId) && item.path) {
+            pathById.set(normalizedId, item.path)
+          }
+        })
+
         const testResponse = await postTestEmbeddings(sessionId, testRound, fixedTestSetId)
         const preds = await predictFromEmbeddings(testResponse.samples)
+        let missingPathCount = 0
         const results: PetReflectionResult[] = testResponse.samples.map((sample, i) => {
           const p = preds[i]; const predicted = p[0] > p[1] ? 0 : 1
           const labelIndex = sample.label === 'DOG' ? 1 : 0
+          const normalizedDisplayImageId = Number(sample.displayImageId)
+          const normalizedImageId = Number(sample.imageId)
+          const pathLookupId = Number.isFinite(normalizedDisplayImageId)
+            ? normalizedDisplayImageId
+            : normalizedImageId
+          const resolvedPath = Number.isFinite(pathLookupId)
+            ? (pathById.get(pathLookupId) ?? '')
+            : ''
+          if (!resolvedPath) missingPathCount += 1
           return {
-            item: { id: sample.imageId, path: '', label: labelIndex, note: sample.groupTag },
+            item: { id: pathLookupId, path: resolvedPath, label: labelIndex, note: sample.groupTag },
             predicted,
             confidence: Math.max(p[0], p[1]) * 100,
             correct: predicted === labelIndex,
           }
         })
+        if (DEV_LOG && missingPathCount > 0) {
+            console.warn('[PET][테스트] 일부 결과의 이미지 경로 매핑에 실패했습니다.', {
+            missingPathCount,
+            sampleCount: testResponse.samples.length,
+            cachedTestDataCount: readyTestData.length,
+          })
+        }
+        if (DEV_LOG) {
+                    console.info(`[PET][테스트] 서버 임베딩 추론이 완료되었습니다. (${round})`, {
+            sampleCount: testResponse.samples.length,
+            mappedPathCount: testResponse.samples.length - missingPathCount,
+            missingPathCount,
+          })
+        }
         const acc = results.length ? (results.filter((r) => r.correct).length / results.length) * 100 : 0
         return { results, acc }
       } catch (embeddingError) {
-        console.warn('Server test-embeddings failed, falling back to client-side prediction.', embeddingError)
+        if (DEV_LOG) {
+          console.warn('[PET][테스트] 서버 임베딩 경로 실패로 클라이언트 이미지 추론 경로로 전환합니다.', embeddingError)
+        }
       }
     }
 
-    // 클라이언트 이미지 직접 경로 (fallback)
+    if (DEV_LOG) {
+            console.info(`[PET][테스트] 클라이언트 이미지 경로로 추론합니다. (${round})`, {
+        testDataCount: testData.length,
+      })
+    }
     const { urls } = splitUrlsAndLabels(testData)
     const imgs = await loadImgs(urls)
     const preds = await predictImages(imgs, { round })
@@ -210,25 +349,27 @@ export default function PetPage() {
       try {
         let localSessionId: string | undefined
         let localFixedTestSetId: string | undefined
+        let localDisplayOrder: Record<string, number[]> | undefined
 
         try {
           const session = await startPetSession('default')
           localSessionId = session.sessionId
           localFixedTestSetId = session.fixedTestSetId
-          setSessionId(localSessionId)
-          setFixedTestSetId(localFixedTestSetId)
+          localDisplayOrder = session.displayOrder
         } catch (error) {
           console.warn('Pet session API is unavailable. Falling back to local dataset manifests.', error)
         }
 
         const [biasedManifest, diverseManifest] = await Promise.all([
-          loadBiasedDataset(localSessionId),
-          loadDiverseDataset(localSessionId),
+          loadBiasedDataset(localSessionId, localDisplayOrder),
+          loadDiverseDataset(localSessionId, localDisplayOrder),
         ])
 
         if (cancelled) return
 
         setDatasetError(null)
+        setSessionId(localSessionId)
+        setFixedTestSetId(localFixedTestSetId)
         setBiasedData(biasedManifest.train)
         setTestData(biasedManifest.test)
         setDiverseData(diverseManifest.additional_train)
@@ -261,17 +402,27 @@ export default function PetPage() {
   }, [])
 
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew(trainingItems))
     setBusy(true)
     setStep('training-1')
 
     try {
-      // 서버 임베딩 경로
       if (sessionId) {
+        if (DEV_LOG) {
+          console.info('[PET][학습] 1차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: trainingItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(trainingItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round1', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round1' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+            console.warn('[PET][학습] 1차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            labeledCount: trainingItems.length,
+          })
+        }
         const { urls, labels } = splitUrlsAndLabels(trainingItems)
         await trainModel(await loadImgs(urls), labels, { round: 'round1' })
       }
@@ -279,7 +430,10 @@ export default function PetPage() {
       setFirstResults(results)
       setFirstAcc(acc)
       setStep('reflect-1')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 1차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round1')
       setFirstResults(results)
       setFirstAcc(acc)
@@ -287,21 +441,32 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
+    showSkewWarning(analyzeLabelSkew([...firstRoundItems, ...secondRoundItems]))
     setBusy(true)
     setStep('training-2')
     resetClassifier()
 
     try {
-      // 서버 임베딩 경로: 2차 라벨링 결과를 서버에 보내고 임베딩으로 학습
       if (sessionId) {
+        if (DEV_LOG) {
+                      console.info('[PET][학습] 2차 라운드를 서버 임베딩 경로로 학습합니다.', {
+            sessionId,
+            labeledCount: secondRoundItems.length,
+          })
+        }
         const labeledItems = buildLabeledItems(secondRoundItems)
         const embeddingResponse = await postRoundEmbeddings(sessionId, 'round2', labeledItems)
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round2' })
       } else {
-        // 클라이언트 이미지 직접 학습 (fallback)
+        if (DEV_LOG) {
+            console.warn('[PET][학습] 2차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            firstRoundCount: firstRoundItems.length,
+            secondRoundCount: secondRoundItems.length,
+          })
+        }
         const replayConfig = getRound2ReplayConfig()
         const { corpus } = buildRound2Corpus(firstRoundItems, secondRoundItems, replayConfig)
         if (corpus.length === 0) {
@@ -317,7 +482,10 @@ export default function PetPage() {
       setSecondResults(results)
       setSecondAcc(acc)
       setStep('reflect-2')
-    } catch {
+    } catch (error) {
+      if (DEV_LOG) {
+        console.error('[PET][학습] 2차 라운드 처리 중 오류가 발생해 데모 결과로 대체합니다.', error)
+      }
       const { results, acc } = buildDemoReflection(testData, 'round2')
       setSecondResults(results)
       setSecondAcc(acc)
@@ -325,7 +493,7 @@ export default function PetPage() {
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs])
+  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -392,15 +560,49 @@ export default function PetPage() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [step, busy, handleBiasedPick, handleDiversePick])
 
+  useEffect(() => {
+    if (step !== 'reflect-1' && step !== 'reflect-2') {
+      setPendingReflectStep(null)
+      return
+    }
+
+    const shownKey = step === 'reflect-1' ? 'reflect1' : 'reflect2'
+    if (reflectReadyShownRef.current[shownKey]) return
+
+    reflectReadyShownRef.current[shownKey] = true
+    setPendingReflectStep(step)
+    if (reflectReadyTimerRef.current) {
+      window.clearTimeout(reflectReadyTimerRef.current)
+    }
+    const holdMs = step === 'reflect-1' ? 4000 : 2000
+    reflectReadyTimerRef.current = window.setTimeout(() => {
+      setPendingReflectStep((prev) => (prev === step ? null : prev))
+      reflectReadyTimerRef.current = null
+    }, holdMs)
+  }, [step])
+
+  useEffect(() => {
+    return () => {
+      if (warningTimerRef.current) {
+        window.clearTimeout(warningTimerRef.current)
+      }
+      if (reflectReadyTimerRef.current) {
+        window.clearTimeout(reflectReadyTimerRef.current)
+      }
+    }
+  }, [])
+
   const currentBiasedItem = biasedData[biasedIndex] ?? null
   const currentDiverseItem = diverseData[diverseIndex] ?? null
   const displayError = datasetError
 
   const currentStageIndex = getStageIndex(step)
+  const isRound2Step = getStageIndex(step) >= getStageIndex('labeling-2')
+  const currentPanelIndex = getStagePanelIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
   const currentStageChipLabel = step === 'intro'
     ? '실험 시작'
-    : PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
+    : PET_STAGE_PANEL_STEPS[currentPanelIndex]?.fullLabel ?? PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
 
   const handleGoBack = useCallback(() => {
     if (!canGoBack) return
@@ -432,35 +634,37 @@ export default function PetPage() {
     setStep('labeling-2')
   }, [resetSecondRound])
 
+  const handleDevScreenJump = useCallback((screenNo: 1 | 2 | 3) => {
+    if (busy) return
+
+    const targetStep: PetFlowStage = (() => {
+      if (screenNo === 1) return isRound2Step ? 'labeling-2' : 'labeling-1'
+      if (screenNo === 2) return isRound2Step ? 'training-2' : 'training-1'
+      return isRound2Step ? 'reflect-2' : 'reflect-1'
+    })()
+
+    setStep(targetStep)
+  }, [busy, isRound2Step])
+
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
-  const introNotes: Array<{ title: string; tone: 'warm' | 'cool' | 'plain'; body: string }> = [
-    {
-      title: '먼저',
-      tone: 'warm',
-      body: '편향 사진으로 먼저 이름표를 붙여요.',
-    },
-    {
-      title: '다음',
-      tone: 'cool',
-      body: '다양한 사진을 더 보고 다시 가르쳐요.',
-    },
-    {
-      title: '비교',
-      tone: 'plain',
-      body: '초록과 빨강 마당으로 결과 차이를 봐요.',
-    },
-  ]
+  const introNotes = getPetIntroNotesCopy()
 
   return (
     <section className="pet-main">
-      <PetSharedBoardLayout showHeader={step === 'intro'}>
+      <PetSharedBoardLayout showHeader={false}>
+        <div className="pet-dev-screen-jump" aria-label="개발용 화면 이동">
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(1)} disabled={busy}>1</button>
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(2)} disabled={busy}>2</button>
+          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(3)} disabled={busy}>3</button>
+        </div>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar
-            steps={PET_FLOW_STEPS}
-            currentIndex={currentStageIndex}
+            steps={PET_STAGE_PANEL_STEPS}
+            currentIndex={currentPanelIndex}
             statusText={getStageStatusText(step)}
             currentChipLabel={currentStageChipLabel}
+            getStepState={(_, index) => getStagePanelState(step, index)}
             onBack={handleGoBack}
             onHome={handleGoHome}
             canGoBack={canGoBack}
@@ -468,7 +672,7 @@ export default function PetPage() {
           />
         </div>
 
-        {/* ── INTRO: 화면 ── */}
+                {/* ── INTRO: 화면 ── */}
         {step === 'intro' && biasedData.length > 0 && (
           <PetIntroScreen
             onStart={handleStart}
@@ -479,23 +683,24 @@ export default function PetPage() {
 
         {step === 'intro' && biasedData.length === 0 && !datasetError && (
           <div className="pet-center">
-            <h2>AI 두뇌를 준비하고 있어요</h2>
+           <h2>AI 두뇌를 준비하고 있어요</h2>
             <p>처음에는 조금 시간이 걸려요. 잠시만 기다려 주세요!</p>
             <div className="pet-loader" />
           </div>
         )}
 
-        {/* ── 2~7단계: 공통 콘텐츠 영역 ── */}
+         {/* ── 2~7단계: 공통 콘텐츠 영역 ── */}
         {step !== 'intro' && (
           <div className="pet-intro-content">
             {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
+            {trainingWarning && <div className="pet-warning-toast" role="status" aria-live="polite">{trainingWarning}</div>}
 
             <div className="pet-body">
               {step === 'training-1' && (
                 <PetTrainingScreen
                   round="round1"
-                  title="동보 AI가 이름표를 배우고 있어요"
-                  description="방금 붙인 이름표를 보며 고양이와 강아지를 구분할 힌트를 찾고 있어요."
+                  title={flowCopy.training1.title}
+                  description={flowCopy.training1.description}
                   imageCount={biasedData.length}
                   progress={progress}
                 />
@@ -504,8 +709,8 @@ export default function PetPage() {
               {step === 'training-2' && (
                 <PetTrainingScreen
                   round="round2"
-                  title="다양한 사진으로 다시 배우는 중이에요"
-                  description="처음 사진과 새 사진을 함께 보며 배경에 덜 흔들리는 기준을 다시 만들고 있어요."
+                  title={flowCopy.training2.title}
+                  description={flowCopy.training2.description}
                   imageCount={biasedData.length + diverseData.length}
                   progress={progress}
                 />
@@ -513,9 +718,9 @@ export default function PetPage() {
 
               {step === 'labeling-1' && (
                 <PetLabelingScreen
-                  stageLabel="1차 선택"
-                  title="사진 속 친구에게 이름표를 붙여요"
-                  description="마지막 장까지 고르면 동보 AI가 네 이름표를 보고 배워요."
+                  stageLabel={flowCopy.labeling1.stageLabel}
+                  title={flowCopy.labeling1.title}
+                  description={flowCopy.labeling1.description}
                   item={currentBiasedItem}
                   currentIndex={biasedIndex}
                   total={biasedData.length}
@@ -524,24 +729,29 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-1' && (
+              {step === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
                 <PetReflectionScreen
-                  stageLabel="1차 결과"
-                  title="첫 결과를 마당으로 볼게요"
-                  description="초록 마당은 맞힌 사진, 빨간 마당은 헷갈린 사진이에요."
+                  stageLabel={flowCopy.reflect1.stageLabel}
+                  title={flowCopy.reflect1.title}
+                  description={flowCopy.reflect1.description}
                   accuracy={firstAcc}
                   results={firstResults}
-                  currentLabel="1차 시험"
-                  ctaLabel="다양한 사진 붙이기"
+                  currentLabel={flowCopy.reflect1.currentLabel}
+                  ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleReflectOneContinue}
+                  fallbackItems={testData}
                 />
               )}
 
               {step === 'labeling-2' && (
                 <PetLabelingScreen
-                  stageLabel="2차 선택"
-                  title="다양한 사진에도 이름표를 붙여요"
-                  description="배경이 달라도 사진 속 친구를 보고 같은 기준으로 골라 주세요."
+                  stageLabel={flowCopy.labeling2.stageLabel}
+                  title={flowCopy.labeling2.title}
+                  description={flowCopy.labeling2.description}
                   item={currentDiverseItem}
                   currentIndex={diverseIndex}
                   total={diverseData.length}
@@ -550,19 +760,24 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-2' && (
+              {step === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
                 <PetReflectionScreen
-                  stageLabel="비교 결과"
-                  title="두 결과를 바꿔 보며 비교해요"
-                  description="버튼을 누르면 첫 결과와 두 번째 결과의 마당이 차례대로 바뀌어요."
+                  stageLabel={flowCopy.reflect2.stageLabel}
+                  title={flowCopy.reflect2.title}
+                  description={flowCopy.reflect2.description}
                   accuracy={secondAcc}
                   results={secondResults}
-                  currentLabel="2차 시험"
+                  currentLabel={flowCopy.reflect2.currentLabel}
                   comparison={{
-                    label: '1차 시험',
+                    label: flowCopy.reflect1.currentLabel,
                     accuracy: firstAcc,
                     results: firstResults,
                   }}
+                  fallbackItems={testData}
                 />
               )}
             </div>

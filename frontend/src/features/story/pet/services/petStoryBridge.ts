@@ -75,8 +75,8 @@ export async function ensureStoryPetSession(sessionId?: string): Promise<StoryPe
   }
 
   const [round1Manifest, round2Manifest] = await Promise.all([
-    loadBiasedDataset(nextSessionId),
-    loadDiverseDataset(nextSessionId),
+    loadBiasedDataset(nextSessionId, displayOrder),
+    loadDiverseDataset(nextSessionId, displayOrder),
   ])
 
   return {

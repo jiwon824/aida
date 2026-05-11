@@ -33,6 +33,41 @@ export function goToCardSelect(_state: RagMissionState): RagMissionState {
   return createResetState('card-select')
 }
 
+export function goToStoryOpening(
+  state: RagMissionState,
+  dialogIndex = 5,
+): RagMissionState {
+  return {
+    ...state,
+    step: 'story-opening',
+    dialogIndex,
+  }
+}
+
+export function goToSourceCardAdded(
+  state: RagMissionState,
+  selectedCard: RagSourceCardType,
+): RagMissionState {
+  return {
+    ...state,
+    step: 'source-card-added',
+    selectedCard,
+    scanPhase: 'idle',
+    dialogIndex: 0,
+    showEvidence: false,
+    quizAnswered: false,
+    quizErrorMessage: '',
+    candidateStatus: 'idle',
+    candidateCards: [],
+    candidateAnswer: '',
+    candidateSelectedCard: null,
+    answerStatus: 'idle',
+    answer: '',
+    evidence: null,
+    errorMessage: '',
+  }
+}
+
 export function selectRagSourceCard(
   state: RagMissionState,
   selectedCard: RagSourceCardType,
@@ -131,7 +166,10 @@ export function applyRagAnswerError(
 }
 
 export function retryRagAnswer(state: RagMissionState): RagMissionState {
-  if (state.selectedCard !== 'resident' || state.answerStatus !== 'error') {
+  if (
+    state.selectedCard !== 'resident' ||
+    (state.answerStatus !== 'error' && state.candidateStatus !== 'error')
+  ) {
     return state
   }
 
@@ -182,7 +220,22 @@ export function revealRagEvidence(state: RagMissionState): RagMissionState {
 }
 
 export function goToReward(state: RagMissionState): RagMissionState {
-  if (state.step !== 'evidence' || !state.showEvidence) return state
+  const canEnterRewardFromEvidence = state.step === 'evidence' && state.showEvidence
+  const canEnterRewardFromResidentExplanation = state.step === 'card-feedback'
+    && state.selectedCard === 'resident'
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 2
+    && state.answerStatus === 'success'
+  const canEnterRewardFromInvalidCardResult = state.step === 'card-feedback'
+    && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 1
+
+  if (
+    !canEnterRewardFromEvidence
+    && !canEnterRewardFromResidentExplanation
+    && !canEnterRewardFromInvalidCardResult
+  ) return state
 
   return {
     ...state,

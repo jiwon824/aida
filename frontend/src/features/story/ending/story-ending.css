@@ -1,1 +1,173 @@
 /* Ending-only story styles. Keep shared shell styles in story.css. */
+.ending-story-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #96d8ff 0%, #d9f5ff 45%, #f6e6b8 100%);
+}
+
+.ending-story-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.9) 0 8%, transparent 9%),
+    radial-gradient(circle at 78% 16%, rgba(255, 255, 255, 0.75) 0 7%, transparent 8%);
+}
+
+.ending-story-plaza {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  background:
+    linear-gradient(90deg, rgba(83, 138, 88, 0.36) 0 12%, transparent 12% 88%, rgba(83, 138, 88, 0.36) 88%),
+    repeating-linear-gradient(90deg, #d7b978 0 44px, #cda960 44px 48px);
+  border-top: 8px solid rgba(105, 132, 75, 0.55);
+}
+
+.ending-story-fountain {
+  position: absolute;
+  left: 50%;
+  bottom: 44%;
+  width: min(22vw, 220px);
+  aspect-ratio: 2.1 / 1;
+  transform: translateX(-50%);
+  border: 6px solid #667e8c;
+  border-radius: 50%;
+  background: #8fd5ef;
+  box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ending-story-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: min(54vw, 620px);
+  height: 22%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(255, 245, 180, 0.55);
+  filter: blur(10px);
+}
+
+.ending-story-cast {
+  position: absolute;
+  inset: 0;
+}
+
+.ending-story-character {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: clamp(68px, 10vw, 128px);
+  color: #2d2418;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.72);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.ending-story-character img {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 0 rgba(59, 45, 30, 0.18));
+}
+
+.ending-story-character.is-speaking {
+  transform: translateY(-12px) scale(1.08);
+  filter: drop-shadow(0 0 18px rgba(255, 244, 167, 0.95));
+  z-index: 6;
+}
+
+.ending-story-character-nami {
+  left: 11%;
+  bottom: 22%;
+}
+
+.ending-story-character-wonni {
+  left: 25%;
+  bottom: 18%;
+}
+
+.ending-story-character-hoho {
+  left: 39%;
+  bottom: 20%;
+}
+
+.ending-story-character-cappy {
+  right: 30%;
+  bottom: 18%;
+}
+
+.ending-story-character-player {
+  right: 17%;
+  bottom: 19%;
+}
+
+.ending-story-character-ai {
+  right: 6%;
+  bottom: 22%;
+}
+
+.ending-story-final-caption {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: min(82%, 760px);
+  transform: translateX(-50%);
+  padding: 18px 24px;
+  border: 4px solid rgba(45, 36, 24, 0.88);
+  border-radius: 8px;
+  background: rgba(255, 250, 229, 0.94);
+  color: #2d2418;
+  font-size: clamp(22px, 4vw, 44px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 10px 0 rgba(45, 36, 24, 0.18);
+}
+
+.ending-story-visual.is-final .ending-story-cast {
+  filter: saturate(1.12) brightness(1.06);
+}
+
+@media (max-width: 720px) {
+  .ending-story-character {
+    width: clamp(52px, 16vw, 84px);
+    font-size: 11px;
+  }
+
+  .ending-story-character-nami {
+    left: 3%;
+    bottom: 25%;
+  }
+
+  .ending-story-character-wonni {
+    left: 18%;
+    bottom: 18%;
+  }
+
+  .ending-story-character-hoho {
+    left: 34%;
+    bottom: 23%;
+  }
+
+  .ending-story-character-cappy {
+    right: 34%;
+    bottom: 17%;
+  }
+
+  .ending-story-character-player {
+    right: 17%;
+    bottom: 20%;
+  }
+
+  .ending-story-character-ai {
+    right: 2%;
+    bottom: 25%;
+  }
+
+}

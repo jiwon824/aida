@@ -32,6 +32,13 @@ export type MnistStoryExperienceStepContent = {
   actionLabel: string;
 };
 
+export type MnistStoryExperienceCoachingSpeaker = "아이" | "워니" | "우체국 AI";
+
+export type MnistStoryExperienceCoachingDialogue = {
+  speaker: MnistStoryExperienceCoachingSpeaker;
+  message: string;
+};
+
 const STORY_COLLECTION_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const STORY_REQUIRED_SAMPLE_COUNT = 3;
 const STORY_REQUIRED_TEST_DIGIT = 3;
@@ -106,6 +113,21 @@ export function getNextMnistStoryExperienceStep(
   step: MnistStoryExperienceStep,
 ): MnistStoryExperienceStep {
   return NEXT_STEP[step];
+}
+
+export function isMnistStoryDigitCompletionSample(
+  state: MnistStoryExperienceState,
+) {
+  return state.step === "collect-cards" && state.collectedCount === state.requiredCount - 1;
+}
+
+export function getMnistStoryDigitCompletionPreviewState(
+  state: MnistStoryExperienceState,
+): MnistStoryExperienceState {
+  return {
+    ...state,
+    collectedCount: state.requiredCount,
+  };
 }
 
 export function advanceMnistStoryExperienceState(
@@ -258,6 +280,7 @@ export function getMnistStoryExperienceRewardSlotLabel(
 export function getMnistStoryExperienceDigitFontClass(
   state: MnistStoryExperienceState,
 ) {
+  if (state.step === "test-draw") return "mnist-story-digit-font-ongleip";
   if (state.step !== "collect-cards") return "mnist-story-digit-font-default";
 
   const sampleIndex =
@@ -277,8 +300,10 @@ export function getMnistStoryExperienceProgressLabel(
 export function getMnistStoryExperienceTotalProgress(
   state: MnistStoryExperienceState,
 ): { collected: number; total: number } | null {
-  if (state.step !== "collect-cards") return null;
   const total = STORY_COLLECTION_DIGITS.length * state.requiredCount;
+  if (state.step === "ready-to-train") return { collected: total, total };
+  if (state.step !== "collect-cards") return null;
+
   const collected =
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
   return { collected, total };
@@ -289,9 +314,212 @@ export function getMnistStoryExperienceCoachingMessage(
   nickname?: string,
 ): string | null {
   if (state.step !== "collect-cards") return null;
-  if (state.collectedCount === 0) return "회색 숫자를 따라 써봐!";
-  if (state.collectedCount === 1) return "이번엔 조금 다른 모양으로 써볼까?";
+  if (state.currentDigitIndex === 0) {
+    if (state.collectedCount === 0) return "화면에 나온 숫자를 보고 손글씨로 써보자.";
+    if (state.collectedCount === 1) return "같은 0도 조금 다른 모양으로 써보면 좋아.";
+    return nickname
+      ? `이번엔 예시 없이, ${nickname}의 손글씨로 써보자.`
+      : "이번엔 예시 없이, 내 손글씨로 써보자.";
+  }
+
+  if (state.collectedCount === 0) {
+    return `이번 숫자는 ${state.targetDigit}이야. 손글씨 숫자 카드를 만들어보자.`;
+  }
+  if (state.collectedCount === 1) {
+    return `같은 ${state.targetDigit}도 사람마다 모양이 조금씩 달라.`;
+  }
   return nickname
-    ? `이번엔 예시 없이, ${nickname}의 손글씨로 써봐!`
-    : "이번엔 예시 없이 써봐!";
+    ? `이번엔 예시 없이, ${nickname}의 손글씨 ${state.targetDigit}을 보여주자.`
+    : `이번엔 예시 없이, 내 손글씨 ${state.targetDigit}을 보여주자.`;
+}
+
+export function getMnistStoryExperienceCoachingDialogue(
+  state: MnistStoryExperienceState,
+  nickname?: string,
+): MnistStoryExperienceCoachingDialogue | null {
+  if (state.step === "ready-to-train") {
+    return {
+      speaker: "아이",
+      message: "이제 AI 학습 시작 버튼을 눌러서, 우체국 AI가 숫자 카드를 배워보게 하자!",
+    };
+  }
+
+  // 후반 test 결과 단계에서 아이가 학습 효과를 narrative로 정리해 AI 오개념을 막는다.
+  // testIndex 0(=3): "이제 몰랐던 3을 학습했네!"
+  // testIndex 1(오답): "아직 학습 못했나봐. AI 답 한번 더 확인하는 거 잊지마."
+  // testIndex 2(정답): "이건 학습을 했네!"
+  if (state.step === "test-result") {
+    if (state.testIndex === 0) {
+      return {
+        speaker: "아이",
+        message: `이제 몰랐던 ${state.targetDigit}을 학습했네!`,
+      };
+    }
+    if (state.testIndex === 1) {
+      return {
+        speaker: "아이",
+        message: "이건 아직 학습 못했나봐. AI 답 한번 더 확인하는 거 잊지마!",
+      };
+    }
+    return {
+      speaker: "아이",
+      message: "이건 학습을 했네!",
+    };
+  }
+
+  if (state.step !== "collect-cards") return null;
+
+  if (state.collectedCount === 0) {
+    return {
+      speaker: "아이",
+      message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+    };
+  }
+
+  if (state.collectedCount === 1) {
+    if (state.currentDigitIndex === 0) {
+      return {
+        speaker: "아이",
+        message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+      };
+    }
+
+    return {
+      speaker: "워니",
+      message: "오, 같은 숫자인데 모양이 조금 다르다!",
+    };
+  }
+
+  if (state.currentDigitIndex === 0) {
+    return {
+      speaker: "아이",
+      message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+    };
+  }
+
+  return {
+    speaker: "아이",
+    message: getMnistStoryExperienceCoachingMessage(state, nickname) ?? "",
+  };
+}
+
+export type MnistStoryExperienceCharacterReaction = {
+  speaker: MnistStoryExperienceCoachingSpeaker;
+  message: string;
+};
+
+const WONNI_START_MESSAGES: Partial<Record<number, string>> = {
+  1: "1 카드도 시작해보자!",
+  2: "이번엔 2 차례야!",
+  3: "3 카드 모으러 가자!",
+  4: "4도 천천히 써보자!",
+  6: "6까지 왔어!",
+  7: "7 카드도 시작해보자!",
+  8: "거의 다 왔어, 8이야!",
+  9: "마지막 숫자, 9야!",
+};
+
+const WONNI_VARIATION_MESSAGES = [
+  "오, 같은 숫자인데 모양이 다르다!",
+  "같은 숫자인데 느낌이 달라!",
+  "좋아, 카드가 하나 더 쌓였어!",
+  "이 카드도 AI가 볼 자료가 돼!",
+];
+
+const WONNI_VARIATION_MESSAGE_BY_DIGIT: Partial<Record<number, string>> = {
+  2: "오, 같은 숫자인데 모양이 다르다!",
+  9: "좋아, 카드가 하나 더 쌓였어!",
+};
+
+const WONNI_COMPLETE_MESSAGES = [
+  (nickname?: string) => nickname ? `${nickname}, 손글씨 카드네!` : "손글씨 카드네!",
+  (nickname?: string) => nickname ? `${nickname}, 내 스타일이 담겼어!` : "내 스타일이 담겼어!",
+  (nickname?: string) => nickname ? `${nickname}, 세 번째 카드까지 모았다!` : "세 번째 카드까지 모았다!",
+  (nickname?: string) => nickname ? `${nickname}, 숫자 하나가 거의 완성됐어!` : "숫자 하나가 거의 완성됐어!",
+];
+
+const WONNI_COMPLETE_MESSAGE_BY_DIGIT: Partial<Record<number, (nickname?: string) => string>> = {
+  2: (nickname?: string) => nickname ? `${nickname}, 손글씨 카드네!` : "손글씨 카드네!",
+  7: (nickname?: string) => nickname ? `${nickname}, 세 번째 카드까지 모았다!` : "세 번째 카드까지 모았다!",
+};
+
+function getWonniStartMessage(targetDigit: number) {
+  return WONNI_START_MESSAGES[targetDigit] ?? `좋아, ${targetDigit} 카드 시작!`;
+}
+
+function getWonniVariationMessage(targetDigit: number) {
+  return WONNI_VARIATION_MESSAGE_BY_DIGIT[targetDigit]
+    ?? WONNI_VARIATION_MESSAGES[targetDigit % WONNI_VARIATION_MESSAGES.length];
+}
+
+function getWonniCompleteMessage(targetDigit: number, nickname?: string) {
+  return (WONNI_COMPLETE_MESSAGE_BY_DIGIT[targetDigit]
+    ?? WONNI_COMPLETE_MESSAGES[targetDigit % WONNI_COMPLETE_MESSAGES.length])(nickname);
+}
+
+export function getMnistStoryExperienceCharacterReaction(
+  state: MnistStoryExperienceState,
+  nickname?: string,
+): MnistStoryExperienceCharacterReaction | null {
+  if (state.step === "test-draw") {
+    return {
+      speaker: "아이",
+      message: `회색 ${state.targetDigit}을 따라 써보자.`,
+    };
+  }
+
+  if (state.step === "test-result") {
+    return {
+      speaker: "우체국 AI",
+      message: `이건 ${state.predictedDigit ?? state.targetDigit}입니다`,
+    };
+  }
+
+  if (state.step !== "collect-cards") return null;
+  if (state.currentDigitIndex === 0) return null;
+
+  if (state.targetDigit === 5) {
+    if (state.collectedCount === 0) {
+      return {
+        speaker: "아이",
+        message: "AI는 숫자를 외우지 않고 모양 단서를 봐.",
+      };
+    }
+
+    if (state.collectedCount === 1) {
+      return {
+        speaker: "아이",
+        message: "비슷한 모양은 AI도 헷갈릴 수 있어.",
+      };
+    }
+
+    return {
+      speaker: "아이",
+      message: "그래서 AI의 답은 사람이 확인해야 해.",
+    };
+  }
+
+  if (state.targetDigit === 7 && state.collectedCount === 0) {
+    return { speaker: "워니", message: getWonniStartMessage(state.targetDigit) };
+  }
+
+  if (state.targetDigit === 9 && state.collectedCount >= state.requiredCount - 1) {
+    return {
+      speaker: "워니",
+      message: "이제 다 왔어, 마지막 숫자야!",
+    };
+  }
+
+  if (state.collectedCount === 0) {
+    return { speaker: "워니", message: getWonniStartMessage(state.targetDigit) };
+  }
+
+  if (state.collectedCount >= state.requiredCount - 1) {
+    return {
+      speaker: "워니",
+      message: getWonniCompleteMessage(state.targetDigit, nickname),
+    };
+  }
+
+  return { speaker: "워니", message: getWonniVariationMessage(state.targetDigit) };
 }

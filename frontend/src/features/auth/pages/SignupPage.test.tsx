@@ -111,6 +111,7 @@ describe('SignupPage', () => {
       .mockReturnValueOnce([1, vi.fn()])
       .mockReturnValueOnce(['', vi.fn()])
       .mockReturnValueOnce(['', vi.fn()])
+      .mockReturnValueOnce(['character', vi.fn()])
       .mockReturnValueOnce([false, vi.fn()])
   })
 

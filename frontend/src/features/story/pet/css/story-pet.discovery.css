@@ -9,9 +9,13 @@
   pointer-events: auto;
 }
 
+.pet-discovery-quiz-scene .story-scene-content {
+  z-index: 3;
+}
+
 .pet-discovery-player {
-  left: 18%;
-  top: 46%;
+  left: calc(13% - 50px);
+  bottom: 45%;
 }
 
 .pet-discovery-ai {
@@ -81,10 +85,211 @@
   object-fit: contain;
 }
 
+.pet-discovery-robot-container {
+  position: absolute;
+  display: inline-block;
+}
+
+.pet-discovery-robot-container .actor-robot {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.pet-discovery-robot-container .data-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms ease-out;
+}
+
+.pet-discovery-robot-container .data-particles::before,
+.pet-discovery-robot-container .data-particles::after {
+  content: "";
+  position: absolute;
+  left: 40%;
+  top: 12%;
+  width: 6px;
+  height: 6px;
+  background-color: #00ffcc;
+  box-shadow:
+    12px 12px #00ffcc,
+    -12px -12px #00ffcc,
+    18px -6px #ffffff,
+    -6px 18px #ffffff,
+    24px 8px #77ffe6,
+    -22px 6px #adfff2,
+    6px -22px #ffffff,
+    -18px -2px #66ffd8;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(0, 255, 204, 0.8));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles {
+  opacity: 1;
+}
+
+.pet-discovery-robot-container.is-learning-fadeout .data-particles {
+  opacity: 0;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles::before {
+  animation: pet-data-absorb-1 1.6s infinite linear;
+  animation-delay: 0s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles::after {
+  animation: pet-data-absorb-2 1.8s infinite linear;
+  animation-delay: 0.4s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::after {
+  width: 4px;
+  height: 4px;
+  box-shadow:
+    16px 6px #00ffcc,
+    -14px -10px #9effef,
+    20px -12px #ffffff,
+    -10px 22px #00ffcc,
+    28px 0 #7dffe8,
+    -26px 12px #ffffff;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 204, 0.9));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::before {
+  animation: pet-data-absorb-3 1.35s infinite linear;
+  animation-delay: 0.12s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-b::after {
+  animation: pet-data-absorb-4 1.95s infinite linear;
+  animation-delay: 0.7s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::after {
+  width: 3px;
+  height: 3px;
+  box-shadow:
+    10px 20px #b4fff7,
+    -20px -4px #00ffcc,
+    24px -2px #ffffff,
+    -8px 26px #6bffe2,
+    0 -24px #ffffff,
+    -28px 8px #00ffcc;
+  filter: drop-shadow(0 0 5px rgba(145, 255, 238, 0.85));
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::before {
+  animation: pet-data-absorb-5 1.25s infinite linear;
+  animation-delay: 0.2s;
+}
+
+.pet-discovery-robot-container.is-learning .data-particles-layer-c::after,
+.pet-discovery-robot-container.is-learning-fadeout .data-particles-layer-c::after {
+  animation: pet-data-absorb-6 2.05s infinite linear;
+  animation-delay: 0.95s;
+}
+
+@keyframes pet-data-absorb-1 {
+  0% {
+    transform: translate(150%, 150%) scale(2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-2 {
+  0% {
+    transform: translate(-50%, 150%) scale(2);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-3 {
+  0% {
+    transform: translate(170%, -80%) scale(2.4);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(38%, 18%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-4 {
+  0% {
+    transform: translate(-140%, 140%) scale(2.2);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46%, 22%) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-5 {
+  0% {
+    transform: translate(20%, -170%) scale(2.1);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(44%, 18%) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes pet-data-absorb-6 {
+  0% {
+    transform: translate(-170%, 20%) scale(2.3);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(45%, 20%) scale(0.4);
+    opacity: 0;
+  }
+}
+
 .pet-discovery-bot-sprite.is-worried-size {
   width: 93%;
   height: 93%;
-  transform: translate(-6px, -6px);
+  transform: translate(-6px, 10px) scale(1.1);
 }
 
 .pet-discovery-bot-sprite.is-worried-flicker {
@@ -131,50 +336,192 @@
     animation: none;
     filter: brightness(0.78) contrast(1.15) saturate(0.85);
   }
+
+  .pet-discovery-robot-container.is-learning .data-particles::before,
+  .pet-discovery-robot-container.is-learning .data-particles::after,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-b::before,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-b::after,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-c::before,
+  .pet-discovery-robot-container.is-learning .data-particles-layer-c::after {
+    animation: none;
+    opacity: 0.65;
+  }
+}
+
+.pet-discovery-quiz-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(82, 58, 31, 0.26), rgba(49, 31, 16, 0.42));
+}
+
+.pet-discovery-quiz-visual {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(247, 232, 198, 0.18) 0%, rgba(227, 194, 131, 0.12) 60%, rgba(208, 161, 88, 0.16) 100%);
+}
+
+.pet-discovery-quiz-layer {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: min(760px, 78vw);
+  pointer-events: auto;
+}
+
+.pet-discovery-quiz-guide {
+  position: absolute;
+  left: clamp(18px, 3vw, 40px);
+  bottom: clamp(20px, 3vw, 34px);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.pet-discovery-quiz-guide-portrait {
+  width: clamp(112px, 10vw, 148px);
+  height: clamp(112px, 10vw, 148px);
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.pet-discovery-quiz-guide-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.06) translateY(4px);
+}
+
+.pet-discovery-quiz-bubble {
+  position: absolute;
+  left: 100%;
+  bottom: calc(100% + 20px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: none;
+  padding: 16px 20px;
+  border: 2px solid rgba(107, 74, 47, 0.34);
+  border-radius: 24px;
+  background: #fff8ec;
+  box-shadow:
+    0 14px 28px rgba(59, 38, 20, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.82);
+}
+
+.pet-discovery-quiz-bubble::after {
+  content: "";
+  position: absolute;
+  left: 40%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  border-top: 18px solid #fff8ec;
+  border-right: 14px solid transparent;
+  filter: drop-shadow(-1px 2px 0 rgba(107, 74, 47, 0.18));
+}
+
+.pet-discovery-quiz-bubble-text {
+  margin: 0;
+  color: #4a3422;
+  font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .pet-discovery-choice-panel {
-  position: absolute;
-  right: clamp(16px, 2.8vw, 36px);
-  bottom: clamp(124px, 16vh, 168px);
-  z-index: 8;
-  width: min(420px, 88vw);
-  padding: 14px;
-  border: 2px solid #5a3f26;
-  background: rgba(255, 244, 219, 0.97);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  padding: clamp(18px, 2.5vw, 24px) clamp(20px, 2.8vw, 28px) clamp(22px, 2.8vw, 28px);
+  border: 3px solid rgba(144, 112, 73, 0.55);
+  border-radius: 32px;
+  background: linear-gradient(180deg, rgba(255, 247, 231, 0.97) 0%, rgba(247, 231, 203, 0.95) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 248, 235, 0.82),
+    inset 0 0 0 1px rgba(255, 252, 245, 0.86);
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
 .pet-discovery-choice-title {
   margin: 0 0 2px;
-  font-size: 14px;
-  font-weight: 800;
+  font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: clamp(21px, 2.2vw, 28px);
+  font-weight: 700;
   color: #3d2a16;
+  text-align: center;
 }
 
 .pet-discovery-choice-button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
   width: 100%;
-  border: 2px solid #634527;
-  border-radius: 8px;
-  background: #f2dfbf;
-  color: #2f220f;
-  font-size: 14px;
-  font-weight: 700;
+  min-height: clamp(72px, 9vh, 92px);
+  font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  border: 2px solid #6b4a2f;
+  border-radius: 24px;
+  background: #fffaf2;
+  color: #4a3422;
+  font-size: clamp(17px, 1.7vw, 24px);
+  font-weight: 600;
   text-align: left;
-  padding: 10px 12px;
+  line-height: 1.35;
+  padding: 14px 18px;
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
-.pet-discovery-choice-button:hover {
-  background: #ebd5ad;
+.pet-discovery-choice-button:hover,
+.pet-discovery-choice-button:focus-visible,
+.pet-discovery-choice-button.is-selected {
+  background: #fff2dc;
+  border-color: #7a5433;
+  box-shadow:
+    0 0 0 3px rgba(173, 132, 86, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.78);
+  transform: translateY(-1px);
+}
+
+.pet-discovery-choice-button:active {
+  transform: translateY(0);
+}
+
+.pet-discovery-choice-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid rgba(122, 84, 51, 0.18);
+  border-radius: 999px;
+  background: #f3e0c2;
+  color: #6b4a2f;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pet-discovery-choice-copy {
+  min-width: 0;
+  word-break: keep-all;
 }
 
 @media (max-width: 920px) {
   .pet-discovery-player {
-    left: 14%;
-    top: 50%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-discovery-ai {
@@ -197,8 +544,8 @@
 
 @media (max-width: 560px) {
   .pet-discovery-player {
-    left: 8%;
-    top: 54%;
+    left: calc(13% - 50px);
+    bottom: 45%;
   }
 
   .pet-discovery-ai {
@@ -219,15 +566,54 @@
   }
 
   .pet-discovery-choice-panel {
-    right: 8px;
-    left: 8px;
-    width: auto;
-    bottom: 104px;
-    padding: 10px;
+    padding: 18px;
+    border-radius: 24px;
   }
 
   .pet-discovery-choice-button {
+    font-size: 16px;
+    padding: 12px 14px;
+    min-height: 62px;
+    column-gap: 10px;
+    border-radius: 20px;
+  }
+
+  .pet-discovery-choice-badge {
+    min-width: 26px;
+    height: 26px;
     font-size: 13px;
-    padding: 9px 10px;
+  }
+
+  .pet-discovery-quiz-guide {
+    left: 12px;
+    bottom: 14px;
+  }
+
+  .pet-discovery-quiz-guide-portrait {
+    width: 88px;
+    height: 88px;
+    border-radius: 18px;
+  }
+
+  .pet-discovery-quiz-bubble {
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: none;
+    padding: 12px 14px;
+  }
+
+  .pet-discovery-quiz-bubble::after {
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    border-top-width: 16px;
+    border-right-width: 12px;
+  }
+
+  .pet-discovery-quiz-layer {
+    top: 39%;
+    width: min(92vw, 640px);
   }
 }

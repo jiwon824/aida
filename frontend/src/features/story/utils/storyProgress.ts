@@ -1,3 +1,5 @@
+import { getStoryScenarioPath } from './storyRoutePath'
+
 export type LearningScenarioCode = 'PET' | 'MNIST' | 'RAG'
 
 export type LearningScenarioProgressItem = {
@@ -35,6 +37,6 @@ export function getStoryLauncherState(progress: LearningScenarioProgress): Story
   return {
     status: progress.completedCount === 0 ? 'first' : remainingCount === 1 ? 'final' : 'next',
     scenarioCode: progress.nextScenarioCode,
-    primaryPath: `/story/${progress.nextScenarioCode.toLowerCase()}`,
+    primaryPath: getStoryScenarioPath(progress.nextScenarioCode),
   }
 }

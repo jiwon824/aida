@@ -2,9 +2,11 @@
 
 .rag-story-visual {
   position: relative;
+  z-index: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .rag-story-background {
@@ -227,6 +229,30 @@
 .rag-story-evidence-card dd {
   margin: 0;
   color: #4a2a0a;
+}
+
+.story-character-portrait.rag-portrait img {
+  width: clamp(156px, 16vw, 212px);
+  height: clamp(196px, 34dvh, 296px);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.story-character-portrait.rag-portrait-community-bot img {
+  transform: scale(1.18) translateY(8px);
+  transform-origin: center bottom;
+}
+
+.story-character-portrait.rag-portrait-cappy img {
+  transform: scale(1.08) translateY(4px);
+  transform-origin: center bottom;
+}
+
+.story-character-portrait.rag-portrait-hoho img {
+  transform: translateY(4px);
+  transform-origin: center bottom;
 }
 
 .story-actions-inline {

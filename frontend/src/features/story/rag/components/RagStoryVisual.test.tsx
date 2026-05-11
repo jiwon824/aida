@@ -66,6 +66,21 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('rag-story-ledger')
   })
 
+  it('does not render the question-mark bubble during the mid-story guess range', () => {
+    const html = renderVisual({
+      id: 'rag-s206',
+      sourceId: 'S206',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'guess-range',
+      speaker: 'office-ai',
+      body: '',
+      nextSceneId: 'rag-s207',
+    })
+
+    expect(html).not.toContain('rag-story-bubble')
+  })
+
   it('switches hoho to the plain idle sprite during the office-ai welcome lines', () => {
     const html = renderVisual({
       id: 'rag-s196',
@@ -121,6 +136,40 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="cappy"')
     expect(html).toContain('data-sprite-key="cappy_delivery_idle"')
     expect(html).toContain('cappy_delivery_idle_1.webp')
+  })
+
+  it('switches cappy to the giving-letter sprite only on S213', () => {
+    const s213Html = renderVisual({
+      id: 'rag-s213',
+      sourceId: 'S213',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'delivery-handoff',
+      speaker: 'cappy',
+      body: '',
+      nextSceneId: 'rag-s214',
+    })
+
+    expect(s213Html).toContain('data-character-id="cappy"')
+    expect(s213Html).toContain('data-sprite-key="cappy_giving_a_letter"')
+    expect(s213Html).toContain('cappy_giving_a_letter_1.webp')
+    expect(s213Html).toContain('--rag-character-width:16.5%')
+    expect(s213Html).not.toContain('data-sprite-key="cappy_delivery_idle"')
+
+    const s214Html = renderVisual({
+      id: 'rag-s214',
+      sourceId: 'S214',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'after-handoff',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s215',
+    })
+
+    expect(s214Html).toContain('data-character-id="cappy"')
+    expect(s214Html).toContain('data-sprite-key="cappy_delivery_idle"')
+    expect(s214Html).not.toContain('data-sprite-key="cappy_giving_a_letter"')
   })
 
   it('renders the transition cappy overlay when the s210 to s212 transition is active on s211', () => {
@@ -220,9 +269,36 @@ describe('RagStoryVisual', () => {
       (character) => character.id === 'hoho',
     )
 
-    expect(desktopHoho).toMatchObject({ x: '20%', y: '17%', width: '15%' })
-    expect(tabletHoho).toMatchObject({ x: '21%', y: '24%', width: '11.2%' })
-    expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '12.6%' })
+    expect(desktopHoho).toMatchObject({ x: '20%', y: '17%', width: '13.5%' })
+    expect(tabletHoho).toMatchObject({ x: '21%', y: '24%', width: '10.08%' })
+    expect(mobileHoho).toMatchObject({ x: '21%', y: '24%', width: '11.34%' })
+  })
+
+  it('keeps the player near the guide-ai on tablet and mobile after the desktop move', () => {
+    const scene: StoryScene = {
+      id: 'rag-s191',
+      sourceId: 'S191',
+      chapter: 'Ch.03',
+      kind: 'stage',
+      title: 'intro',
+      speaker: '',
+      body: '',
+      nextSceneId: 'rag-s192',
+    }
+
+    const desktopPlayer = resolveRagStoryVisualCharacters(scene, 'desktop').find(
+      (character) => character.id === 'player',
+    )
+    const tabletPlayer = resolveRagStoryVisualCharacters(scene, 'tablet').find(
+      (character) => character.id === 'player',
+    )
+    const mobilePlayer = resolveRagStoryVisualCharacters(scene, 'mobile').find(
+      (character) => character.id === 'player',
+    )
+
+    expect(desktopPlayer).toMatchObject({ x: '65%', y: '24%', width: '11.6%' })
+    expect(tabletPlayer).toMatchObject({ x: '68%', y: '9%', width: '14%' })
+    expect(mobilePlayer).toMatchObject({ x: '69%', y: '8%', width: '16%' })
   })
 
   it('keeps the office AI idle sprite outside the holding-book range', () => {
@@ -275,23 +351,6 @@ describe('RagStoryVisual', () => {
     expect(html).toContain('data-character-id="office-ai"')
     expect(html).toContain('data-sprite-key="community_center_bot_failure"')
     expect(html).toContain('community_center_bot_failure_1.webp')
-  })
-
-  it('returns the office AI to the idle sprite after S218', () => {
-    const html = renderVisual({
-      id: 'rag-s219',
-      sourceId: 'S219',
-      chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'after-failure',
-      speaker: 'hoho',
-      body: '',
-      nextSceneId: 'rag-handoff',
-    })
-
-    expect(html).toContain('data-character-id="office-ai"')
-    expect(html).toContain('data-sprite-key="community_center_bot_idle"')
-    expect(html).not.toContain('community_center_bot_failure_1.webp')
   })
 
   it('prioritizes the failure sprite over the holding-book sprite when ranges overlap', () => {
@@ -377,7 +436,7 @@ describe('RagStoryVisual', () => {
     expect(html).not.toContain('data-sprite-key="cappy_delivery_idle"')
   })
 
-  it('keeps the guide child and player visible from S191 through S218 only', () => {
+  it('animates the player through S218 while preserving the existing office layout', () => {
     const introHtml = renderVisual({
       id: 'rag-s191',
       sourceId: 'S191',
@@ -391,10 +450,30 @@ describe('RagStoryVisual', () => {
 
     expect(introHtml).toContain('data-character-id="guide-ai"')
     expect(introHtml).toContain('data-character-id="player"')
-    expect(introHtml).toContain('data-sprite-key="guide_ai_idle"')
-    expect(introHtml).toContain('data-sprite-key="player_idle"')
+    expect(introHtml).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(introHtml).toContain('data-sprite-key="player_animated_idle"')
     expect(introHtml).toContain('ai-idle-1.webp')
-    expect(introHtml).toContain('temp_user.webp')
+    expect(introHtml).toContain('player_idle_1.webp')
+    expect(introHtml).not.toContain('data-sprite-key="guide_ai_idle"')
+    expect(introHtml).not.toContain('data-sprite-key="player_idle"')
+
+    const s192Html = renderVisual({
+      id: 'rag-s192',
+      sourceId: 'S192',
+      chapter: 'Ch.03',
+      kind: 'dialogue',
+      title: 'guide-animation-start',
+      speaker: 'guide',
+      body: '',
+      nextSceneId: 'rag-s193',
+    })
+
+    expect(s192Html).toContain('data-character-id="guide-ai"')
+    expect(s192Html).toContain('data-character-id="player"')
+    expect(s192Html).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(s192Html).toContain('data-sprite-key="player_animated_idle"')
+    expect(s192Html).not.toContain('data-sprite-key="guide_ai_idle"')
+    expect(s192Html).not.toContain('data-sprite-key="player_idle"')
 
     const s218Html = renderVisual({
       id: 'rag-s218',
@@ -404,29 +483,20 @@ describe('RagStoryVisual', () => {
       title: 'still-visible',
       speaker: 'guide',
       body: '',
-      nextSceneId: 'rag-s219',
+      nextSceneId: null,
     })
 
     expect(s218Html).toContain('data-character-id="guide-ai"')
     expect(s218Html).toContain('data-character-id="player"')
-    expect(s218Html).toContain('data-sprite-key="guide_ai_idle"')
-    expect(s218Html).toContain('data-sprite-key="player_idle"')
+    expect(s218Html).toContain('data-sprite-key="guide_ai_animated_idle"')
+    expect(s218Html).toContain('data-sprite-key="player_animated_idle"')
+    expect(s218Html).not.toContain('data-sprite-key="player_idle"')
 
-    const s219Html = renderVisual({
-      id: 'rag-s219',
-      sourceId: 'S219',
-      chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'hidden-after-range',
-      speaker: 'hoho',
-      body: '',
-      nextSceneId: 'rag-handoff',
-    })
-
-    expect(s219Html).not.toContain('data-character-id="guide-ai"')
-    expect(s219Html).not.toContain('data-character-id="player"')
-    expect(s219Html).not.toContain('data-sprite-key="guide_ai_idle"')
-    expect(s219Html).not.toContain('data-sprite-key="player_idle"')
+    expect(s218Html).toContain('--rag-character-left:60%')
+    expect(s218Html).toContain('--rag-character-bottom:30%')
+    expect(s218Html).toContain('--rag-character-left:65%')
+    expect(s218Html).toContain('--rag-character-bottom:24%')
+    expect(s218Html).not.toContain('rag-story-card-row')
   })
 
   it('keeps non-character rag object layout rules alongside sprite styles', () => {
@@ -452,6 +522,15 @@ describe('RagStoryVisual', () => {
     expect(css).toContain('.rag-story-character-sprite-frame')
     expect(css).toContain('object-fit: contain')
     expect(css).toContain('transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y))')
+  })
+
+  it('keeps the rag visual layer below the shared dialogue panel', () => {
+    const cssPath = resolve(__dirname, '../story-rag.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).toContain('.rag-story-visual')
+    expect(css).toContain('z-index: 0')
+    expect(css).toContain('isolation: isolate')
   })
 
   it('does not hardcode office-ai width in rag story css so component width changes apply', () => {

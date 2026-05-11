@@ -44,6 +44,18 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).not.toContain('mnist-handwriting-pad')
   })
 
+  it('shows a temporary development skip button only for the early handwriting test', () => {
+    const writeTestHtml = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene phase="write-test" onComplete={() => {}} />,
+    )
+    const padIntroHtml = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene phase="pad-intro" onComplete={() => {}} />,
+    )
+
+    expect(writeTestHtml).toContain('story-mnist-discovery-dev-skip')
+    expect(padIntroHtml).not.toContain('story-mnist-discovery-dev-skip')
+  })
+
   it('shows the post office AI result overlay with the predicted digit', () => {
     const html = renderToStaticMarkup(
       <MnistDiscoveryHandwritingScene
@@ -66,7 +78,7 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('이건 5입니다')
     expect(html).toContain('mnist-story-action')
     expect(html).toContain('다음')
-    expect(html).toContain('mnist-story-next-corner')
+    expect(html).not.toContain('mnist-story-next-corner')
   })
 
   it('keeps the submitted handwriting image visible in the following result scene', () => {
@@ -107,8 +119,8 @@ describe('MnistDiscoveryHandwritingScene', () => {
     )
 
     expect(source).toContain("isAnalyzing ? '살펴보는 중입니다.' :")
-    expect(source).toContain("`mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
-    expect(source).toContain("const shouldRenderActions = !isAnalyzing &&")
+    expect(source).toContain("`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble${isAnalyzing ? ' is-scanning' : ''}`")
+    expect(source).toContain('const shouldRenderActions = !isAnalyzing &&')
     expect(source).not.toContain("'살펴보는 중...'")
   })
 })

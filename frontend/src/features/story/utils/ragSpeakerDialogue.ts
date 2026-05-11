@@ -1,8 +1,8 @@
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import communityCenterBotSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import playerPortraitSrc from '@/assets/sprites/characters/portraits/player_portrait.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
 import hohoHoldingBookPortraitSrc from '@/assets/sprites/story/rag/hoho_holding_book_portrait.webp'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
 
 import type { LearningScenarioCode } from './storyProgress'
 
@@ -10,42 +10,54 @@ type RagSpeakerDialogueConfig = {
   characterName: string
   characterImageSrc: string
   position: 'left' | 'right'
+  portraitClassName: string
 }
 
+const PLAYER_SPEAKER = '\uD50C\uB808\uC774\uC5B4'
+const AI_SPEAKER = '\uC544\uC774'
+const HOHO_SPEAKER = '\uD638\uD638'
+const OFFICE_AI_SPEAKER = '\uC0AC\uBB34\uC18C AI'
+const CAPPY_SPEAKER = '\uCE74\uD53C'
+
 const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
-  플레이어: {
-    characterName: '플레이어',
-    characterImageSrc: tempUserSrc,
+  [PLAYER_SPEAKER]: {
+    characterName: PLAYER_SPEAKER,
+    characterImageSrc: playerPortraitSrc,
     position: 'right',
+    portraitClassName: 'rag-portrait rag-portrait-player',
   },
-  아이: {
-    characterName: '아이',
+  [AI_SPEAKER]: {
+    characterName: AI_SPEAKER,
     characterImageSrc: aiIdleSrc,
     position: 'left',
+    portraitClassName: 'rag-portrait rag-portrait-ai',
   },
-  호호: {
-    characterName: '호호',
+  [HOHO_SPEAKER]: {
+    characterName: HOHO_SPEAKER,
     characterImageSrc: hohoHoldingBookPortraitSrc,
     position: 'left',
+    portraitClassName: 'rag-portrait rag-portrait-hoho',
   },
-  '사무소 AI': {
-    characterName: '사무소 AI',
+  [OFFICE_AI_SPEAKER]: {
+    characterName: OFFICE_AI_SPEAKER,
     characterImageSrc: communityCenterBotSrc,
     position: 'left',
+    portraitClassName: 'rag-portrait rag-portrait-community-bot',
   },
-  카피: {
-    characterName: '카피',
+  [CAPPY_SPEAKER]: {
+    characterName: CAPPY_SPEAKER,
     characterImageSrc: cappyDeliveryPortraitSrc,
     position: 'left',
+    portraitClassName: 'rag-portrait rag-portrait-cappy',
   },
 }
 
 const RAG_SPEAKER_ALIASES: Record<string, keyof typeof RAG_SPEAKER_DIALOGUE_CONFIGS> = {
-  플레이어: '플레이어',
-  아이: '아이',
-  호호: '호호',
-  '사무소 AI': '사무소 AI',
-  카피: '카피',
+  [PLAYER_SPEAKER]: PLAYER_SPEAKER,
+  [AI_SPEAKER]: AI_SPEAKER,
+  [HOHO_SPEAKER]: HOHO_SPEAKER,
+  [OFFICE_AI_SPEAKER]: OFFICE_AI_SPEAKER,
+  [CAPPY_SPEAKER]: CAPPY_SPEAKER,
 }
 
 export function getRagSpeakerDialogueConfig(

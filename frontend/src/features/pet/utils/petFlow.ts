@@ -23,9 +23,42 @@ export const PET_FLOW_STEPS: PetFlowStep[] = [
   { id: 'reflect-2', shortLabel: '최종 반영', fullLabel: '두 결과를 나란히 비교해요.' },
 ]
 
+export const PET_STAGE_PANEL_STEPS: PetFlowStep[] = [
+  { id: 'labeling-1', shortLabel: '라벨링', fullLabel: '사진에 이름표를 붙여요.' },
+  { id: 'training-1', shortLabel: '학습', fullLabel: 'AI가 이름표 기준을 배워요.' },
+  { id: 'reflect-1', shortLabel: '결과', fullLabel: 'AI가 어떤 사진을 헷갈렸는지 봐요.' },
+]
+
 export function getStageIndex(stage: PetFlowStage): number {
   const index = PET_FLOW_STEPS.findIndex((step) => step.id === stage)
   return index >= 0 ? index : 0
+}
+
+export function getStagePanelIndex(stage: PetFlowStage): number {
+  switch (stage) {
+    case 'labeling-1':
+    case 'labeling-2':
+      return 0
+    case 'training-1':
+    case 'training-2':
+      return 1
+    case 'reflect-1':
+    case 'reflect-2':
+      return 2
+    default:
+      return -1
+  }
+}
+
+export function getStagePanelState(stage: PetFlowStage, panelIndex: number): 'todo' | 'now' | 'done' {
+  const currentPanelIndex = getStagePanelIndex(stage)
+  if (currentPanelIndex < 0) return 'todo'
+
+  if (stage.endsWith('-2')) {
+    return panelIndex <= currentPanelIndex ? 'done' : 'now'
+  }
+
+  return panelIndex <= currentPanelIndex ? 'now' : 'todo'
 }
 
 export function getStageStatusText(stage: PetFlowStage): string {

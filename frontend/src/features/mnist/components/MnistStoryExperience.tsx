@@ -1,33 +1,45 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   advanceMnistStoryExperienceState,
   createInitialMnistStoryExperienceState,
+  getMnistStoryDigitCompletionPreviewState,
   getMnistStoryExperienceDigitFontClass,
-  getMnistStoryExperienceProgressLabel,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
-  getMnistStoryExperienceVerdict,
+  isMnistStoryDigitCompletionSample,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
 import type { MnistSample } from '../types'
 import { canvasToMnistImageData } from '../utils/mnistCanvasSample'
+import { createAugmentPreviewSamples, createDigitFontSample } from '../utils/mnistAugmentationPreview'
 import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
+import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 
 import './MnistStoryExperience.css'
 
 type MnistStoryExperienceProps = {
   collectedSamples?: MnistSample[]
+  collectionReactionSlot?: ReactNode
+  guideReactionSlot?: ReactNode
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
   onComplete?: () => void
   onStateChange?: (state: MnistStoryExperienceState) => void
+  onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+}
+
+type StarReward = {
+  key: number
+  stars: number
 }
 
 const CANVAS_SIZE = 320
@@ -37,19 +49,30 @@ const EXPERIENCE_LABEL = '우체국 숫자 카드 체험'
 const CURRENT_DIGIT_LABEL = '숫자 이름표'
 const HANDWRITING_PAD_LABEL = '손글씨 입력 영역'
 const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
-const AI_VERDICT_LABEL = 'AI가 본 숫자'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
-const TRAIN_READY_TITLE = '다양한 손글씨 숫자 카드가 모였어요'
-const TRAIN_READY_HINT = '이제 AI가 여러 모양의 손글씨 숫자를 배워요'
-const AUGMENT_NOTE = 'AI가 여러 모양의 손글씨 숫자를 보고 있어요'
-const TEST_COACHMARK_LABEL = 'AI에게 손글씨 숫자를 보여주세요'
-const MIN_TRAINING_VISUAL_DURATION_MS = 3200
+const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
+const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
+const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
+const DIGIT_COMPLETION_FEEDBACK_MS = 600
+const FINAL_COLLECTION_COMPLETION_PAUSE_MS = 1200
+const COLLECTION_REWARD_BURST_MS = 900
+const STAR_REWARD_BURST_MS = 1700
+const MIN_TRAINING_VISUAL_DURATION_MS = 5000
+const MIN_ANALYSIS_DURATION_MS = 2400
 
 function wait(ms: number) {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms)
+  })
+}
+
+function waitForNextPaint() {
+  return new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => resolve())
+    })
   })
 }
 
@@ -59,6 +82,12 @@ function isCardCollectionStep(step: MnistStoryExperienceStep) {
 
 function requiresDrawing(step: MnistStoryExperienceStep) {
   return step === 'collect-cards' || step === 'test-draw'
+}
+
+function getDigitCompletionFeedbackMs(state: MnistStoryExperienceState) {
+  return state.currentDigitIndex === 9 && state.targetDigit === 9
+    ? FINAL_COLLECTION_COMPLETION_PAUSE_MS
+    : DIGIT_COMPLETION_FEEDBACK_MS
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -87,10 +116,13 @@ async function predictStoryDigit(canvas: HTMLCanvasElement) {
 
 export default function MnistStoryExperience({
   collectedSamples = [],
+  collectionReactionSlot,
+  guideReactionSlot,
   initialState,
   onCollectSample,
   onComplete,
   onStateChange,
+  onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
 }: MnistStoryExperienceProps) {
@@ -98,30 +130,70 @@ export default function MnistStoryExperience({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isPredicting, setIsPredicting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isCompletingDigit, setIsCompletingDigit] = useState(false)
+  const [submittedDrawingUrl, setSubmittedDrawingUrl] = useState<string | null>(null)
+  const [collectionRewardKey, setCollectionRewardKey] = useState(0)
+  const [starReward, setStarReward] = useState<StarReward | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const starRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
+  const onStateChangeRef = useRef(onStateChange)
+  const onPredictingChangeRef = useRef(onPredictingChange)
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
-  const verdict = getMnistStoryExperienceVerdict(state.step, state.targetDigit, state.predictedDigit)
-  const progressLabel = getMnistStoryExperienceProgressLabel(state)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
-  const showMission = Boolean(showMissionCopy || progressLabel)
   const showTarget = requiresDrawing(state.step)
   const showCards = isCardCollectionStep(state.step)
-  const showTrainReady = state.step === 'ready-to-train'
+  const reservesCollectionReactionSlot = showCards
+  const showCollectionReaction = collectionReactionSlot !== undefined && collectionReactionSlot !== null
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
+  const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
+  const showStarReward = starReward !== null
+  const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
   const showPadExample = !(
-    isCardCollectionStep(state.step) &&
-    state.collectedCount === state.requiredCount - 1
+    isPredicting ||
+    (state.step === 'test-result' && submittedDrawingUrl !== null) ||
+    (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
-  const augmentSamples = localCollectedSamples.length > 0
-    ? localCollectedSamples.slice(-6)
-    : []
+  const augmentDigit = useMemo(() => {
+    const last = localCollectedSamples.at(-1)
+    if (last) return last.label
+    return state.targetDigit
+  }, [localCollectedSamples, state.targetDigit])
+  const [fontsReadyToken, setFontsReadyToken] = useState(0)
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.fonts?.load) return
+    let cancelled = false
+    void document.fonts
+      .load('700 22px "Ownglyph wiseelist"')
+      .then(() => {
+        if (!cancelled) setFontsReadyToken((n) => n + 1)
+      })
+      .catch(() => {
+        /* 폰트 로드 실패해도 fallback으로 진행 */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const augmentBaseSample = useMemo<MnistSample | null>(() => {
+    if (state.step !== 'augmenting') return null
+    return createDigitFontSample(augmentDigit, 'Ownglyph wiseelist', {
+      id: `augment-base-${augmentDigit}-${fontsReadyToken}`,
+      label: augmentDigit,
+    })
+  }, [state.step, augmentDigit, fontsReadyToken])
+  const augmentVariantSamples = useMemo(
+    () => (augmentBaseSample ? createAugmentPreviewSamples(augmentBaseSample) : []),
+    [augmentBaseSample],
+  )
   const cardSlots = useMemo(
     () => Array.from(
       { length: state.requiredCount },
@@ -151,6 +223,18 @@ export default function MnistStoryExperience({
   }, [prepareCanvas, state.step])
 
   useEffect(() => {
+    if (!initialState) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(initialState)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLocalCollectedSamples(collectedSamples)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubmittedDrawingUrl(null)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStarReward(null)
+  }, [initialState]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalCollectedSamples((prev) =>
       collectedSamples.length > prev.length ? collectedSamples : prev,
@@ -162,12 +246,36 @@ export default function MnistStoryExperience({
   }, [localCollectedSamples])
 
   useEffect(() => {
+    onStateChangeRef.current = onStateChange
+  }, [onStateChange])
+
+  useEffect(() => {
+    onPredictingChangeRef.current = onPredictingChange
+  }, [onPredictingChange])
+
+  useEffect(() => {
+    onPredictingChangeRef.current?.(isPredicting)
+  }, [isPredicting])
+
+  useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
 
+  useEffect(() => () => {
+    if (digitCompletionTimerRef.current !== null) {
+      clearTimeout(digitCompletionTimerRef.current)
+    }
+    if (collectionRewardTimerRef.current !== null) {
+      clearTimeout(collectionRewardTimerRef.current)
+    }
+    if (starRewardTimerRef.current !== null) {
+      clearTimeout(starRewardTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
-    onStateChange?.(state)
-  }, [state, onStateChange])
+    onStateChangeRef.current?.(state)
+  }, [state])
 
   const getPoint = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
@@ -181,6 +289,7 @@ export default function MnistStoryExperience({
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    if (isCompletingDigit) return
     if (!requiresDrawing(state.step)) return
 
     const context = canvasRef.current?.getContext('2d')
@@ -218,12 +327,47 @@ export default function MnistStoryExperience({
     setHasDrawing(false)
   }
 
+  const triggerCollectionReward = () => {
+    if (collectionRewardTimerRef.current !== null) {
+      clearTimeout(collectionRewardTimerRef.current)
+    }
+
+    setCollectionRewardKey((key) => key + 1)
+    collectionRewardTimerRef.current = setTimeout(() => {
+      collectionRewardTimerRef.current = null
+      setCollectionRewardKey(0)
+    }, COLLECTION_REWARD_BURST_MS)
+  }
+
+  const triggerStarReward = (nextTotalCollected: number) => {
+    if (nextTotalCollected < 10 || nextTotalCollected % 10 !== 0) return
+
+    if (starRewardTimerRef.current !== null) {
+      clearTimeout(starRewardTimerRef.current)
+    }
+
+    setStarReward({
+      key: nextTotalCollected,
+      stars: Math.min(3, nextTotalCollected / 10),
+    })
+    starRewardTimerRef.current = setTimeout(() => {
+      starRewardTimerRef.current = null
+      setStarReward(null)
+    }, STAR_REWARD_BURST_MS)
+  }
+
   useEffect(() => {
     if (state.step !== 'augmenting') return undefined
 
     let cancelled = false
 
     const trainAndAdvance = async () => {
+      await waitForNextPaint()
+      // Give the browser enough idle time to composite and display
+      // the augmenting stage before heavy TF.js work begins.
+      await wait(300)
+      if (cancelled) return
+
       const trainingTask = (async () => {
         await onTrainSamplesRef.current?.(localCollectedSamplesRef.current)
       })().catch((error) => {
@@ -253,7 +397,7 @@ export default function MnistStoryExperience({
   }, [state.step])
 
   const advance = async () => {
-    if (isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)) {
+    if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
       return
     }
 
@@ -290,20 +434,65 @@ export default function MnistStoryExperience({
         setLocalCollectedSamples((prev) => [...prev, sample])
       }
 
+      triggerCollectionReward()
+      triggerStarReward(state.currentDigitIndex * state.requiredCount + state.collectedCount + 1)
+
+      if (isMnistStoryDigitCompletionSample(state)) {
+        const completionState = getMnistStoryDigitCompletionPreviewState(state)
+
+        setIsCompletingDigit(true)
+        setState(completionState)
+        clearCanvas()
+        digitCompletionTimerRef.current = setTimeout(() => {
+          digitCompletionTimerRef.current = null
+          setState((currentState) => (
+            currentState.step === completionState.step &&
+            currentState.targetDigit === completionState.targetDigit &&
+            currentState.currentDigitIndex === completionState.currentDigitIndex &&
+            currentState.collectedCount === completionState.collectedCount
+              ? advanceMnistStoryExperienceState(state)
+              : currentState
+          ))
+          setIsCompletingDigit(false)
+        }, getDigitCompletionFeedbackMs(state))
+        return
+      }
+
       nextState = advanceMnistStoryExperienceState(state)
     } else if (state.step === 'test-draw') {
       const canvas = canvasRef.current
       if (!canvas) return
 
       setIsPredicting(true)
+      await waitForNextPaint()
+      await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
-        const predictedDigit = await predictDigit(canvas)
+        const dataUrl = canvas.toDataURL()
+        const [predictedDigit] = await Promise.all([
+          predictDigit(canvas),
+          wait(MIN_ANALYSIS_DURATION_MS),
+        ])
         if (predictedDigit === null) return
-        nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
+        setSubmittedDrawingUrl(dataUrl)
+        // 후반 test의 narrative를 일관되게 만들기 위해 testIndex별로 결과를 조정한다.
+        // testIndex 0(=3): 정답 — "몰랐던 3을 학습했네"
+        // testIndex 1: 오답 — "아직 학습 못했나봐, AI 답 한번 더 확인하자"
+        // testIndex 2: 정답 — "이건 학습을 했네"
+        // 모델이 우연히 반대 결과를 내도 narrative가 깨지지 않도록 강제한다.
+        const targetDigit = state.targetDigit
+        const wrongDigit = (targetDigit + 1) % 10
+        const adjustedDigit =
+          state.testIndex === 1
+            ? wrongDigit
+            : targetDigit
+        nextState = advanceMnistStoryExperienceState(state, { predictedDigit: adjustedDigit })
       } finally {
         setIsPredicting(false)
       }
     } else {
+      if (state.step === 'test-result') {
+        setSubmittedDrawingUrl(null)
+      }
       nextState = advanceMnistStoryExperienceState(state)
     }
 
@@ -321,16 +510,20 @@ export default function MnistStoryExperience({
       className={[
         'mnist-story-experience',
         state.step,
+        reservesCollectionReactionSlot ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
+        showCollectionReward ? 'is-collection-reward' : '',
+        showStarReward ? 'is-star-reward' : '',
       ].filter(Boolean).join(' ')}
       aria-label={EXPERIENCE_LABEL}
     >
+      {reservesCollectionReactionSlot ? (
+        <aside className="mnist-story-collection-reaction" aria-hidden="true">
+          {showCollectionReaction ? collectionReactionSlot : null}
+        </aside>
+      ) : null}
       <div className="mnist-story-workspace">
-        {state.step === 'test-draw' ? (
-          <div className="mnist-story-test-coachmark">{TEST_COACHMARK_LABEL}</div>
-        ) : null}
-
         {showTarget ? (
           <div className="mnist-story-target">
             <span>{CURRENT_DIGIT_LABEL}</span>
@@ -338,28 +531,41 @@ export default function MnistStoryExperience({
           </div>
         ) : null}
 
-        {requiresDrawing(state.step) ? (
-          <div className="mnist-story-pad" aria-label={HANDWRITING_PAD_LABEL}>
-            <canvas
-              ref={setCanvasNode}
-              className="mnist-story-canvas"
-              width={CANVAS_SIZE}
-              height={CANVAS_SIZE}
-              aria-label={HANDWRITING_CANVAS_LABEL}
-              onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
-              onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
-              onMouseUp={endStroke}
-              onMouseLeave={endStroke}
-              onTouchStart={(event) => {
-                const touch = event.touches[0]
-                if (touch) startStroke(touch.clientX, touch.clientY)
-              }}
-              onTouchMove={(event) => {
-                const touch = event.touches[0]
-                if (touch) continueStroke(touch.clientX, touch.clientY)
-              }}
-              onTouchEnd={endStroke}
-            />
+        {requiresDrawing(state.step) || state.step === 'test-result' ? (
+          <div
+            className={['mnist-story-pad', isPredicting ? 'is-scanning' : '', showCollectionReward ? 'is-collection-reward' : ''].filter(Boolean).join(' ')}
+            aria-label={HANDWRITING_PAD_LABEL}
+          >
+            {requiresDrawing(state.step) ? (
+              <canvas
+                ref={setCanvasNode}
+                className="mnist-story-canvas"
+                width={CANVAS_SIZE}
+                height={CANVAS_SIZE}
+                aria-label={HANDWRITING_CANVAS_LABEL}
+                onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
+                onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
+                onMouseUp={endStroke}
+                onMouseLeave={endStroke}
+                onTouchStart={(event) => {
+                  const touch = event.touches[0]
+                  if (touch) startStroke(touch.clientX, touch.clientY)
+                }}
+                onTouchMove={(event) => {
+                  const touch = event.touches[0]
+                  if (touch) continueStroke(touch.clientX, touch.clientY)
+                }}
+                onTouchEnd={endStroke}
+              />
+            ) : null}
+            {state.step === 'test-result' && submittedDrawingUrl ? (
+              <img
+                className="mnist-story-submitted-drawing"
+                src={submittedDrawingUrl}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : null}
             {showPadExample ? (
               <div className="mnist-story-pad-placeholder">
                 <strong className={`mnist-story-pad-example ${digitFontClass}`}>{state.targetDigit}</strong>
@@ -368,31 +574,49 @@ export default function MnistStoryExperience({
           </div>
         ) : null}
 
-        {verdict !== null ? (
-          <div className="mnist-story-verdict mnist-story-verdict-card" aria-label={AI_VERDICT_LABEL}>
-            <span>{AI_VERDICT_LABEL}</span>
-            <strong>{verdict}</strong>
-          </div>
-        ) : null}
-
-        {showTrainReady ? (
-          <div className="mnist-story-train-ready">
-            <strong>{TRAIN_READY_TITLE}</strong>
-            <span>{TRAIN_READY_HINT}</span>
-          </div>
-        ) : null}
-
         {showAugmenting ? (
-          <div className="mnist-story-augment-stage" aria-label={AUGMENT_NOTE}>
-            <div className="mnist-story-augment-note">{AUGMENT_NOTE}</div>
-            {augmentSamples.map((sample, index) => (
-              <div
-                key={sample.id ?? `${sample.label}-${sample.collectedAt}-${index}`}
-                className={`mnist-story-augment-card variant-${index + 1}`}
-              >
-                <SampleThumbnail sample={sample} size={58} />
+          <div className="mnist-story-augment-fullscreen">
+            <div className="mnist-story-augment-guide">
+              <img className="mnist-story-augment-character" src={guideChildPointLeftSrc} alt="" aria-hidden="true" />
+              <div className="mnist-story-augment-bubble">
+                <span className="mnist-story-augment-bubble-headline">{AUGMENT_HEADLINE}</span>
+                <span className="mnist-story-augment-bubble-detail">
+                  {AUGMENT_DETAIL_PHRASES.map((phrase, index) => (
+                    <span
+                      key={phrase}
+                      className={`mnist-story-augment-bubble-phrase phrase-${index + 1}`}
+                    >
+                      {phrase}
+                      {index < AUGMENT_DETAIL_PHRASES.length - 1 ? ' ' : ''}
+                    </span>
+                  ))}
+                </span>
               </div>
-            ))}
+            </div>
+
+            <div
+              className="mnist-story-augment-mega-stage"
+              aria-label={`${AUGMENT_HEADLINE} ${AUGMENT_DETAIL_PHRASES.join(' ')}`}
+            >
+              {augmentBaseSample ? (
+                <div className="mnist-story-augment-original-card">
+                  <span className="mnist-story-augment-original-label">원본</span>
+                  <SampleThumbnail sample={augmentBaseSample} size={140} />
+                </div>
+              ) : null}
+
+              {augmentVariantSamples.map((sample, index) => {
+                const kind = AUGMENT_VARIANT_KINDS[index] ?? 'spin'
+                return (
+                  <div
+                    key={sample.id ?? `augment-variant-${index}`}
+                    className={`mnist-story-augment-mega-card variant-${index + 1} kind-${kind}`}
+                  >
+                    <SampleThumbnail sample={sample} size={92} />
+                  </div>
+                )
+              })}
+            </div>
           </div>
         ) : null}
 
@@ -412,47 +636,116 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {guideReactionSlot}
           {totalProgress !== null ? (
             <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
               <div className="mnist-story-total-progress-header">
                 <span>손글씨 숫자 카드</span>
-                <strong>{totalProgress.collected}/{totalProgress.total}</strong>
+                <div className="mnist-story-progress-meta">
+                  <strong
+                    className="mnist-story-progress-count"
+                  >
+                    {totalProgress.collected}/{totalProgress.total}
+                  </strong>
+                  <div className="mnist-story-star-meter" aria-label={`별 보상 ${earnedStarCount}/3`}>
+                    {[0, 1, 2].map((index) => {
+                      const starNumber = index + 1
+                      return (
+                        <span
+                          key={starNumber}
+                          className={[
+                            'mnist-story-star-slot',
+                            index < earnedStarCount ? 'filled' : '',
+                            starReward?.stars === starNumber ? 'filling' : '',
+                          ].filter(Boolean).join(' ')}
+                        />
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
-              <div className="mnist-story-total-progress-track" role="progressbar" aria-valuenow={totalProgress.collected} aria-valuemin={0} aria-valuemax={totalProgress.total}>
+              {showStarReward ? (
+                <>
+                  <div key={`star-${starReward.key}`} className="mnist-story-flying-star" aria-hidden="true" />
+                  <div key={`star-character-${starReward.key}`} className="mnist-story-star-reward-character" aria-hidden="true">
+                    <div className="mnist-story-star-reward-bubble">별 모았다!</div>
+                    <img src={playerIdleSrc} alt="" />
+                  </div>
+                </>
+              ) : null}
+              <div className="mnist-story-total-progress-track-outer">
                 <div
-                  className="mnist-story-total-progress-fill"
-                  style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
-                />
+                  className="mnist-story-total-progress-track"
+                  role="progressbar"
+                  aria-valuenow={totalProgress.collected}
+                  aria-valuemin={0}
+                  aria-valuemax={totalProgress.total}
+                >
+                  <div
+                    className="mnist-story-total-progress-fill"
+                    style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
+                  />
+                </div>
               </div>
             </div>
           ) : null}
-          {showMission ? (
-            showMissionCopy ? (
-              <div className="mnist-story-mission">
-                <span>{MISSION_LABEL}</span>
-                {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
-                {content.missionHint ? <p>{content.missionHint}</p> : null}
-                {progressLabel ? <strong className="mnist-story-progress">{progressLabel}</strong> : null}
-              </div>
-            ) : progressLabel ? (
-              <strong className="mnist-story-progress">{progressLabel}</strong>
-            ) : null
+          {showMissionCopy ? (
+            <div className="mnist-story-mission">
+              <span>{MISSION_LABEL}</span>
+              {content.missionTitle ? <h2>{content.missionTitle}</h2> : null}
+              {content.missionHint ? <p>{content.missionHint}</p> : null}
+            </div>
           ) : null}
-          <button
-            className="mnist-story-action"
-            type="button"
-            disabled={isPredicting || isSaving || (requiresDrawing(state.step) && !hasDrawing)}
-            onClick={advance}
-          >
-            {content.actionLabel}
-          </button>
-          {requiresDrawing(state.step) ? (
-            <button className="mnist-story-clear" type="button" onClick={clearCanvas}>
-              {CLEAR_LABEL}
+          {!isPredicting ? (
+            <>
+              <button
+                className="mnist-story-action"
+                type="button"
+                disabled={isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)}
+                onClick={advance}
+              >
+                {content.actionLabel}
+              </button>
+              {requiresDrawing(state.step) ? (
+                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
+                  {CLEAR_LABEL}
+                </button>
+              ) : null}
+            </>
+          ) : null}
+          {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
+          {state.step === 'collect-cards' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setState((prev) => ({
+                  ...prev,
+                  step: 'ready-to-train',
+                  collectedCount: prev.requiredCount,
+                  currentDigitIndex: 9,
+                  targetDigit: 9,
+                }))
+                clearCanvas()
+              }}
+              style={{
+                marginTop: 4,
+                padding: '6px 12px',
+                background: '#ff6b6b',
+                color: '#ffffff',
+                border: '2px solid #2f2924',
+                borderRadius: 6,
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              수집 스킵 (임시)
             </button>
           ) : null}
+          {/* /TODO[dev] */}
         </aside>
       ) : null}
+
     </section>
   )
 }

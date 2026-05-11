@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+﻿/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useMemo, useRef, useState, type KeyboardEventHandler, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -13,12 +13,14 @@ import namiHelpSrc from "@/assets/sprites/characters/nami/nami-help.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
+import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 
 import "@/features/story/shared/story.css";
-import "@/features/story/pet/css/story-pet.css";
+import "@/features/story/pet/story-pet.css";
 
 import { SAMPLE_CARD_STACK, TRAIN_ROUND1_SCENES } from "./intro.script";
 
@@ -60,7 +62,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdleSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
-    if (scene.speaker === "플레이어") return tempUserSrc;
+    if (scene.speaker === "플레이어") return playerPortraitSrc;
     if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
     return undefined;
   }, [scene.speaker, namiSceneSrc]);
@@ -70,12 +72,17 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
       if (onComplete) {
         onComplete();
       } else {
-        navigate("/story/pet/train1/temp");
+        navigate("/story/pet/train1");
       }
       return;
     }
     setIndex((prev) => prev + 1);
   };
+
+  useAdvanceOnSpace({
+    enabled: scene.kind !== "labeling-intro",
+    onAdvance: goNext,
+  });
 
   const beginLabelingIntroTransition = () => {
     if (scene.kind !== "labeling-intro" || labelingIntroExiting) return;
@@ -161,7 +168,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
               <img className="pet-intro-background-image" src={shelterBackground} alt="" />
               <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
-                <img src={tempUserSrc} alt="플레이어" />
+                <img src={PlayerSrc} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
                 <img src={aiIdleSrc} alt="아이" />
@@ -298,6 +305,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     </main>
   );
 }
+
+
 
 
 
