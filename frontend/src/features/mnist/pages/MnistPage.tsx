@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import './mnist.css'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
@@ -16,7 +16,7 @@ import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectSc
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
 import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
-import MnistStoryTestPad from '@/features/mnist/components/MnistStoryTestPad'
+import MnistStoryTestPad, { type MnistStoryTestPadHandle } from '@/features/mnist/components/MnistStoryTestPad'
 import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
 import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
@@ -25,12 +25,23 @@ import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp'
+import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
+import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
+import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 import { useAuth } from '@/hooks/useAuth'
 
 const guideSteps = [
   '마우스나 손가락으로 숫자를 그려보세요.',
   '다시 쓰기로 지운 뒤 다시 입력할 수 있어요.',
   '그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.',
+]
+
+const postOfficeBotScanFrames = [
+  postOfficeBotPixelScan1Src,
+  postOfficeBotPixelScan2Src,
+  postOfficeBotPixelScan3Src,
+  postOfficeBotPixelScan4Src,
 ]
 
 function createTrainRunId() {
@@ -129,6 +140,7 @@ function MnistLearningPage() {
   const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
   const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
   const [restartTutorialError, setRestartTutorialError] = useState('')
+  const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null)
 
   const tutorialCompleted = trainingState?.trained ?? false
 
@@ -300,6 +312,7 @@ function MnistLearningPage() {
   function renderTestScreen() {
     const canProceed = testCount >= 3
     const isBaselineTest = currentStage === 'baseline-test'
+    const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
     const visiblePrediction = hasDrawing
       ? prediction
       : {
@@ -313,10 +326,12 @@ function MnistLearningPage() {
       <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
         {isBaselineTest ? (
           <MnistStoryTestPad
-            isModelReady={isModelReady}
+            ref={storyTestPadRef}
             isPredicting={isPredicting}
-            onClear={() => { setHasDrawing(false); resetPrediction() }}
-            onDrawChange={(drawing) => { setHasDrawing(drawing) }}
+            onDrawChange={(drawing) => {
+              setHasDrawing(drawing)
+              if (!drawing) resetPrediction()
+            }}
             onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
           />
         ) : (
@@ -332,31 +347,75 @@ function MnistLearningPage() {
 
         <section className="mnist-side-column mnist-test-side">
           {isBaselineTest && (
-            <div className="mnist-story-test-ai" aria-hidden="true">
-              <img src={postOfficeBotPixelIdle1Src} alt="" />
-              <div className="mnist-story-test-ai-bubble">
-                {isPredicting ? '살펴보는 중입니다.' : '숫자를 보여주면 제가 읽어볼게요.'}
+            <div className="mnist-story-postoffice-ai mnist-story-test-ai" aria-live="polite">
+              <div className={`mnist-story-postoffice-sprite ${isPredicting ? 'is-scanning' : 'is-idle'}`}>
+                {(isPredicting ? postOfficeBotScanFrames : [postOfficeBotPixelIdle1Src]).map((source, index) => (
+                  <img
+                    key={source}
+                    className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                    src={source}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <div className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble${isPredicting ? ' is-scanning' : ''}`}>
+                {isPredicting
+                  ? '살펴보는 중입니다.'
+                  : hasBaselineResult
+                    ? `이건 ${visiblePrediction.featuredLabel}입니다`
+                    : '숫자를 보여주면 제가 읽어볼게요.'}
               </div>
             </div>
           )}
           {isBaselineTest ? (
-            <article className="mnist-story-test-answer" aria-live="polite">
-              <div className="mnist-story-test-answer-head">
-                <h2>우체국 AI의 답</h2>
-                <span className={`mnist-status ${visiblePrediction.status}`}>
-                  {visiblePrediction.statusLabel}
-                </span>
-              </div>
-              <div className="mnist-story-test-answer-card">
-                <span>AI가 읽은 숫자</span>
-                <strong>{visiblePrediction.featuredLabel}</strong>
-                <p>{visiblePrediction.description}</p>
-              </div>
-            </article>
+            <div className="mnist-story-test-actions">
+              {canProceed ? (
+                <button
+                  type="button"
+                  className="mnist-story-action"
+                  onClick={() => { setTestCount(0); goToNextStage() }}
+                >
+                  다음
+                </button>
+              ) : hasBaselineResult ? (
+                <button
+                  type="button"
+                  className="mnist-story-action"
+                  onClick={() => {
+                    storyTestPadRef.current?.clear()
+                    setHasDrawing(false)
+                    resetPrediction()
+                  }}
+                >
+                  다음 숫자
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="mnist-story-action"
+                  disabled={!isModelReady || isPredicting}
+                  onClick={() => storyTestPadRef.current?.predict()}
+                >
+                  {isPredicting ? '살펴보는 중...' : 'AI에게 보여주기'}
+                </button>
+              )}
+              <button
+                type="button"
+                className="mnist-story-clear"
+                onClick={() => {
+                  storyTestPadRef.current?.clear()
+                  setHasDrawing(false)
+                  resetPrediction()
+                }}
+              >
+                다시 쓰기
+              </button>
+            </div>
           ) : (
             <MnistResultPanel prediction={visiblePrediction} />
           )}
-          <article className="mnist-panel mnist-observe-card">
+          <article className={isBaselineTest ? 'mnist-story-test-progress' : 'mnist-panel mnist-observe-card'}>
             <div className="mnist-panel-head">
               <div>
                 <h2>관찰 미션</h2>
@@ -377,7 +436,7 @@ function MnistLearningPage() {
               ))}
             </div>
           </article>
-          {canProceed && (
+          {canProceed && !isBaselineTest && (
             <button
               type="button"
               className="btn-confirm mnist-next-button mnist-test-next-button"

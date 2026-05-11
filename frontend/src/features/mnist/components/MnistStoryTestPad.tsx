@@ -1,23 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 
 type MnistStoryTestPadProps = {
-  isModelReady: boolean
   isPredicting: boolean
-  onClear: () => void
   onDrawChange: (hasDrawing: boolean) => void
   onPredict: (canvas: HTMLCanvasElement) => void
 }
 
-export default function MnistStoryTestPad({
-  isModelReady,
+export type MnistStoryTestPadHandle = {
+  clear: () => void
+  predict: () => void
+}
+
+const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadProps>(function MnistStoryTestPad({
   isPredicting,
-  onClear,
   onDrawChange,
   onPredict,
-}: MnistStoryTestPadProps) {
+}, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
 
@@ -84,7 +85,7 @@ export default function MnistStoryTestPad({
     context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
     context.beginPath()
     endStroke()
-    onClear()
+    onDrawChange(false)
   }
 
   const handlePredict = () => {
@@ -92,14 +93,14 @@ export default function MnistStoryTestPad({
     onPredict(canvasRef.current)
   }
 
+  useImperativeHandle(ref, () => ({
+    clear: handleClear,
+    predict: handlePredict,
+  }))
+
   return (
     <section className="mnist-story-test-pad" aria-label="손글씨 숫자 보여주기">
-      <div className="mnist-story-test-pad-head">
-        <span>손글씨 숫자 카드</span>
-        <strong>AI에게 보여주기</strong>
-      </div>
-
-      <div className="mnist-story-test-canvas-shell">
+      <div className={`mnist-story-test-canvas-shell${isPredicting ? ' is-scanning' : ''}`}>
         <canvas
           ref={canvasRef}
           className="mnist-story-test-canvas"
@@ -120,20 +121,8 @@ export default function MnistStoryTestPad({
           onTouchEnd={endStroke}
         />
       </div>
-
-      <div className="mnist-story-test-actions">
-        <button type="button" className="btn-confirm blue mnist-action-button" onClick={handleClear}>
-          다시 쓰기
-        </button>
-        <button
-          type="button"
-          className="btn-confirm mnist-action-button"
-          onClick={handlePredict}
-          disabled={!isModelReady || isPredicting}
-        >
-          {isPredicting ? '살펴보는 중...' : 'AI에게 보여주기'}
-        </button>
-      </div>
     </section>
   )
-}
+})
+
+export default MnistStoryTestPad
