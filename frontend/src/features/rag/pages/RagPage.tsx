@@ -336,6 +336,7 @@ export default function RagPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [cardSelectionEnabled, setCardSelectionEnabled] = useState(false)
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
+  const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
   const fromStory = searchParams.get('fromStory') === '1'
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
@@ -512,9 +513,38 @@ export default function RagPage() {
     goIntroNext()
   }, [goIntroNext])
 
-  const advanceStoryOpeningForCurrentMode = useCallback(() => {
+  const advanceStoryOpeningForCurrentMode = useCallback((nextStepNumber?: number) => {
     const storyStepMatch = debugStep?.match(/^rag-story-(\d+)$/)
     const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
+
+    if (nextStepNumber) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', `rag-story-${nextStepNumber}`)
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (!storyOpeningReadyToAdvance) {
+      return
+    }
+
+    if (storyStepNumber === 7) {
+      return
+    }
+
+    if (storyStepNumber === 8) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-story-10')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
+
+    if (storyStepNumber === 9) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.set('debugStep', 'rag-story-7')
+      setSearchParams(nextParams, { replace: true })
+      return
+    }
 
     if (storyStepNumber >= 5 && storyStepNumber < 12) {
       const nextParams = new URLSearchParams(searchParams)
@@ -524,7 +554,7 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 12) {
-      navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
+      navigate('/story/ending', { replace: true })
       return
     }
 
@@ -537,6 +567,7 @@ export default function RagPage() {
     searchParams,
     setSearchParams,
     startCardSelectIntro,
+    storyOpeningReadyToAdvance,
   ])
 
   const enableCardSelection = () => {
@@ -787,6 +818,7 @@ export default function RagPage() {
         <RagStoryOpeningCloneScreen
           stepNumber={effectiveState.dialogIndex}
           residentProfile={residentProfile}
+          onTypingReadyChange={setStoryOpeningReadyToAdvance}
           onNext={advanceStoryOpeningForCurrentMode}
         />
       )

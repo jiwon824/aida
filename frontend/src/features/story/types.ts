@@ -35,6 +35,7 @@ export type RagStoryCharacterSpriteKey =
   | 'cappy_delivery_run'
   | 'cappy_giving_a_letter'
   | 'community_center_bot_idle'
+  | 'community_center_bot_pixel_idle'
   | 'community_center_bot_failure'
   | 'community_center_bot_holding_book_idle'
 
