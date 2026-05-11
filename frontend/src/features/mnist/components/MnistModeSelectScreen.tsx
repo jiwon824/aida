@@ -8,6 +8,8 @@ type MnistModeSelectScreenProps = {
   onRestartTutorial: () => void
   onStartChallenge: () => void
   onLockedChallenge: () => void
+  onStartGame: () => void
+  onLockedGame: () => void
 }
 
 function formatAccuracy(accuracy: number | null | undefined) {
@@ -26,8 +28,11 @@ export default function MnistModeSelectScreen({
   onRestartTutorial,
   onStartChallenge,
   onLockedChallenge,
+  onStartGame,
+  onLockedGame,
 }: MnistModeSelectScreenProps) {
   const challengeLocked = !tutorialCompleted
+  const gameLocked = !tutorialCompleted
 
   return (
     <div className="mnist-center-screen">
@@ -73,6 +78,21 @@ export default function MnistModeSelectScreen({
                 </span>
               </div>
             )}
+          </button>
+
+          <button
+            type="button"
+            className={`mnist-mode-card${gameLocked ? ' locked' : ''}`}
+            onClick={gameLocked ? onLockedGame : onStartGame}
+            aria-disabled={gameLocked}
+          >
+            <span className="mnist-mode-tag">게임 모드</span>
+            <strong>{gameLocked ? '아직 열리지 않았어요' : '산성비 게임 즐기기'}</strong>
+            <p>
+              {gameLocked
+                ? '처음 배우기를 끝내면 산성비 게임으로 내 AI를 시험해 볼 수 있어요.'
+                : '하늘에서 떨어지는 숫자를 손글씨로 그려서 내가 학습시킨 AI가 인식하면 비가 사라져요.'}
+            </p>
           </button>
         </div>
       </div>

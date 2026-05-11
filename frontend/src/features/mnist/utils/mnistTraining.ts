@@ -34,6 +34,16 @@ type TrainProgressCallback = (
   accuracy: number,
 ) => void;
 
+export type TrainDenseHeadOptions = {
+  onProgress?: TrainProgressCallback;
+  /**
+   * MNIST 공식 학습셋 2,000장을 학습 데이터에 합칠지 여부.
+   * - /story/mnist (스토리 흐름): true (기본값) — 일반화 성능 보강용
+   * - /mnist (단독 학습 페이지): false — 사용자가 모은 데이터만으로 학습
+   */
+  includeExternalSamples?: boolean;
+};
+
 // 세션 동안 한 번만 fetch하도록 캐시
 let cachedMnistTrainSamples: MnistSample[] | null = null;
 
@@ -138,8 +148,13 @@ function samplesToTensors(samples: MnistSample[]): {
  */
 export async function trainDenseHead(
   samples: MnistSample[],
-  onProgress?: TrainProgressCallback,
+  options: TrainDenseHeadOptions | TrainProgressCallback = {},
 ): Promise<MnistTrainSummary> {
+  // 기존 호출부 호환: 두 번째 인자가 함수면 onProgress로 받는다.
+  const normalizedOptions: TrainDenseHeadOptions =
+    typeof options === "function" ? { onProgress: options } : options;
+  const { onProgress, includeExternalSamples = true } = normalizedOptions;
+
   if (samples.length === 0) {
     throw new Error("학습 샘플이 없습니다");
   }
@@ -165,9 +180,11 @@ export async function trainDenseHead(
   const { trainSamples, valSamples } = stratifiedSplit(samples);
   const augmented = augmentSamples(trainSamples);
 
-  // 사용자 데이터(augmented) + MNIST 공식 학습셋 2,000장으로 학습
-  // 적은 사용자 원본(예: 30장)으로도 안정적인 일반화 정확도를 확보하기 위함
-  const externalSamples = await loadMnistTrainingSamples();
+  // /story/mnist: 사용자 증강 + MNIST 공식 학습셋 2,000장
+  // /mnist:      사용자 증강만 사용 (외부 데이터 없음)
+  const externalSamples = includeExternalSamples
+    ? await loadMnistTrainingSamples()
+    : [];
   const combined = externalSamples.length > 0
     ? [...augmented, ...externalSamples]
     : augmented;
@@ -177,6 +194,7 @@ export async function trainDenseHead(
     userAugmented: augmented.length,
     mnistExternal: externalSamples.length,
     totalForTraining: combined.length,
+    includeExternalSamples,
   });
 
   const { xs, ys } = samplesToTensors(combined);

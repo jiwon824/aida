@@ -10,6 +10,7 @@ import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallen
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
 import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
+import MnistGameScreen from '@/features/mnist/components/MnistGameScreen'
 import MnistInsightScreen from '@/features/mnist/components/MnistInsightScreen'
 import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectScreen'
 import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
@@ -100,12 +101,13 @@ function MnistLearningPage() {
   const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
 
   const [showModeSelect, setShowModeSelect] = useState(true)
+  const [showGame, setShowGame] = useState(false)
   const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
   const [currentMode, setCurrentMode] = useState<MnistMode>('tutorial')
   const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
   const [hasDrawing, setHasDrawing] = useState(false)
   const [testCount, setTestCount] = useState(0)
-  const [dialog, setDialog] = useState<'locked-challenge' | 'restart-tutorial' | null>(null)
+  const [dialog, setDialog] = useState<'locked-challenge' | 'locked-game' | 'restart-tutorial' | null>(null)
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
   const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
   const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
@@ -246,6 +248,16 @@ function MnistLearningPage() {
     setShowModeSelect(false)
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
+  }
+
+  const startGame = () => {
+    setShowModeSelect(false)
+    setShowGame(true)
+  }
+
+  const exitGame = () => {
+    setShowGame(false)
+    setShowModeSelect(true)
   }
 
   const retryChallenge = () => {
@@ -416,6 +428,10 @@ function MnistLearningPage() {
   }
 
   function renderCurrentStage() {
+    if (showGame) {
+      return <MnistGameScreen onExit={exitGame} />
+    }
+
     if (showModeSelect) {
       return (
         <MnistModeSelectScreen
@@ -426,6 +442,8 @@ function MnistLearningPage() {
           onRestartTutorial={restartTutorial}
           onStartChallenge={startChallenge}
           onLockedChallenge={() => setDialog('locked-challenge')}
+          onStartGame={startGame}
+          onLockedGame={() => setDialog('locked-game')}
         />
       )
     }
@@ -516,6 +534,18 @@ function MnistLearningPage() {
           <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
             <h2>아직 열리지 않았어요</h2>
             <p>처음 배우기 단계를 끝내면 도전 모드에 들어갈 수 있어요.</p>
+            <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
+              확인
+            </button>
+          </div>
+        </div>
+      )}
+
+      {dialog === 'locked-game' && (
+        <div className="mnist-dialog-backdrop" role="presentation">
+          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
+            <h2>아직 열리지 않았어요</h2>
+            <p>처음 배우기 단계를 끝내면 산성비 게임을 즐길 수 있어요.</p>
             <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
               확인
             </button>
