@@ -19,4 +19,11 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('if (shouldMoveDirectlyToRagExperience) {')
     expect(source).not.toContain('isRagStoryHandoffScene')
   })
+
+  it('keeps rag-s218 on the next label while preserving story-complete for other rag endings', () => {
+    const source = readFileSync(__dirname + '/storyPrototypeRagTransition.ts', 'utf8')
+
+    expect(source).toContain("scene.id === 'rag-s218'")
+    expect(source).toContain("scenarioCode !== 'RAG'")
+  })
 })
