@@ -853,10 +853,6 @@
   grid-template-rows: auto auto auto auto;
 }
 
-.mnist-layout-story .mnist-story-test-board .mnist-test-side .mnist-result-panel {
-  min-height: 0;
-}
-
 .mnist-story-test-ai {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -901,37 +897,63 @@
   font-size: clamp(20px, 2vw, 26px);
 }
 
-.mnist-layout-story .mnist-story-test-board .mnist-highlight-card {
-  min-height: 130px;
-  border-color: #ffd36a;
+.mnist-story-test-answer {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 4px solid #2f2924;
+  border-radius: 18px;
+  background: #fff8dc;
+  box-shadow:
+    0 8px 0 rgba(54, 36, 17, 0.2),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.32);
+}
+
+.mnist-story-test-answer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mnist-story-test-answer-head h2 {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.mnist-story-test-answer-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 190px;
+  padding: 18px;
+  border: 3px solid #ffd36a;
+  border-radius: 16px;
   background: #fffdf6;
+  text-align: center;
   box-shadow:
     0 0 0 4px rgb(255 211 106 / 42%),
     0 6px 0 rgb(28 21 16 / 12%);
 }
 
-.mnist-layout-story .mnist-story-test-board .mnist-highlight-label {
+.mnist-story-test-answer-card span {
   color: #6a4b20;
+  font-size: 14px;
+  font-weight: 800;
 }
 
-.mnist-layout-story .mnist-story-test-board .mnist-highlight-main strong {
+.mnist-story-test-answer-card strong {
   color: #2f2924;
-  font-size: clamp(3.2rem, 8vw, 5.4rem);
+  font-size: clamp(4rem, 9vw, 6rem);
+  line-height: 0.9;
 }
 
-.mnist-layout-story .mnist-story-test-board .mnist-highlight-copy {
-  min-height: 0;
+.mnist-story-test-answer-card p {
+  margin: 0;
   color: #4a2b12;
-}
-
-.mnist-layout-story .mnist-story-test-board .mnist-ranking {
-  min-height: 0;
-}
-
-.mnist-layout-story .mnist-story-test-board .mnist-rank-item {
-  min-height: 86px;
-  border-color: #c8a050;
-  background: #fff8e8;
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.4;
+  word-break: keep-all;
 }
 
 .mnist-layout-story .mnist-story-test-board .mnist-observe-card {

@@ -299,6 +299,14 @@ function MnistLearningPage() {
   function renderTestScreen() {
     const canProceed = testCount >= 3
     const isBaselineTest = currentStage === 'baseline-test'
+    const visiblePrediction = hasDrawing
+      ? prediction
+      : {
+          ...prediction,
+          description: isBaselineTest
+            ? '손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요.'
+            : '숫자를 그려야 AI의 결과를 볼 수 있어요.',
+        }
 
     const testBoard = (
       <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
@@ -324,20 +332,23 @@ function MnistLearningPage() {
               </div>
             </div>
           )}
-          <MnistResultPanel
-            featuredLabelText={isBaselineTest ? '우체국 AI가 읽은 숫자' : undefined}
-            prediction={
-              hasDrawing
-                ? prediction
-                : {
-                    ...prediction,
-                    description: isBaselineTest
-                      ? '손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요.'
-                      : '숫자를 그려야 AI의 결과를 볼 수 있어요.',
-                  }
-            }
-            title={isBaselineTest ? '우체국 AI의 답' : undefined}
-          />
+          {isBaselineTest ? (
+            <article className="mnist-story-test-answer" aria-live="polite">
+              <div className="mnist-story-test-answer-head">
+                <h2>우체국 AI의 답</h2>
+                <span className={`mnist-status ${visiblePrediction.status}`}>
+                  {visiblePrediction.statusLabel}
+                </span>
+              </div>
+              <div className="mnist-story-test-answer-card">
+                <span>AI가 읽은 숫자</span>
+                <strong>{visiblePrediction.featuredLabel}</strong>
+                <p>{visiblePrediction.description}</p>
+              </div>
+            </article>
+          ) : (
+            <MnistResultPanel prediction={visiblePrediction} />
+          )}
           <article className="mnist-panel mnist-observe-card">
             <div className="mnist-panel-head">
               <div>
