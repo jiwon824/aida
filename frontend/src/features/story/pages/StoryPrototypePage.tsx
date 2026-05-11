@@ -58,6 +58,7 @@ import {
 } from "../rag/utils/ragStoryTransition";
 import {
   getNextStoryPrototypeState,
+  isDirectRagExperienceEntryScene,
   getStoryPrototypeAdvanceLabel,
   getStoryPrototypeKeyboardAdvanceState,
 } from "./storyPrototypeRagTransition";
@@ -545,8 +546,10 @@ export default function StoryPrototypePage({
     navigate("/rag?fromStory=1", { replace: true });
   };
 
-  const shouldMoveDirectlyToRagExperience =
-    scenarioCode === "RAG" && resolvedScene.id === "rag-s218";
+  const shouldMoveDirectlyToRagExperience = isDirectRagExperienceEntryScene({
+    scenarioCode,
+    scene: resolvedScene,
+  });
 
   const handleStandardAdvance = () => {
     if (shouldMoveDirectlyToRagExperience) {

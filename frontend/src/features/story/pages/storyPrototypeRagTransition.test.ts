@@ -5,6 +5,7 @@ import {
   getStoryPrototypeAdvanceLabel,
   getNextStoryPrototypeState,
   getStoryPrototypeKeyboardAdvanceState,
+  isDirectRagExperienceEntryScene,
 } from './storyPrototypeRagTransition'
 
 const S210_SCENE: StoryScene = {
@@ -125,5 +126,22 @@ describe('storyPrototypeRagTransition', () => {
         },
       }),
     ).toBe('마을로 이동하기')
+  })
+
+  it('treats rag-s218 as the direct rag experience entry scene', () => {
+    expect(
+      isDirectRagExperienceEntryScene({
+        scenarioCode: 'RAG',
+        scene: {
+          id: 'rag-s218',
+          sourceId: 'S218',
+          chapter: 'Ch.03',
+          kind: 'dialogue',
+          title: 'entry',
+          speaker: '아이',
+          body: '이제 어떤 자료를 AI에게 보여줘야 할지 네가 골라보자.',
+        },
+      }),
+    ).toBe(true)
   })
 })

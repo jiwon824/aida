@@ -14,7 +14,7 @@ describe('StoryPrototypePage MNIST preview routing', () => {
   it('routes rag-s218 directly to the rag experience without the extra prompt scene', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
-    expect(source).toContain('resolvedScene.id === "rag-s218"')
+    expect(source).toContain('isDirectRagExperienceEntryScene')
     expect(source).toContain('moveToRagExperience()')
     expect(source).toContain('if (shouldMoveDirectlyToRagExperience) {')
     expect(source).not.toContain('isRagStoryHandoffScene')
@@ -23,7 +23,7 @@ describe('StoryPrototypePage MNIST preview routing', () => {
   it('keeps rag-s218 on the next label while preserving story-complete for other rag endings', () => {
     const source = readFileSync(__dirname + '/storyPrototypeRagTransition.ts', 'utf8')
 
-    expect(source).toContain("scene.id === 'rag-s218'")
+    expect(source).toContain('isDirectRagExperienceEntryScene')
     expect(source).toContain("scenarioCode !== 'RAG'")
   })
 })
