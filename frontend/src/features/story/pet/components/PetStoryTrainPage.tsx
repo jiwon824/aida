@@ -12,8 +12,10 @@ import {
   toRound2TrainPayload,
 } from '@/features/pet/utils/petRound2Corpus'
 import {
-  PET_FLOW_STEPS,
+  PET_STAGE_PANEL_STEPS,
   getStageIndex,
+  getStagePanelIndex,
+  getStagePanelState,
   getStageStatusText,
   type PetFlowStage,
 } from '@/features/pet/utils/petFlow'
@@ -412,8 +414,8 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
   const currentRound1Item = storySession.biasedData[round1Index] ?? null
   const currentRound2Item = storySession.diverseData[round2Index] ?? null
-  const currentStageIndex = getStageIndex(currentStep)
-  const currentStageChipLabel = PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
+  const currentPanelIndex = getStagePanelIndex(currentStep)
+  const currentStageChipLabel = PET_STAGE_PANEL_STEPS[currentPanelIndex]?.fullLabel ?? ''
   const canGoBack = !busy && currentStep !== getTrainingStep(phase)
 
   const handleGoBack = useCallback(() => {
@@ -450,12 +452,14 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   return (
     <section className="pet-main">
       <PetSharedBoardLayout showHeader={false}>
-        <div className="pet-intro-stage-area">
+        <div className="pet-intro-stage-area story-pet-stage-area">
           <PetStageBar
-            steps={PET_FLOW_STEPS}
-            currentIndex={currentStageIndex}
+            steps={PET_STAGE_PANEL_STEPS}
+            currentIndex={currentPanelIndex}
             statusText={getStageStatusText(currentStep)}
             currentChipLabel={currentStageChipLabel}
+            showTrack={false}
+            getStepState={(_, index) => getStagePanelState(currentStep, index)}
             onBack={handleGoBack}
             onHome={handleGoHome}
             canGoBack={canGoBack}
@@ -463,7 +467,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
           />
         </div>
 
-        <div className="pet-intro-content">
+        <div className="pet-intro-content story-pet-train-content">
           {storySession.lastError && <div className="pet-error">{storySession.lastError}</div>}
 
           <div className="pet-body">

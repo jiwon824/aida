@@ -35,8 +35,11 @@ import {
 } from '../utils/petRound2Corpus'
 import {
   PET_FLOW_STEPS,
+  PET_STAGE_PANEL_STEPS,
   canGoBackFromStage,
   getStageIndex,
+  getStagePanelIndex,
+  getStagePanelState,
   getPreviousStage,
   getStageStatusText,
   type PetFlowStage,
@@ -565,10 +568,11 @@ export default function PetPage() {
 
   const currentStageIndex = getStageIndex(step)
   const isRound2Step = getStageIndex(step) >= getStageIndex('labeling-2')
+  const currentPanelIndex = getStagePanelIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
   const currentStageChipLabel = step === 'intro'
     ? '실험 시작'
-    : PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
+    : PET_STAGE_PANEL_STEPS[currentPanelIndex]?.fullLabel ?? PET_FLOW_STEPS[currentStageIndex]?.fullLabel ?? ''
 
   const handleGoBack = useCallback(() => {
     if (!canGoBack) return
@@ -626,10 +630,11 @@ export default function PetPage() {
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar
-            steps={PET_FLOW_STEPS}
-            currentIndex={currentStageIndex}
+            steps={PET_STAGE_PANEL_STEPS}
+            currentIndex={currentPanelIndex}
             statusText={getStageStatusText(step)}
             currentChipLabel={currentStageChipLabel}
+            getStepState={(_, index) => getStagePanelState(step, index)}
             onBack={handleGoBack}
             onHome={handleGoHome}
             canGoBack={canGoBack}

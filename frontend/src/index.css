@@ -1288,8 +1288,23 @@ body {
 
 .pet-stage-track {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 260px;
+  margin: 0 auto;
+  transform: translateX(18px);
+}
+
+.pet-stage-shell.no-track .pet-stage-track-wrap {
+  justify-content: center;
+}
+
+.pet-stage-shell.no-track .pet-stage-track-head {
+  min-height: 40px;
+}
+
+.pet-stage-shell.no-track .pet-stage-status {
+  max-width: min(100%, 480px);
 }
 
 .pet-stage-item {
@@ -1331,24 +1346,12 @@ body {
 .pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-1.webp'); }
 .pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-2.webp'); }
 .pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-3.webp'); }
-.pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-4.webp'); }
-.pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-5.webp'); }
-.pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-6.webp'); }
-.pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-todo-7.webp'); }
 .pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-1.webp'); }
 .pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-2.webp'); }
 .pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-3.webp'); }
-.pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-4.webp'); }
-.pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-5.webp'); }
-.pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-6.webp'); }
-.pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-done-7.webp'); }
 .pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-1.webp'); }
 .pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-2.webp'); }
 .pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-3.webp'); }
-.pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-4.webp'); }
-.pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-5.webp'); }
-.pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-6.webp'); }
-.pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/step-token-now-7.webp'); }
 
 .pet-stage-item.todo .pet-stage-dot {
   opacity: 0.7;
@@ -1468,7 +1471,7 @@ body {
 
 .pet-frame.intro-active .pet-stage-track {
   display: grid;
-  grid-template-columns: repeat(7, 60px);
+  grid-template-columns: repeat(3, 60px);
   justify-content: center;
   gap: 6px;
 }
@@ -1518,24 +1521,12 @@ body {
 .pet-frame.intro-active .pet-stage-item.todo:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-1.webp'); }
 .pet-frame.intro-active .pet-stage-item.todo:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-2.webp'); }
 .pet-frame.intro-active .pet-stage-item.todo:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-3.webp'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-4.webp'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-5.webp'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-6.webp'); }
-.pet-frame.intro-active .pet-stage-item.todo:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-todo-7.webp'); }
 .pet-frame.intro-active .pet-stage-item.done:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-1.webp'); }
 .pet-frame.intro-active .pet-stage-item.done:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-2.webp'); }
 .pet-frame.intro-active .pet-stage-item.done:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-3.webp'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-4.webp'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-5.webp'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-6.webp'); }
-.pet-frame.intro-active .pet-stage-item.done:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-done-7.webp'); }
 .pet-frame.intro-active .pet-stage-item.now:nth-child(1) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-1.webp'); }
 .pet-frame.intro-active .pet-stage-item.now:nth-child(2) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-2.webp'); }
 .pet-frame.intro-active .pet-stage-item.now:nth-child(3) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-3.webp'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(4) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-4.webp'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(5) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-5.webp'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(6) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-6.webp'); }
-.pet-frame.intro-active .pet-stage-item.now:nth-child(7) .pet-stage-dot { --pet-stage-token: url('./assets/images/pet-ui/generated/pet-stage-now-7.webp'); }
 
 .pet-frame.intro-active .pet-stage-text {
   font-size: clamp(11px, 0.94vw, 12.5px);
@@ -3012,9 +3003,9 @@ body {
   }
 
   .pet-stage-track {
-    grid-template-columns: repeat(7, 20px);
+    grid-template-columns: repeat(3, 24px);
     justify-content: center;
-    gap: 4px;
+    gap: 12px;
     align-items: center;
   }
 
@@ -3191,9 +3182,9 @@ body {
   }
 
   .pet-stage-track {
-    grid-template-columns: repeat(7, 28px);
+    grid-template-columns: repeat(3, 28px);
     justify-content: center;
-    gap: 4px;
+    gap: 14px;
   }
 
   .pet-stage-dot {
@@ -3284,7 +3275,7 @@ body {
   }
 
   .pet-frame.intro-active .pet-stage-track {
-    grid-template-columns: repeat(7, 56px);
+    grid-template-columns: repeat(3, 56px);
     gap: 4px;
   }
 
@@ -3639,13 +3630,60 @@ body {
 
 .pet-intro-board .pet-stage-track {
   display: grid;
-  grid-template-columns: repeat(7, 54px);
+  grid-template-columns: repeat(3, 54px);
   justify-content: center;
-  gap: 26px;
+  gap: 48px;
   height: 44px;
   overflow: visible;
   width: max-content;
   margin: 0 auto;
+  transform: translateX(28px);
+}
+
+.pet-intro-board .pet-stage-shell.no-track {
+  grid-template-columns: 132px minmax(0, 1fr) 132px;
+  align-items: start;
+}
+
+.pet-intro-board .pet-stage-shell.no-track .pet-stage-track-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 49px;
+}
+
+.pet-intro-board .pet-stage-shell.no-track .pet-stage-track-head {
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pet-intro-board .pet-stage-shell.no-track .pet-stage-status {
+  width: min(480px, 100%);
+  min-height: 42px;
+  padding: 9px 18px 11px;
+  border: 2px solid rgba(76, 47, 24, 0.72);
+  border-radius: 16px;
+  background: rgba(255, 250, 239, 0.9);
+  color: #4c2f18;
+  font-size: 15px;
+  line-height: 1.2;
+  box-shadow: 0 3px 0 rgba(96, 58, 25, 0.18);
+}
+
+.pet-intro-board .story-pet-train-content {
+  z-index: 20;
+}
+
+.pet-intro-board .story-pet-stage-area .pet-stage-track-wrap {
+  visibility: hidden;
+}
+
+.pet-intro-board .story-pet-train-content .pet-body {
+  top: 176px;
+  bottom: 42px;
 }
 
 .pet-intro-board .pet-stage-item {
@@ -3676,7 +3714,7 @@ body {
   width: auto;
   height: auto;
   pointer-events: none;
-  z-index: 3;
+  z-index: 20;
 }
 
 .pet-intro-board .pet-intro-content > * {
@@ -3837,6 +3875,7 @@ body {
   bottom: 40px;
   display: flex;
   flex-direction: column;
+  overflow: visible;
 }
 
 /* 노트 패널: background-image 방식으로 표시 (border-image fill 검정 박스 방지) */
@@ -4039,16 +4078,15 @@ body {
 /* AI Companion for Labeling/Training Screens */
 .pet-guide-companion {
   position: absolute;
-  /* shell 안쪽 상단 좌측에 배치 — shell의 padding 영역 안에서 캐릭터 노출 */
-  left: -20px;
-  top: -40px;
+  left: clamp(-8px, 1.8vw, 24px);
+  top: -132px;
   bottom: auto;
-  width: 280px;
-  height: 380px;
+  width: 390px;
+  height: 236px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  z-index: 200;
+  z-index: 3000;
   pointer-events: none;
   overflow: visible;
 }
@@ -4056,21 +4094,23 @@ body {
 .pet-guide-character {
   position: absolute;
   left: 0;
-  bottom: 0;
-  width: 207px;
-  height: 222px;
+  top: 84px;
+  width: 132px;
+  height: 138px;
   object-fit: contain;
+  object-position: center;
   image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgba(60, 30, 8, 0.16));
 }
 
 .pet-guide-bubble {
   position: absolute;
-  /* 캐릭터 오른쪽에 말풍선 배치 */
-  left: 200px;
-  top: -10px;
-  width: 200px;
+  left: 116px;
+  top: 14px;
+  width: 250px;
+  min-height: 80px;
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 12px 14px 13px;
   border: 2px solid #4c2f18;
   border-radius: 14px;
   background: #fffaef;
@@ -4079,7 +4119,33 @@ body {
   font-size: 12px;
   line-height: 1.3;
   text-align: left;
-  pointer-events: auto;
+  pointer-events: none;
+}
+
+.pet-guide-companion.green .pet-guide-bubble {
+  background: #f7ffe9;
+  border-color: #3f6f2c;
+}
+
+.pet-guide-companion.green .pet-guide-bubble::before {
+  border-right-color: #3f6f2c;
+}
+
+.pet-guide-companion.green .pet-guide-bubble::after {
+  border-right-color: #f7ffe9;
+}
+
+.pet-guide-companion.blue .pet-guide-bubble {
+  background: #eef8ff;
+  border-color: #356b8c;
+}
+
+.pet-guide-companion.blue .pet-guide-bubble::before {
+  border-right-color: #356b8c;
+}
+
+.pet-guide-companion.blue .pet-guide-bubble::after {
+  border-right-color: #eef8ff;
 }
 
 .pet-guide-bubble::before,
@@ -4094,7 +4160,7 @@ body {
 /* 꼬리: 말풍선 왼쪽에서 캐릭터 쪽으로 */
 .pet-guide-bubble::before {
   left: -13px;
-  top: 24px;
+  top: 62px;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
   border-right: 14px solid #4c2f18;
@@ -4102,7 +4168,7 @@ body {
 
 .pet-guide-bubble::after {
   left: -10px;
-  top: 26px;
+  top: 64px;
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
   border-right: 12px solid #fffaef;
