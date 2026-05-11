@@ -27,7 +27,7 @@ services:
       TZ: Asia/Seoul
       AIDA_DB_URL: jdbc:postgresql://postgres:5432/aida
       AIDA_DB_USERNAME: postgres
-      AIDA_DB_PASSWORD: 1234
+      AIDA_DB_PASSWORD: ${AIDA_DB_PASSWORD:-1234}
       AIDA_REDIS_HOST: redis
       AIDA_REDIS_PORT: 6379
       AIDA_RAG_BASE_URL: http://rag:8001
@@ -40,6 +40,7 @@ services:
         condition: service_healthy
       rag:
         condition: service_healthy
+    restart: on-failure
 
   rag:
     build:
@@ -86,7 +87,7 @@ services:
     environment:
       POSTGRES_DB: aida
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1234
+      POSTGRES_PASSWORD: ${AIDA_DB_PASSWORD:-1234}
       TZ: Asia/Seoul
     volumes:
       - pgdata-local:/var/lib/postgresql/data
