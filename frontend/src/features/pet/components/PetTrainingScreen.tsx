@@ -40,8 +40,8 @@ export default function PetTrainingScreen({
           </div>
           <p>
             {progress
-              ? `${progress.epoch} / ${progress.totalEpochs}번 살펴보는 중 · 지금은 ${accuracy}% 정도 맞혀요`
-              : '사진의 특징을 먼저 살펴보는 중이에요.'}
+              ? `유치원 AI가 사진을 ${progress.epoch}번째 다시 보며 특징을 배우고 있어요.`
+              : '유치원 AI가 사진을 보며 강아지와 고양이의 특징을 배우고 있어요.'}
           </p>
         </div>
       </div>

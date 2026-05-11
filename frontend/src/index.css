@@ -4895,7 +4895,7 @@ body {
 }
 
 .pet-reflection-scene-comment-bubble.is-bot-bubble {
-  --pet-bubble-art-offset-y: 4px;
+  --pet-bubble-art-offset-y: -10px;
 }
 
 .pet-reflection-scene-comment-bubble > img {
