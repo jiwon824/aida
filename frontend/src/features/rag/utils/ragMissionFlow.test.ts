@@ -206,6 +206,25 @@ describe('ragMissionFlow', () => {
     expect(reward.dialogIndex).toBe(0)
   })
 
+  it('moves from rumor and empty result explanations to reward', () => {
+    const rumorResult = advanceRagDialog(
+      setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'rumor'), 'done'),
+    )
+    const emptyResult = advanceRagDialog(
+      setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'empty'), 'done'),
+    )
+
+    const rumorReward = goToReward(rumorResult)
+    const emptyReward = goToReward(emptyResult)
+
+    expect(rumorResult.dialogIndex).toBe(1)
+    expect(rumorReward.step).toBe('reward')
+    expect(rumorReward.selectedCard).toBe('rumor')
+    expect(emptyResult.dialogIndex).toBe(1)
+    expect(emptyReward.step).toBe('reward')
+    expect(emptyReward.selectedCard).toBe('empty')
+  })
+
   it('does not finish the quiz when the wrong answer is selected', () => {
     const evidenceState = goToEvidence(
       applyRagAnswerSuccess(

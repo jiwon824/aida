@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
 import RagPage, {
+  isInvalidCardResultRewardBridgeState,
   isResidentAnswerDebugBridgeState,
   isResidentEvidenceExplainState,
   isResidentRewardStoryBridgeState,
@@ -131,6 +132,24 @@ describe('RagPage', () => {
       selectedCard: 'resident',
       scanPhase: 'done',
       answerStatus: 'success',
+    })).toBe(true)
+  })
+
+  it('identifies rumor and empty result steps before reward', () => {
+    expect(isInvalidCardResultRewardBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'rumor',
+      scanPhase: 'done',
+      dialogIndex: 1,
+    })).toBe(true)
+
+    expect(isInvalidCardResultRewardBridgeState({
+      ...defaultMission.state,
+      step: 'card-feedback',
+      selectedCard: 'empty',
+      scanPhase: 'done',
+      dialogIndex: 1,
     })).toBe(true)
   })
 })

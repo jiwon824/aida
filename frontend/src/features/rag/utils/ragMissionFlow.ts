@@ -215,8 +215,16 @@ export function goToReward(state: RagMissionState): RagMissionState {
     && state.scanPhase === 'done'
     && state.dialogIndex === 2
     && state.answerStatus === 'success'
+  const canEnterRewardFromInvalidCardResult = state.step === 'card-feedback'
+    && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 1
 
-  if (!canEnterRewardFromEvidence && !canEnterRewardFromResidentExplanation) return state
+  if (
+    !canEnterRewardFromEvidence
+    && !canEnterRewardFromResidentExplanation
+    && !canEnterRewardFromInvalidCardResult
+  ) return state
 
   return {
     ...state,

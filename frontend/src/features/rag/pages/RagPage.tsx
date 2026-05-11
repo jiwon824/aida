@@ -324,6 +324,13 @@ export function isResidentRewardStoryBridgeState(state: RagMissionState): boolea
     && state.answerStatus === 'success'
 }
 
+export function isInvalidCardResultRewardBridgeState(state: RagMissionState): boolean {
+  return state.step === 'card-feedback'
+    && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
+    && state.scanPhase === 'done'
+    && state.dialogIndex === 1
+}
+
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -651,6 +658,11 @@ export default function RagPage() {
     }
 
     if (!debugStep && isResidentEvidenceExplainState(effectiveState)) {
+      goReward()
+      return
+    }
+
+    if (!debugStep && isInvalidCardResultRewardBridgeState(effectiveState)) {
       goReward()
       return
     }
