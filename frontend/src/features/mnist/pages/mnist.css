@@ -875,20 +875,22 @@
 
 .mnist-story-test-canvas-shell.is-scanning::after {
   position: absolute;
-  top: 18%;
   right: 0;
   left: 0;
   z-index: 4;
-  height: 6px;
+  height: 9px;
   content: "";
-  background: rgb(72 190 255 / 88%);
+  background:
+    linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 82%) 50%, transparent 100%),
+    rgb(72 190 255 / 94%);
   border-radius: 999px;
   box-shadow:
-    0 0 10px rgb(72 190 255 / 84%),
-    0 0 22px rgb(135 206 235 / 64%);
+    0 0 12px rgb(72 190 255 / 92%),
+    0 0 28px rgb(135 206 235 / 76%),
+    0 18px 34px rgb(72 190 255 / 24%);
   mix-blend-mode: normal;
   pointer-events: none;
-  animation: story-mnist-card-scan-sweep 3000ms 260ms ease-in-out infinite;
+  animation: story-mnist-card-scan-sweep 3000ms ease-in-out infinite;
 }
 
 .mnist-story-test-canvas {

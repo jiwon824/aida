@@ -44,6 +44,22 @@ const postOfficeBotScanFrames = [
   postOfficeBotPixelScan4Src,
 ]
 
+const MIN_BASELINE_TEST_ANALYSIS_MS = 3400
+
+function wait(ms: number) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
+function waitForNextPaint() {
+  return new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
 function createTrainRunId() {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID()
@@ -140,6 +156,7 @@ function MnistLearningPage() {
   const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
   const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
   const [restartTutorialError, setRestartTutorialError] = useState('')
+  const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false)
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null)
 
   const tutorialCompleted = trainingState?.trained ?? false
@@ -312,6 +329,7 @@ function MnistLearningPage() {
   function renderTestScreen() {
     const canProceed = testCount >= 3
     const isBaselineTest = currentStage === 'baseline-test'
+    const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting
     const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
     const visiblePrediction = hasDrawing
       ? prediction
@@ -321,35 +339,53 @@ function MnistLearningPage() {
             ? '손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요.'
             : '숫자를 그려야 AI의 결과를 볼 수 있어요.',
         }
+    const handleTestPredict = async (canvas: HTMLCanvasElement) => {
+      if (isBaselineTest) {
+        setIsBaselineAnalyzing(true)
+        await waitForNextPaint()
+        await wait(50)
+      }
+
+      try {
+        const [recorded] = await Promise.all([
+          handlePredict(canvas),
+          isBaselineTest ? wait(MIN_BASELINE_TEST_ANALYSIS_MS) : Promise.resolve(),
+        ])
+
+        if (recorded) setTestCount((prev) => prev + 1)
+      } finally {
+        if (isBaselineTest) setIsBaselineAnalyzing(false)
+      }
+    }
 
     const testBoard = (
       <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
         {isBaselineTest ? (
           <MnistStoryTestPad
             ref={storyTestPadRef}
-            isPredicting={isPredicting}
+            isPredicting={isTestScanning}
             onDrawChange={(drawing) => {
               setHasDrawing(drawing)
               if (!drawing) resetPrediction()
             }}
-            onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+            onPredict={handleTestPredict}
           />
         ) : (
           <MnistDrawPanel
             guideSteps={guideSteps}
             isModelReady={isModelReady}
-            isPredicting={isPredicting}
+            isPredicting={isTestScanning}
             onClear={() => { setHasDrawing(false); resetPrediction() }}
             onDrawChange={(drawing) => { setHasDrawing(drawing) }}
-            onPredict={async (canvas) => { const recorded = await handlePredict(canvas); if (recorded) setTestCount((prev) => prev + 1) }}
+            onPredict={handleTestPredict}
           />
         )}
 
         <section className="mnist-side-column mnist-test-side">
           {isBaselineTest && (
             <div className="mnist-story-postoffice-ai mnist-story-test-ai" aria-live="polite">
-              <div className={`mnist-story-postoffice-sprite ${isPredicting ? 'is-scanning' : 'is-idle'}`}>
-                {(isPredicting ? postOfficeBotScanFrames : [postOfficeBotPixelIdle1Src]).map((source, index) => (
+              <div className={`mnist-story-postoffice-sprite ${isTestScanning ? 'is-scanning' : 'is-idle'}`}>
+                {(isTestScanning ? postOfficeBotScanFrames : [postOfficeBotPixelIdle1Src]).map((source, index) => (
                   <img
                     key={source}
                     className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
@@ -359,8 +395,8 @@ function MnistLearningPage() {
                   />
                 ))}
               </div>
-              <div className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble${isPredicting ? ' is-scanning' : ''}`}>
-                {isPredicting
+              <div className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble${isTestScanning ? ' is-scanning' : ''}`}>
+                {isTestScanning
                   ? '살펴보는 중입니다.'
                   : hasBaselineResult
                     ? `이건 ${visiblePrediction.featuredLabel}입니다`
@@ -394,10 +430,10 @@ function MnistLearningPage() {
                 <button
                   type="button"
                   className="mnist-story-action"
-                  disabled={!isModelReady || isPredicting}
+                  disabled={!isModelReady || isTestScanning}
                   onClick={() => storyTestPadRef.current?.predict()}
                 >
-                  {isPredicting ? '살펴보는 중...' : 'AI에게 보여주기'}
+                  {isTestScanning ? '살펴보는 중...' : 'AI에게 보여주기'}
                 </button>
               )}
               <button
