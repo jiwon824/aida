@@ -1,119 +1,137 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-hooks/set-state-in-effect */
-import './mnist.css'
+import "./mnist.css";
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
-import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
-import type { LearningScenarioProgress } from '@/features/story/utils/storyProgress'
-import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
-import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
-import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
-import MnistDrawPanel from '@/features/mnist/components/MnistDrawPanel'
-import MnistGameScreen from '@/features/mnist/components/MnistGameScreen'
-import MnistInsightScreen from '@/features/mnist/components/MnistInsightScreen'
-import MnistModeSelectScreen from '@/features/mnist/components/MnistModeSelectScreen'
-import MnistResultPanel from '@/features/mnist/components/MnistResultPanel'
-import MnistStageIndicator from '@/features/mnist/components/MnistStageIndicator'
-import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
-import MnistStoryTestPad, { type MnistStoryTestPadHandle } from '@/features/mnist/components/MnistStoryTestPad'
-import MnistTrainScreen from '@/features/mnist/components/MnistTrainScreen'
-import { useMnistPredict } from '@/features/mnist/hooks/useMnistPredict'
-import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
-import { CHALLENGE_STAGE_ORDER, STAGE_ORDER, type MnistMode, type MnistSample, type MnistStageId, type MnistTrainRun, type MnistTrainSummary } from '@/features/mnist/types'
-import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
-import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
-import wonniConfusedStopSrc from '@/assets/sprites/characters/wonni/wonni-confused-stop.webp'
-import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
-import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
-import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
-import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
-import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp'
-import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
-import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
-import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
-import { useAuth } from '@/hooks/useAuth'
+import { fetchLearningScenarioProgress } from "@/api/learningScenarios";
+import {
+  fetchMnistTrainingState,
+  resetMnistTrainingState,
+  type MnistTrainingStateResponse,
+} from "@/api/mnist";
+import type { LearningScenarioProgress } from "@/features/story/utils/storyProgress";
+import MnistChallengeResultScreen from "@/features/mnist/components/MnistChallengeResultScreen";
+import MnistCollectScreen from "@/features/mnist/components/MnistCollectScreen";
+import MnistCompareScreen from "@/features/mnist/components/MnistCompareScreen";
+import MnistDrawPanel from "@/features/mnist/components/MnistDrawPanel";
+import MnistGameScreen from "@/features/mnist/components/MnistGameScreen";
+import MnistInsightScreen from "@/features/mnist/components/MnistInsightScreen";
+import MnistModeSelectScreen from "@/features/mnist/components/MnistModeSelectScreen";
+import MnistResultPanel from "@/features/mnist/components/MnistResultPanel";
+import MnistStageIndicator from "@/features/mnist/components/MnistStageIndicator";
+import MnistStoryExperience from "@/features/mnist/components/MnistStoryExperience";
+import MnistStoryTestPad, {
+  type MnistStoryTestPadHandle,
+} from "@/features/mnist/components/MnistStoryTestPad";
+import MnistTrainScreen from "@/features/mnist/components/MnistTrainScreen";
+import { useMnistPredict } from "@/features/mnist/hooks/useMnistPredict";
+import { createLocalStorageMnistStorage } from "@/features/mnist/storage/localStorageMnistStorage";
+import {
+  CHALLENGE_STAGE_ORDER,
+  STAGE_ORDER,
+  type MnistMode,
+  type MnistSample,
+  type MnistStageId,
+  type MnistTrainRun,
+  type MnistTrainSummary,
+} from "@/features/mnist/types";
+import { trainDenseHead } from "@/features/mnist/utils/mnistTraining";
+import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
+import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
+import postOfficeBotPixelFail1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp";
+import postOfficeBotPixelFail2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp";
+import postOfficeBotPixelFail3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp";
+import postOfficeBotPixelFail4Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp";
+import postOfficeBotPixelIdle1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp";
+import postOfficeBotPixelScan1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_1.webp";
+import postOfficeBotPixelScan2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp";
+import postOfficeBotPixelScan3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp";
+import postOfficeBotPixelScan4Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp";
+import { useAuth } from "@/hooks/useAuth";
 
 const guideSteps = [
-  '마우스나 손가락으로 숫자를 그려보세요.',
-  '다시 쓰기로 지운 뒤 다시 입력할 수 있어요.',
-  '그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.',
-]
+  "마우스나 손가락으로 숫자를 그려보세요.",
+  "다시 쓰기로 지운 뒤 다시 입력할 수 있어요.",
+  "그림을 완성한 뒤 예측하기를 누르면 결과가 표시됩니다.",
+];
 
 const postOfficeBotScanFrames = [
   postOfficeBotPixelScan1Src,
   postOfficeBotPixelScan2Src,
   postOfficeBotPixelScan3Src,
   postOfficeBotPixelScan4Src,
-]
+];
 
 const postOfficeBotFailFrames = [
   postOfficeBotPixelFail1Src,
   postOfficeBotPixelFail2Src,
   postOfficeBotPixelFail3Src,
   postOfficeBotPixelFail4Src,
-]
+];
 
-const MIN_BASELINE_TEST_ANALYSIS_MS = 3400
-const MIN_BASELINE_TEST_COUNT = 2
+const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
+const MIN_BASELINE_TEST_COUNT = 2;
 
 function wait(ms: number) {
   return new Promise((resolve) => {
-    window.setTimeout(resolve, ms)
-  })
+    window.setTimeout(resolve, ms);
+  });
 }
 
 function waitForNextPaint() {
   return new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => resolve())
-    })
-  })
+      window.requestAnimationFrame(() => resolve());
+    });
+  });
 }
 
 function createTrainRunId() {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-    return crypto.randomUUID()
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
   }
-  return `mnist-train-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  return `mnist-train-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 function countSamplesByDigit(samples: MnistSample[]) {
-  return Array.from({ length: 10 }, (_, digit) =>
-    samples.filter((sample) => sample.label === digit).length,
-  )
+  return Array.from(
+    { length: 10 },
+    (_, digit) => samples.filter((sample) => sample.label === digit).length,
+  );
 }
 
 function getBestRun(runs: MnistTrainRun[]) {
-  return runs
-    .filter((run) => run.accuracy !== null)
-    .sort((left, right) => (right.accuracy ?? 0) - (left.accuracy ?? 0))[0] ?? null
+  return (
+    runs
+      .filter((run) => run.accuracy !== null)
+      .sort((left, right) => (right.accuracy ?? 0) - (left.accuracy ?? 0))[0] ??
+    null
+  );
 }
 
 function getHigherAccuracy(
   left: number | null | undefined,
   right: number | null | undefined,
 ) {
-  if (left === null || left === undefined) return right ?? null
-  if (right === null || right === undefined) return left
-  return Math.max(left, right)
+  if (left === null || left === undefined) return right ?? null;
+  if (right === null || right === undefined) return left;
+  return Math.max(left, right);
 }
 
 const MNIST_STORY_PRELUDE_DIALOGUES = [
-  '우체국 AI가 일부러 틀리는 건 아니야. 아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야.',
-  '우리가 숫자 카드를 더 모아주면, AI가 다양한 손글씨 모양을 보고 다시 배울 수 있어.',
-  '먼저 네 손글씨도 어떻게 읽는지 테스트해보자.',
-]
+  "우체국 AI가 일부러 틀리는 건 아니야. 아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야.",
+  "우리가 숫자 카드를 더 모아주면, AI가 다양한 손글씨 모양을 보고 다시 배울 수 있어.",
+  "먼저 네 손글씨도 어떻게 읽는지 테스트해보자.",
+];
 
 const MNIST_STORY_TEST_GUIDE_DIALOGUES = [
-  '여기가 곧 네 손글씨 숫자를 테스트할 카드야.',
-  '다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.',
-  'AI가 어떻게 읽는지 확인하고, 다음 단계에서 손글씨 예시를 더 모아 다시 연습시켜보자.',
-]
+  "여기가 곧 네 손글씨 숫자를 테스트할 카드야.",
+  "다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.",
+  "AI가 어떻게 읽는지 확인하고, 다음 단계에서 손글씨 예시를 더 모아 다시 연습시켜보자.",
+];
 
 function MnistStoryTypewriterText({
   text,
@@ -122,95 +140,111 @@ function MnistStoryTypewriterText({
   completeDelay = 260,
   onComplete,
 }: {
-  text: string
-  className?: string
-  speed?: number
-  completeDelay?: number
-  onComplete?: () => void
+  text: string;
+  className?: string;
+  speed?: number;
+  completeDelay?: number;
+  onComplete?: () => void;
 }) {
-  const [displayedText, setDisplayedText] = useState(() => (
-    typeof window === 'undefined' ? text : ''
-  ))
-  const onCompleteRef = useRef(onComplete)
+  const [displayedText, setDisplayedText] = useState(() =>
+    typeof window === "undefined" ? text : "",
+  );
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
-    onCompleteRef.current = onComplete
-  }, [onComplete])
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     if (prefersReducedMotion) {
-      setDisplayedText(text)
-      const completeTimer = window.setTimeout(() => onCompleteRef.current?.(), completeDelay)
-      return () => window.clearTimeout(completeTimer)
+      setDisplayedText(text);
+      const completeTimer = window.setTimeout(
+        () => onCompleteRef.current?.(),
+        completeDelay,
+      );
+      return () => window.clearTimeout(completeTimer);
     }
 
-    setDisplayedText('')
+    setDisplayedText("");
 
-    let index = 0
-    let completeTimer: number | undefined
+    let index = 0;
+    let completeTimer: number | undefined;
 
     const timer = window.setInterval(() => {
-      index += 1
-      setDisplayedText(text.slice(0, index))
+      index += 1;
+      setDisplayedText(text.slice(0, index));
 
       if (index >= text.length) {
-        window.clearInterval(timer)
-        completeTimer = window.setTimeout(() => onCompleteRef.current?.(), completeDelay)
+        window.clearInterval(timer);
+        completeTimer = window.setTimeout(
+          () => onCompleteRef.current?.(),
+          completeDelay,
+        );
       }
-    }, speed)
+    }, speed);
 
     return () => {
-      window.clearInterval(timer)
-      if (completeTimer) window.clearTimeout(completeTimer)
-    }
-  }, [completeDelay, speed, text])
+      window.clearInterval(timer);
+      if (completeTimer) window.clearTimeout(completeTimer);
+    };
+  }, [completeDelay, speed, text]);
 
   return (
     <p className={className} aria-live="polite">
       {displayedText}
       {displayedText.length < text.length && (
-        <span className="mnist-story-prelude-caret" aria-hidden="true">|</span>
+        <span className="mnist-story-prelude-caret" aria-hidden="true">
+          |
+        </span>
       )}
     </p>
-  )
+  );
 }
 
 function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
-  const [preludeDialogueIndex, setPreludeDialogueIndex] = useState(0)
-  const [isDialogueComplete, setIsDialogueComplete] = useState(false)
-  const isLastDialogue = preludeDialogueIndex === MNIST_STORY_PRELUDE_DIALOGUES.length - 1
-  const currentDialogue = MNIST_STORY_PRELUDE_DIALOGUES[preludeDialogueIndex]
+  const [preludeDialogueIndex, setPreludeDialogueIndex] = useState(0);
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false);
+  const isLastDialogue =
+    preludeDialogueIndex === MNIST_STORY_PRELUDE_DIALOGUES.length - 1;
+  const currentDialogue = MNIST_STORY_PRELUDE_DIALOGUES[preludeDialogueIndex];
 
   const handleAdvanceDialogue = () => {
-    if (!isDialogueComplete) return
+    if (!isDialogueComplete) return;
     if (isLastDialogue) {
-      onStartTest()
-      return
+      onStartTest();
+      return;
     }
 
-    setIsDialogueComplete(false)
-    setPreludeDialogueIndex((currentIndex) => currentIndex + 1)
-  }
+    setIsDialogueComplete(false);
+    setPreludeDialogueIndex((currentIndex) => currentIndex + 1);
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Space' || event.repeat) return
+      if (event.code !== "Space" || event.repeat) return;
 
-      event.preventDefault()
-      handleAdvanceDialogue()
-    }
+      event.preventDefault();
+      handleAdvanceDialogue();
+    };
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleAdvanceDialogue])
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleAdvanceDialogue]);
 
   return (
-    <div className="mnist-story-prelude-scene" aria-label="우체국 AI 손글씨 이야기">
+    <div
+      className="mnist-story-prelude-scene"
+      aria-label="우체국 AI 손글씨 이야기"
+    >
       <div className="mnist-story-prelude-cast" aria-hidden="true">
         <div className="mnist-story-prelude-character wonni">
-          <div className="mnist-speech-bubble mnist-story-prelude-mini-bubble">또 5라고 했어!</div>
+          <div className="mnist-speech-bubble mnist-story-prelude-mini-bubble">
+            또 5라고 했어!
+          </div>
           <img src={wonniConfusedStopSrc} alt="" />
         </div>
 
@@ -243,8 +277,16 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         건너뛰기
       </button>
 
-      <aside className="mnist-story-prelude-dialogue" aria-label="아이의 우체국 AI 안내">
-        <img className="mnist-story-prelude-guide" src={aiIdleSrc} alt="" aria-hidden="true" />
+      <aside
+        className="mnist-story-prelude-dialogue"
+        aria-label="아이의 우체국 AI 안내"
+      >
+        <img
+          className="mnist-story-prelude-guide"
+          src={aiIdleSrc}
+          alt=""
+          aria-hidden="true"
+        />
         <div className="mnist-story-prelude-copy">
           <strong>아이</strong>
           <MnistStoryTypewriterText
@@ -260,44 +302,48 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
           disabled={!isDialogueComplete}
           onClick={handleAdvanceDialogue}
         >
-          {isLastDialogue ? '테스트해보기' : '다음'}
+          {isLastDialogue ? "테스트해보기" : "다음"}
         </button>
       </aside>
     </div>
-  )
+  );
 }
 
 function MnistStoryTestGuide({ onComplete }: { onComplete: () => void }) {
-  const [guideDialogueIndex, setGuideDialogueIndex] = useState(0)
-  const [isDialogueComplete, setIsDialogueComplete] = useState(false)
-  const isLastDialogue = guideDialogueIndex === MNIST_STORY_TEST_GUIDE_DIALOGUES.length - 1
-  const currentDialogue = MNIST_STORY_TEST_GUIDE_DIALOGUES[guideDialogueIndex]
+  const [guideDialogueIndex, setGuideDialogueIndex] = useState(0);
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false);
+  const isLastDialogue =
+    guideDialogueIndex === MNIST_STORY_TEST_GUIDE_DIALOGUES.length - 1;
+  const currentDialogue = MNIST_STORY_TEST_GUIDE_DIALOGUES[guideDialogueIndex];
 
   const handleAdvanceGuide = () => {
-    if (!isDialogueComplete) return
+    if (!isDialogueComplete) return;
     if (isLastDialogue) {
-      onComplete()
-      return
+      onComplete();
+      return;
     }
 
-    setIsDialogueComplete(false)
-    setGuideDialogueIndex((currentIndex) => currentIndex + 1)
-  }
+    setIsDialogueComplete(false);
+    setGuideDialogueIndex((currentIndex) => currentIndex + 1);
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Space' || event.repeat) return
+      if (event.code !== "Space" || event.repeat) return;
 
-      event.preventDefault()
-      handleAdvanceGuide()
-    }
+      event.preventDefault();
+      handleAdvanceGuide();
+    };
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleAdvanceGuide])
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleAdvanceGuide]);
 
   return (
-    <aside className="mnist-story-test-dialogue" aria-label="아이의 학습 전 테스트 안내">
+    <aside
+      className="mnist-story-test-dialogue"
+      aria-label="아이의 학습 전 테스트 안내"
+    >
       <img src={aiIdleSrc} alt="" aria-hidden="true" />
       <div className="mnist-story-test-bubble">
         <strong>아이</strong>
@@ -314,334 +360,363 @@ function MnistStoryTestGuide({ onComplete }: { onComplete: () => void }) {
         disabled={!isDialogueComplete}
         onClick={handleAdvanceGuide}
       >
-        {isLastDialogue ? '시작' : '다음'}
+        {isLastDialogue ? "시작" : "다음"}
       </button>
     </aside>
-  )
+  );
 }
 
 export default function MnistPage() {
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const fromStory = searchParams.get('fromStory') === '1'
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromStory = searchParams.get("fromStory") === "1";
 
   if (fromStory) {
-    return <MnistStoryPage onComplete={() => navigate('/story/mnist?phase=ending', { replace: true })} />
+    return (
+      <MnistStoryPage
+        onComplete={() =>
+          navigate("/story/mnist?phase=ending", { replace: true })
+        }
+      />
+    );
   }
 
-  return <MnistLearningPage />
+  return <MnistLearningPage />;
 }
 
 function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
-  const { user } = useAuth()
-  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
-  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
-  const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([])
+  const { user } = useAuth();
+  const ownerKey = user ? `user:${user.userId}` : "dev-local";
+  const storage = useMemo(
+    () => createLocalStorageMnistStorage(ownerKey),
+    [ownerKey],
+  );
+  const [collectedSamples, setCollectedSamples] = useState<MnistSample[]>([]);
 
   return (
     <main className="mnist-story-page">
       <MnistStoryExperience
         collectedSamples={collectedSamples}
         onCollectSample={async (sample) => {
-          const savedSample = await storage.addCumulativeSample(sample)
-          storage.addSample(1, savedSample)
-          setCollectedSamples((prev) => [...prev, savedSample])
-          return savedSample
+          const savedSample = await storage.addCumulativeSample(sample);
+          storage.addSample(1, savedSample);
+          setCollectedSamples((prev) => [...prev, savedSample]);
+          return savedSample;
         }}
         onTrainSamples={async (samples) => {
-          const summary = await trainDenseHead(samples, { persistPersonalWeights: false })
-          storage.setTrainSummary(1, summary)
+          const summary = await trainDenseHead(samples, {
+            persistPersonalWeights: false,
+          });
+          storage.setTrainSummary(1, summary);
         }}
         onComplete={onComplete}
       />
     </main>
-  )
+  );
 }
 
 function MnistLearningPage() {
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const phase = searchParams.get('phase')
-  const showModeSelect = !phase
-  const showGame = phase === 'game'
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const phase = searchParams.get("phase");
+  const showModeSelect = !phase;
+  const showGame = phase === "game";
 
-  const enterPhase = (next: 'tutorial' | 'challenge' | 'game') => {
-    setSearchParams({ phase: next })
-  }
+  const enterPhase = (next: "tutorial" | "challenge" | "game") => {
+    setSearchParams({ phase: next });
+  };
   const replaceToModeSelect = () => {
-    if (phase !== null) setSearchParams({}, { replace: true })
-  }
+    if (phase !== null) setSearchParams({}, { replace: true });
+  };
 
-  const { user } = useAuth()
-  const ownerKey = user ? `user:${user.userId}` : 'dev-local'
-  const storage = useMemo(() => createLocalStorageMnistStorage(ownerKey), [ownerKey])
+  // 새로고침으로 stage 기반 phase에 직접 진입한 경우 모드 선택으로 강제 복귀
+  // (currentMode/currentStage가 마운트마다 초기화되므로 일관된 상태를 유지하기 위함)
+  useEffect(() => {
+    if (phase === "tutorial" || phase === "challenge") {
+      setSearchParams({}, { replace: true });
+    }
+  }, []);
 
-  const [currentStage, setCurrentStage] = useState<MnistStageId>('baseline-test')
-  const [currentMode, setCurrentMode] = useState<MnistMode>('tutorial')
-  const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(new Set())
-  const [hasDrawing, setHasDrawing] = useState(false)
-  const [testCount, setTestCount] = useState(0)
-  const [dialog, setDialog] = useState<'locked-challenge' | 'locked-game' | 'restart-tutorial' | null>(null)
-  const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
-  const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
-  const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
-  const [scenarioProgress, setScenarioProgress] = useState<LearningScenarioProgress | null>(null)
-  const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
-  const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
-  const [restartTutorialError, setRestartTutorialError] = useState('')
+  const { user } = useAuth();
+  const ownerKey = user ? `user:${user.userId}` : "dev-local";
+  const storage = useMemo(
+    () => createLocalStorageMnistStorage(ownerKey),
+    [ownerKey],
+  );
+
+  const [currentStage, setCurrentStage] =
+    useState<MnistStageId>("baseline-test");
+  const [currentMode, setCurrentMode] = useState<MnistMode>("tutorial");
+  const [completedStages, setCompletedStages] = useState<Set<MnistStageId>>(
+    new Set(),
+  );
+  const [hasDrawing, setHasDrawing] = useState(false);
+  const [testCount, setTestCount] = useState(0);
+  const [dialog, setDialog] = useState<
+    "locked-challenge" | "locked-game" | "restart-tutorial" | null
+  >(null);
+  const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([]);
+  const [trainingState, setTrainingState] =
+    useState<MnistTrainingStateResponse | null>(null);
+  const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false);
+  const [scenarioProgress, setScenarioProgress] =
+    useState<LearningScenarioProgress | null>(null);
+  const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] =
+    useState<number | null>(null);
+  const [isRestartingTutorial, setIsRestartingTutorial] = useState(false);
+  const [restartTutorialError, setRestartTutorialError] = useState("");
 
   const mnistStoryCompleted = useMemo(
     () =>
-      scenarioProgress?.scenarios.find((entry) => entry.scenarioCode === 'MNIST')?.completed ?? false,
+      scenarioProgress?.scenarios.find(
+        (entry) => entry.scenarioCode === "MNIST",
+      )?.completed ?? false,
     [scenarioProgress],
-  )
-  const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false)
-  const [showStoryPrelude, setShowStoryPrelude] = useState(false)
-  const [showBaselineGuide, setShowBaselineGuide] = useState(false)
-  const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null)
+  );
+  const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false);
+  const [showStoryPrelude, setShowStoryPrelude] = useState(false);
+  const [showBaselineGuide, setShowBaselineGuide] = useState(false);
+  const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
 
-  const tutorialCompleted = trainingState?.trained ?? false
+  const tutorialCompleted = trainingState?.trained ?? false;
 
-  const { isModelReady, isPredicting, prediction, handlePredict, resetPrediction } =
-    useMnistPredict(storage, currentStage)
+  const {
+    isModelReady,
+    isPredicting,
+    prediction,
+    handlePredict,
+    resetPrediction,
+  } = useMnistPredict(storage, currentStage);
 
   const refreshCumulativeSamples = async () => {
-    setCumulativeSamples(await storage.getSamples())
-  }
+    setCumulativeSamples(await storage.getSamples());
+  };
 
   const refreshTrainingState = async () => {
     if (!user) {
-      setTrainingState(null)
-      setIsTrainingStateLoading(false)
-      return
+      setTrainingState(null);
+      setIsTrainingStateLoading(false);
+      return;
     }
 
-    setIsTrainingStateLoading(true)
+    setIsTrainingStateLoading(true);
     try {
-      setTrainingState(await fetchMnistTrainingState())
+      setTrainingState(await fetchMnistTrainingState());
     } catch {
-      setTrainingState(null)
+      setTrainingState(null);
     } finally {
-      setIsTrainingStateLoading(false)
+      setIsTrainingStateLoading(false);
     }
-  }
+  };
 
   const refreshScenarioProgress = async () => {
     if (!user) {
-      setScenarioProgress(null)
-      return
+      setScenarioProgress(null);
+      return;
     }
     try {
-      setScenarioProgress(await fetchLearningScenarioProgress())
+      setScenarioProgress(await fetchLearningScenarioProgress());
     } catch {
-      setScenarioProgress(null)
+      setScenarioProgress(null);
     }
-  }
+  };
 
   useEffect(() => {
-    if (trainingState === null) return
+    if (trainingState === null) return;
 
     // 진짜 신규(가중치도 없고 DB 이미지도 0장)일 때만 로컬 리셋
     if (!trainingState.trained && trainingState.imageCount === 0) {
-      storage.reset()
-      setCurrentStage('baseline-test')
-      setCurrentMode('tutorial')
-      setCompletedStages(new Set())
-      replaceToModeSelect()
-      setShowStoryPrelude(false)
-      setShowBaselineGuide(false)
-      setHasDrawing(false)
-      setTestCount(0)
-      setCumulativeSamples([])
-      resetPrediction()
-      return
+      storage.reset();
+      setCurrentStage("baseline-test");
+      setCurrentMode("tutorial");
+      setCompletedStages(new Set());
+      replaceToModeSelect();
+      setShowStoryPrelude(false);
+      setShowBaselineGuide(false);
+      setHasDrawing(false);
+      setTestCount(0);
+      setCumulativeSamples([]);
+      resetPrediction();
+      return;
     }
 
     // 스토리 사용자(이미지 있음, 가중치 없음) 또는 학습 완료 사용자: DB 동기화
-    setCurrentStage(storage.getCurrentStage())
-    setCompletedStages(new Set())
-    replaceToModeSelect()
-    void refreshCumulativeSamples()
-  }, [storage, trainingState?.trained, trainingState?.imageCount])
+    setCurrentStage(storage.getCurrentStage());
+    setCompletedStages(new Set());
+    replaceToModeSelect();
+    void refreshCumulativeSamples();
+  }, [storage, trainingState?.trained, trainingState?.imageCount]);
 
   useEffect(() => {
     if (showModeSelect) {
-      void refreshTrainingState()
-      void refreshScenarioProgress()
+      void refreshTrainingState();
+      void refreshScenarioProgress();
     }
-  }, [showModeSelect, user?.userId])
+  }, [showModeSelect, user?.userId]);
 
   const goToNextStage = () => {
-    const currentIndex = STAGE_ORDER.indexOf(currentStage)
+    const currentIndex = STAGE_ORDER.indexOf(currentStage);
     if (currentIndex < STAGE_ORDER.length - 1) {
-      setCompletedStages((prev) => new Set([...prev, currentStage]))
-      const nextStage = STAGE_ORDER[currentIndex + 1]
-      setCurrentStage(nextStage)
-      storage.setCurrentStage(nextStage)
-      setShowBaselineGuide(false)
-      setHasDrawing(false)
-      resetPrediction()
+      setCompletedStages((prev) => new Set([...prev, currentStage]));
+      const nextStage = STAGE_ORDER[currentIndex + 1];
+      setCurrentStage(nextStage);
+      storage.setCurrentStage(nextStage);
+      setShowBaselineGuide(false);
+      setHasDrawing(false);
+      resetPrediction();
     }
-  }
+  };
 
   const goToNextChallengeStage = () => {
-    const currentIndex = CHALLENGE_STAGE_ORDER.indexOf(currentStage)
+    const currentIndex = CHALLENGE_STAGE_ORDER.indexOf(currentStage);
     if (currentIndex < CHALLENGE_STAGE_ORDER.length - 1) {
-      setCompletedStages((prev) => new Set([...prev, currentStage]))
-      const nextStage = CHALLENGE_STAGE_ORDER[currentIndex + 1]
-      setCurrentStage(nextStage)
-      setHasDrawing(false)
-      resetPrediction()
+      setCompletedStages((prev) => new Set([...prev, currentStage]));
+      const nextStage = CHALLENGE_STAGE_ORDER[currentIndex + 1];
+      setCurrentStage(nextStage);
+      setHasDrawing(false);
+      resetPrediction();
     }
-  }
+  };
 
   const resetLearningState = () => {
-    storage.reset()
-    setCurrentStage('baseline-test')
-    setCompletedStages(new Set())
-    setShowStoryPrelude(false)
-    setShowBaselineGuide(false)
-    setHasDrawing(false)
-    setTestCount(0)
-    setCumulativeSamples([])
-    resetPrediction()
-  }
+    storage.reset();
+    setCurrentStage("baseline-test");
+    setCompletedStages(new Set());
+    setShowStoryPrelude(false);
+    setShowBaselineGuide(false);
+    setHasDrawing(false);
+    setTestCount(0);
+    setCumulativeSamples([]);
+    resetPrediction();
+  };
 
-  const startTutorial = async () => {
-    // "숫자 카드 모으기" 진입 시 무조건 사진 + 가중치 초기화 후 시작
-    setIsRestartingTutorial(true)
-    setRestartTutorialError('')
-    try {
-      if (user) {
-        try {
-          await resetMnistTrainingState()
-        } catch {
-          // 백엔드 실패 시에도 로컬 진행
-        }
-      }
-      resetLearningState()
-      setTrainingState(null)
-      setChallengeBaselineBestAccuracy(null)
-      setCurrentMode('tutorial')
-      enterPhase('tutorial')
-      setShowStoryPrelude(true)
-    } finally {
-      setIsRestartingTutorial(false)
-    }
-  }
+  const startTutorial = () => {
+    // "숫자 카드 모으기" 진입 시 무조건 리셋 — 단, 다이얼로그로 데이터 손실을 먼저 알린다.
+    setRestartTutorialError("");
+    setDialog("restart-tutorial");
+  };
 
   const restartTutorial = () => {
-    setRestartTutorialError('')
-    setDialog('restart-tutorial')
-  }
+    setRestartTutorialError("");
+    setDialog("restart-tutorial");
+  };
 
   const confirmRestartTutorial = async () => {
-    setIsRestartingTutorial(true)
-    setRestartTutorialError('')
+    setIsRestartingTutorial(true);
+    setRestartTutorialError("");
 
     try {
       if (user) {
-        await resetMnistTrainingState()
+        await resetMnistTrainingState();
       }
 
-      resetLearningState()
-      setTrainingState(null)
-      setChallengeBaselineBestAccuracy(null)
-      setCurrentMode('tutorial')
-      setDialog(null)
-      enterPhase('tutorial')
-      setShowStoryPrelude(true)
+      resetLearningState();
+      setTrainingState(null);
+      setChallengeBaselineBestAccuracy(null);
+      setCurrentMode("tutorial");
+      setDialog(null);
+      enterPhase("tutorial");
+      setShowStoryPrelude(true);
     } catch {
-      setRestartTutorialError('서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.')
+      setRestartTutorialError(
+        "서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      );
     } finally {
-      setIsRestartingTutorial(false)
+      setIsRestartingTutorial(false);
     }
-  }
+  };
 
   const startChallenge = () => {
-    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null)
-    setCurrentMode('challenge')
-    enterPhase('challenge')
-    setShowStoryPrelude(false)
-    setShowBaselineGuide(false)
-    setCurrentStage('collect-round2')
-    setCompletedStages(new Set())
-  }
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null);
+    setCurrentMode("challenge");
+    enterPhase("challenge");
+    setShowStoryPrelude(false);
+    setShowBaselineGuide(false);
+    setCurrentStage("collect-round2");
+    setCompletedStages(new Set());
+  };
 
   const startGame = () => {
-    enterPhase('game')
-  }
+    enterPhase("game");
+  };
 
   const exitGame = () => {
-    navigate(-1)
-  }
+    navigate(-1);
+  };
 
   const retryChallenge = () => {
-    const bestRun = getBestRun(storage.getTrainRuns())
+    const bestRun = getBestRun(storage.getTrainRuns());
     setChallengeBaselineBestAccuracy((previous) =>
       getHigherAccuracy(previous, bestRun?.accuracy),
-    )
-    setCurrentStage('collect-round2')
-    setCompletedStages(new Set())
-    setShowStoryPrelude(false)
-    setShowBaselineGuide(false)
-    setHasDrawing(false)
-    setTestCount(0)
-    resetPrediction()
-    void refreshCumulativeSamples()
-  }
+    );
+    setCurrentStage("collect-round2");
+    setCompletedStages(new Set());
+    setShowStoryPrelude(false);
+    setShowBaselineGuide(false);
+    setHasDrawing(false);
+    setTestCount(0);
+    resetPrediction();
+    void refreshCumulativeSamples();
+  };
 
   const finishChallenge = () => {
-    setCurrentStage('baseline-test')
-    setCompletedStages(new Set())
-    setHasDrawing(false)
-    setTestCount(0)
-    setChallengeBaselineBestAccuracy(null)
-    setShowStoryPrelude(false)
-    setShowBaselineGuide(false)
-    replaceToModeSelect()
-    resetPrediction()
-    void refreshTrainingState()
-  }
+    setCurrentStage("baseline-test");
+    setCompletedStages(new Set());
+    setHasDrawing(false);
+    setTestCount(0);
+    setChallengeBaselineBestAccuracy(null);
+    setShowStoryPrelude(false);
+    setShowBaselineGuide(false);
+    replaceToModeSelect();
+    resetPrediction();
+    void refreshTrainingState();
+  };
 
   function renderTestScreen() {
-    const isBaselineTest = currentStage === 'baseline-test'
-    const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting
-    const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
-    const canProceed = isBaselineTest ? testCount >= MIN_BASELINE_TEST_COUNT : testCount >= 3
-    const isBaselineGuideActive = isBaselineTest && showBaselineGuide
+    const isBaselineTest = currentStage === "baseline-test";
+    const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting;
+    const hasBaselineResult =
+      isBaselineTest && hasDrawing && prediction.status === "success";
+    const canProceed = isBaselineTest
+      ? testCount >= MIN_BASELINE_TEST_COUNT
+      : testCount >= 3;
+    const isBaselineGuideActive = isBaselineTest && showBaselineGuide;
     const visiblePrediction = hasDrawing
       ? prediction
       : {
           ...prediction,
           description: isBaselineTest
-            ? '손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요.'
-            : '숫자를 그려야 AI의 결과를 볼 수 있어요.',
-        }
+            ? "손글씨 숫자를 보여주면 우체국 AI의 답이 여기에 나와요."
+            : "숫자를 그려야 AI의 결과를 볼 수 있어요.",
+        };
     const handleTestPredict = async (canvas: HTMLCanvasElement) => {
       if (isBaselineTest) {
-        setIsBaselineAnalyzing(true)
-        await waitForNextPaint()
-        await wait(50)
+        setIsBaselineAnalyzing(true);
+        await waitForNextPaint();
+        await wait(50);
       }
 
       try {
         const [recorded] = await Promise.all([
           handlePredict(canvas),
-          isBaselineTest ? wait(MIN_BASELINE_TEST_ANALYSIS_MS) : Promise.resolve(),
-        ])
+          isBaselineTest
+            ? wait(MIN_BASELINE_TEST_ANALYSIS_MS)
+            : Promise.resolve(),
+        ]);
 
-        if (recorded) setTestCount((prev) => prev + 1)
+        if (recorded) setTestCount((prev) => prev + 1);
       } finally {
-        if (isBaselineTest) setIsBaselineAnalyzing(false)
+        if (isBaselineTest) setIsBaselineAnalyzing(false);
       }
-    }
+    };
 
     const testBoard = (
       <div
         className={[
-          isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board',
-        ].filter(Boolean).join(' ')}
+          isBaselineTest ? "mnist-board mnist-story-test-board" : "mnist-board",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         {isBaselineTest ? (
           <MnistStoryTestPad
@@ -649,8 +724,8 @@ function MnistLearningPage() {
             isDisabled={isBaselineGuideActive}
             isPredicting={isTestScanning}
             onDrawChange={(drawing) => {
-              setHasDrawing(drawing)
-              if (!drawing) resetPrediction()
+              setHasDrawing(drawing);
+              if (!drawing) resetPrediction();
             }}
             onPredict={handleTestPredict}
           />
@@ -659,17 +734,30 @@ function MnistLearningPage() {
             guideSteps={guideSteps}
             isModelReady={isModelReady}
             isPredicting={isTestScanning}
-            onClear={() => { setHasDrawing(false); resetPrediction() }}
-            onDrawChange={(drawing) => { setHasDrawing(drawing) }}
+            onClear={() => {
+              setHasDrawing(false);
+              resetPrediction();
+            }}
+            onDrawChange={(drawing) => {
+              setHasDrawing(drawing);
+            }}
             onPredict={handleTestPredict}
           />
         )}
 
         <section className="mnist-side-column mnist-test-side">
           {isBaselineTest && (
-            <div className="mnist-story-postoffice-ai mnist-story-test-ai" aria-live="polite">
-              <div className={`mnist-story-postoffice-sprite ${isTestScanning ? 'is-scanning' : 'is-idle'}`}>
-                {(isTestScanning ? postOfficeBotScanFrames : [postOfficeBotPixelIdle1Src]).map((source, index) => (
+            <div
+              className="mnist-story-postoffice-ai mnist-story-test-ai"
+              aria-live="polite"
+            >
+              <div
+                className={`mnist-story-postoffice-sprite ${isTestScanning ? "is-scanning" : "is-idle"}`}
+              >
+                {(isTestScanning
+                  ? postOfficeBotScanFrames
+                  : [postOfficeBotPixelIdle1Src]
+                ).map((source, index) => (
                   <img
                     key={source}
                     className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
@@ -681,34 +769,45 @@ function MnistLearningPage() {
               </div>
               <div
                 className={[
-                  'mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble',
-                  isTestScanning ? 'is-scanning' : '',
-                  isBaselineGuideActive ? 'mnist-story-guide-muted' : '',
-                ].filter(Boolean).join(' ')}
+                  "mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble",
+                  isTestScanning ? "is-scanning" : "",
+                  isBaselineGuideActive ? "mnist-story-guide-muted" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 aria-hidden={isBaselineGuideActive || undefined}
               >
                 {isTestScanning
-                  ? '살펴보는 중입니다.'
+                  ? "살펴보는 중입니다."
                   : hasBaselineResult
                     ? `이건 ${visiblePrediction.featuredLabel}입니다`
-                    : '숫자를 보여주면 제가 읽어볼게요.'}
+                    : "숫자를 보여주면 제가 읽어볼게요."}
               </div>
             </div>
           )}
           {isBaselineTest ? (
             <div
               className={[
-                'mnist-story-test-actions',
-                isBaselineGuideActive ? 'mnist-story-guide-muted' : '',
-              ].filter(Boolean).join(' ')}
+                "mnist-story-test-actions",
+                isBaselineGuideActive ? "mnist-story-guide-muted" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
               aria-hidden={isBaselineGuideActive || undefined}
             >
               {hasBaselineResult && !canProceed && !isBaselineGuideActive ? (
-                <div className="mnist-story-test-child-coach" role="note" aria-label="아이의 추가 테스트 안내">
+                <div
+                  className="mnist-story-test-child-coach"
+                  role="note"
+                  aria-label="아이의 추가 테스트 안내"
+                >
                   <img src={aiIdleSrc} alt="" aria-hidden="true" />
                   <p>
                     <strong>아이</strong>
-                    <span>다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼 수 있어.</span>
+                    <span>
+                      다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼
+                      수 있어.
+                    </span>
                   </p>
                 </div>
               ) : null}
@@ -716,7 +815,10 @@ function MnistLearningPage() {
                 <button
                   type="button"
                   className="mnist-story-action"
-                  onClick={() => { setTestCount(0); goToNextStage() }}
+                  onClick={() => {
+                    setTestCount(0);
+                    goToNextStage();
+                  }}
                 >
                   다음
                 </button>
@@ -725,9 +827,9 @@ function MnistLearningPage() {
                   type="button"
                   className="mnist-story-action"
                   onClick={() => {
-                    storyTestPadRef.current?.clear()
-                    setHasDrawing(false)
-                    resetPrediction()
+                    storyTestPadRef.current?.clear();
+                    setHasDrawing(false);
+                    resetPrediction();
                   }}
                 >
                   한 번 더 써보기
@@ -739,16 +841,16 @@ function MnistLearningPage() {
                   disabled={!isModelReady || isTestScanning}
                   onClick={() => storyTestPadRef.current?.predict()}
                 >
-                  {isTestScanning ? '살펴보는 중...' : 'AI에게 보여주기'}
+                  {isTestScanning ? "살펴보는 중..." : "AI에게 보여주기"}
                 </button>
               )}
               <button
                 type="button"
                 className="mnist-story-clear"
                 onClick={() => {
-                  storyTestPadRef.current?.clear()
-                  setHasDrawing(false)
-                  resetPrediction()
+                  storyTestPadRef.current?.clear();
+                  setHasDrawing(false);
+                  resetPrediction();
                 }}
               >
                 다시 쓰기
@@ -763,14 +865,22 @@ function MnistLearningPage() {
                 <div>
                   <h2>관찰 미션</h2>
                 </div>
-                <span className="mnist-badge">{Math.min(testCount, 3)} / 3</span>
+                <span className="mnist-badge">
+                  {Math.min(testCount, 3)} / 3
+                </span>
               </div>
-              <p>숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.</p>
-              <div className="mnist-observe-steps" aria-label="관찰 미션 진행도">
+              <p>
+                숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서
+                비교해 보세요.
+              </p>
+              <div
+                className="mnist-observe-steps"
+                aria-label="관찰 미션 진행도"
+              >
                 {Array.from({ length: 3 }, (_, index) => (
                   <span
                     key={index}
-                    className={`mnist-observe-step${testCount > index ? ' done' : ''}`}
+                    className={`mnist-observe-step${testCount > index ? " done" : ""}`}
                   />
                 ))}
               </div>
@@ -780,46 +890,53 @@ function MnistLearningPage() {
             <button
               type="button"
               className="btn-confirm mnist-next-button mnist-test-next-button"
-              onClick={() => { setTestCount(0); goToNextStage() }}
+              onClick={() => {
+                setTestCount(0);
+                goToNextStage();
+              }}
             >
               다음 단계로
             </button>
           )}
         </section>
       </div>
-    )
+    );
 
-    if (!isBaselineTest) return testBoard
+    if (!isBaselineTest) return testBoard;
 
     return (
       <div className="mnist-story-test-scene">
-        {showBaselineGuide && <MnistStoryTestGuide onComplete={() => setShowBaselineGuide(false)} />}
+        {showBaselineGuide && (
+          <MnistStoryTestGuide onComplete={() => setShowBaselineGuide(false)} />
+        )}
         {testBoard}
       </div>
-    )
+    );
   }
 
-
   function renderCollectScreen() {
-    const round: 1 | 2 = currentStage === 'collect-round2' ? 2 : 1
-    const roundData = storage.getRoundData(round)
+    const round: 1 | 2 = currentStage === "collect-round2" ? 2 : 1;
+    const roundData = storage.getRoundData(round);
 
     const handleCollect = async (sample: MnistSample) => {
-      const savedSample = await storage.addCumulativeSample(sample)
-      storage.addSample(round, savedSample)
-      await refreshCumulativeSamples()
-      setTestCount((prev) => prev + 1)
-    }
+      const savedSample = await storage.addCumulativeSample(sample);
+      storage.addSample(round, savedSample);
+      await refreshCumulativeSamples();
+      setTestCount((prev) => prev + 1);
+    };
 
-    const handleUpdateSample = async (id: string, patch: Partial<MnistSample>) => {
-      await storage.updateSample(id, patch)
-      await refreshCumulativeSamples()
-    }
+    const handleUpdateSample = async (
+      id: string,
+      patch: Partial<MnistSample>,
+    ) => {
+      await storage.updateSample(id, patch);
+      await refreshCumulativeSamples();
+    };
 
     const handleDeleteSample = async (id: string) => {
-      await storage.deleteSample(id)
-      await refreshCumulativeSamples()
-    }
+      await storage.deleteSample(id);
+      await refreshCumulativeSamples();
+    };
 
     return (
       <MnistCollectScreen
@@ -828,55 +945,60 @@ function MnistLearningPage() {
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
-        trainRuns={currentMode === 'challenge' ? storage.getTrainRuns() : []}
+        trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
         bestAccuracy={
-          currentMode === 'challenge'
-            ? getHigherAccuracy(trainingState?.bestAccuracy, challengeBaselineBestAccuracy)
+          currentMode === "challenge"
+            ? getHigherAccuracy(
+                trainingState?.bestAccuracy,
+                challengeBaselineBestAccuracy,
+              )
             : null
         }
         onCollect={handleCollect}
         onUpdateSample={handleUpdateSample}
         onDeleteSample={handleDeleteSample}
         onComplete={() => {
-          setTestCount(0)
-          if (currentMode === 'challenge') {
-            goToNextChallengeStage()
+          setTestCount(0);
+          if (currentMode === "challenge") {
+            goToNextChallengeStage();
           } else {
-            goToNextStage()
+            goToNextStage();
           }
         }}
       />
-    )
+    );
   }
 
   function renderTrainScreen() {
-    const round: 1 | 2 = currentStage === 'train-round2' ? 2 : 1
-    const roundData = storage.getRoundData(round)
+    const round: 1 | 2 = currentStage === "train-round2" ? 2 : 1;
+    const roundData = storage.getRoundData(round);
     const trainSamples =
       round === 2
         ? cumulativeSamples
-        : (cumulativeSamples.length > 0 ? cumulativeSamples : roundData.samples)
+        : cumulativeSamples.length > 0
+          ? cumulativeSamples
+          : roundData.samples;
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
-      storage.setTrainSummary(round, summary)
-      if (currentMode === 'challenge') {
+      storage.setTrainSummary(round, summary);
+      if (currentMode === "challenge") {
         const run: MnistTrainRun = {
           ...summary,
           id: createTrainRunId(),
-          mode: 'challenge',
+          mode: "challenge",
           digitCounts: countSamplesByDigit(trainSamples),
-        }
-        storage.addTrainRun(run)
-        setCurrentStage('challenge-result')
-        setCompletedStages(new Set(['collect-round2', 'train-round2']))
-        setHasDrawing(false)
-        setTestCount(0)
-        resetPrediction()
-        void refreshCumulativeSamples()
-        return
+        };
+        storage.addTrainRun(run);
+        setCurrentStage("challenge-result");
+        setCompletedStages(new Set(["collect-round2", "train-round2"]));
+        setHasDrawing(false);
+        setTestCount(0);
+        resetPrediction();
+        void refreshCumulativeSamples();
+        return;
       }
-      goToNextStage()
-    }
+      goToNextStage();
+    };
 
     return (
       <MnistTrainScreen
@@ -886,12 +1008,12 @@ function MnistLearningPage() {
         mode={currentMode}
         onComplete={handleTrainComplete}
       />
-    )
+    );
   }
 
   function renderCurrentStage() {
     if (showGame) {
-      return <MnistGameScreen onExit={exitGame} />
+      return <MnistGameScreen onExit={exitGame} />;
     }
 
     if (showModeSelect) {
@@ -904,57 +1026,57 @@ function MnistLearningPage() {
           onStartTutorial={startTutorial}
           onRestartTutorial={restartTutorial}
           onStartChallenge={startChallenge}
-          onLockedChallenge={() => setDialog('locked-challenge')}
+          onLockedChallenge={() => setDialog("locked-challenge")}
           onStartGame={startGame}
-          onLockedGame={() => setDialog('locked-game')}
+          onLockedGame={() => setDialog("locked-game")}
         />
-      )
+      );
     }
 
     if (showStoryPrelude) {
       return (
         <MnistStoryPreludeScreen
           onStartTest={() => {
-            setCurrentStage('baseline-test')
-            setCompletedStages(new Set())
-            setHasDrawing(false)
-            setTestCount(0)
-            setShowStoryPrelude(false)
-            setShowBaselineGuide(true)
-            resetPrediction()
+            setCurrentStage("baseline-test");
+            setCompletedStages(new Set());
+            setHasDrawing(false);
+            setTestCount(0);
+            setShowStoryPrelude(false);
+            setShowBaselineGuide(true);
+            resetPrediction();
           }}
         />
-      )
+      );
     }
 
     switch (currentStage) {
-      case 'baseline-test':
-      case 'retest-round1':
-      case 'retest-round2':
-        return renderTestScreen()
-      case 'baseline-insight':
-      case 'insight-round2':
+      case "baseline-test":
+      case "retest-round1":
+      case "retest-round2":
+        return renderTestScreen();
+      case "baseline-insight":
+      case "insight-round2":
         return (
           <div className="mnist-story-result-screen">
             <MnistInsightScreen
-              isRound2={currentStage === 'insight-round2'}
+              isRound2={currentStage === "insight-round2"}
               onNext={goToNextStage}
             />
           </div>
-        )
-      case 'collect-round1':
-      case 'collect-round2':
-        return renderCollectScreen()
-      case 'train-round1':
-      case 'train-round2':
-        return renderTrainScreen()
-      case 'challenge-result': {
-        const trainRuns = storage.getTrainRuns()
-        const currentRun = trainRuns.at(-1)
-        const previousBestRun = getBestRun(trainRuns.slice(0, -1))
+        );
+      case "collect-round1":
+      case "collect-round2":
+        return renderCollectScreen();
+      case "train-round1":
+      case "train-round2":
+        return renderTrainScreen();
+      case "challenge-result": {
+        const trainRuns = storage.getTrainRuns();
+        const currentRun = trainRuns.at(-1);
+        const previousBestRun = getBestRun(trainRuns.slice(0, -1));
 
         if (!currentRun) {
-          return renderCollectScreen()
+          return renderCollectScreen();
         }
 
         return (
@@ -970,41 +1092,46 @@ function MnistLearningPage() {
               onFinish={finishChallenge}
             />
           </div>
-        )
+        );
       }
-      case 'final-compare': {
-        const r1Summary = storage.getRoundData(1).trainSummary
-        const r2Summary = storage.getRoundData(2).trainSummary
+      case "final-compare": {
+        const r1Summary = storage.getRoundData(1).trainSummary;
+        const r2Summary = storage.getRoundData(2).trainSummary;
         return (
           <div className="mnist-story-result-screen">
             <MnistCompareScreen
               round1Summary={r1Summary}
               round2Summary={r2Summary}
               onFinish={() => {
-                setCurrentStage('baseline-test')
-                setCompletedStages(new Set())
-                setHasDrawing(false)
-                setTestCount(0)
-                replaceToModeSelect()
-                resetPrediction()
-                void refreshTrainingState()
+                setCurrentStage("baseline-test");
+                setCompletedStages(new Set());
+                setHasDrawing(false);
+                setTestCount(0);
+                replaceToModeSelect();
+                resetPrediction();
+                void refreshTrainingState();
               }}
             />
           </div>
-        )
+        );
       }
     }
   }
 
-  const isStoryLearningSurface = !showModeSelect && currentMode === 'tutorial'
+  const isStoryLearningSurface =
+    !showModeSelect && !showGame && currentMode === "tutorial";
   const layoutClassName = [
-    'modal-9slice',
-    'mnist-layout',
-    showModeSelect ? 'mnist-layout-intro' : '',
-    showGame ? 'mnist-layout-game' : '',
-    isStoryLearningSurface ? 'mnist-layout-story' : '',
-    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude ? 'prelude' : currentStage}` : '',
-  ].filter(Boolean).join(' ')
+    "modal-9slice",
+    "mnist-layout",
+    showModeSelect ? "mnist-layout-intro" : "",
+    showGame ? "mnist-layout-game" : "",
+    isStoryLearningSurface ? "mnist-layout-story" : "",
+    isStoryLearningSurface
+      ? `mnist-layout-story-${showStoryPrelude ? "prelude" : currentStage}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section className={layoutClassName}>
@@ -1041,33 +1168,96 @@ function MnistLearningPage() {
 
       {renderCurrentStage()}
 
-      {dialog === 'locked-challenge' && (
+      {dialog === "locked-challenge" && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
+          <div
+            className="mnist-dialog mnist-status-dialog"
+            role="dialog"
+            aria-modal="true"
+          >
             <h2>아직 열리지 않았어요</h2>
-            <p>처음 배우기 단계를 끝내면 도전 모드에 들어갈 수 있어요.</p>
-            <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
+            <p>아래 두 조건을 모두 만족해야해요.</p>
+            <ul className="mnist-dialog-conditions">
+              <li>
+                <span>스토리 완료 여부</span>
+                <strong className={mnistStoryCompleted ? "is-met" : "is-unmet"}>
+                  <span
+                    className={`mnist-dialog-icon mnist-dialog-icon-${mnistStoryCompleted ? "check" : "cross"}`}
+                    role="img"
+                    aria-label={mnistStoryCompleted ? "완료" : "미완료"}
+                  />
+                </strong>
+              </li>
+              <li>
+                <span>손글씨 카드 갯수</span>
+                <strong
+                  className={
+                    (trainingState?.imageCount ?? 0) >= 30
+                      ? "is-met"
+                      : "is-unmet"
+                  }
+                >
+                  {String(trainingState?.imageCount ?? 0).padStart(2, "0")} / 30
+                </strong>
+              </li>
+            </ul>
+            <button
+              type="button"
+              className="btn-confirm mnist-next-button"
+              onClick={() => setDialog(null)}
+            >
               확인
             </button>
           </div>
         </div>
       )}
 
-      {dialog === 'locked-game' && (
+      {dialog === "locked-game" && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
+          <div
+            className="mnist-dialog mnist-status-dialog"
+            role="dialog"
+            aria-modal="true"
+          >
             <h2>아직 열리지 않았어요</h2>
-            <p>처음 배우기 단계를 끝내면 산성비 게임을 즐길 수 있어요.</p>
-            <button type="button" className="btn-confirm mnist-next-button" onClick={() => setDialog(null)}>
+            <p>아래 조건을 만족해야 산성비 게임에 참여할 수 있어요.</p>
+            <ul className="mnist-dialog-conditions">
+              {(() => {
+                const hasAccuracy =
+                  trainingState?.bestAccuracy !== null &&
+                  trainingState?.bestAccuracy !== undefined
+                return (
+                  <li>
+                    <span>배달 실력 확인 여부</span>
+                    <strong className={hasAccuracy ? "is-met" : "is-unmet"}>
+                      <span
+                        className={`mnist-dialog-icon mnist-dialog-icon-${hasAccuracy ? "check" : "cross"}`}
+                        role="img"
+                        aria-label={hasAccuracy ? "완료" : "미완료"}
+                      />
+                    </strong>
+                  </li>
+                )
+              })()}
+            </ul>
+            <button
+              type="button"
+              className="btn-confirm mnist-next-button"
+              onClick={() => setDialog(null)}
+            >
               확인
             </button>
           </div>
         </div>
       )}
 
-      {dialog === 'restart-tutorial' && (
+      {dialog === "restart-tutorial" && (
         <div className="mnist-dialog-backdrop" role="presentation">
-          <div className="mnist-dialog mnist-status-dialog" role="dialog" aria-modal="true">
+          <div
+            className="mnist-dialog mnist-status-dialog"
+            role="dialog"
+            aria-modal="true"
+          >
             <h2>처음부터 다시 할까요?</h2>
             <p>지금까지 모은 손글씨와 학습 기록이 사라져요.</p>
             {restartTutorialError && (
@@ -1088,12 +1278,12 @@ function MnistLearningPage() {
                 disabled={isRestartingTutorial}
                 onClick={confirmRestartTutorial}
               >
-                {isRestartingTutorial ? '초기화 중...' : '다시 시작'}
+                {isRestartingTutorial ? "초기화 중..." : "다시 시작"}
               </button>
             </div>
           </div>
         </div>
       )}
     </section>
-  )
+  );
 }
