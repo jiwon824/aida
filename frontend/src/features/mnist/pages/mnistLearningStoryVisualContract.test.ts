@@ -136,6 +136,8 @@ describe('MNIST learning story visual contract', () => {
 
     expect(pageSource).toContain('initialCollectionReaction')
     expect(pageSource).toContain('\uCCAB \uBC88\uC9F8 \uC22B\uC790 0\uBD80\uD130 \uC190\uAE00\uC528 \uCE74\uB4DC\uB97C \uBAA8\uC544\uBCFC\uAC8C.')
+    expect(pageSource).toContain('\uAC19\uC740 0\uC774\uC5B4\uB3C4 \uC0AC\uB78C\uB9C8\uB2E4 \uBAA8\uC591\uC774 \uC870\uAE08\uC529 \uB2EC\uB77C.')
+    expect(pageSource).toContain('\uC5EC\uB7EC \uBAA8\uC591\uC744 \uBCF4\uC5EC\uC8FC\uBA74 AI\uAC00 0\uC758 \uACF5\uD1B5\uC810\uC744 \uB354 \uC798 \uBC30\uC6CC.')
     expect(storyInteractionBackdropBlock).toContain('display: none')
     expect(collectBlock).toContain('grid-template-columns: minmax(300px, 0.82fr) minmax(360px, 1fr)')
     expect(panelBlock).toContain('border: 3px solid #5b3b1e')

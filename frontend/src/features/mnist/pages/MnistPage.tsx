@@ -99,6 +99,12 @@ const MNIST_COLLECTION_REACTION_IMAGES = {
   "우체국 AI": postofficeBotSrc,
 } as const;
 
+const MNIST_ZERO_COLLECTION_REACTION_MESSAGES = [
+  "첫 번째 숫자 0부터 손글씨 카드를 모아볼게.",
+  "같은 0이어도 사람마다 모양이 조금씩 달라.",
+  "여러 모양을 보여주면 AI가 0의 공통점을 더 잘 배워.",
+] as const;
+
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
 const MIN_BASELINE_TEST_COUNT = 2;
 
@@ -1040,11 +1046,14 @@ function MnistLearningPage() {
       } | null =
         storyCollectionState.step === "collect-cards" &&
         storyCollectionState.currentDigitIndex === 0 &&
-        storyCollectionState.collectedCount === 0
+        storyCollectionState.collectedCount <
+          MNIST_ZERO_COLLECTION_REACTION_MESSAGES.length
           ? {
               speaker: "아이",
               message:
-                "첫 번째 숫자 0부터 손글씨 카드를 모아볼게. 같은 숫자도 모양이 조금씩 달라서 AI가 여러 예시를 보면 더 잘 배워.",
+                MNIST_ZERO_COLLECTION_REACTION_MESSAGES[
+                  storyCollectionState.collectedCount
+                ],
             }
           : null;
       const visibleCollectionReaction =
