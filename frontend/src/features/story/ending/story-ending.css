@@ -57,6 +57,14 @@
   object-fit: fill;
 }
 
+.ending-story-visual.is-wonni-learning .ending-story-background-image {
+  left: -5.55%;
+  top: 0;
+  width: 111.05%;
+  height: 100%;
+  object-fit: fill;
+}
+
 .ending-story-sky {
   position: absolute;
   inset: 0;
@@ -141,6 +149,10 @@
 }
 
 .ending-story-visual.is-wonni-mistake .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-character {
   display: none;
 }
 
@@ -417,6 +429,13 @@
   height: 20.38%;
 }
 
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
 .ending-story-dialogue-speaker {
   position: absolute;
   left: 15.89%;
@@ -444,6 +463,11 @@
 }
 
 .ending-story-visual.is-wonni-mistake .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-speaker {
   left: 15.89%;
   top: 6.75%;
 }
@@ -498,6 +522,11 @@
 }
 
 .ending-story-visual.is-wonni-mistake .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-text {
   left: 13%;
   top: 45.4%;
 }

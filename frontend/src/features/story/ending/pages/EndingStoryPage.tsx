@@ -40,7 +40,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S262' ||
     scene.sourceId === 'S263' ||
     scene.sourceId === 'S264' ||
-    scene.sourceId === 'S265'
+    scene.sourceId === 'S265' ||
+    scene.sourceId === 'S266'
   )
 }
 
@@ -91,6 +92,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '워니가 숫자 실수를 떠올린다.',
       speaker: '워니',
       body: '처음엔 AI가 자꾸 비슷한 숫자를 틀렸는데...',
+      characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S266') {
+    return {
+      ...scene,
+      title: '워니가 새 예시로 배운다.',
+      speaker: '워니',
+      body: '새로운 예시를 다시 보여주니까 점점 더 잘 배우더라!',
       characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
     }
   }
