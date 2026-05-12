@@ -42,6 +42,13 @@ export type TrainDenseHeadOptions = {
    * - /mnist (단독 학습 페이지): false — 사용자가 모은 데이터만으로 학습
    */
   includeExternalSamples?: boolean;
+  /**
+   * 학습 결과(개인 가중치 + bestAccuracy)를 백엔드에 저장할지 여부.
+   * - /mnist (단독 학습 페이지): true (기본값) — 사용자의 진짜 학습 기록으로 남김
+   * - /story/mnist (스토리 흐름): false — 외부 2,000장이 포함되어 정확도가 부풀려지므로
+   *   "최고 정확도"에 산정되지 않도록 세션 한정으로만 적용
+   */
+  persistPersonalWeights?: boolean;
 };
 
 // 세션 동안 한 번만 fetch하도록 캐시
@@ -153,7 +160,11 @@ export async function trainDenseHead(
   // 기존 호출부 호환: 두 번째 인자가 함수면 onProgress로 받는다.
   const normalizedOptions: TrainDenseHeadOptions =
     typeof options === "function" ? { onProgress: options } : options;
-  const { onProgress, includeExternalSamples = true } = normalizedOptions;
+  const {
+    onProgress,
+    includeExternalSamples = true,
+    persistPersonalWeights = true,
+  } = normalizedOptions;
 
   if (samples.length === 0) {
     throw new Error("학습 샘플이 없습니다");
@@ -274,24 +285,26 @@ export async function trainDenseHead(
     trainedAt: Date.now(),
   };
 
-  try {
-    const existingPersonalWeights = await fetchMnistPersonalWeights();
-    const previousBestAccuracy = existingPersonalWeights.bestAccuracy;
+  if (persistPersonalWeights) {
+    try {
+      const existingPersonalWeights = await fetchMnistPersonalWeights();
+      const previousBestAccuracy = existingPersonalWeights.bestAccuracy;
 
-    if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
-      await saveMnistPersonalWeights({
-        weightsJson: JSON.stringify(getMnistDenseWeights(model)),
-        bestAccuracy: accuracyForSave,
-      });
-      savedAsBest = true;
-    } else if (existingPersonalWeights.weightsJson) {
-      await setMnistDenseWeights(
-        JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
-        model,
-      );
+      if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
+        await saveMnistPersonalWeights({
+          weightsJson: JSON.stringify(getMnistDenseWeights(model)),
+          bestAccuracy: accuracyForSave,
+        });
+        savedAsBest = true;
+      } else if (existingPersonalWeights.weightsJson) {
+        await setMnistDenseWeights(
+          JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
+          model,
+        );
+      }
+    } catch {
+      // Training should remain usable when the backend is unavailable in local development.
     }
-  } catch {
-    // Training should remain usable when the backend is unavailable in local development.
   }
 
   return { ...summary, savedAsBest };

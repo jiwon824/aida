@@ -5,7 +5,9 @@ import './mnist.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
+import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { fetchMnistTrainingState, resetMnistTrainingState, type MnistTrainingStateResponse } from '@/api/mnist'
+import type { LearningScenarioProgress } from '@/features/story/utils/storyProgress'
 import MnistChallengeResultScreen from '@/features/mnist/components/MnistChallengeResultScreen'
 import MnistCollectScreen from '@/features/mnist/components/MnistCollectScreen'
 import MnistCompareScreen from '@/features/mnist/components/MnistCompareScreen'
@@ -347,7 +349,7 @@ function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
           return savedSample
         }}
         onTrainSamples={async (samples) => {
-          const summary = await trainDenseHead(samples)
+          const summary = await trainDenseHead(samples, { persistPersonalWeights: false })
           storage.setTrainSummary(1, summary)
         }}
         onComplete={onComplete}
@@ -383,9 +385,16 @@ function MnistLearningPage() {
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([])
   const [trainingState, setTrainingState] = useState<MnistTrainingStateResponse | null>(null)
   const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false)
+  const [scenarioProgress, setScenarioProgress] = useState<LearningScenarioProgress | null>(null)
   const [challengeBaselineBestAccuracy, setChallengeBaselineBestAccuracy] = useState<number | null>(null)
   const [isRestartingTutorial, setIsRestartingTutorial] = useState(false)
   const [restartTutorialError, setRestartTutorialError] = useState('')
+
+  const mnistStoryCompleted = useMemo(
+    () =>
+      scenarioProgress?.scenarios.find((entry) => entry.scenarioCode === 'MNIST')?.completed ?? false,
+    [scenarioProgress],
+  )
   const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false)
   const [showStoryPrelude, setShowStoryPrelude] = useState(false)
   const [showBaselineGuide, setShowBaselineGuide] = useState(false)
@@ -417,10 +426,23 @@ function MnistLearningPage() {
     }
   }
 
+  const refreshScenarioProgress = async () => {
+    if (!user) {
+      setScenarioProgress(null)
+      return
+    }
+    try {
+      setScenarioProgress(await fetchLearningScenarioProgress())
+    } catch {
+      setScenarioProgress(null)
+    }
+  }
+
   useEffect(() => {
     if (trainingState === null) return
 
-    if (!trainingState.trained) {
+    // 진짜 신규(가중치도 없고 DB 이미지도 0장)일 때만 로컬 리셋
+    if (!trainingState.trained && trainingState.imageCount === 0) {
       storage.reset()
       setCurrentStage('baseline-test')
       setCurrentMode('tutorial')
@@ -435,15 +457,17 @@ function MnistLearningPage() {
       return
     }
 
+    // 스토리 사용자(이미지 있음, 가중치 없음) 또는 학습 완료 사용자: DB 동기화
     setCurrentStage(storage.getCurrentStage())
     setCompletedStages(new Set())
     replaceToModeSelect()
     void refreshCumulativeSamples()
-  }, [storage, trainingState?.trained])
+  }, [storage, trainingState?.trained, trainingState?.imageCount])
 
   useEffect(() => {
     if (showModeSelect) {
       void refreshTrainingState()
+      void refreshScenarioProgress()
     }
   }, [showModeSelect, user?.userId])
 
@@ -483,20 +507,27 @@ function MnistLearningPage() {
     resetPrediction()
   }
 
-  const startTutorial = () => {
-    if (!tutorialCompleted) {
+  const startTutorial = async () => {
+    // "숫자 카드 모으기" 진입 시 무조건 사진 + 가중치 초기화 후 시작
+    setIsRestartingTutorial(true)
+    setRestartTutorialError('')
+    try {
+      if (user) {
+        try {
+          await resetMnistTrainingState()
+        } catch {
+          // 백엔드 실패 시에도 로컬 진행
+        }
+      }
       resetLearningState()
+      setTrainingState(null)
+      setChallengeBaselineBestAccuracy(null)
       setCurrentMode('tutorial')
       enterPhase('tutorial')
       setShowStoryPrelude(true)
-      return
+    } finally {
+      setIsRestartingTutorial(false)
     }
-
-    setCurrentMode('tutorial')
-    enterPhase('tutorial')
-    setShowStoryPrelude(false)
-    setShowBaselineGuide(false)
-    setCurrentStage(storage.getCurrentStage())
   }
 
   const restartTutorial = () => {
@@ -867,6 +898,7 @@ function MnistLearningPage() {
       return (
         <MnistModeSelectScreen
           tutorialCompleted={tutorialCompleted}
+          mnistStoryCompleted={mnistStoryCompleted}
           trainingState={trainingState}
           isTrainingStateLoading={isTrainingStateLoading}
           onStartTutorial={startTutorial}
