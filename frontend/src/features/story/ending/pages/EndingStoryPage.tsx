@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import StoryDialogue from '../../shared/components/StoryDialogue'
@@ -246,6 +246,8 @@ export default function EndingStoryPage() {
     () => getEndingStorySceneIdFromDebugStep(debugStep) ?? getInitialEndingStoryScene().id,
   )
   const [storyProfile] = useState<StoryProfileDraft>(() => loadStoryProfileDraft())
+  const [isEndingHomeTransitioning, setIsEndingHomeTransitioning] = useState(false)
+  const endingHomeTransitionTimerRef = useRef<number | null>(null)
   const scene = getEndingStoryScene(sceneId)
   const resolvedScene = useMemo(
     () => applyEndingProfile(scene, storyProfile),
@@ -257,6 +259,8 @@ export default function EndingStoryPage() {
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
 
   const advanceStory = useCallback(() => {
+    if (isEndingHomeTransitioning) return
+
     if (nextSceneId) {
       if (debugStep) {
         const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
@@ -270,8 +274,32 @@ export default function EndingStoryPage() {
       return
     }
 
+    if (resolvedScene.sourceId === 'S277') {
+      setIsEndingHomeTransitioning(true)
+      endingHomeTransitionTimerRef.current = window.setTimeout(() => {
+        navigate('/home', { replace: true, state: { fromEnding: true } })
+      }, 2600)
+      return
+    }
+
     navigate('/home', { replace: true })
-  }, [debugStep, navigate, nextSceneId, searchParams, setSearchParams])
+  }, [
+    debugStep,
+    isEndingHomeTransitioning,
+    navigate,
+    nextSceneId,
+    resolvedScene.sourceId,
+    searchParams,
+    setSearchParams,
+  ])
+
+  useEffect(() => {
+    return () => {
+      if (endingHomeTransitionTimerRef.current !== null) {
+        window.clearTimeout(endingHomeTransitionTimerRef.current)
+      }
+    }
+  }, [])
 
   const goBack = () => {
     const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
@@ -353,7 +381,13 @@ export default function EndingStoryPage() {
         </button>
         <StorySceneFrame
           scene={resolvedScene}
-          visual={<EndingStoryVisual scene={resolvedScene} onAdvance={advanceStory} />}
+          visual={
+            <EndingStoryVisual
+              scene={resolvedScene}
+              isHomeTransitioning={isEndingHomeTransitioning}
+              onAdvance={advanceStory}
+            />
+          }
         >
           {dialoguePanel}
           {resolvedScene.kind === 'stage' ? (

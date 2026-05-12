@@ -876,6 +876,10 @@
   top: 45.4%;
 }
 
+.ending-story-visual.is-ending-logo {
+  cursor: pointer;
+}
+
 .ending-story-ending-overlay {
   position: absolute;
   inset: 0;
@@ -884,14 +888,26 @@
   pointer-events: none;
 }
 
+.ending-story-ending-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #f7edc9;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .ending-story-ending-logo {
   position: absolute;
+  z-index: 2;
   left: 12.81%;
   top: calc(5% - 50px);
   width: 74.38%;
   max-width: none;
   height: auto;
   user-select: none;
+  animation: ending-logo-float 2600ms ease-in-out infinite;
 }
 
 .ending-story-ending-caption {
@@ -900,6 +916,7 @@
 
 .ending-story-ending-caption-rich {
   position: absolute;
+  z-index: 2;
   left: 16.88%;
   top: 67%;
   width: 66.41%;
@@ -913,12 +930,118 @@
   white-space: nowrap;
 }
 
+.ending-story-visual.is-home-transitioning {
+  cursor: default;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-background-image {
+  animation: ending-home-background-brighten 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-overlay {
+  animation: ending-home-overlay-soften 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-overlay::after {
+  animation: ending-home-cream-bloom 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-caption-rich {
+  animation: ending-home-caption-out 900ms ease-in both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-logo {
+  animation: ending-home-logo-bloom 2100ms ease-in-out both;
+}
+
 .ending-story-ending-caption-wrong {
   color: #e24a4a;
 }
 
 .ending-story-ending-caption-learning {
   color: #4a90e2;
+}
+
+@keyframes ending-logo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes ending-home-caption-out {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes ending-home-logo-bloom {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(255, 245, 174, 0));
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  42% {
+    filter:
+      drop-shadow(0 0 20px rgba(255, 245, 174, 0.72))
+      drop-shadow(0 0 46px rgba(255, 255, 255, 0.42));
+    opacity: 1;
+    transform: translateY(-10px) scale(1.04);
+  }
+
+  100% {
+    filter:
+      drop-shadow(0 0 34px rgba(255, 248, 213, 0.92))
+      drop-shadow(0 0 86px rgba(255, 255, 255, 0.72));
+    opacity: 0;
+    transform: translateY(-18px) scale(1.1);
+  }
+}
+
+@keyframes ending-home-overlay-soften {
+  0% {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  60% {
+    background: rgba(0, 0, 0, 0.42);
+  }
+
+  100% {
+    background: rgba(247, 237, 201, 0.62);
+  }
+}
+
+@keyframes ending-home-background-brighten {
+  0% {
+    filter: brightness(1);
+  }
+
+  100% {
+    filter: brightness(1.28) saturate(1.05);
+  }
+}
+
+@keyframes ending-home-cream-bloom {
+  0%,
+  42% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0.82;
+  }
 }
 
 .ending-story-final-caption {

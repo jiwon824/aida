@@ -116,9 +116,14 @@ function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacte
 type EndingStoryVisualProps = {
   scene: StoryScene
   onAdvance?: () => void
+  isHomeTransitioning?: boolean
 }
 
-export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisualProps) {
+export default function EndingStoryVisual({
+  scene,
+  onAdvance,
+  isHomeTransitioning = false,
+}: EndingStoryVisualProps) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
   const isOverviewScene = scene.sourceId === 'S260'
   const isNamiBrightScene = scene.sourceId === 'S261'
@@ -214,8 +219,11 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
       }${
         isEndingLogoScene ? ' is-ending-logo' : ''
       }${
+        isHomeTransitioning ? ' is-home-transitioning' : ''
+      }${
         isFinalScene ? ' is-final' : ''
       }`}
+      onClick={isEndingLogoScene && !isHomeTransitioning ? onAdvance : undefined}
     >
       {usesImageBackground ? (
         <img
