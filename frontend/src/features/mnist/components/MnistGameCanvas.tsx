@@ -2,6 +2,24 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
+const PLACEHOLDER_COLOR = '#d4c8a8'
+const PLACEHOLDER_LINES = ['숫자를', '그려주세요.']
+
+function drawPlaceholder(context: CanvasRenderingContext2D) {
+  context.save()
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+  context.fillStyle = PLACEHOLDER_COLOR
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.font = 'bold 32px "DungGeunMo", system-ui, sans-serif'
+  const lineHeight = 42
+  const startY = CANVAS_SIZE / 2 - ((PLACEHOLDER_LINES.length - 1) * lineHeight) / 2
+  PLACEHOLDER_LINES.forEach((line, i) => {
+    context.fillText(line, CANVAS_SIZE / 2, startY + i * lineHeight)
+  })
+  context.restore()
+}
 
 export type MnistGameCanvasHandle = {
   clear: () => void
@@ -19,8 +37,7 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return
 
-    context.fillStyle = '#ffffff'
-    context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+    drawPlaceholder(context)
     context.lineWidth = STROKE_WIDTH
     context.lineCap = 'round'
     context.lineJoin = 'round'
@@ -33,8 +50,11 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       clear: () => {
         const context = canvasRef.current?.getContext('2d')
         if (!context) return
-        context.fillStyle = '#ffffff'
-        context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+        drawPlaceholder(context)
+        context.lineWidth = STROKE_WIDTH
+        context.lineCap = 'round'
+        context.lineJoin = 'round'
+        context.strokeStyle = '#111111'
         hasDrawnRef.current = false
       },
       getCanvas: () => canvasRef.current,
@@ -57,6 +77,14 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
+
+    // 첫 획에서 placeholder 텍스트 지우기
+    if (!hasDrawnRef.current) {
+      context.save()
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
+      context.restore()
+    }
 
     isDrawingRef.current = true
     hasDrawnRef.current = true

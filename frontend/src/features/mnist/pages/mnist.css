@@ -230,12 +230,14 @@
   padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
+/* 스포트라이트 단계: 캔버스(side 패널) 영역을 침범하지 않도록 sky 영역 안에 가둠 */
 .mnist-game-tutorial-bubble.is-bottom {
   bottom: 28px;
-  left: 50%;
+  left: calc((100vw - clamp(260px, 24vw, 340px)) / 2);
   transform: translateX(-50%);
-  max-width: min(640px, calc(100% - 80px));
-  padding: 14px 18px;
+  width: min(880px, calc(100vw - clamp(260px, 24vw, 340px) - 40px));
+  min-height: clamp(140px, 18dvh, 172px);
+  padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
 .mnist-game-tutorial-avatar {
@@ -245,10 +247,6 @@
   filter: drop-shadow(0 6px 0 rgba(33, 20, 9, 0.18));
 }
 
-.mnist-game-tutorial-bubble.is-bottom .mnist-game-tutorial-avatar {
-  width: 64px;
-  height: 64px;
-}
 
 .mnist-game-tutorial-bubble-body {
   display: flex;
@@ -271,9 +269,6 @@
   word-break: keep-all;
 }
 
-.mnist-game-tutorial-bubble.is-bottom .mnist-game-tutorial-text {
-  font-size: 15px;
-}
 
 .mnist-game-tutorial-next {
   min-width: min(180px, 22vw);
@@ -294,11 +289,6 @@
   box-shadow: 0 4px 0 #8b5a24;
 }
 
-.mnist-game-tutorial-bubble.is-bottom .mnist-game-tutorial-next {
-  min-width: 0;
-  padding: 8px 18px;
-  font-size: 14px;
-}
 
 .mnist-game-tutorial-skip {
   position: absolute;
@@ -335,22 +325,46 @@
   background: rgba(74, 42, 10, 0.08);
 }
 
-/* ── 게임 모드 레이아웃 (화면 상하 가득, 스크롤 방지) ── */
+/* ── 게임 모드 레이아웃 (배경 이미지 전체 화면) ── */
 .app-main:has(.mnist-layout-game) {
   align-items: stretch;
-  justify-content: flex-start;
-  padding: 42px 20px 0;
+  justify-content: stretch;
+  padding: 0;
   min-height: 100dvh;
 }
 
 .mnist-layout.mnist-layout-game {
-  width: min(1180px, 96%);
-  margin: 0 auto;
-  min-height: 0;
-  max-height: none;
-  height: calc(100dvh - 42px);
-  padding: 26px 28px 22px;
-  gap: 10px;
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  border-image: none;
+  background: transparent;
+  box-shadow: none;
+  gap: 0;
+  overflow: hidden;
+}
+
+.mnist-layout-game > .label-header {
+  display: none;
+}
+
+.mnist-layout-game .mnist-game-header {
+  display: none;
+}
+
+.mnist-layout-game .mnist-game-back-button {
+  top: 16px;
+  left: 18px;
+  z-index: 10;
+}
+
+.mnist-layout-game .mnist-game-score {
+  top: 16px;
+  left: 120px;
 }
 
 .mnist-game-back-button {
@@ -411,8 +425,12 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 22vw, 290px);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 24vw, 340px);
+  gap: 0;
+}
+
+.mnist-layout-game .mnist-game-stage {
+  height: 100dvh;
 }
 
 .mnist-game-sky {
@@ -426,6 +444,17 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.mnist-layout-game .mnist-game-sky {
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url('@/assets/images/mnist/MNIST_Game_background.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 16px 20px;
 }
 
 /* ── 떨어지는 봉투 ── */
@@ -675,6 +704,14 @@
   min-height: 0;
 }
 
+.mnist-layout-game .mnist-game-side {
+  padding: 10px;
+  background: rgba(74, 42, 10, 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border-left: 4px solid rgba(255, 247, 223, 0.6);
+}
+
 .mnist-game-canvas-area {
   flex-shrink: 0;
   display: flex;
@@ -724,13 +761,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: clamp(6px, 0.8vw, 14px);
   animation: mnist-prediction-pop 250ms ease-out;
 }
 
 .mnist-game-prediction-digit {
   font-family: 'DungGeunMo', system-ui, sans-serif;
-  font-size: 68px;
+  font-size: clamp(80px, 10vw, 140px);
   font-weight: bold;
   line-height: 1;
   color: #4a2a0a;
@@ -738,7 +775,10 @@
 }
 
 .mnist-game-prediction-confidence {
-  font-size: 16px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(26px, 3.4vw, 46px);
+  font-weight: bold;
+  line-height: 1;
   color: #6b3e15;
 }
 
@@ -757,8 +797,48 @@
 .mnist-game-canvas-buttons .mnist-game-action-button {
   flex: 1;
   min-width: 0;
-  font-size: 16px;
-  padding: 8px 12px;
+  padding: 12px 18px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(16px, 1.35vw, 18px);
+  font-weight: bold;
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
+  text-shadow: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mnist-game-canvas-buttons .mnist-game-action-button:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.mnist-game-canvas-buttons .mnist-game-action-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
+.mnist-game-canvas-buttons .mnist-game-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 지우기 (blue 변형) — 같은 입체 스타일 + 블루 톤 */
+.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button {
+  background: #6ba8d8;
+  border-color: #2f2924;
+  box-shadow: 0 5px 0 #2a5b80;
+}
+
+.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:hover:not(:disabled) {
+  box-shadow: 0 4px 0 #2a5b80;
+}
+
+.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:active:not(:disabled) {
+  box-shadow: 0 2px 0 #2a5b80;
 }
 
 @media (max-width: 900px) {
@@ -2543,6 +2623,43 @@
 
 .mnist-status-dialog > .mnist-next-button {
   max-width: 220px;
+}
+
+/* 조건/재시작 다이얼로그 버튼 — 게임 캔버스 픽셀 버튼과 동일 톤 */
+.mnist-status-dialog .btn-confirm.mnist-next-button {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-weight: bold;
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
+  text-shadow: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mnist-status-dialog .btn-confirm.mnist-next-button:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.mnist-status-dialog .btn-confirm.mnist-next-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
+.mnist-status-dialog .btn-confirm.blue.mnist-next-button {
+  background: #6ba8d8;
+  border-color: #2f2924;
+  box-shadow: 0 5px 0 #2a5b80;
+}
+
+.mnist-status-dialog .btn-confirm.blue.mnist-next-button:hover:not(:disabled) {
+  box-shadow: 0 4px 0 #2a5b80;
+}
+
+.mnist-status-dialog .btn-confirm.blue.mnist-next-button:active:not(:disabled) {
+  box-shadow: 0 2px 0 #2a5b80;
 }
 
 .mnist-dialog-conditions {

@@ -88,6 +88,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   const skyRef = useRef<HTMLDivElement>(null)
   const canvasSlotRef = useRef<HTMLDivElement>(null)
   const predictionSlotRef = useRef<HTMLDivElement>(null)
+  const confidenceRef = useRef<HTMLSpanElement>(null)
 
   // 첫 진입 시 자동 재생
   useEffect(() => {
@@ -393,18 +394,29 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
             </div>
           </div>
           <div className="mnist-game-prediction-slot" aria-label="AI 인식 결과" ref={predictionSlotRef}>
-            {isPredicting ? (
-              <p className="mnist-game-placeholder">예측 중…</p>
-            ) : prediction ? (
-              <div className="mnist-game-prediction-result">
-                <span className="mnist-game-prediction-digit">{prediction.digit}</span>
-                <span className="mnist-game-prediction-confidence">
-                  {(prediction.confidence * 100).toFixed(1)}%
-                </span>
-              </div>
-            ) : (
-              <p className="mnist-game-placeholder">숫자를 그리고 제출해 보세요</p>
-            )}
+            {(() => {
+              const isTutorialPredictionStep =
+                tutorialStep === 'spotlight-prediction' ||
+                tutorialStep === 'spotlight-confidence'
+              const displayPrediction = isTutorialPredictionStep
+                ? { digit: '5', confidence: 0.87 }
+                : prediction
+
+              if (isPredicting) {
+                return <p className="mnist-game-placeholder">예측 중…</p>
+              }
+              if (displayPrediction) {
+                return (
+                  <div className="mnist-game-prediction-result">
+                    <span className="mnist-game-prediction-digit">{displayPrediction.digit}</span>
+                    <span className="mnist-game-prediction-confidence" ref={confidenceRef}>
+                      {(displayPrediction.confidence * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                )
+              }
+              return <p className="mnist-game-placeholder">AI가 판단한 숫자</p>
+            })()}
           </div>
         </div>
       </div>
@@ -414,6 +426,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
           step={tutorialStep}
           canvasRef={canvasSlotRef}
           predictionRef={predictionSlotRef}
+          confidenceRef={confidenceRef}
           skyRef={skyRef}
           onNext={handleTutorialNext}
           onSkip={handleTutorialSkip}
