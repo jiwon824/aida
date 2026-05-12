@@ -46,7 +46,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S268' ||
     scene.sourceId === 'S269' ||
     scene.sourceId === 'S270' ||
-    scene.sourceId === 'S271'
+    scene.sourceId === 'S271' ||
+    scene.sourceId === 'S272'
   )
 }
 
@@ -161,6 +162,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       speaker: '카피',
       body: '다행이다.. 나만 헷갈리는 줄 알았어!',
       characters: [{ id: 'cappy', name: '카피', position: 'left', speaking: true, portraitKey: 'cappyIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S272') {
+    return {
+      ...scene,
+      title: '아이가 오늘을 돌아본다.',
+      speaker: '아이',
+      body: '오늘 정말 잘했어. 마을이 다시 환해졌지?',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
     }
   }
 

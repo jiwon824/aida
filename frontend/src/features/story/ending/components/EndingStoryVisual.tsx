@@ -9,6 +9,7 @@ import bgWoni2Src from '@/assets/images/story/ending/bg-woni-2.webp'
 import dialogPanelSrc from '@/assets/images/story/ending/dialog.webp'
 import namePanelSrc from '@/assets/images/story/ending/name.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
+import aiThinkSrc from '@/assets/sprites/characters/ai/ai-think.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
 import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle-1.webp'
@@ -67,6 +68,12 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     )
   }
 
+  if (scene.sourceId === 'S272') {
+    return ENDING_CHARACTERS.filter((character) =>
+      ['ai', 'player'].includes(character.id),
+    )
+  }
+
   if (
     scene.sourceId === 'S262' ||
     scene.sourceId === 'S263' ||
@@ -88,6 +95,7 @@ function getVisibleEndingCharacters(scene: StoryScene) {
 
 function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacter) {
   if (scene.sourceId === 'S261' && character.id === 'nami') return namiTalkSrc
+  if (scene.sourceId === 'S272' && character.id === 'ai') return aiThinkSrc
   return character.imageSrc
 }
 
@@ -110,6 +118,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isHohoEvidenceScene = scene.sourceId === 'S269'
   const isCappyBrightScene = scene.sourceId === 'S270'
   const isCappyReliefScene = scene.sourceId === 'S271'
+  const isAiPraiseScene = scene.sourceId === 'S272'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -121,7 +130,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isHohoRumorScene ||
     isHohoEvidenceScene ||
     isCappyBrightScene ||
-    isCappyReliefScene
+    isCappyReliefScene ||
+    isAiPraiseScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -134,7 +144,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isHohoRumorScene ||
     isHohoEvidenceScene ||
     isCappyBrightScene ||
-    isCappyReliefScene
+    isCappyReliefScene ||
+    isAiPraiseScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -162,6 +173,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isCappyBrightScene ? ' is-cappy-bright' : ''
       }${
         isCappyReliefScene ? ' is-cappy-relief' : ''
+      }${
+        isAiPraiseScene ? ' is-ai-praise' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
