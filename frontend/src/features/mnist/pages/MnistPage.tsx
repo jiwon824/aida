@@ -603,14 +603,16 @@ function MnistLearningPage() {
   const [showStoryPrelude, setShowStoryPrelude] = useState(false);
   const [showBaselineExplanation, setShowBaselineExplanation] = useState(false);
   const [showBaselineGuide, setShowBaselineGuide] = useState(false);
+  const storyTrainingInitialState = useMemo(
+    () => createMnistStoryTrainingInitialState(),
+    [],
+  );
   const [storyCollectionState, setStoryCollectionState] =
     useState<MnistStoryExperienceState>(() =>
       createInitialMnistStoryExperienceState(),
     );
   const [storyTrainingState, setStoryTrainingState] =
-    useState<MnistStoryExperienceState>(() =>
-      createMnistStoryTrainingInitialState(),
-    );
+    useState<MnistStoryExperienceState>(() => storyTrainingInitialState);
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
   const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
@@ -1304,7 +1306,7 @@ function MnistLearningPage() {
         >
           <MnistStoryExperience
             collectedSamples={trainSamples}
-            initialState={createMnistStoryTrainingInitialState()}
+            initialState={storyTrainingInitialState}
             showDevSkip={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
