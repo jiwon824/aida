@@ -347,84 +347,130 @@
 
 .ending-story-dialogue-card {
   position: absolute;
-  left: 12.42%;
-  top: 74%;
+  left: 13.67%;
+  top: 73.13%;
   z-index: 12;
-  width: 75.23%;
-  height: 21.75%;
+  width: 70.31%;
+  height: 20.38%;
   box-sizing: border-box;
-  border: 5px solid #b08a69;
-  border-radius: 30px;
-  background: #fdedd8;
   color: #000;
   font-family: DungGeunMo, 'Courier New', monospace;
 }
 
+.ending-story-dialogue-image,
+.ending-story-dialogue-name-image {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+.ending-story-dialogue-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ending-story-dialogue-name-image {
+  left: 11.89%;
+  top: 0;
+  width: 13.67%;
+  height: 29.45%;
+}
+
 .ending-story-visual.is-nami-confusion .ending-story-dialogue-card {
-  left: 12.42%;
-  top: 74%;
-  width: 75.23%;
-  height: 21.75%;
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
 }
 
 .ending-story-visual.is-nami-lesson .ending-story-dialogue-card {
-  left: 12.42%;
-  top: 74%;
-  width: 75.23%;
-  height: 21.75%;
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
 }
 
 .ending-story-visual.is-wonni-bright .ending-story-dialogue-card {
-  left: 12.42%;
-  top: 74%;
-  width: 75.23%;
-  height: 21.75%;
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
 }
 
 .ending-story-dialogue-speaker {
   position: absolute;
-  left: 9.45%;
-  top: 20.11%;
-  font-size: 32px;
-  line-height: 32px;
+  left: 15.89%;
+  top: 6.75%;
+  width: 5.56%;
+  font-size: 25px;
+  line-height: 25px;
+  color: #fff;
+  text-align: center;
 }
 
 .ending-story-visual.is-nami-confusion .ending-story-dialogue-speaker {
-  left: 4.26%;
-  top: 25.29%;
+  left: 15.89%;
+  top: 6.75%;
 }
 
 .ending-story-visual.is-nami-lesson .ending-story-dialogue-speaker {
-  left: 6.65%;
-  top: 22.99%;
+  left: 15.89%;
+  top: 6.75%;
 }
 
 .ending-story-visual.is-wonni-bright .ending-story-dialogue-speaker {
-  left: 9.45%;
-  top: 20.11%;
+  left: 15.89%;
+  top: 6.75%;
 }
 
 .ending-story-dialogue-text {
   position: absolute;
-  left: 9.45%;
-  top: 56.9%;
-  font-size: 32px;
-  line-height: 32px;
+  left: 13%;
+  top: 45.4%;
+  width: 72%;
+  font-size: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ending-story-dialogue-next {
+  position: absolute;
+  right: 7.11%;
+  bottom: 17.18%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5b4528;
+  font-family: DungGeunMo, 'Courier New', monospace;
+  font-size: 16px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.ending-story-dialogue-next:hover,
+.ending-story-dialogue-next:focus-visible {
+  color: #2f2415;
+}
+
+.ending-story-dialogue-next:focus-visible {
+  outline: 2px solid rgba(91, 69, 40, 0.45);
+  outline-offset: 4px;
 }
 
 .ending-story-visual.is-nami-confusion .ending-story-dialogue-text {
-  left: 4.26%;
-  top: 59.77%;
+  left: 13%;
+  top: 45.4%;
 }
 
 .ending-story-visual.is-nami-lesson .ending-story-dialogue-text {
-  left: 6.65%;
-  top: 57.47%;
+  left: 13%;
+  top: 45.4%;
 }
 
 .ending-story-visual.is-wonni-bright .ending-story-dialogue-text {
-  left: 9.45%;
-  top: 56.9%;
+  left: 13%;
+  top: 45.4%;
 }
 
 .ending-story-final-caption {

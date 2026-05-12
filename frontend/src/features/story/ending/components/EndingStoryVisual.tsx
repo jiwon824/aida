@@ -1,6 +1,8 @@
 import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
 import bgNami1Src from '@/assets/images/story/ending/bg-nami-1.webp'
 import bgNami2Src from '@/assets/images/story/ending/bg-nami-2.webp'
+import dialogPanelSrc from '@/assets/images/story/ending/dialog.webp'
+import namePanelSrc from '@/assets/images/story/ending/name.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
@@ -59,7 +61,12 @@ function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacte
   return character.imageSrc
 }
 
-export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
+type EndingStoryVisualProps = {
+  scene: StoryScene
+  onAdvance?: () => void
+}
+
+export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisualProps) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
   const isOverviewScene = scene.sourceId === 'S260'
   const isNamiBrightScene = scene.sourceId === 'S261'
@@ -120,8 +127,19 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
       </div>
       {isNamiBrightScene || isNamiConfusionScene || isNamiLessonScene || isWonniBrightScene ? (
         <div className="ending-story-dialogue-card">
+          <img className="ending-story-dialogue-image" src={dialogPanelSrc} alt="" draggable="false" />
+          <img className="ending-story-dialogue-name-image" src={namePanelSrc} alt="" draggable="false" />
           <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
           <div className="ending-story-dialogue-text">{scene.body}</div>
+          {onAdvance ? (
+            <button
+              className="ending-story-dialogue-next"
+              type="button"
+              onClick={onAdvance}
+            >
+              다음 <span aria-hidden="true">▶</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
       {isFinalScene ? (

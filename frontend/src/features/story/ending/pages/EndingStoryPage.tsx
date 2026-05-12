@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import StoryDialogue from '../../shared/components/StoryDialogue'
@@ -49,7 +49,7 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       ...scene,
       title: '나미가 고마움을 전한다.',
       speaker: '나미',
-      body: `${profile.nickname}! 너 덕분에 동물 유치원이 다시 밝아졌어!`,
+      body: `${profile.nickname}! 너 덕분에 동물유치원이 다시 밝아졌어!`,
       characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
     }
   }
@@ -109,7 +109,7 @@ export default function EndingStoryPage() {
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
 
-  const advanceStory = () => {
+  const advanceStory = useCallback(() => {
     if (nextSceneId) {
       if (debugStep) {
         const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
@@ -124,7 +124,7 @@ export default function EndingStoryPage() {
     }
 
     navigate('/home', { replace: true })
-  }
+  }, [debugStep, navigate, nextSceneId, searchParams, setSearchParams])
 
   const goBack = () => {
     const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
@@ -158,7 +158,7 @@ export default function EndingStoryPage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [nextSceneId, resolvedScene.id])
+  }, [advanceStory])
 
   useEffect(() => {
     const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
@@ -206,7 +206,7 @@ export default function EndingStoryPage() {
         </button>
         <StorySceneFrame
           scene={resolvedScene}
-          visual={<EndingStoryVisual scene={resolvedScene} />}
+          visual={<EndingStoryVisual scene={resolvedScene} onAdvance={advanceStory} />}
         >
           {dialoguePanel}
           {resolvedScene.kind === 'stage' ? (
@@ -224,4 +224,3 @@ export default function EndingStoryPage() {
     </main>
   )
 }
-
