@@ -272,14 +272,29 @@ export default function EndingStoryVisual({
         </div>
       ) : null}
       {isEndingLogoScene ? (
-        <div className="ending-story-ending-overlay" aria-hidden="true">
-          <img className="ending-story-ending-logo" src={idaLogoSrc} alt="" draggable="false" />
-          <div className="ending-story-ending-caption-rich">
-            AI가 <span className="ending-story-ending-caption-wrong">틀리는</span> 순간,{' '}
-            <span className="ending-story-ending-caption-learning">배움</span>이 시작된다
-          </div>
-          <div className="ending-story-ending-caption">
-            AI가 틀리는 순간, 배움이 시작된다
+        <div className="ending-story-ending-overlay">
+          <div className="ending-story-ending-frame">
+            <img className="ending-story-ending-logo" src={idaLogoSrc} alt="" draggable="false" />
+            <div className="ending-story-ending-caption-rich">
+              AI가 <span className="ending-story-ending-caption-wrong">틀리는</span> 순간,{' '}
+              <span className="ending-story-ending-caption-learning">배움</span>이 시작된다
+            </div>
+            {onAdvance ? (
+              <button
+                className="ending-story-home-button"
+                type="button"
+                disabled={isHomeTransitioning}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onAdvance()
+                }}
+              >
+                마을로 돌아가기 <span aria-hidden="true">▶</span>
+              </button>
+            ) : null}
+            <div className="ending-story-ending-caption">
+              AI가 틀리는 순간, 배움이 시작된다
+            </div>
           </div>
         </div>
       ) : null}
