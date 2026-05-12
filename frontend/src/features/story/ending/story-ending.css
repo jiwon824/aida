@@ -20,57 +20,57 @@
 .ending-story-visual.is-nami-bright .ending-story-background-image {
   left: -16.02%;
   top: -15.5%;
-  width: 132.03%;
+  width: auto;
   height: 132.13%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-wonni-bright .ending-story-background-image {
   left: -16.02%;
   top: -15.5%;
-  width: 132.03%;
+  width: auto;
   height: 132.13%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-hoho-bright .ending-story-background-image {
   left: -16.02%;
   top: -15.5%;
-  width: 132.03%;
+  width: auto;
   height: 132.13%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-nami-confusion .ending-story-background-image {
   left: -8.2%;
   top: 0;
-  width: 111.09%;
+  width: auto;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-nami-lesson .ending-story-background-image {
   left: -8.2%;
   top: 0;
-  width: 111.09%;
+  width: auto;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-wonni-mistake .ending-story-background-image {
   left: -5.55%;
   top: 0;
-  width: 111.09%;
+  width: auto;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-visual.is-wonni-learning .ending-story-background-image {
   left: -5.55%;
   top: 0;
-  width: 111.05%;
+  width: auto;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .ending-story-sky {
