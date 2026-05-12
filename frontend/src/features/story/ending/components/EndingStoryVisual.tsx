@@ -1,7 +1,8 @@
-import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
+import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
-import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle.webp'
+import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle-1.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
@@ -28,15 +29,31 @@ function getSpeakingCharacterId(scene: StoryScene) {
 
 export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
+  const isOverviewScene = scene.sourceId === 'S260'
   const isFinalScene = scene.sourceId === 'S276'
 
   return (
-    <div className={`ending-story-visual${isFinalScene ? ' is-final' : ''}`}>
-      <div className="ending-story-sky" aria-hidden="true" />
-      <div className="ending-story-plaza" aria-hidden="true">
-        <div className="ending-story-fountain" />
-        <div className="ending-story-glow" />
-      </div>
+    <div
+      className={`ending-story-visual${isOverviewScene ? ' is-overview' : ''}${
+        isFinalScene ? ' is-final' : ''
+      }`}
+    >
+      {isOverviewScene ? (
+        <img
+          className="ending-story-background-image"
+          src={bgAidaSrc}
+          alt=""
+          draggable="false"
+        />
+      ) : (
+        <>
+          <div className="ending-story-sky" aria-hidden="true" />
+          <div className="ending-story-plaza" aria-hidden="true">
+            <div className="ending-story-fountain" />
+            <div className="ending-story-glow" />
+          </div>
+        </>
+      )}
       <div className="ending-story-cast" aria-hidden="true">
         {ENDING_CHARACTERS.map((character) => (
           <div
