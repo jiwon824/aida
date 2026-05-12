@@ -48,7 +48,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S270' ||
     scene.sourceId === 'S271' ||
     scene.sourceId === 'S272' ||
-    scene.sourceId === 'S273'
+    scene.sourceId === 'S273' ||
+    scene.sourceId === 'S274'
   )
 }
 
@@ -182,6 +183,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '아이가 AI의 한계를 말한다.',
       speaker: '아이',
       body: 'AI는 똑똑하지만, 가끔 틀릴 수도 있어.',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S274') {
+    return {
+      ...scene,
+      title: '아이가 답을 그냥 믿지 말라고 말한다.',
+      speaker: '아이',
+      body: '그래서 답을 그냥 믿기보다...',
       characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
     }
   }
