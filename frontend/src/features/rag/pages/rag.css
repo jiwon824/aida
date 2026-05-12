@@ -6252,10 +6252,6 @@
   animation: ragStoryBookIn 450ms ease-out both;
 }
 
-.rag-story-resident-book.stamp-impact {
-  animation: ragStoryBookImpact 220ms ease-out 280ms both;
-}
-
 .rag-story-resident-book.stamp-impact::after {
   position: absolute;
   left: 414px;
@@ -6548,20 +6544,6 @@
   100% {
     opacity: 1;
     transform: translateY(0) scale(1) rotate(0);
-  }
-}
-
-@keyframes ragStoryBookImpact {
-  0%, 100% {
-    transform: translateY(0) rotate(0);
-  }
-
-  35% {
-    transform: translateY(3px) rotate(0.25deg);
-  }
-
-  70% {
-    transform: translateY(-2px) rotate(-0.15deg);
   }
 }
 
