@@ -1,4 +1,4 @@
-﻿/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario } from "@/api/learningScenarios";
@@ -166,6 +166,12 @@ export default function PetIntroPage() {
 
   const startS066WalkAndAdvance = () => {
     if (isS066Walking) return;
+
+    // S061 걱정 애니메이션 타이머 레이스컨디션 대비 방어적 초기화.
+    // 정상이라면 이미 false이므로 아무 효과 없음.
+    setIsNamiWorried(false);
+    setIsNamiFlipped(false);
+    setIsNamiFrameAlt(false);
 
     const sceneBackgroundEl = sceneBackgroundRef.current;
     const namiRect = namiActorRef.current?.getBoundingClientRect();
