@@ -22,7 +22,7 @@ function cssBlocks(source: string, selector: string) {
 
 describe('MNIST learning story visual contract', () => {
   it('maps the normal MNIST learning stages to story surface classes', () => {
-    expect(pageSource).toContain('mnist-layout-story-${showStoryPrelude ? "prelude" : currentStage}')
+    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showBaselineExplanation ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
     expect(pageSource).toContain('mnist-story-train-screen')
     expect(pageSource).toContain('mnist-story-result-screen')
@@ -33,6 +33,27 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('MnistStoryPreludeScreen')
     expect(pageSource).toContain('MNIST_STORY_PRELUDE_DIALOGUES')
     expect(pageSource).toContain('setShowStoryPrelude(true)')
+  })
+
+  it('explains the baseline result before moving into data collection', () => {
+    const sceneBlock = cssBlock(css, '.mnist-baseline-explanation-scene')
+    const robotsBlock = cssBlock(css, '.mnist-baseline-explanation-robots')
+    const robotBlock = cssBlock(css, '.mnist-baseline-explanation-robot')
+
+    expect(pageSource).toContain('showBaselineExplanation')
+    expect(pageSource).toContain('MNIST_BASELINE_EXPLANATION_DIALOGUES')
+    expect(pageSource).toContain('MnistBaselineExplanationScreen')
+    expect(pageSource).toContain('postOfficeBotSuccessFrames')
+    expect(pageSource).toContain('postOfficeBotFailFrames')
+    expect(pageSource).toContain('맞힐 때도 있어')
+    expect(pageSource).toContain('헷갈릴 때도 있어')
+    expect(pageSource).toContain('setShowBaselineExplanation(true)')
+    expect(pageSource).toContain('setShowBaselineExplanation(false)')
+    expect(pageSource).toContain('AI는 어떤 모양이 어떤 숫자인지 점점 더 잘 배우게 돼.')
+    expect(sceneBlock).toContain('place-items: center')
+    expect(robotsBlock).toContain('grid-template-columns: repeat(2')
+    expect(robotBlock).toContain('story-mnist-postoffice-idle-breathe')
+    expect(css).toContain('mnist-baseline-success-frame-a')
   })
 
   it('paces the MNIST prelude dialogue with a typewriter step flow', () => {
