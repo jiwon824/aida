@@ -161,7 +161,8 @@ export default function MnistDiscoveryHandwritingScene({
     setPredictedDigit(null)
   }
 
-  const showActions = !isAnalyzing && (alwaysShowActions || phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const canUseActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const showActions = !isAnalyzing && (alwaysShowActions || canUseActions)
   const shouldRenderActions = !isAnalyzing && (showAction || phase !== 'result')
   const showPostOfficeAi = phase === 'result' || hasResult || isAnalyzing
   const postOfficeAiFrameSources = isAnalyzing
@@ -344,7 +345,7 @@ export default function MnistDiscoveryHandwritingScene({
               <button
                 type="button"
                 className="mnist-story-action"
-                disabled={!showActions || isAnalyzing}
+                disabled={!canUseActions}
                 onClick={handlePrimaryAction}
               >
                 {actionLabel}
@@ -354,7 +355,7 @@ export default function MnistDiscoveryHandwritingScene({
                 <button
                   type="button"
                   className="mnist-story-clear"
-                  disabled={!showActions || isAnalyzing}
+                  disabled={!canUseActions}
                   onClick={clearCanvas}
                 >
                   {actionLabels.clear ?? '다시 쓰기'}

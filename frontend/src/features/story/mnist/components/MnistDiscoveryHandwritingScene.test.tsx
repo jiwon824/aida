@@ -69,6 +69,21 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).not.toContain('story-mnist-discovery-dev-skip')
   })
 
+  it('can show learning page actions before drawing while keeping them disabled', () => {
+    const html = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene
+        phase="write-test"
+        alwaysShowActions
+        showPadExample={false}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-actions is-visible')
+    expect(html).toContain('aria-hidden="false"')
+    expect(html).toContain('disabled=""')
+  })
+
   it('shows a temporary development skip button only for the early handwriting test', () => {
     const writeTestHtml = renderToStaticMarkup(
       <MnistDiscoveryHandwritingScene phase="write-test" onComplete={() => {}} />,
