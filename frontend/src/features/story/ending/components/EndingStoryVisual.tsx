@@ -1,4 +1,5 @@
 import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
+import bgHoho1Src from '@/assets/images/story/ending/bg-hoho-1.webp'
 import bgNami1Src from '@/assets/images/story/ending/bg-nami-1.webp'
 import bgNami2Src from '@/assets/images/story/ending/bg-nami-2.webp'
 import bgWoni1Src from '@/assets/images/story/ending/bg-woni-1.webp'
@@ -39,6 +40,7 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
   if (_scene.sourceId === 'S263') return bgNami2Src
   if (_scene.sourceId === 'S265') return bgWoni1Src
   if (_scene.sourceId === 'S266') return bgWoni2Src
+  if (_scene.sourceId === 'S268') return bgHoho1Src
   return bgAidaSrc
 }
 
@@ -59,7 +61,8 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     scene.sourceId === 'S262' ||
     scene.sourceId === 'S263' ||
     scene.sourceId === 'S265' ||
-    scene.sourceId === 'S266'
+    scene.sourceId === 'S266' ||
+    scene.sourceId === 'S268'
   ) return []
 
   if (scene.sourceId === 'S261') {
@@ -91,6 +94,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isWonniMistakeScene = scene.sourceId === 'S265'
   const isWonniLearningScene = scene.sourceId === 'S266'
   const isHohoBrightScene = scene.sourceId === 'S267'
+  const isHohoRumorScene = scene.sourceId === 'S268'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -98,7 +102,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isWonniBrightScene ||
     isWonniMistakeScene ||
     isWonniLearningScene ||
-    isHohoBrightScene
+    isHohoBrightScene ||
+    isHohoRumorScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -107,7 +112,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isWonniBrightScene ||
     isWonniMistakeScene ||
     isWonniLearningScene ||
-    isHohoBrightScene
+    isHohoBrightScene ||
+    isHohoRumorScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -127,6 +133,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isWonniLearningScene ? ' is-wonni-learning' : ''
       }${
         isHohoBrightScene ? ' is-hoho-bright' : ''
+      }${
+        isHohoRumorScene ? ' is-hoho-rumor' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}

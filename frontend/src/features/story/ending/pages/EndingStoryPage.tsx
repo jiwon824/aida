@@ -42,7 +42,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S264' ||
     scene.sourceId === 'S265' ||
     scene.sourceId === 'S266' ||
-    scene.sourceId === 'S267'
+    scene.sourceId === 'S267' ||
+    scene.sourceId === 'S268'
   )
 }
 
@@ -113,6 +114,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '호호가 마을사무소 이야기를 한다.',
       speaker: '호호',
       body: `${profile.nickname}님 덕분에 마을사무소도 이제 든든해요!`,
+      characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S268') {
+    return {
+      ...scene,
+      title: '호호가 소문을 경계한다.',
+      speaker: '호호',
+      body: '소문만 믿으면 AI도 틀린 답을 말할 수 있다는 걸 알게 됐어요.',
       characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
     }
   }
