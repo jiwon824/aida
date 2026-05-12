@@ -1,9 +1,11 @@
 ﻿/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
@@ -24,6 +26,7 @@ import {
 } from "@/features/story/pet/state/petStorySessionStore";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -238,6 +241,12 @@ export default function PetIntroPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StorySkipButton
+          getDestination={() =>
+            resolveStorySkipDestination('PET', completeLearningScenario)
+          }
+          label="우체국으로 건너뛰기"
+        />
         <section className="story-scene-frame dialogue pet-intro-scene">
           <PetFixedStage>
             <div

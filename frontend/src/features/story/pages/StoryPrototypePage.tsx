@@ -71,6 +71,7 @@ import StoryDialogue from "../shared/components/StoryDialogue";
 import StoryDialoguePanel from "../shared/components/StoryDialoguePanel";
 import StoryMiniGameShell from "../shared/components/StoryMiniGameShell";
 import StorySceneFrame from "../shared/components/StorySceneFrame";
+import StorySkipButton from "../shared/components/StorySkipButton";
 import onboardingPlayerIdleFrame1Src from "@/assets/sprites/story/rag/player_idle_1.webp";
 import onboardingPlayerIdleFrame2Src from "@/assets/sprites/story/rag/player_idle_2.webp";
 import onboardingPlayerIdleFrame3Src from "@/assets/sprites/story/rag/player_idle_3.webp";
@@ -93,6 +94,7 @@ import {
 import { getStorySpeakerDialogueConfig } from "../utils/storySpeakerDialogue";
 import { resolveStoryScenario } from "../utils/storyScenario";
 import { shouldAdvanceStoryFromKeyboard } from "../utils/storyAdvanceInput";
+import { resolveStorySkipDestination } from "../utils/storySkipNavigation";
 import type { LearningScenarioCode } from "../utils/storyProgress";
 
 import "../shared/story.css";
@@ -304,6 +306,22 @@ export default function StoryPrototypePage({
         resolvedScenarioCode: scenarioCode,
       })
     : null;
+  const skipSource =
+    entryMode === "onboarding"
+      ? 'onboarding'
+      : isMnistScenario
+        ? 'MNIST'
+        : isRagScenario
+          ? 'RAG'
+          : null;
+  const skipTargetLabel =
+    entryMode === "onboarding"
+      ? "동물 유치원으로 건너뛰기"
+      : isMnistScenario
+        ? "마을사무소로 건너뛰기"
+        : isRagScenario
+          ? "엔딩으로 건너뛰기"
+          : null;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -1163,6 +1181,14 @@ export default function StoryPrototypePage({
         <button className="story-back-action" type="button" onClick={goBack}>
           {"< 이전"}
         </button>
+        {skipSource && skipTargetLabel ? (
+          <StorySkipButton
+            getDestination={() =>
+              resolveStorySkipDestination(skipSource, completeLearningScenario)
+            }
+            label={skipTargetLabel}
+          />
+        ) : null}
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
             <div className="story-scene-content">
