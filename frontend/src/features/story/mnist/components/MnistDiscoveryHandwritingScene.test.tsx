@@ -44,6 +44,31 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).not.toContain('mnist-handwriting-pad')
   })
 
+  it('can be configured for the MNIST learning page without the development skip', () => {
+    const html = renderToStaticMarkup(
+      <MnistDiscoveryHandwritingScene
+        phase="write-test"
+        targetDigit={7}
+        coachmarkText="write a seven"
+        actionLabels={{
+          predict: 'show to ai',
+          next: 'next step',
+          clear: 'clear it',
+        }}
+        showDevSkip={false}
+        forceTargetMisread={false}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(html).toContain('write-test')
+    expect(html).toContain('write a seven')
+    expect(html).toContain('7')
+    expect(html).toContain('show to ai')
+    expect(html).toContain('clear it')
+    expect(html).not.toContain('story-mnist-discovery-dev-skip')
+  })
+
   it('shows a temporary development skip button only for the early handwriting test', () => {
     const writeTestHtml = renderToStaticMarkup(
       <MnistDiscoveryHandwritingScene phase="write-test" onComplete={() => {}} />,

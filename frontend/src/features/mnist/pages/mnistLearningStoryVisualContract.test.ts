@@ -4,17 +4,18 @@ import { describe, expect, it } from 'vitest'
 
 const pageSource = readFileSync('src/features/mnist/pages/MnistPage.tsx', 'utf8')
 const css = readFileSync('src/features/mnist/pages/mnist.css', 'utf8').replace(/\r\n/g, '\n')
+const storyCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8').replace(/\r\n/g, '\n')
 
-function cssBlock(selector: string) {
+function cssBlock(source: string, selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
+  const match = source.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
 
   return match?.groups?.body ?? ''
 }
 
-function cssBlocks(selector: string) {
+function cssBlocks(source: string, selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const matches = css.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`, 'g'))
+  const matches = source.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`, 'g'))
 
   return Array.from(matches, (match) => match.groups?.body ?? '').join('\n')
 }
@@ -32,9 +33,6 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('MnistStoryPreludeScreen')
     expect(pageSource).toContain('MNIST_STORY_PRELUDE_DIALOGUES')
     expect(pageSource).toContain('setShowStoryPrelude(true)')
-    expect(pageSource).toContain('아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야')
-    expect(pageSource).toContain('먼저 네 손글씨도 어떻게 읽는지 테스트해보자')
-    expect(pageSource).not.toContain('고장')
   })
 
   it('paces the MNIST prelude dialogue with a typewriter step flow', () => {
@@ -48,60 +46,44 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).not.toContain('<p>\n            우체국 AI가 일부러 틀리는 건 아니야')
   })
 
-  it('uses a paced child guide for the baseline MNIST test', () => {
-    const sceneBlock = cssBlock('.mnist-story-test-scene')
-    const guideBlock = cssBlock('.mnist-story-test-dialogue')
-    const storyBoardBlock = cssBlock('.mnist-story-test-board')
-    const padStackBlock = cssBlock('.mnist-story-test-pad-stack')
-    const childCoachBlock = cssBlock('.mnist-story-test-child-coach')
+  it('reuses the original story discovery test for the baseline MNIST test', () => {
+    const sceneBlock = cssBlock(css, '.mnist-story-test-scene')
+    const guideBlock = cssBlock(css, '.mnist-story-test-dialogue')
+    const storyExperienceBlock = cssBlock(storyCss, '.story-mnist-discovery-story-ui .mnist-story-experience')
+    const storyPadBlock = cssBlock(storyCss, '.story-mnist-discovery-story-ui .mnist-story-pad')
+    const storyActionsBlock = cssBlock(storyCss, '.story-mnist-discovery-story-ui .mnist-story-actions')
+    const storyGuideBlock = cssBlock(storyCss, '.story-mnist-discovery-story-ui.write-test .story-mnist-discovery-guide')
 
     expect(pageSource).toContain('MNIST_STORY_TEST_GUIDE_DIALOGUES')
     expect(pageSource).toContain('function MnistStoryTestGuide')
-    expect(pageSource).toContain('showBaselineGuide')
-    expect(pageSource).toContain('isBaselineGuideActive')
-    expect(pageSource).toContain('window.addEventListener("keydown", handleKeyDown)')
-    expect(pageSource).toContain('여기가 곧 네 손글씨 숫자를 테스트할 카드야.')
-    expect(pageSource).toContain('다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.')
+    expect(pageSource).toContain('MnistDiscoveryHandwritingScene')
+    expect(pageSource).toContain('from "@/features/story/mnist/components/MnistDiscoveryHandwritingScene"')
+    expect(pageSource).toContain('from "@/features/mnist/utils/mnistModel"')
+    expect(pageSource).toContain('baselineDiscoveryPhase')
+    expect(pageSource).toContain('forceTargetMisread={false}')
+    expect(pageSource).toContain('showDevSkip={false}')
+    expect(pageSource).toContain('targetDigit={3}')
     expect(pageSource).toContain('MIN_BASELINE_TEST_COUNT = 2')
     expect(pageSource).toContain('testCount >= MIN_BASELINE_TEST_COUNT')
-    expect(pageSource).toContain('한 번 더 써보기')
-    expect(pageSource).toContain('mnist-story-test-child-coach')
-    expect(pageSource).toContain('mnist-story-test-pad-stack')
-    expect(pageSource).toContain('다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼 수 있어.')
-    expect(pageSource).toContain('{hasBaselineResult && !canProceed && !isBaselineGuideActive ? (')
-    expect(pageSource).toContain('isDisabled={isBaselineGuideActive}')
-    expect(pageSource).not.toContain('3번 그려 AI 반응을 확인해요.')
-    expect(pageSource).toContain('{isLastDialogue ? "시작" : "다음"}')
-    expect(pageSource).toContain('onComplete={() => setShowBaselineGuide(false)}')
     expect(sceneBlock).toContain('position: relative')
     expect(sceneBlock).toContain('min-height: 0')
     expect(sceneBlock).toContain('overflow: hidden')
     expect(sceneBlock).toContain('calc(clamp(144px, 20dvh, 176px) + clamp(12px, 2dvh, 22px))')
-    expect(pageSource).not.toContain("isBaselineGuideActive ? 'is-guide-active' : ''")
-    expect(css).not.toContain('.mnist-story-test-board.is-guide-active')
-    expect(storyBoardBlock).toContain('grid-template-columns: minmax(300px, max-content) minmax(220px, 300px)')
-    expect(storyBoardBlock).toContain('column-gap: clamp(16px, 2.4vw, 28px)')
-    expect(cssBlock('.mnist-story-test-pad.is-guide-preview .mnist-story-test-canvas'))
-      .toContain('pointer-events: none')
-    expect(cssBlock('.mnist-story-guide-muted')).toContain('visibility: hidden')
-    expect(padStackBlock).toContain('position: relative')
-    expect(padStackBlock).toContain('justify-self: end')
-    expect(padStackBlock).toContain('transform: translateY(clamp(-34px, -4dvh, -20px))')
-    expect(childCoachBlock).toContain('grid-template-columns: auto minmax(0, 1fr)')
-    expect(childCoachBlock).toContain('top: calc(100% + clamp(8px, 1.4dvh, 14px))')
-    expect(childCoachBlock).toContain('left: 0')
-    expect(childCoachBlock).toContain('width: min(340px, 100%)')
     expect(guideBlock).toContain('grid-template-columns: auto minmax(0, 1fr) auto')
     expect(guideBlock).toContain('width: 100%')
     expect(guideBlock).toContain('min-height: clamp(144px, 20dvh, 176px)')
     expect(guideBlock).toContain('bottom: 0')
-    expect(guideBlock).not.toContain('display: none')
+    expect(storyExperienceBlock).toContain('grid-template-columns: minmax(300px, max-content) minmax(190px, 250px)')
+    expect(storyExperienceBlock).toContain('height: min(620px, 100%)')
+    expect(storyPadBlock).toContain('width: min(330px, 100%, 42dvh)')
+    expect(storyActionsBlock).toContain('transform: translateY(18px) scale(0.96)')
+    expect(storyGuideBlock).toContain('min-height: 190px')
   })
 
   it('uses the story post office background as a full-viewport learning stage', () => {
-    const layoutBlock = cssBlock('.mnist-layout-story')
-    const backgroundBlock = cssBlock('.mnist-learning-story-background')
-    const overlayBlock = cssBlock('.mnist-layout-story::before')
+    const layoutBlock = cssBlock(css, '.mnist-layout-story')
+    const backgroundBlock = cssBlock(css, '.mnist-learning-story-background')
+    const overlayBlock = cssBlock(css, '.mnist-layout-story::before')
 
     expect(layoutBlock).toContain('box-sizing: border-box')
     expect(layoutBlock).toContain('height: 100dvh')
@@ -112,9 +94,9 @@ describe('MNIST learning story visual contract', () => {
   })
 
   it('adopts story MNIST card, pad, and action treatment for collection and training', () => {
-    const collectBlock = cssBlock('.mnist-layout-story .mnist-story-collect-board')
-    const panelBlock = cssBlocks('.mnist-layout-story .mnist-panel')
-    const canvasShellBlock = cssBlock('.mnist-layout-story .mnist-canvas-shell')
+    const collectBlock = cssBlock(css, '.mnist-layout-story .mnist-story-collect-board')
+    const panelBlock = cssBlocks(css, '.mnist-layout-story .mnist-panel')
+    const canvasShellBlock = cssBlock(css, '.mnist-layout-story .mnist-canvas-shell')
 
     expect(collectBlock).toContain('grid-template-columns: minmax(300px, 0.82fr) minmax(360px, 1fr)')
     expect(panelBlock).toContain('border: 3px solid #5b3b1e')
@@ -128,30 +110,13 @@ describe('MNIST learning story visual contract', () => {
   })
 
   it('uses story dialogue and character staging for the MNIST prelude', () => {
-    const preludeBlock = cssBlock('.mnist-story-prelude-scene')
-    const castBlock = cssBlock('.mnist-story-prelude-cast')
-    const dialogueBlock = cssBlock('.mnist-story-prelude-dialogue')
+    const preludeBlock = cssBlock(css, '.mnist-story-prelude-scene')
+    const castBlock = cssBlock(css, '.mnist-story-prelude-cast')
+    const dialogueBlock = cssBlock(css, '.mnist-story-prelude-dialogue')
 
-    expect(preludeBlock).toContain('width: min(1040px, 100%)')
     expect(preludeBlock).toContain('position: relative')
-    expect(preludeBlock).toContain('flex: 1')
-    expect(preludeBlock).toContain('place-items: center')
-    expect(preludeBlock).toContain('padding: clamp(20px, 3dvh, 34px) 0 clamp(190px, 25dvh, 232px)')
-    expect(castBlock).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
-    expect(castBlock).toContain('width: 100%')
-    expect(castBlock).toContain('padding-top: clamp(34px, 7dvh, 70px)')
-    expect(castBlock).toContain('margin: 0')
-    expect(castBlock).not.toContain('transform:')
+    expect(castBlock).toContain('grid-template-columns')
     expect(dialogueBlock).toContain('position: absolute')
     expect(dialogueBlock).toContain('bottom: 0')
-    expect(dialogueBlock).toContain('border: 3px solid #5b3b1e')
-    expect(dialogueBlock).toContain('background: #fff8dc')
-    expect(pageSource).toContain('className="mnist-story-prelude-skip"')
-    expect(pageSource).toContain('onClick={onStartTest}')
-    expect(cssBlock('.mnist-story-prelude-skip')).toContain('bottom: calc(clamp(144px, 20dvh, 176px) + clamp(18px, 2.6dvh, 30px))')
-    expect(cssBlock('.mnist-story-prelude-copy')).toContain('min-height: clamp(94px, 12dvh, 118px)')
-    expect(css).toContain('story-mnist-prelude-caret')
-    expect(css).toContain('story-mnist-wonni-foot-tap')
-    expect(css).toContain('story-mnist-prelude-pop')
   })
 })

@@ -43,7 +43,9 @@ import {
   getMnistStoryExperienceCharacterReaction,
   type MnistStoryExperienceState,
 } from "@/features/mnist/utils/mnistStoryExperience";
+import { predictMnist } from "@/features/mnist/utils/mnistModel";
 import { trainDenseHead } from "@/features/mnist/utils/mnistTraining";
+import MnistDiscoveryHandwritingScene from "@/features/story/mnist/components/MnistDiscoveryHandwritingScene";
 import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
@@ -494,6 +496,7 @@ function MnistLearningPage() {
     useState<MnistStoryExperienceState>(() =>
       createInitialMnistStoryExperienceState(),
     );
+  const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
 
   const tutorialCompleted = trainingState?.trained ?? false;
@@ -552,6 +555,7 @@ function MnistLearningPage() {
       setShowStoryPrelude(false);
       setShowBaselineGuide(false);
       setStoryCollectionState(createInitialMnistStoryExperienceState());
+      setBaselineDiscoveryAttempt(0);
       setHasDrawing(false);
       setTestCount(0);
       setCumulativeSamples([]);
@@ -604,6 +608,7 @@ function MnistLearningPage() {
     setShowStoryPrelude(false);
     setShowBaselineGuide(false);
     setStoryCollectionState(createInitialMnistStoryExperienceState());
+    setBaselineDiscoveryAttempt(0);
     setHasDrawing(false);
     setTestCount(0);
     setCumulativeSamples([]);
@@ -729,6 +734,57 @@ function MnistLearningPage() {
         if (isBaselineTest) setIsBaselineAnalyzing(false);
       }
     };
+
+    if (isBaselineTest) {
+      const baselineDiscoveryPhase = showBaselineGuide ? 'pad-intro' : 'write-test'
+      const handleBaselineDiscoveryPredict = async (canvas: HTMLCanvasElement) => {
+        const result = await predictMnist(canvas)
+        const first = result.topCandidates[0]
+
+        if (result.activePixelCount === 0 || !first) return null
+
+        storage.addBaselineRecord({ predicted: Number(first.digit), confidence: first.score })
+        setTestCount((prev) => prev + 1)
+        return Number(first.digit)
+      }
+      const handleBaselineDiscoveryComplete = () => {
+        if (showBaselineGuide) {
+          setShowBaselineGuide(false)
+          return
+        }
+
+        if (testCount >= MIN_BASELINE_TEST_COUNT) {
+          setTestCount(0)
+          setBaselineDiscoveryAttempt(0)
+          goToNextStage()
+          return
+        }
+
+        setBaselineDiscoveryAttempt((prev) => prev + 1)
+        resetPrediction()
+      }
+
+      return (
+        <div className="mnist-story-test-scene">
+          <MnistDiscoveryHandwritingScene
+            key={`${baselineDiscoveryPhase}-${baselineDiscoveryAttempt}`}
+            phase={baselineDiscoveryPhase}
+            targetDigit={3}
+            coachmarkText="회색 3을 따라 써보자."
+            actionLabels={{
+              padIntro: '3 써보기',
+              predict: 'AI에게 보여주기',
+              next: testCount >= MIN_BASELINE_TEST_COUNT ? '다음' : '한 번 더 써보기',
+              clear: '다시 쓰기',
+            }}
+            showDevSkip={false}
+            forceTargetMisread={false}
+            predictDigit={handleBaselineDiscoveryPredict}
+            onComplete={handleBaselineDiscoveryComplete}
+          />
+        </div>
+      )
+    }
 
     const testBoard = (
       <div
@@ -1113,6 +1169,7 @@ function MnistLearningPage() {
             setCompletedStages(new Set());
             setHasDrawing(false);
             setTestCount(0);
+            setBaselineDiscoveryAttempt(0);
             setShowStoryPrelude(false);
             setShowBaselineGuide(true);
             resetPrediction();
