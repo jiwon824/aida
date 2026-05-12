@@ -51,7 +51,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S273' ||
     scene.sourceId === 'S274' ||
     scene.sourceId === 'S275' ||
-    scene.sourceId === 'S276'
+    scene.sourceId === 'S276' ||
+    scene.sourceId === 'S277'
   )
 }
 
@@ -217,6 +218,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       speaker: '아이',
       body: '우리 마을에 와줘서 고마워. 앞으로 잘 지내보자!!',
       characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S277') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: 'AI가 틀리는 순간, 배움이 시작된다.',
+      speaker: '',
+      body: 'AI가 틀리는 순간, 배움이 시작된다.',
     }
   }
 

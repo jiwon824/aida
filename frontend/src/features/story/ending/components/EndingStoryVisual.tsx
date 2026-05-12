@@ -10,6 +10,7 @@ import bgNami2Src from '@/assets/images/story/ending/bg-nami-2.webp'
 import bgWoni1Src from '@/assets/images/story/ending/bg-woni-1.webp'
 import bgWoni2Src from '@/assets/images/story/ending/bg-woni-2.webp'
 import dialogPanelSrc from '@/assets/images/story/ending/dialog.webp'
+import idaLogoSrc from '@/assets/images/story/ending/ida.webp'
 import namePanelSrc from '@/assets/images/story/ending/name.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import aiThinkSrc from '@/assets/sprites/characters/ai/ai-think.webp'
@@ -53,6 +54,7 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
   if (_scene.sourceId === 'S274') return bgAi2Src
   if (_scene.sourceId === 'S275') return bgAi3Src
   if (_scene.sourceId === 'S276') return bgAi2Src
+  if (_scene.sourceId === 'S277') return bgAi2Src
   return bgAidaSrc
 }
 
@@ -92,7 +94,8 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     scene.sourceId === 'S273' ||
     scene.sourceId === 'S274' ||
     scene.sourceId === 'S275' ||
-    scene.sourceId === 'S276'
+    scene.sourceId === 'S276' ||
+    scene.sourceId === 'S277'
   ) return []
 
   if (scene.sourceId === 'S261') {
@@ -134,6 +137,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isAiTrustScene = scene.sourceId === 'S274'
   const isAiReasonScene = scene.sourceId === 'S275'
   const isAiWelcomeScene = scene.sourceId === 'S276'
+  const isEndingLogoScene = scene.sourceId === 'S277'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -168,7 +172,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isAiFallibleScene ||
     isAiTrustScene ||
     isAiReasonScene ||
-    isAiWelcomeScene
+    isAiWelcomeScene ||
+    isEndingLogoScene
   const isFinalScene = false
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -206,6 +211,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isAiReasonScene ? ' is-ai-reason' : ''
       }${
         isAiWelcomeScene ? ' is-ai-welcome' : ''
+      }${
+        isEndingLogoScene ? ' is-ending-logo' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
@@ -254,6 +261,18 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
               다음 <span aria-hidden="true">▶</span>
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {isEndingLogoScene ? (
+        <div className="ending-story-ending-overlay" aria-hidden="true">
+          <img className="ending-story-ending-logo" src={idaLogoSrc} alt="" draggable="false" />
+          <div className="ending-story-ending-caption-rich">
+            AI가 <span className="ending-story-ending-caption-wrong">틀리는</span> 순간,{' '}
+            <span className="ending-story-ending-caption-learning">배움</span>이 시작된다
+          </div>
+          <div className="ending-story-ending-caption">
+            AI가 틀리는 순간, 배움이 시작된다
+          </div>
         </div>
       ) : null}
       {isFinalScene ? (

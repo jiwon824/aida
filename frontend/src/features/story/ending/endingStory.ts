@@ -200,6 +200,17 @@ export const ENDING_STORY_SCENES: StoryScene[] = [
     title: 'AI가 틀리는 순간, 배움이 시작된다.',
     speaker: '',
     body: 'AI가 틀리는 순간, 배움이 시작된다.',
+    nextSceneId: 'ending-s277',
+  },
+  {
+    id: 'ending-s277',
+    sourceId: 'S277',
+    chapter: ENDING_CHAPTER,
+    section: '9:35 ~ 10:00 | ?ê¾©ì” ??ï§ë‰?ï§??ëˆê¶¡',
+    kind: 'stage',
+    title: 'AI ending logo',
+    speaker: '',
+    body: 'AI ending logo',
   },
 ]
 

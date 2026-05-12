@@ -145,6 +145,14 @@
   object-fit: contain;
 }
 
+.ending-story-visual.is-ending-logo .ending-story-background-image {
+  left: -43.75%;
+  top: -91.25%;
+  width: auto;
+  height: 240%;
+  object-fit: contain;
+}
+
 .ending-story-sky {
   position: absolute;
   inset: 0;
@@ -273,6 +281,10 @@
 }
 
 .ending-story-visual.is-ai-welcome .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-character {
   display: none;
 }
 
@@ -764,6 +776,13 @@
   height: 20.38%;
 }
 
+.ending-story-visual.is-ending-logo .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
 .ending-story-dialogue-speaker {
   position: absolute;
   left: 15.89%;
@@ -846,6 +865,11 @@
 }
 
 .ending-story-visual.is-ai-welcome .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-dialogue-speaker {
   left: 15.89%;
   top: 6.75%;
 }
@@ -957,6 +981,56 @@
 .ending-story-visual.is-ai-welcome .ending-story-dialogue-text {
   left: 13%;
   top: 45.4%;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-ending-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.ending-story-ending-logo {
+  position: absolute;
+  left: 12.81%;
+  top: 5%;
+  width: 74.38%;
+  max-width: none;
+  height: auto;
+  user-select: none;
+}
+
+.ending-story-ending-caption {
+  display: none;
+}
+
+.ending-story-ending-caption-rich {
+  position: absolute;
+  left: 16.88%;
+  top: 67%;
+  width: 66.41%;
+  color: #fff;
+  font-family: 'Noto Sans KR', DungGeunMo, sans-serif;
+  font-size: clamp(30px, 4.69vw, 60px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 4px 4px rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+}
+
+.ending-story-ending-caption-wrong {
+  color: #e24a4a;
+}
+
+.ending-story-ending-caption-learning {
+  color: #4a90e2;
 }
 
 .ending-story-final-caption {
