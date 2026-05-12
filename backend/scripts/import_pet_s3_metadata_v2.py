@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Import Pet S3 object metadata into pet_dataset_images (v2 for 2-2 layout).
 
-Default layout (2-2, training-serving paths):
+Default layout (2-2, complete local PET paths):
 - train_stage1: pet/train1/cocossd_crop_webp/train_stage1/{group}/*.webp
 - train_stage2: pet/train2/webp/{group}/*.webp
 - test:         pet/test/webp/{group}/*.webp
+- display:      pet/display/{split}/{group}/*
 
 You can switch to other 2-2 layouts with --layout:
 - raw
@@ -133,7 +134,7 @@ def parse_args() -> argparse.Namespace:
         "--layout",
         action="append",
         choices=tuple(LAYOUT_RULES.keys()),
-        help="2-2 layout preset. Can be passed multiple times. Default: default_22.",
+        help="2-2 layout preset. Can be passed multiple times. Default: all_22.",
     )
     parser.add_argument(
         "--prefix",
@@ -393,7 +394,7 @@ def normalize_prefix(value: str) -> str:
 
 
 def rules_from_args(args: argparse.Namespace) -> list[PrefixRule]:
-    selected_layouts = args.layout or ["default_22"]
+    selected_layouts = args.layout or ["all_22"]
     rules: list[PrefixRule] = []
     seen: set[tuple[str, str, str, str | None]] = set()
 

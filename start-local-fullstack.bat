@@ -6,6 +6,7 @@ set "ROOT=%~dp0"
 set "BACKEND_DIR=%ROOT%backend"
 set "FRONTEND_DIR=%ROOT%frontend"
 set "ROOT_ENV=%ROOT%.env"
+set "COMPOSE_ENV_FILE=%ROOT_ENV%"
 set "BACKEND_ENV=%BACKEND_DIR%\.env"
 set "FRONTEND_ENV_EXAMPLE=%FRONTEND_DIR%\.env.example"
 set "FRONTEND_ENV=%FRONTEND_DIR%\.env"
@@ -53,8 +54,8 @@ if not exist "%FRONTEND_ENV%" (
 
 echo [check] Backend DB: localhost:%AIDA_DB_PORT% / database aida
 echo [check] Redis: localhost:%AIDA_REDIS_PORT%
-echo [check] Backend API: http://127.0.0.1:8080/api/health
-echo [check] Frontend: http://127.0.0.1:5173/pet?previewAuth=1
+echo [check] Backend API: http://localhost:8080/api/health
+echo [check] Frontend: http://localhost:5173/pet?previewAuth=1
 
 if "%AWS_ACCESS_KEY_ID%"=="" goto aws_warning
 if "%AWS_SECRET_ACCESS_KEY%"=="" goto aws_warning
@@ -115,14 +116,14 @@ echo [3/4] Opening backend server window...
 start "AI-da Backend :8080" cmd /k "cd /d ""%BACKEND_DIR%"" && call gradlew.bat bootRun"
 
 echo [4/4] Opening frontend server window...
-start "AI-da Frontend :5173" cmd /k "cd /d ""%FRONTEND_DIR%"" && if not exist node_modules (call pnpm install) && call pnpm dev -- --host 127.0.0.1"
+start "AI-da Frontend :5173" cmd /k "cd /d ""%FRONTEND_DIR%"" && if not exist node_modules (call pnpm install) && call pnpm dev -- --host localhost"
 
 echo.
 echo Servers are starting in separate windows.
-echo Frontend URL: http://127.0.0.1:5173/pet?previewAuth=1
-echo Backend health: http://127.0.0.1:8080/api/health
+echo Frontend URL: http://localhost:5173/pet?previewAuth=1
+echo Backend health: http://localhost:8080/api/health
 echo.
-start "" "http://127.0.0.1:5173/pet?previewAuth=1"
+start "" "http://localhost:5173/pet?previewAuth=1"
 exit /b 0
 
 :compose_mode
@@ -164,8 +165,8 @@ if exist "%ROOT_ENV%" (
 
 echo [check] Mode: Docker Compose local fullstack
 echo [check] Compose file: deploy\docker-compose.local.yml
-echo [check] Frontend URL: http://127.0.0.1/pet?previewAuth=1
-echo [check] API health: http://127.0.0.1/api/health
+echo [check] Frontend URL: http://localhost/pet?previewAuth=1
+echo [check] API health: http://localhost/api/health
 
 if "%AWS_ACCESS_KEY_ID%"=="" goto compose_aws_warning
 if "%AWS_SECRET_ACCESS_KEY%"=="" goto compose_aws_warning
@@ -187,14 +188,14 @@ docker info >nul 2>&1 || goto docker_not_running
 
 echo.
 echo [1/2] Starting local Docker Compose stack...
-docker compose -f "%COMPOSE_LOCAL%" up --build -d || goto compose_failed
+docker compose --env-file "%COMPOSE_ENV_FILE%" -f "%COMPOSE_LOCAL%" up --build -d || goto compose_failed
 
 echo.
 echo [2/2] Local fullstack is starting.
-echo Frontend URL: http://127.0.0.1/pet?previewAuth=1
-echo API health: http://127.0.0.1/api/health
+echo Frontend URL: http://localhost/pet?previewAuth=1
+echo API health: http://localhost/api/health
 echo.
-start "" "http://127.0.0.1/pet?previewAuth=1"
+start "" "http://localhost/pet?previewAuth=1"
 exit /b 0
 
 :compose_check_done

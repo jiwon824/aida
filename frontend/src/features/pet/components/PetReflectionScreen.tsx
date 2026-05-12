@@ -17,6 +17,12 @@ export interface PetReflectionResult {
   correct: boolean
 }
 
+export interface PetLearningDataPanel {
+  title: string
+  description: string
+  items: DatasetItem[]
+}
+
 interface PetReflectionComparison {
   label: string
   accuracy: number
@@ -39,6 +45,8 @@ interface PetReflectionScreenProps {
   leftCharacterAnimationFrames?: string[]
   leftCharacterScale?: number
   fallbackItems?: DatasetItem[]
+  learningData?: PetLearningDataPanel
+  comparisonLearningData?: PetLearningDataPanel
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -55,6 +63,7 @@ function getZonePercent(correctCount: number, total: number) {
 export default function PetReflectionScreen({
   stageLabel,
   title,
+  accuracy,
   results,
   ctaLabel,
   onContinue,
@@ -66,6 +75,8 @@ export default function PetReflectionScreen({
   leftCharacterAnimationFrames,
   leftCharacterScale,
   fallbackItems,
+  learningData,
+  comparisonLearningData,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
@@ -73,12 +84,29 @@ export default function PetReflectionScreen({
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
+  const activeAccuracy = view === 'comparison' && comparison ? comparison.accuracy : accuracy
   const correctResults = activeResults.filter((result) => result.correct)
   const incorrectResults = activeResults.filter((result) => !result.correct)
   const correctCount = correctResults.length
   const incorrectCount = incorrectResults.length
+  const totalCount = activeResults.length
   const correctPercent = getZonePercent(correctCount, activeResults.length)
   const incorrectPercent = 100 - correctPercent
+  const activeAccuracyPercent = Math.max(0, Math.min(100, Math.round(activeAccuracy)))
+  const baselineAccuracy = comparison
+    ? (view === 'comparison' ? accuracy : comparison.accuracy)
+    : null
+  const deltaAccuracy = baselineAccuracy === null ? null : Math.round(activeAccuracy - baselineAccuracy)
+  const deltaLabel = comparison
+    ? (view === 'comparison' ? '2차와 비교' : '1차와 비교')
+    : null
+  const activeLearningData = view === 'comparison' && comparisonLearningData
+    ? comparisonLearningData
+    : learningData
+  const visibleLearningItems = activeLearningData ? activeLearningData.items.slice(0, 8) : []
+  const hiddenLearningCount = activeLearningData
+    ? Math.max(0, activeLearningData.items.length - visibleLearningItems.length)
+    : 0
   const isFirstResult = stageLabel === '1차 결과'
   const rightBotImage = rightCharacterImageSrc ?? (isFirstResult ? shelterBotImage : shelterBotRound2Image)
   const leftCharacterImage = leftCharacterImageSrc ?? aiIdle5Image
@@ -250,6 +278,54 @@ export default function PetReflectionScreen({
               </div>
             </article>
           </section>
+
+          <section className="pet-reflection-scene-insights" aria-label={`${activeLabel} 요약`}>
+            <article className="pet-reflection-scene-stat-card primary">
+              <span className="eyebrow">{activeLabel}</span>
+              <strong>{activeAccuracyPercent}%</strong>
+              <p>시험 정확도</p>
+              <span className="meta">{correctCount} / {totalCount}마리 맞힘</span>
+            </article>
+            {deltaAccuracy !== null && deltaLabel ? (
+              <article className={`pet-reflection-scene-stat-card comparison ${deltaAccuracy >= 0 ? 'up' : 'down'}`}>
+                <span className="eyebrow">{deltaLabel}</span>
+                <strong>{deltaAccuracy > 0 ? `+${deltaAccuracy}` : `${deltaAccuracy}`}%p</strong>
+                <p>{deltaAccuracy >= 0 ? '더 잘 알아보게 됐어요.' : '이번 결과가 더 낮아요.'}</p>
+              </article>
+            ) : null}
+          </section>
+
+          {activeLearningData && activeLearningData.items.length > 0 ? (
+            <section className="pet-reflection-scene-learning-data" aria-label={activeLearningData.title}>
+              <div className="pet-reflection-scene-learning-head">
+                <div>
+                  <h3>{activeLearningData.title}</h3>
+                  <p>{activeLearningData.description}</p>
+                </div>
+                <span className="count">총 {activeLearningData.items.length}장</span>
+              </div>
+              <div className="pet-reflection-scene-learning-grid">
+                {visibleLearningItems.map((item, index) => {
+                  const imagePath = resolveImagePath(item)
+                  return (
+                    <figure
+                      key={item.id || item.path || `${activeLabel}-learn-${item.label}-${index}`}
+                      className="pet-reflection-scene-learning-tile"
+                    >
+                      {imagePath
+                        ? <img src={imagePath} alt="" onError={() => handleImageError(item)} />
+                        : <div className="pet-result-missing">사진</div>}
+                    </figure>
+                  )
+                })}
+                {hiddenLearningCount > 0 ? (
+                  <div className="pet-reflection-scene-learning-more" aria-label={`추가 ${hiddenLearningCount}장`}>
+                    +{hiddenLearningCount}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
 
           <div className="pet-reflection-scene-comment-wrap">
             <img

@@ -558,6 +558,11 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   description={flowCopy.reflect1.description}
                   accuracy={storySession.round1Acc}
                   results={storySession.round1Results}
+                  learningData={{
+                    title: '1차에서 AI가 먼저 본 사진들',
+                    description: '처음에는 이런 사진들 위주로 보고 배워서 특정 색이나 모습에 더 끌릴 수 있어요.',
+                    items: storySession.biasedData,
+                  }}
                   currentLabel={flowCopy.reflect1.currentLabel}
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleRound1Continue}
@@ -593,6 +598,16 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   description={flowCopy.reflect2.description}
                   accuracy={storySession.round2Acc}
                   results={storySession.round2Results}
+                  learningData={{
+                    title: '2차에서 추가로 본 다양한 사진들',
+                    description: '이번에는 색과 배경이 다른 사진을 더 보여줘서 기준을 넓혀 주고 있어요.',
+                    items: storySession.diverseData,
+                  }}
+                  comparisonLearningData={{
+                    title: '1차에서 AI가 먼저 본 사진들',
+                    description: '처음에는 이런 사진들 위주로 보고 배워서 특정 색이나 모습에 더 끌릴 수 있어요.',
+                    items: storySession.biasedData,
+                  }}
                   currentLabel={flowCopy.reflect2.currentLabel}
                   comparison={{
                     label: flowCopy.reflect1.currentLabel,

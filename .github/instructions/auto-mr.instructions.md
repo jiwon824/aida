@@ -22,10 +22,13 @@ applyTo: "frontend/**"
 
 ## UI 변경 MR 체크
 
+0. `git fetch origin dev`로 최신 기준 브랜치를 가져오고, 필요하면 `rebase` 또는 `merge`로 먼저 맞춘다.
 1. 로컬 실행 화면을 실제로 확인한다.
 2. 스크린샷 파일을 저장한다.
 3. GitLab MR 본문에 업로드 이미지 링크를 포함한다.
 4. 아래 한글 양식을 기본으로 사용한다.
+
+- GitLab 템플릿은 `.gitlab/merge_request_templates/default.md` 또는 `.gitlab/merge_request_templates/auto-mr.md`를 우선 사용한다.
 
 ```markdown
 ## 📝 작업 내용
