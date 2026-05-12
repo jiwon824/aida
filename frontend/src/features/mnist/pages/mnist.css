@@ -990,6 +990,47 @@
     box-shadow 140ms ease;
 }
 
+.mnist-story-test-child-coach {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: min(360px, 100%);
+  padding: 8px 10px;
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  background: #fff7d8;
+  box-shadow: 0 5px 0 rgb(91 59 30 / 52%);
+}
+
+.mnist-story-test-child-coach img {
+  width: clamp(42px, 5vw, 58px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgb(57 35 18 / 34%));
+}
+
+.mnist-story-test-child-coach p {
+  margin: 0;
+  min-width: 0;
+}
+
+.mnist-story-test-child-coach strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #4d7428;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.mnist-story-test-child-coach span {
+  display: block;
+  color: #3a2819;
+  font-size: clamp(0.8rem, 1.2vw, 0.93rem);
+  line-height: 1.32;
+  word-break: keep-all;
+}
+
 .mnist-story-test-actions .mnist-story-action {
   min-height: 56px;
   border: 3px solid #2f2924;

@@ -57,6 +57,7 @@ const postOfficeBotFailFrames = [
 ]
 
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400
+const MIN_BASELINE_TEST_COUNT = 2
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -576,7 +577,7 @@ function MnistLearningPage() {
     const isBaselineTest = currentStage === 'baseline-test'
     const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting
     const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
-    const canProceed = isBaselineTest ? hasBaselineResult : testCount >= 3
+    const canProceed = isBaselineTest ? testCount >= MIN_BASELINE_TEST_COUNT : testCount >= 3
     const isBaselineGuideActive = isBaselineTest && showBaselineGuide
     const visiblePrediction = hasDrawing
       ? prediction
@@ -671,6 +672,15 @@ function MnistLearningPage() {
               ].filter(Boolean).join(' ')}
               aria-hidden={isBaselineGuideActive || undefined}
             >
+              {hasBaselineResult && !canProceed && !isBaselineGuideActive ? (
+                <div className="mnist-story-test-child-coach" role="note" aria-label="아이의 추가 테스트 안내">
+                  <img src={aiIdleSrc} alt="" aria-hidden="true" />
+                  <p>
+                    <strong>아이</strong>
+                    <span>다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼 수 있어.</span>
+                  </p>
+                </div>
+              ) : null}
               {canProceed ? (
                 <button
                   type="button"
@@ -689,7 +699,7 @@ function MnistLearningPage() {
                     resetPrediction()
                   }}
                 >
-                  다음 숫자
+                  한 번 더 써보기
                 </button>
               ) : (
                 <button
