@@ -22,7 +22,7 @@ export const ENDING_STORY_SCENES: StoryScene[] = [
     kind: 'dialogue',
     title: '나미가 고마움을 전한다.',
     speaker: '나미',
-    body: '[닉네임]! 너 덕분에 동물보호소가 다시 밝아졌어.',
+    body: '[닉네임]! 너 덕분에 동물보호소가 다시 밝아졌어!',
     characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
     nextSceneId: 'ending-s262',
   },
@@ -200,6 +200,17 @@ export const ENDING_STORY_SCENES: StoryScene[] = [
     title: 'AI가 틀리는 순간, 배움이 시작된다.',
     speaker: '',
     body: 'AI가 틀리는 순간, 배움이 시작된다.',
+    nextSceneId: 'ending-s277',
+  },
+  {
+    id: 'ending-s277',
+    sourceId: 'S277',
+    chapter: ENDING_CHAPTER,
+    section: '9:35 ~ 10:00 | ?ê¾©ì” ??ï§ë‰?ï§??ëˆê¶¡',
+    kind: 'stage',
+    title: 'AI ending logo',
+    speaker: '',
+    body: 'AI ending logo',
   },
 ]
 
@@ -221,4 +232,20 @@ export function getPreviousEndingStorySceneId(sceneId: string) {
   const index = ENDING_STORY_SCENES.findIndex((scene) => scene.id === sceneId)
   if (index <= 0) return null
   return ENDING_STORY_SCENES[index - 1].id
+}
+
+export function getEndingStorySceneIdFromDebugStep(debugStep: string | null) {
+  if (!debugStep) return null
+
+  const match = debugStep.toLowerCase().match(/^end-(\d+)$/)
+  if (!match) return null
+
+  const sceneIndex = Number(match[1]) - 1
+  return ENDING_STORY_SCENES[sceneIndex]?.id ?? null
+}
+
+export function getEndingDebugStepFromSceneId(sceneId: string) {
+  const sceneIndex = ENDING_STORY_SCENES.findIndex((scene) => scene.id === sceneId)
+  if (sceneIndex < 0) return null
+  return `end-${sceneIndex + 1}`
 }
