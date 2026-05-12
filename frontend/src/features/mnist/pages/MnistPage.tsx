@@ -1229,16 +1229,14 @@ function MnistLearningPage() {
     }
 
     switch (currentStage) {
-      case "baseline-test":
-      case "retest-round1":
-      case "retest-round2":
-        return renderTestScreen();
-      case "baseline-insight":
-      case "insight-round2":
+      case 'baseline-test':
+      case 'retest-round1':
+      case 'retest-round2':
+        return renderTestScreen()
+      case 'insight-round2':
         return (
           <div className="mnist-story-result-screen">
             <MnistInsightScreen
-              isRound2={currentStage === "insight-round2"}
               onNext={goToNextStage}
             />
           </div>

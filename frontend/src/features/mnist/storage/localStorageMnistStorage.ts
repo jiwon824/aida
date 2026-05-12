@@ -51,9 +51,14 @@ function defaultState(): PersistedState {
 
 function normalizeState(value: Partial<PersistedState>): PersistedState {
   const base = defaultState()
+  const currentStage = value.currentStage === 'baseline-insight'
+    ? 'collect-round1'
+    : value.currentStage
+
   return {
     ...base,
     ...value,
+    currentStage: currentStage ?? base.currentStage,
     round1: { ...base.round1, ...value.round1 },
     round2: { ...base.round2, ...value.round2 },
     trainRuns: value.trainRuns ?? [],

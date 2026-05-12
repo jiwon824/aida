@@ -22,7 +22,6 @@ export type MnistStageId =
 /** 단계 순서 배열 (인덱스로 이동할 때 사용) */
 export const STAGE_ORDER: readonly MnistStageId[] = [
   'baseline-test',
-  'baseline-insight',
   'collect-round1',
   'train-round1',
   'retest-round1',
