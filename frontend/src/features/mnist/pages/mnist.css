@@ -1123,13 +1123,19 @@
     inset 0 0 0 4px rgba(255, 255, 255, 0.32);
 }
 
+.mnist-story-test-pad-stack {
+  position: relative;
+  display: grid;
+  justify-self: end;
+  width: min(318px, 100%, 40dvh);
+  transform: translateY(clamp(-34px, -4dvh, -20px));
+}
+
 .mnist-story-test-pad {
   display: grid;
   gap: 0;
-  justify-self: end;
-  width: min(318px, 100%, 40dvh);
+  width: 100%;
   background: transparent;
-  transform: translateY(clamp(-34px, -4dvh, -20px));
 }
 
 .mnist-story-test-canvas-shell {
@@ -1234,11 +1240,15 @@
 }
 
 .mnist-story-test-child-coach {
+  position: absolute;
+  top: calc(100% + clamp(8px, 1.4dvh, 14px));
+  left: 0;
+  z-index: 8;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  width: min(360px, 100%);
+  width: min(340px, 100%);
   padding: 8px 10px;
   border: 3px solid #5b3b1e;
   border-radius: 8px;

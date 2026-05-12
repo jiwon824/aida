@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-hooks/set-state-in-effect */
+import "@/features/story/mnist/story-mnist.css";
 import "./mnist.css";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -37,10 +38,17 @@ import {
   type MnistTrainRun,
   type MnistTrainSummary,
 } from "@/features/mnist/types";
+import {
+  createInitialMnistStoryExperienceState,
+  getMnistStoryExperienceCharacterReaction,
+  type MnistStoryExperienceState,
+} from "@/features/mnist/utils/mnistStoryExperience";
 import { trainDenseHead } from "@/features/mnist/utils/mnistTraining";
+import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
+import wonniJumpSrc from "@/assets/sprites/characters/wonni/wonni-jump-1.webp";
 import postOfficeBotPixelFail1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp";
 import postOfficeBotPixelFail2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp";
 import postOfficeBotPixelFail3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp";
@@ -71,6 +79,12 @@ const postOfficeBotFailFrames = [
   postOfficeBotPixelFail3Src,
   postOfficeBotPixelFail4Src,
 ];
+
+const MNIST_COLLECTION_REACTION_IMAGES = {
+  아이: aiIdleSrc,
+  워니: wonniJumpSrc,
+  "우체국 AI": postofficeBotSrc,
+} as const;
 
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
 const MIN_BASELINE_TEST_COUNT = 2;
@@ -476,6 +490,10 @@ function MnistLearningPage() {
   const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false);
   const [showStoryPrelude, setShowStoryPrelude] = useState(false);
   const [showBaselineGuide, setShowBaselineGuide] = useState(false);
+  const [storyCollectionState, setStoryCollectionState] =
+    useState<MnistStoryExperienceState>(() =>
+      createInitialMnistStoryExperienceState(),
+    );
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
 
   const tutorialCompleted = trainingState?.trained ?? false;
@@ -533,6 +551,7 @@ function MnistLearningPage() {
       replaceToModeSelect();
       setShowStoryPrelude(false);
       setShowBaselineGuide(false);
+      setStoryCollectionState(createInitialMnistStoryExperienceState());
       setHasDrawing(false);
       setTestCount(0);
       setCumulativeSamples([]);
@@ -584,6 +603,7 @@ function MnistLearningPage() {
     setCompletedStages(new Set());
     setShowStoryPrelude(false);
     setShowBaselineGuide(false);
+    setStoryCollectionState(createInitialMnistStoryExperienceState());
     setHasDrawing(false);
     setTestCount(0);
     setCumulativeSamples([]);
@@ -719,16 +739,27 @@ function MnistLearningPage() {
           .join(" ")}
       >
         {isBaselineTest ? (
-          <MnistStoryTestPad
-            ref={storyTestPadRef}
-            isDisabled={isBaselineGuideActive}
-            isPredicting={isTestScanning}
-            onDrawChange={(drawing) => {
-              setHasDrawing(drawing);
-              if (!drawing) resetPrediction();
-            }}
-            onPredict={handleTestPredict}
-          />
+          <div className="mnist-story-test-pad-stack">
+            <MnistStoryTestPad
+              ref={storyTestPadRef}
+              isDisabled={isBaselineGuideActive}
+              isPredicting={isTestScanning}
+              onDrawChange={(drawing) => {
+                setHasDrawing(drawing)
+                if (!drawing) resetPrediction()
+              }}
+              onPredict={handleTestPredict}
+            />
+            {hasBaselineResult && !canProceed && !isBaselineGuideActive ? (
+              <div className="mnist-story-test-child-coach" role="note" aria-label="아이의 추가 테스트 안내">
+                <img src={aiIdleSrc} alt="" aria-hidden="true" />
+                <p>
+                  <strong>아이</strong>
+                  <span>다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼 수 있어.</span>
+                </p>
+              </div>
+            ) : null}
+          </div>
         ) : (
           <MnistDrawPanel
             guideSteps={guideSteps}
@@ -795,22 +826,6 @@ function MnistLearningPage() {
                 .join(" ")}
               aria-hidden={isBaselineGuideActive || undefined}
             >
-              {hasBaselineResult && !canProceed && !isBaselineGuideActive ? (
-                <div
-                  className="mnist-story-test-child-coach"
-                  role="note"
-                  aria-label="아이의 추가 테스트 안내"
-                >
-                  <img src={aiIdleSrc} alt="" aria-hidden="true" />
-                  <p>
-                    <strong>아이</strong>
-                    <span>
-                      다른 모양으로 한 번 더 써보자. AI가 어떻게 읽는지 비교해볼
-                      수 있어.
-                    </span>
-                  </p>
-                </div>
-              ) : null}
               {canProceed ? (
                 <button
                   type="button"
@@ -917,6 +932,63 @@ function MnistLearningPage() {
   function renderCollectScreen() {
     const round: 1 | 2 = currentStage === "collect-round2" ? 2 : 1;
     const roundData = storage.getRoundData(round);
+    const useStoryCollection =
+      currentMode === "tutorial" && currentStage === "collect-round1";
+
+    if (useStoryCollection) {
+      const collectionReaction = getMnistStoryExperienceCharacterReaction(
+        storyCollectionState,
+        user?.nickname,
+      );
+      const showCollectionReaction =
+        collectionReaction !== null && storyCollectionState.step === "collect-cards";
+
+      return (
+        <div
+          className="story-mnist-interaction-layer"
+          data-story-learning-connected="true"
+        >
+          <MnistStoryExperience
+            collectedSamples={roundData.samples}
+            collectionReactionSlot={
+              showCollectionReaction && collectionReaction ? (
+                <div
+                  className="story-mnist-collection-reaction"
+                  aria-hidden="true"
+                >
+                  <div className="story-mnist-collection-reaction-character">
+                    <img
+                      src={
+                        MNIST_COLLECTION_REACTION_IMAGES[
+                          collectionReaction.speaker
+                        ]
+                      }
+                      alt=""
+                    />
+                    <div className="mnist-speech-bubble story-mnist-collection-reaction-bubble">
+                      {collectionReaction.message}
+                    </div>
+                  </div>
+                </div>
+              ) : null
+            }
+            completeAfterCollection
+            showDevSkip={false}
+            onStateChange={setStoryCollectionState}
+            onCollectSample={async (sample) => {
+              const savedSample = await storage.addCumulativeSample(sample);
+              storage.addSample(1, savedSample);
+              await refreshCumulativeSamples();
+              return savedSample;
+            }}
+            onComplete={() => {
+              setTestCount(0);
+              goToNextStage();
+            }}
+          />
+        </div>
+      );
+    }
 
     const handleCollect = async (sample: MnistSample) => {
       const savedSample = await storage.addCumulativeSample(sample);

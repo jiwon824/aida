@@ -27,6 +27,7 @@ import './MnistStoryExperience.css'
 type MnistStoryExperienceProps = {
   collectedSamples?: MnistSample[]
   collectionReactionSlot?: ReactNode
+  completeAfterCollection?: boolean
   guideReactionSlot?: ReactNode
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
@@ -35,6 +36,7 @@ type MnistStoryExperienceProps = {
   onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  showDevSkip?: boolean
 }
 
 type StarReward = {
@@ -117,6 +119,7 @@ async function predictStoryDigit(canvas: HTMLCanvasElement) {
 export default function MnistStoryExperience({
   collectedSamples = [],
   collectionReactionSlot,
+  completeAfterCollection = false,
   guideReactionSlot,
   initialState,
   onCollectSample,
@@ -125,6 +128,7 @@ export default function MnistStoryExperience({
   onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
+  showDevSkip = true,
 }: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
@@ -439,6 +443,7 @@ export default function MnistStoryExperience({
 
       if (isMnistStoryDigitCompletionSample(state)) {
         const completionState = getMnistStoryDigitCompletionPreviewState(state)
+        const nextCollectionState = advanceMnistStoryExperienceState(state)
 
         setIsCompletingDigit(true)
         setState(completionState)
@@ -450,10 +455,13 @@ export default function MnistStoryExperience({
             currentState.targetDigit === completionState.targetDigit &&
             currentState.currentDigitIndex === completionState.currentDigitIndex &&
             currentState.collectedCount === completionState.collectedCount
-              ? advanceMnistStoryExperienceState(state)
+              ? nextCollectionState
               : currentState
           ))
           setIsCompletingDigit(false)
+          if (completeAfterCollection && nextCollectionState.step === 'ready-to-train') {
+            onComplete?.()
+          }
         }, getDigitCompletionFeedbackMs(state))
         return
       }
@@ -494,6 +502,11 @@ export default function MnistStoryExperience({
         setSubmittedDrawingUrl(null)
       }
       nextState = advanceMnistStoryExperienceState(state)
+    }
+
+    if (completeAfterCollection && nextState.step === 'ready-to-train') {
+      onComplete?.()
+      return
     }
 
     if (nextState.step === 'complete' && onComplete) {
@@ -714,7 +727,7 @@ export default function MnistStoryExperience({
             </>
           ) : null}
           {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-          {state.step === 'collect-cards' ? (
+          {showDevSkip && state.step === 'collect-cards' ? (
             <button
               type="button"
               onClick={() => {
