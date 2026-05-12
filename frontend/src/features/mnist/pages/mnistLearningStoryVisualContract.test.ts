@@ -59,7 +59,7 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('isBaselineGuideActive')
     expect(pageSource).toContain('window.addEventListener(\'keydown\', handleKeyDown)')
     expect(pageSource).toContain('여기가 곧 네 손글씨 숫자를 테스트할 카드야.')
-    expect(pageSource).toContain('다음을 누르면 이 카드에 숫자를 세 번 써보고, 우체국 AI 반응을 확인할 거야.')
+    expect(pageSource).toContain('다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.')
     expect(pageSource).toContain('isDisabled={isBaselineGuideActive}')
     expect(pageSource).not.toContain('3번 그려 AI 반응을 확인해요.')
     expect(pageSource).toContain("{isLastDialogue ? '시작' : '다음'}")

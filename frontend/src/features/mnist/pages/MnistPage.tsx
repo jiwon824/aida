@@ -108,7 +108,7 @@ const MNIST_STORY_PRELUDE_DIALOGUES = [
 
 const MNIST_STORY_TEST_GUIDE_DIALOGUES = [
   '여기가 곧 네 손글씨 숫자를 테스트할 카드야.',
-  '다음을 누르면 이 카드에 숫자를 세 번 써보고, 우체국 AI 반응을 확인할 거야.',
+  '다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.',
   'AI가 어떻게 읽는지 확인하고, 다음 단계에서 손글씨 예시를 더 모아 다시 연습시켜보자.',
 ]
 
@@ -237,7 +237,7 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         className="mnist-story-prelude-skip"
         onClick={onStartTest}
       >
-        Skip
+        건너뛰기
       </button>
 
       <aside className="mnist-story-prelude-dialogue" aria-label="아이의 우체국 AI 안내">
@@ -573,10 +573,10 @@ function MnistLearningPage() {
   }
 
   function renderTestScreen() {
-    const canProceed = testCount >= 3
     const isBaselineTest = currentStage === 'baseline-test'
     const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting
     const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
+    const canProceed = isBaselineTest ? hasBaselineResult : testCount >= 3
     const isBaselineGuideActive = isBaselineTest && showBaselineGuide
     const visiblePrediction = hasDrawing
       ? prediction
