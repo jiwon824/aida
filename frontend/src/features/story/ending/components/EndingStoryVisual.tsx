@@ -1,6 +1,7 @@
 import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
 import bgNami1Src from '@/assets/images/story/ending/bg-nami-1.webp'
 import bgNami2Src from '@/assets/images/story/ending/bg-nami-2.webp'
+import bgWoni1Src from '@/assets/images/story/ending/bg-woni-1.webp'
 import dialogPanelSrc from '@/assets/images/story/ending/dialog.webp'
 import namePanelSrc from '@/assets/images/story/ending/name.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
@@ -35,6 +36,7 @@ function getSpeakingCharacterId(scene: StoryScene) {
 function getEndingBackgroundSrc(_scene: StoryScene) {
   if (_scene.sourceId === 'S262') return bgNami1Src
   if (_scene.sourceId === 'S263') return bgNami2Src
+  if (_scene.sourceId === 'S265') return bgWoni1Src
   return bgAidaSrc
 }
 
@@ -45,7 +47,7 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     )
   }
 
-  if (scene.sourceId === 'S262' || scene.sourceId === 'S263') return []
+  if (scene.sourceId === 'S262' || scene.sourceId === 'S263' || scene.sourceId === 'S265') return []
 
   if (scene.sourceId === 'S261') {
     return ENDING_CHARACTERS.filter((character) =>
@@ -73,12 +75,20 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isNamiConfusionScene = scene.sourceId === 'S262'
   const isNamiLessonScene = scene.sourceId === 'S263'
   const isWonniBrightScene = scene.sourceId === 'S264'
+  const isWonniMistakeScene = scene.sourceId === 'S265'
+  const usesCustomDialogue =
+    isNamiBrightScene ||
+    isNamiConfusionScene ||
+    isNamiLessonScene ||
+    isWonniBrightScene ||
+    isWonniMistakeScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
     isNamiConfusionScene ||
     isNamiLessonScene ||
-    isWonniBrightScene
+    isWonniBrightScene ||
+    isWonniMistakeScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -92,6 +102,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isNamiLessonScene ? ' is-nami-lesson' : ''
       }${
         isWonniBrightScene ? ' is-wonni-bright' : ''
+      }${
+        isWonniMistakeScene ? ' is-wonni-mistake' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
@@ -125,7 +137,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
           </div>
         ))}
       </div>
-      {isNamiBrightScene || isNamiConfusionScene || isNamiLessonScene || isWonniBrightScene ? (
+      {usesCustomDialogue ? (
         <div className="ending-story-dialogue-card">
           <img className="ending-story-dialogue-image" src={dialogPanelSrc} alt="" draggable="false" />
           <img className="ending-story-dialogue-name-image" src={namePanelSrc} alt="" draggable="false" />
