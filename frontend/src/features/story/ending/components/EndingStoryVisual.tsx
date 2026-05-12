@@ -59,6 +59,12 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     )
   }
 
+  if (scene.sourceId === 'S270') {
+    return ENDING_CHARACTERS.filter((character) =>
+      ['cappy', 'player', 'ai'].includes(character.id),
+    )
+  }
+
   if (
     scene.sourceId === 'S262' ||
     scene.sourceId === 'S263' ||
@@ -99,6 +105,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isHohoBrightScene = scene.sourceId === 'S267'
   const isHohoRumorScene = scene.sourceId === 'S268'
   const isHohoEvidenceScene = scene.sourceId === 'S269'
+  const isCappyBrightScene = scene.sourceId === 'S270'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -108,7 +115,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isWonniLearningScene ||
     isHohoBrightScene ||
     isHohoRumorScene ||
-    isHohoEvidenceScene
+    isHohoEvidenceScene ||
+    isCappyBrightScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -119,7 +127,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isWonniLearningScene ||
     isHohoBrightScene ||
     isHohoRumorScene ||
-    isHohoEvidenceScene
+    isHohoEvidenceScene ||
+    isCappyBrightScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -143,6 +152,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isHohoRumorScene ? ' is-hoho-rumor' : ''
       }${
         isHohoEvidenceScene ? ' is-hoho-evidence' : ''
+      }${
+        isCappyBrightScene ? ' is-cappy-bright' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}

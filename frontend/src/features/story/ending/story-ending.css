@@ -41,6 +41,14 @@
   object-fit: contain;
 }
 
+.ending-story-visual.is-cappy-bright .ending-story-background-image {
+  left: -16.02%;
+  top: -15.5%;
+  width: auto;
+  height: 132.13%;
+  object-fit: contain;
+}
+
 .ending-story-visual.is-nami-confusion .ending-story-background-image {
   left: -8.2%;
   top: 0;
@@ -168,6 +176,10 @@
   gap: 0;
 }
 
+.ending-story-visual.is-cappy-bright .ending-story-character {
+  gap: 0;
+}
+
 .ending-story-visual.is-nami-confusion .ending-story-character {
   display: none;
 }
@@ -216,6 +228,12 @@
   object-fit: contain;
 }
 
+.ending-story-visual.is-cappy-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .ending-story-visual.is-overview .ending-story-character span {
   display: none;
 }
@@ -229,6 +247,10 @@
 }
 
 .ending-story-visual.is-hoho-bright .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character span {
   display: none;
 }
 
@@ -256,6 +278,11 @@
 }
 
 .ending-story-visual.is-hoho-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character.is-speaking {
   transform: none;
   filter: none;
 }
@@ -439,6 +466,36 @@
   z-index: 6;
 }
 
+.ending-story-visual.is-cappy-bright .ending-story-character-cappy {
+  left: 23.75%;
+  top: 48.75%;
+  right: auto;
+  bottom: auto;
+  width: 16.64%;
+  height: 32%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
 .ending-story-visual.is-nami-bright .ending-story-character-player img,
 .ending-story-visual.is-nami-bright .ending-story-character-ai img {
   transform: scaleX(-1);
@@ -451,6 +508,11 @@
 
 .ending-story-visual.is-hoho-bright .ending-story-character-player img,
 .ending-story-visual.is-hoho-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-player img,
+.ending-story-visual.is-cappy-bright .ending-story-character-ai img {
   transform: scaleX(-1);
 }
 
@@ -514,6 +576,13 @@
   height: 20.38%;
 }
 
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
 .ending-story-visual.is-wonni-mistake .ending-story-dialogue-card {
   left: 13.67%;
   top: 73.13%;
@@ -569,6 +638,11 @@
 }
 
 .ending-story-visual.is-hoho-bright .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-speaker {
   left: 15.89%;
   top: 6.75%;
 }
@@ -643,6 +717,11 @@
 }
 
 .ending-story-visual.is-hoho-bright .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-text {
   left: 13%;
   top: 45.4%;
 }
