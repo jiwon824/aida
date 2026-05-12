@@ -8,7 +8,7 @@ export interface RoundTrainConfig {
   learningRate: number
   augment: boolean
   validationSplit: number
-  earlyStopAcc: number
+  earlyStopAcc: number | null
   seed: number
 }
 
@@ -46,7 +46,7 @@ export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
       learningRate: 0.001,
       augment: true,
       validationSplit: 0,
-      earlyStopAcc: 0.99,
+      earlyStopAcc: null,
       seed: 42,
     }),
   }),
@@ -64,7 +64,7 @@ export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
       learningRate: 0.001,
       augment: true,
       validationSplit: 0,
-      earlyStopAcc: 0.95,
+      earlyStopAcc: null,
       seed: 43,
     }),
     replayConfig: Object.freeze({

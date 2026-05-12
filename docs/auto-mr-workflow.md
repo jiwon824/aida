@@ -13,6 +13,14 @@
 - 화면 구조, 스타일, 인터랙션, 반응형 레이아웃이 바뀌는 프론트엔드 작업
 - 리뷰어가 전후 차이를 이미지로 확인해야 하는 작업
 
+## 현재 템플릿 위치
+
+- 기본 템플릿: `.gitlab/merge_request_templates/default.md`
+- auto-mr 전용 템플릿: `.gitlab/merge_request_templates/auto-mr.md`
+- Copilot 지침: `.github/instructions/auto-mr.instructions.md`
+
+GitLab에서 MR 생성 시 템플릿 선택이 가능하면 `auto-mr`를 우선 사용한다.
+
 ## 핵심 원칙
 
 - 특정 도구 이름을 강제하지 않는다.
@@ -43,6 +51,8 @@
 
 ### 2. MR 대상 범위 점검
 
+- `git fetch origin dev`로 최신 `origin/dev`를 먼저 가져온다.
+- 필요하면 `git rebase origin/dev` 또는 `git merge origin/dev`로 현재 브랜치를 최신 기준에 맞춘다.
 - 현재 브랜치가 최신 `dev` 기준 위에 올라가 있는지 확인한다.
 - `origin/dev...HEAD` diff로 포함 파일 범위를 점검한다.
 - 프론트 작업 외 파일이나 사용자 로컬 전용 파일이 섞이지 않았는지 확인한다.
@@ -85,6 +95,8 @@
 
 ## 체크리스트
 
+- `git fetch origin dev` 완료
+- 필요 시 `rebase` 또는 `merge`로 최신 `dev` 반영
 - 최신 `dev` 기준 브랜치 여부 확인
 - MR 범위에 불필요한 파일 없음
 - 스크린샷 업로드 완료
@@ -96,3 +108,4 @@
 
 - 이 문서는 작업 목적과 결과 형식을 정의하는 워크플로우다.
 - 실제 실행 시 어떤 브라우저 도구나 API를 쓸지는 상황에 맞게 선택한다.
+- 템플릿이 보이지 않으면 `.gitlab/merge_request_templates` 경로에 파일이 있는지 먼저 확인한다.

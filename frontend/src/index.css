@@ -2525,15 +2525,42 @@ body {
 
 /* Progress bar */
 .pet-bar-wrap {
+  position: relative;
   width: min(740px, 96%); height: 18px;
   background: #E8F5E9; border-radius: 9px; overflow: hidden;
   border: 2px solid #8b6332;
 }
 .pet-bar {
   height: 100%; background: #66bb6a;
-  border-radius: 7px; transition: width 0.3s;
+  border-radius: 7px; transition: width 0.9s ease-out;
+  position: relative;
+  z-index: 1;
 }
 .pet-bar.blue { background: #66bb6a; }
+
+.pet-bar-wrap.is-indeterminate .pet-bar {
+  width: 0 !important;
+}
+
+.pet-bar-indeterminate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.pet-bar-indeterminate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, rgba(102, 187, 106, 0.15) 0%, rgba(102, 187, 106, 0.82) 52%, rgba(102, 187, 106, 0.15) 100%);
+  animation: pet-bar-indeterminate 1.25s ease-in-out infinite;
+}
+
+.pet-bar-indeterminate.blue::before {
+  background: linear-gradient(90deg, rgba(77, 171, 247, 0.15) 0%, rgba(77, 171, 247, 0.82) 52%, rgba(77, 171, 247, 0.15) 100%);
+}
 
 .pet-training-screen {
   flex: 1;
@@ -2760,6 +2787,11 @@ body {
 @keyframes pet-cloud-drift {
   from { transform: translateX(-18px); }
   to { transform: translateX(34px); }
+}
+
+@keyframes pet-bar-indeterminate {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
 }
 
 @keyframes pet-animal-bob {
@@ -4749,6 +4781,126 @@ body {
   gap: 6px;
 }
 
+.pet-reflection-scene-insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pet-reflection-scene-stat-card {
+  min-height: 110px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 2px solid rgba(113, 79, 43, 0.25);
+  background: rgba(255, 249, 237, 0.96);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pet-reflection-scene-stat-card .eyebrow {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: rgba(42, 23, 9, 0.68);
+}
+
+.pet-reflection-scene-stat-card strong {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(28px, 2vw, 36px);
+  line-height: 1;
+  color: #2a1709;
+}
+
+.pet-reflection-scene-stat-card p,
+.pet-reflection-scene-stat-card .meta {
+  margin: 0;
+  color: #5a3a1d;
+  font-size: 15px;
+}
+
+.pet-reflection-scene-stat-card.primary strong {
+  color: #456f20;
+}
+
+.pet-reflection-scene-stat-card.comparison.up strong {
+  color: #2e7d32;
+}
+
+.pet-reflection-scene-stat-card.comparison.down strong {
+  color: #c15b53;
+}
+
+.pet-reflection-scene-learning-data {
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  border: 2px solid rgba(113, 79, 43, 0.22);
+  background: rgba(255, 250, 241, 0.98);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pet-reflection-scene-learning-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.pet-reflection-scene-learning-head h3 {
+  margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(18px, 1.4vw, 24px);
+  color: #2a1709;
+}
+
+.pet-reflection-scene-learning-head p {
+  margin: 6px 0 0;
+  color: #6e4a26;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pet-reflection-scene-learning-head .count {
+  white-space: nowrap;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 14px;
+  color: #456f20;
+}
+
+.pet-reflection-scene-learning-grid {
+  --pet-learning-tile-size: 86px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--pet-learning-tile-size), var(--pet-learning-tile-size)));
+  gap: 12px;
+}
+
+.pet-reflection-scene-learning-tile,
+.pet-reflection-scene-learning-more {
+  width: var(--pet-learning-tile-size);
+  height: var(--pet-learning-tile-size);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid rgba(114, 77, 39, 0.2);
+  background: #efe2c8;
+}
+
+.pet-reflection-scene-learning-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.pet-reflection-scene-learning-more {
+  display: grid;
+  place-items: center;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 20px;
+  color: #6e4a26;
+}
+
 .pet-reflection-scene-zone {
   min-width: 0;
   height: 100%;
@@ -4971,6 +5123,14 @@ body {
 }
 
 @media (max-width: 1200px) {
+  .pet-reflection-scene-insights {
+    grid-template-columns: 1fr;
+  }
+
+  .pet-reflection-scene-learning-head {
+    flex-direction: column;
+  }
+
   .pet-labeling-scene-bubble-wrap,
   .pet-reflection-scene-comment-wrap {
     --pet-ai-idle-slot: 96px;
