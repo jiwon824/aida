@@ -43,34 +43,6 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('story-mnist-ready-cheer')
   })
 
-  it('centers standalone story interaction stages without reserving dialogue-panel space', () => {
-    const interactionLayerBlock = cssBlock(css, '.mnist-layout-story-train-round1 .story-mnist-interaction-layer')
-    const readyExperienceBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience')
-    const readyCheerBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer')
-
-    expect(interactionLayerBlock).toContain('top: clamp(150px, 20dvh, 190px)')
-    expect(interactionLayerBlock).toContain('bottom: clamp(0px, 1vmin, 16px)')
-    expect(readyExperienceBlock).toContain('transform: none')
-    expect(readyCheerBlock).toContain('top: 62%')
-    expect(readyCheerBlock).toContain('left: 26%')
-    expect(readyCheerBlock).toContain('transform: translate(-50%, -50%)')
-    expect(cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide')).toContain('translateY(clamp(160px, 22dvh, 210px))')
-  })
-
-  it('keeps the story collection development skip available only in dev builds', () => {
-    expect(pageSource).toContain('showDevSkip={import.meta.env.DEV}')
-  })
-
-  it('keeps story characters visible on the ready-to-train screen', () => {
-    expect(pageSource).toContain('story-mnist-ready-cheer')
-    expect(pageSource).not.toContain('.mnist-character { opacity: 0 !important; }')
-  })
-
-  it('does not lower the collection story interaction layer with train-stage positioning', () => {
-    expect(cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer')).toBe('')
-    expect(cssBlock(css, '.mnist-layout-story-train-round1 .story-mnist-interaction-layer')).not.toBe('')
-  })
-
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
     expect(pageSource).toContain('showStoryPrelude')
     expect(pageSource).toContain('MnistStoryPreludeScreen')

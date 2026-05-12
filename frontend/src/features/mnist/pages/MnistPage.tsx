@@ -1190,7 +1190,7 @@ function MnistLearningPage() {
               ) : null
             }
             completeAfterCollection
-            showDevSkip={import.meta.env.DEV}
+            showDevSkip={false}
             onStateChange={setStoryCollectionState}
             onCollectSample={async (sample) => {
               const savedSample = await storage.addCumulativeSample(sample);
@@ -1330,19 +1330,22 @@ function MnistLearningPage() {
             }}
           />
           {showStoryTrainReadyCheer ? (
-            <div className="story-mnist-ready-cheer" aria-hidden="true">
-              {MNIST_READY_CHEER_CHARACTERS.map((character) => (
-                <div
-                  key={character.id}
-                  className={`story-mnist-ready-cheer-character ${character.id}`}
-                >
-                  <img src={character.imageSrc} alt="" />
-                  <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">
-                    {character.message}
+            <>
+              <style>{`.mnist-character { opacity: 0 !important; }`}</style>
+              <div className="story-mnist-ready-cheer" aria-hidden="true">
+                {MNIST_READY_CHEER_CHARACTERS.map((character) => (
+                  <div
+                    key={character.id}
+                    className={`story-mnist-ready-cheer-character ${character.id}`}
+                  >
+                    <img src={character.imageSrc} alt="" />
+                    <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">
+                      {character.message}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           ) : null}
         </div>
       );
