@@ -106,7 +106,13 @@ const MNIST_STORY_PRELUDE_DIALOGUES = [
   '먼저 네 손글씨도 어떻게 읽는지 테스트해보자.',
 ]
 
-function MnistPreludeTypewriterText({
+const MNIST_STORY_TEST_GUIDE_DIALOGUES = [
+  '여기가 곧 네 손글씨 숫자를 테스트할 카드야.',
+  '다음을 누르면 이 카드에 숫자를 세 번 써보고, 우체국 AI 반응을 확인할 거야.',
+  'AI가 어떻게 읽는지 확인하고, 다음 단계에서 손글씨 예시를 더 모아 다시 연습시켜보자.',
+]
+
+function MnistStoryTypewriterText({
   text,
   className,
   speed = 42,
@@ -185,6 +191,18 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
     setPreludeDialogueIndex((currentIndex) => currentIndex + 1)
   }
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || event.repeat) return
+
+      event.preventDefault()
+      handleAdvanceDialogue()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleAdvanceDialogue])
+
   return (
     <div className="mnist-story-prelude-scene" aria-label="우체국 AI 손글씨 이야기">
       <div className="mnist-story-prelude-cast" aria-hidden="true">
@@ -214,11 +232,19 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         </div>
       </div>
 
+      <button
+        type="button"
+        className="mnist-story-prelude-skip"
+        onClick={onStartTest}
+      >
+        Skip
+      </button>
+
       <aside className="mnist-story-prelude-dialogue" aria-label="아이의 우체국 AI 안내">
         <img className="mnist-story-prelude-guide" src={aiIdleSrc} alt="" aria-hidden="true" />
         <div className="mnist-story-prelude-copy">
           <strong>아이</strong>
-          <MnistPreludeTypewriterText
+          <MnistStoryTypewriterText
             key={currentDialogue}
             className="mnist-story-prelude-typewriter"
             text={currentDialogue}
@@ -235,6 +261,59 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         </button>
       </aside>
     </div>
+  )
+}
+
+function MnistStoryTestGuide({ onComplete }: { onComplete: () => void }) {
+  const [guideDialogueIndex, setGuideDialogueIndex] = useState(0)
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false)
+  const isLastDialogue = guideDialogueIndex === MNIST_STORY_TEST_GUIDE_DIALOGUES.length - 1
+  const currentDialogue = MNIST_STORY_TEST_GUIDE_DIALOGUES[guideDialogueIndex]
+
+  const handleAdvanceGuide = () => {
+    if (!isDialogueComplete) return
+    if (isLastDialogue) {
+      onComplete()
+      return
+    }
+
+    setIsDialogueComplete(false)
+    setGuideDialogueIndex((currentIndex) => currentIndex + 1)
+  }
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || event.repeat) return
+
+      event.preventDefault()
+      handleAdvanceGuide()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleAdvanceGuide])
+
+  return (
+    <aside className="mnist-story-test-dialogue" aria-label="아이의 학습 전 테스트 안내">
+      <img src={aiIdleSrc} alt="" aria-hidden="true" />
+      <div className="mnist-story-test-bubble">
+        <strong>아이</strong>
+        <MnistStoryTypewriterText
+          key={currentDialogue}
+          className="mnist-story-test-typewriter"
+          text={currentDialogue}
+          onComplete={() => setIsDialogueComplete(true)}
+        />
+      </div>
+      <button
+        type="button"
+        className="mnist-story-test-guide-action"
+        disabled={!isDialogueComplete}
+        onClick={handleAdvanceGuide}
+      >
+        {isLastDialogue ? '시작' : '다음'}
+      </button>
+    </aside>
   )
 }
 
@@ -308,6 +387,7 @@ function MnistLearningPage() {
   const [restartTutorialError, setRestartTutorialError] = useState('')
   const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false)
   const [showStoryPrelude, setShowStoryPrelude] = useState(false)
+  const [showBaselineGuide, setShowBaselineGuide] = useState(false)
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null)
 
   const tutorialCompleted = trainingState?.trained ?? false
@@ -346,6 +426,7 @@ function MnistLearningPage() {
       setCompletedStages(new Set())
       replaceToModeSelect()
       setShowStoryPrelude(false)
+      setShowBaselineGuide(false)
       setHasDrawing(false)
       setTestCount(0)
       setCumulativeSamples([])
@@ -372,6 +453,7 @@ function MnistLearningPage() {
       const nextStage = STAGE_ORDER[currentIndex + 1]
       setCurrentStage(nextStage)
       storage.setCurrentStage(nextStage)
+      setShowBaselineGuide(false)
       setHasDrawing(false)
       resetPrediction()
     }
@@ -393,6 +475,7 @@ function MnistLearningPage() {
     setCurrentStage('baseline-test')
     setCompletedStages(new Set())
     setShowStoryPrelude(false)
+    setShowBaselineGuide(false)
     setHasDrawing(false)
     setTestCount(0)
     setCumulativeSamples([])
@@ -411,6 +494,7 @@ function MnistLearningPage() {
     setCurrentMode('tutorial')
     enterPhase('tutorial')
     setShowStoryPrelude(false)
+    setShowBaselineGuide(false)
     setCurrentStage(storage.getCurrentStage())
   }
 
@@ -447,6 +531,7 @@ function MnistLearningPage() {
     setCurrentMode('challenge')
     enterPhase('challenge')
     setShowStoryPrelude(false)
+    setShowBaselineGuide(false)
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
   }
@@ -467,6 +552,7 @@ function MnistLearningPage() {
     setCurrentStage('collect-round2')
     setCompletedStages(new Set())
     setShowStoryPrelude(false)
+    setShowBaselineGuide(false)
     setHasDrawing(false)
     setTestCount(0)
     resetPrediction()
@@ -480,6 +566,7 @@ function MnistLearningPage() {
     setTestCount(0)
     setChallengeBaselineBestAccuracy(null)
     setShowStoryPrelude(false)
+    setShowBaselineGuide(false)
     replaceToModeSelect()
     resetPrediction()
     void refreshTrainingState()
@@ -490,6 +577,7 @@ function MnistLearningPage() {
     const isBaselineTest = currentStage === 'baseline-test'
     const isTestScanning = isBaselineTest ? isBaselineAnalyzing : isPredicting
     const hasBaselineResult = isBaselineTest && hasDrawing && prediction.status === 'success'
+    const isBaselineGuideActive = isBaselineTest && showBaselineGuide
     const visiblePrediction = hasDrawing
       ? prediction
       : {
@@ -518,10 +606,15 @@ function MnistLearningPage() {
     }
 
     const testBoard = (
-      <div className={isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board'}>
+      <div
+        className={[
+          isBaselineTest ? 'mnist-board mnist-story-test-board' : 'mnist-board',
+        ].filter(Boolean).join(' ')}
+      >
         {isBaselineTest ? (
           <MnistStoryTestPad
             ref={storyTestPadRef}
+            isDisabled={isBaselineGuideActive}
             isPredicting={isTestScanning}
             onDrawChange={(drawing) => {
               setHasDrawing(drawing)
@@ -554,7 +647,14 @@ function MnistLearningPage() {
                   />
                 ))}
               </div>
-              <div className={`mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble${isTestScanning ? ' is-scanning' : ''}`}>
+              <div
+                className={[
+                  'mnist-speech-bubble mnist-speech-bubble-left mnist-story-postoffice-bubble mnist-story-test-ai-bubble',
+                  isTestScanning ? 'is-scanning' : '',
+                  isBaselineGuideActive ? 'mnist-story-guide-muted' : '',
+                ].filter(Boolean).join(' ')}
+                aria-hidden={isBaselineGuideActive || undefined}
+              >
                 {isTestScanning
                   ? '살펴보는 중입니다.'
                   : hasBaselineResult
@@ -564,7 +664,13 @@ function MnistLearningPage() {
             </div>
           )}
           {isBaselineTest ? (
-            <div className="mnist-story-test-actions">
+            <div
+              className={[
+                'mnist-story-test-actions',
+                isBaselineGuideActive ? 'mnist-story-guide-muted' : '',
+              ].filter(Boolean).join(' ')}
+              aria-hidden={isBaselineGuideActive || undefined}
+            >
               {canProceed ? (
                 <button
                   type="button"
@@ -607,30 +713,28 @@ function MnistLearningPage() {
                 다시 쓰기
               </button>
             </div>
-          ) : (
+          ) : !isBaselineTest ? (
             <MnistResultPanel prediction={visiblePrediction} />
-          )}
-          <article className={isBaselineTest ? 'mnist-story-test-progress' : 'mnist-panel mnist-observe-card'}>
-            <div className="mnist-panel-head">
-              <div>
-                <h2>관찰 미션</h2>
+          ) : null}
+          {!isBaselineTest && (
+            <article className="mnist-panel mnist-observe-card">
+              <div className="mnist-panel-head">
+                <div>
+                  <h2>관찰 미션</h2>
+                </div>
+                <span className="mnist-badge">{Math.min(testCount, 3)} / 3</span>
               </div>
-              <span className="mnist-badge">{Math.min(testCount, 3)} / 3</span>
-            </div>
-            <p>
-              {isBaselineTest
-                ? '숫자를 세 번 그려보고, 우체국 AI가 내 손글씨를 어떻게 읽는지 확인해 보세요.'
-                : '숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.'}
-            </p>
-            <div className="mnist-observe-steps" aria-label="관찰 미션 진행도">
-              {Array.from({ length: 3 }, (_, index) => (
-                <span
-                  key={index}
-                  className={`mnist-observe-step${testCount > index ? ' done' : ''}`}
-                />
-              ))}
-            </div>
-          </article>
+              <p>숫자를 세 번 그려보고, AI가 어떤 숫자로 판단하는지 결과 칸에서 비교해 보세요.</p>
+              <div className="mnist-observe-steps" aria-label="관찰 미션 진행도">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`mnist-observe-step${testCount > index ? ' done' : ''}`}
+                  />
+                ))}
+              </div>
+            </article>
+          )}
           {canProceed && !isBaselineTest && (
             <button
               type="button"
@@ -648,16 +752,7 @@ function MnistLearningPage() {
 
     return (
       <div className="mnist-story-test-scene">
-        <aside className="mnist-story-test-dialogue" aria-label="학습 전 테스트 안내">
-          <img src={aiIdleSrc} alt="" aria-hidden="true" />
-          <div className="mnist-story-test-bubble">
-            <strong>아이</strong>
-            <p>
-              우체국 AI는 이미 숫자를 조금 알고 있지만, 네 손글씨는 아직 낯설 수 있어.
-              먼저 지금은 어떻게 읽는지 확인해보자.
-            </p>
-          </div>
-        </aside>
+        {showBaselineGuide && <MnistStoryTestGuide onComplete={() => setShowBaselineGuide(false)} />}
         {testBoard}
       </div>
     )
@@ -783,6 +878,7 @@ function MnistLearningPage() {
             setHasDrawing(false)
             setTestCount(0)
             setShowStoryPrelude(false)
+            setShowBaselineGuide(true)
             resetPrediction()
           }}
         />

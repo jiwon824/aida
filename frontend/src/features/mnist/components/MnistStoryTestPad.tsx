@@ -5,6 +5,7 @@ const STROKE_WIDTH = 18
 
 type MnistStoryTestPadProps = {
   isPredicting: boolean
+  isDisabled?: boolean
   onDrawChange: (hasDrawing: boolean) => void
   onPredict: (canvas: HTMLCanvasElement) => void
 }
@@ -15,6 +16,7 @@ export type MnistStoryTestPadHandle = {
 }
 
 const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadProps>(function MnistStoryTestPad({
+  isDisabled = false,
   isPredicting,
   onDrawChange,
   onPredict,
@@ -49,6 +51,8 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    if (isDisabled) return
+
     const context = getContext()
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
@@ -89,6 +93,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
   }
 
   const handlePredict = () => {
+    if (isDisabled) return
     if (!canvasRef.current) return
     onPredict(canvasRef.current)
   }
@@ -99,7 +104,11 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
   }))
 
   return (
-    <section className="mnist-story-test-pad" aria-label="손글씨 숫자 보여주기">
+    <section
+      className={`mnist-story-test-pad${isDisabled ? ' is-guide-preview' : ''}`}
+      aria-label="손글씨 숫자 테스트"
+      aria-disabled={isDisabled || undefined}
+    >
       <div className={`mnist-story-test-canvas-shell${isPredicting ? ' is-scanning' : ''}`}>
         <canvas
           ref={canvasRef}
@@ -111,10 +120,12 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
           onMouseUp={endStroke}
           onMouseLeave={endStroke}
           onTouchStart={(event) => {
+            if (isDisabled) return
             const touch = event.touches[0]
             if (touch) startStroke(touch.clientX, touch.clientY)
           }}
           onTouchMove={(event) => {
+            if (isDisabled) return
             const touch = event.touches[0]
             if (touch) continueStroke(touch.clientX, touch.clientY)
           }}
