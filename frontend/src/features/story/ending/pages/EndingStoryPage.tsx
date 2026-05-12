@@ -45,7 +45,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S267' ||
     scene.sourceId === 'S268' ||
     scene.sourceId === 'S269' ||
-    scene.sourceId === 'S270'
+    scene.sourceId === 'S270' ||
+    scene.sourceId === 'S271'
   )
 }
 
@@ -148,6 +149,17 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '카피가 자료 이야기에 반응한다.',
       speaker: '카피',
       body: '헤헤! AI도 아무 자료나 보면 헷갈린다는 거네?',
+      characters: [{ id: 'cappy', name: '카피', position: 'left', speaking: true, portraitKey: 'cappyIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S271') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '카피가 안도한다.',
+      speaker: '카피',
+      body: '다행이다.. 나만 헷갈리는 줄 알았어!',
       characters: [{ id: 'cappy', name: '카피', position: 'left', speaking: true, portraitKey: 'cappyIdle' }],
     }
   }

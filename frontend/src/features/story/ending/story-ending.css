@@ -97,6 +97,14 @@
   object-fit: contain;
 }
 
+.ending-story-visual.is-cappy-relief .ending-story-background-image {
+  left: -3.2%;
+  top: 0;
+  width: auto;
+  height: 100.13%;
+  object-fit: contain;
+}
+
 .ending-story-sky {
   position: absolute;
   inset: 0;
@@ -201,6 +209,10 @@
 }
 
 .ending-story-visual.is-hoho-evidence .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-character {
   display: none;
 }
 
@@ -611,6 +623,13 @@
   height: 20.38%;
 }
 
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
 .ending-story-dialogue-speaker {
   position: absolute;
   left: 15.89%;
@@ -663,6 +682,11 @@
 }
 
 .ending-story-visual.is-hoho-evidence .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-speaker {
   left: 15.89%;
   top: 6.75%;
 }
@@ -742,6 +766,11 @@
 }
 
 .ending-story-visual.is-hoho-evidence .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-text {
   left: 13%;
   top: 45.4%;
 }
