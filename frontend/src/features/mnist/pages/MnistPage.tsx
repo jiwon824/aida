@@ -143,12 +143,6 @@ const MNIST_STORY_PRELUDE_DIALOGUES = [
   "먼저 네 손글씨도 어떻게 읽는지 테스트해보자.",
 ];
 
-const MNIST_STORY_TEST_GUIDE_DIALOGUES = [
-  "여기가 곧 네 손글씨 숫자를 테스트할 카드야.",
-  "다음을 누르면 이 카드에 숫자를 써보고, 우체국 AI 반응을 자유롭게 확인할 거야.",
-  "AI가 어떻게 읽는지 확인하고, 다음 단계에서 손글씨 예시를 더 모아 다시 연습시켜보자.",
-];
-
 function MnistStoryTypewriterText({
   text,
   className,
@@ -322,63 +316,6 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         </button>
       </aside>
     </div>
-  );
-}
-
-function MnistStoryTestGuide({ onComplete }: { onComplete: () => void }) {
-  const [guideDialogueIndex, setGuideDialogueIndex] = useState(0);
-  const [isDialogueComplete, setIsDialogueComplete] = useState(false);
-  const isLastDialogue =
-    guideDialogueIndex === MNIST_STORY_TEST_GUIDE_DIALOGUES.length - 1;
-  const currentDialogue = MNIST_STORY_TEST_GUIDE_DIALOGUES[guideDialogueIndex];
-
-  const handleAdvanceGuide = () => {
-    if (!isDialogueComplete) return;
-    if (isLastDialogue) {
-      onComplete();
-      return;
-    }
-
-    setIsDialogueComplete(false);
-    setGuideDialogueIndex((currentIndex) => currentIndex + 1);
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat) return;
-
-      event.preventDefault();
-      handleAdvanceGuide();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleAdvanceGuide]);
-
-  return (
-    <aside
-      className="mnist-story-test-dialogue"
-      aria-label="아이의 학습 전 테스트 안내"
-    >
-      <img src={aiIdleSrc} alt="" aria-hidden="true" />
-      <div className="mnist-story-test-bubble">
-        <strong>아이</strong>
-        <MnistStoryTypewriterText
-          key={currentDialogue}
-          className="mnist-story-test-typewriter"
-          text={currentDialogue}
-          onComplete={() => setIsDialogueComplete(true)}
-        />
-      </div>
-      <button
-        type="button"
-        className="mnist-story-test-guide-action"
-        disabled={!isDialogueComplete}
-        onClick={handleAdvanceGuide}
-      >
-        {isLastDialogue ? "시작" : "다음"}
-      </button>
-    </aside>
   );
 }
 
@@ -736,7 +673,6 @@ function MnistLearningPage() {
     };
 
     if (isBaselineTest) {
-      const baselineDiscoveryPhase = showBaselineGuide ? 'pad-intro' : 'write-test'
       const handleBaselineDiscoveryPredict = async (canvas: HTMLCanvasElement) => {
         const result = await predictMnist(canvas)
         const first = result.topCandidates[0]
@@ -748,11 +684,6 @@ function MnistLearningPage() {
         return Number(first.digit)
       }
       const handleBaselineDiscoveryComplete = () => {
-        if (showBaselineGuide) {
-          setShowBaselineGuide(false)
-          return
-        }
-
         if (testCount >= MIN_BASELINE_TEST_COUNT) {
           setTestCount(0)
           setBaselineDiscoveryAttempt(0)
@@ -767,12 +698,11 @@ function MnistLearningPage() {
       return (
         <div className="mnist-story-test-scene">
           <MnistDiscoveryHandwritingScene
-            key={`${baselineDiscoveryPhase}-${baselineDiscoveryAttempt}`}
-            phase={baselineDiscoveryPhase}
+            key={`write-test-${baselineDiscoveryAttempt}`}
+            phase="write-test"
             targetDigit={3}
             coachmarkText="회색 3을 따라 써보자."
             actionLabels={{
-              padIntro: '3 써보기',
               predict: 'AI에게 보여주기',
               next: testCount >= MIN_BASELINE_TEST_COUNT ? '다음' : '한 번 더 써보기',
               clear: '다시 쓰기',
@@ -973,16 +903,7 @@ function MnistLearningPage() {
       </div>
     );
 
-    if (!isBaselineTest) return testBoard;
-
-    return (
-      <div className="mnist-story-test-scene">
-        {showBaselineGuide && (
-          <MnistStoryTestGuide onComplete={() => setShowBaselineGuide(false)} />
-        )}
-        {testBoard}
-      </div>
-    );
+    return testBoard
   }
 
   function renderCollectScreen() {
@@ -1165,14 +1086,14 @@ function MnistLearningPage() {
       return (
         <MnistStoryPreludeScreen
           onStartTest={() => {
-            setCurrentStage("baseline-test");
-            setCompletedStages(new Set());
-            setHasDrawing(false);
-            setTestCount(0);
-            setBaselineDiscoveryAttempt(0);
-            setShowStoryPrelude(false);
-            setShowBaselineGuide(true);
-            resetPrediction();
+            setCurrentStage('baseline-test')
+            setCompletedStages(new Set())
+            setHasDrawing(false)
+            setTestCount(0)
+            setBaselineDiscoveryAttempt(0)
+            setShowStoryPrelude(false)
+            setShowBaselineGuide(false)
+            resetPrediction()
           }}
         />
       );
