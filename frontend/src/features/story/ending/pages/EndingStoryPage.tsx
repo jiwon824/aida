@@ -43,7 +43,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S265' ||
     scene.sourceId === 'S266' ||
     scene.sourceId === 'S267' ||
-    scene.sourceId === 'S268'
+    scene.sourceId === 'S268' ||
+    scene.sourceId === 'S269'
   )
 }
 
@@ -124,6 +125,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '호호가 소문을 경계한다.',
       speaker: '호호',
       body: '소문만 믿으면 AI도 틀린 답을 말할 수 있다는 걸 알게 됐어요.',
+      characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S269') {
+    return {
+      ...scene,
+      title: '호호가 자료 확인을 말한다.',
+      speaker: '호호',
+      body: '그래서 믿을 수 있는 자료를 확인하는 게 정말 중요하답니다.',
       characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
     }
   }
