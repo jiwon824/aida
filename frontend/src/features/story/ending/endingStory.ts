@@ -173,7 +173,7 @@ export const ENDING_STORY_SCENES: StoryScene[] = [
     sourceId: 'S274',
     chapter: ENDING_CHAPTER,
     section: '9:35 ~ 10:00 | 아이의 마지막 안내',
-    kind: 'stage',
+    kind: 'dialogue',
     title: '주민증을 든 플레이어의 모습. 마을 풍경이 환하게 빛난다.',
     speaker: '',
     body: '주민증을 든 플레이어의 모습. 마을 풍경이 환하게 빛난다.',
