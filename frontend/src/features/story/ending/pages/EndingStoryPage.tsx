@@ -50,7 +50,8 @@ function usesEndingCustomSceneLayout(scene: StoryScene) {
     scene.sourceId === 'S272' ||
     scene.sourceId === 'S273' ||
     scene.sourceId === 'S274' ||
-    scene.sourceId === 'S275'
+    scene.sourceId === 'S275' ||
+    scene.sourceId === 'S276'
   )
 }
 
@@ -204,6 +205,17 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '아이가 답의 이유를 보라고 말한다.',
       speaker: '아이',
       body: '왜 그런 답이 나왔는지 한 번 더 보는 게 중요해.',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S276') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '아이가 마지막 인사를 한다.',
+      speaker: '아이',
+      body: '우리 마을에 와줘서 고마워. 앞으로 잘 지내보자!!',
       characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
     }
   }

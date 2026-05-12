@@ -52,6 +52,7 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
   if (_scene.sourceId === 'S273') return bgAi1Src
   if (_scene.sourceId === 'S274') return bgAi2Src
   if (_scene.sourceId === 'S275') return bgAi3Src
+  if (_scene.sourceId === 'S276') return bgAi2Src
   return bgAidaSrc
 }
 
@@ -90,7 +91,8 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     scene.sourceId === 'S271' ||
     scene.sourceId === 'S273' ||
     scene.sourceId === 'S274' ||
-    scene.sourceId === 'S275'
+    scene.sourceId === 'S275' ||
+    scene.sourceId === 'S276'
   ) return []
 
   if (scene.sourceId === 'S261') {
@@ -131,6 +133,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isAiFallibleScene = scene.sourceId === 'S273'
   const isAiTrustScene = scene.sourceId === 'S274'
   const isAiReasonScene = scene.sourceId === 'S275'
+  const isAiWelcomeScene = scene.sourceId === 'S276'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -146,7 +149,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isAiPraiseScene ||
     isAiFallibleScene ||
     isAiTrustScene ||
-    isAiReasonScene
+    isAiReasonScene ||
+    isAiWelcomeScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -163,8 +167,9 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isAiPraiseScene ||
     isAiFallibleScene ||
     isAiTrustScene ||
-    isAiReasonScene
-  const isFinalScene = scene.sourceId === 'S276'
+    isAiReasonScene ||
+    isAiWelcomeScene
+  const isFinalScene = false
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
   return (
@@ -199,6 +204,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isAiTrustScene ? ' is-ai-trust' : ''
       }${
         isAiReasonScene ? ' is-ai-reason' : ''
+      }${
+        isAiWelcomeScene ? ' is-ai-welcome' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
