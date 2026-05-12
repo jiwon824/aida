@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { predictMnist } from '@/features/mnist/utils/mnistModel'
+import { useAuth } from '@/hooks/useAuth'
 
 import MnistGameCanvas, { type MnistGameCanvasHandle } from './MnistGameCanvas'
 import MnistGameEnvelope, { type MnistGameEnvelopePhase } from './MnistGameEnvelope'
+import MnistGameTutorial, {
+  MNIST_GAME_TUTORIAL_STEPS,
+  type MnistGameTutorialStep,
+} from './MnistGameTutorial'
+
+const TUTORIAL_SEEN_KEY_PREFIX = 'aida_mnist_game_tutorial_seen'
 
 type Prediction = {
   digit: string
@@ -72,6 +79,55 @@ type MnistGameScreenProps = {
 }
 
 export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
+  const { user } = useAuth()
+  const tutorialKey = useMemo(
+    () => `${TUTORIAL_SEEN_KEY_PREFIX}:${user ? `user:${user.userId}` : 'dev-local'}`,
+    [user],
+  )
+  const [tutorialStep, setTutorialStep] = useState<MnistGameTutorialStep | null>(null)
+  const skyRef = useRef<HTMLDivElement>(null)
+  const canvasSlotRef = useRef<HTMLDivElement>(null)
+  const predictionSlotRef = useRef<HTMLDivElement>(null)
+
+  // 첫 진입 시 자동 재생
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && localStorage.getItem(tutorialKey) !== 'true') {
+        setTutorialStep('intro-1')
+      }
+    } catch {
+      // localStorage 접근 실패 시 무시
+    }
+  }, [tutorialKey])
+
+  const handleTutorialNext = () => {
+    if (!tutorialStep) return
+    const idx = MNIST_GAME_TUTORIAL_STEPS.indexOf(tutorialStep)
+    if (idx < MNIST_GAME_TUTORIAL_STEPS.length - 1) {
+      setTutorialStep(MNIST_GAME_TUTORIAL_STEPS[idx + 1])
+      return
+    }
+    try {
+      localStorage.setItem(tutorialKey, 'true')
+    } catch {
+      // ignore
+    }
+    setTutorialStep(null)
+  }
+
+  const handleTutorialSkip = () => {
+    try {
+      localStorage.setItem(tutorialKey, 'true')
+    } catch {
+      // ignore
+    }
+    setTutorialStep(null)
+  }
+
+  const handleReplayTutorial = () => {
+    setTutorialStep('intro-1')
+  }
+
   const [gameState, setGameState] = useState<GameState>('idle')
   const [lives, setLives] = useState(INITIAL_LIVES)
   const [countdownIndex, setCountdownIndex] = useState(0)
@@ -222,7 +278,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
       </header>
 
       <div className="mnist-game-stage">
-        <div className="mnist-game-sky" aria-label="떨어지는 숫자 영역">
+        <div className="mnist-game-sky" aria-label="떨어지는 숫자 영역" ref={skyRef}>
           {gameState === 'playing' && (
             <>
               <div className="mnist-game-score" aria-label={`맞춘 봉투 ${score}개`}>
@@ -268,7 +324,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
               />
             ))}
 
-          {gameState === 'idle' && (
+          {gameState === 'idle' && tutorialStep === null && (
             <div className="mnist-game-overlay">
               <button
                 type="button"
@@ -276,6 +332,13 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
                 onClick={handleStart}
               >
                 게임 시작
+              </button>
+              <button
+                type="button"
+                className="mnist-game-replay-tutorial"
+                onClick={handleReplayTutorial}
+              >
+                튜토리얼 다시 보기
               </button>
             </div>
           )}
@@ -308,7 +371,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
 
         <div className="mnist-game-side">
           <div className="mnist-game-canvas-area">
-            <div className="mnist-game-canvas-slot" aria-label="손글씨 입력">
+            <div className="mnist-game-canvas-slot" aria-label="손글씨 입력" ref={canvasSlotRef}>
               <MnistGameCanvas ref={canvasRef} />
             </div>
             <div className="mnist-game-canvas-buttons">
@@ -329,7 +392,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
               </button>
             </div>
           </div>
-          <div className="mnist-game-prediction-slot" aria-label="AI 인식 결과">
+          <div className="mnist-game-prediction-slot" aria-label="AI 인식 결과" ref={predictionSlotRef}>
             {isPredicting ? (
               <p className="mnist-game-placeholder">예측 중…</p>
             ) : prediction ? (
@@ -345,6 +408,17 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
           </div>
         </div>
       </div>
+
+      {tutorialStep !== null && (
+        <MnistGameTutorial
+          step={tutorialStep}
+          canvasRef={canvasSlotRef}
+          predictionRef={predictionSlotRef}
+          skyRef={skyRef}
+          onNext={handleTutorialNext}
+          onSkip={handleTutorialSkip}
+        />
+      )}
     </div>
   )
 }

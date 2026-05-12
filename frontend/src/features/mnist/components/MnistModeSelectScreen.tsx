@@ -45,9 +45,9 @@ export default function MnistModeSelectScreen({
   const collectedCardCount = trainingState?.imageCount ?? 0;
   const hasEnoughCards = collectedCardCount >= REQUIRED_CARD_COUNT;
   const challengeLocked = !mnistStoryCompleted || !hasEnoughCards;
-  const gameLocked = challengeLocked;
   const hasAccuracyRecord =
     trainingState?.bestAccuracy !== null && trainingState?.bestAccuracy !== undefined;
+  const gameLocked = !hasAccuracyRecord;
   const [activeCard, setActiveCard] = useState<MnistModeIntroCardId>("intro");
 
   const challengeLockReason = !mnistStoryCompleted
@@ -65,7 +65,7 @@ export default function MnistModeSelectScreen({
       "여기로 들어가면 모아둔 손글씨 카드를 모두 비우고 처음부터 다시 모아. 새 마음으로 우체국 AI를 길러보자.",
     challenge: challengeLocked ? challengeLockReason : challengeReadyMessage,
     game: gameLocked
-      ? "스토리를 끝내고 카드 30장을 모으면 산성비 게임으로 내 AI를 시험해 볼 수 있어."
+      ? "AI 배달 실력 확인을 한 번 끝내면 산성비 게임에 도전할 수 있어."
       : "하늘에서 떨어지는 숫자를 손글씨로 그려서 내가 학습시킨 AI가 인식하면 비가 사라져.",
   }[activeCard];
 
