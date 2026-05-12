@@ -133,8 +133,6 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
       return { ...base, step: 'story-opening', dialogIndex: 10 }
     case 'rag-story-11':
       return { ...base, step: 'story-opening', dialogIndex: 11 }
-    case 'rag-story-12':
-      return { ...base, step: 'story-opening', dialogIndex: 12 }
     case 'rag-1':
     case 'intro':
       return base
@@ -568,7 +566,7 @@ export default function RagPage() {
       return
     }
 
-    if (storyStepNumber >= 5 && storyStepNumber < 12) {
+    if (storyStepNumber >= 5 && storyStepNumber < 11) {
       if (!debugStep) {
         goStoryOpening(storyStepNumber + 1)
         return
@@ -580,7 +578,7 @@ export default function RagPage() {
       return
     }
 
-    if (storyStepNumber >= 12) {
+    if (storyStepNumber >= 11) {
       navigate('/story/ending', { replace: true })
       return
     }
