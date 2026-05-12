@@ -995,18 +995,23 @@
   display: none;
 }
 
+.mnist-layout-story-train-round1 .story-mnist-interaction-layer {
+  top: clamp(150px, 20dvh, 190px);
+  bottom: clamp(0px, 1vmin, 16px);
+}
+
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer {
-  top: 54%;
-  left: 34%;
-  transform: translate(-50%, -48%) translateY(clamp(220px, 26dvh, 300px));
+  top: 62%;
+  left: 26%;
+  transform: translate(-50%, -50%);
 }
 
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience {
-  transform: translateY(clamp(210px, 24dvh, 272px));
+  transform: none;
 }
 
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide {
-  transform: translateY(clamp(36px, 5dvh, 64px));
+  transform: translateY(clamp(160px, 22dvh, 210px));
 }
 
 .mnist-layout-story .mnist-stage-indicator {
