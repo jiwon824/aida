@@ -296,7 +296,9 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             previewStep
               ? async () => new Promise<void>(() => {})
               : async (samples) => {
-                  const summary = await trainDenseHead(samples)
+                  const summary = await trainDenseHead(samples, {
+                    persistPersonalWeights: false,
+                  })
                   storage.setTrainSummary(1, summary)
                 }
           }

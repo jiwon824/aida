@@ -86,7 +86,7 @@ function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
           return savedSample
         }}
         onTrainSamples={async (samples) => {
-          const summary = await trainDenseHead(samples)
+          const summary = await trainDenseHead(samples, { persistPersonalWeights: false })
           storage.setTrainSummary(1, summary)
         }}
         onComplete={onComplete}
