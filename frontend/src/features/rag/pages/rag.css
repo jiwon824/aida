@@ -6318,7 +6318,10 @@
   font-style: normal;
   font-weight: 400;
   line-height: 32px;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rag-story-resident-book .book-line {
