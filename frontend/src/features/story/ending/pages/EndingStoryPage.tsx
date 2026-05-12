@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
@@ -11,6 +11,8 @@ import StoryMiniGameShell from '../../shared/components/StoryMiniGameShell'
 import StorySceneFrame from '../../shared/components/StorySceneFrame'
 import {
   getEndingStoryScene,
+  getEndingDebugStepFromSceneId,
+  getEndingStorySceneIdFromDebugStep,
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
   getPreviousEndingStorySceneId,
@@ -28,17 +30,39 @@ function replaceEndingTokens(value: string, profile: StoryProfileDraft) {
   return value.replaceAll('[닉네임]', profile.nickname)
 }
 
+function replaceEndingProfileTokens(value: string, profile: StoryProfileDraft) {
+  return replaceEndingTokens(value, profile).replaceAll('[닉네임]', profile.nickname)
+}
+
+function usesEndingCustomSceneLayout(scene: StoryScene) {
+  return scene.sourceId === 'S261'
+}
+
 function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): StoryScene {
+  if (scene.sourceId === 'S261') {
+    return {
+      ...scene,
+      title: '나미가 고마움을 전한다.',
+      speaker: '나미',
+      body: `${profile.nickname}! 너 덕분에 동물 유치원이 다시 밝아졌어!`,
+      characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
   return {
     ...scene,
-    title: replaceEndingTokens(scene.title, profile),
-    body: replaceEndingTokens(scene.body, profile),
+    title: replaceEndingProfileTokens(scene.title, profile),
+    body: replaceEndingProfileTokens(scene.body, profile),
   }
 }
 
 export default function EndingStoryPage() {
   const navigate = useNavigate()
-  const [sceneId, setSceneId] = useState(getInitialEndingStoryScene().id)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
+  const [sceneId, setSceneId] = useState(
+    () => getEndingStorySceneIdFromDebugStep(debugStep) ?? getInitialEndingStoryScene().id,
+  )
   const [storyProfile] = useState<StoryProfileDraft>(() => loadStoryProfileDraft())
   const scene = getEndingStoryScene(sceneId)
   const resolvedScene = useMemo(
@@ -52,6 +76,14 @@ export default function EndingStoryPage() {
 
   const advanceStory = () => {
     if (nextSceneId) {
+      if (debugStep) {
+        const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
+        if (nextDebugStep) {
+          const nextParams = new URLSearchParams(searchParams)
+          nextParams.set('debugStep', nextDebugStep)
+          setSearchParams(nextParams)
+        }
+      }
       setSceneId(nextSceneId)
       return
     }
@@ -62,6 +94,14 @@ export default function EndingStoryPage() {
   const goBack = () => {
     const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
     if (previousSceneId) {
+      if (debugStep) {
+        const previousDebugStep = getEndingDebugStepFromSceneId(previousSceneId)
+        if (previousDebugStep) {
+          const nextParams = new URLSearchParams(searchParams)
+          nextParams.set('debugStep', previousDebugStep)
+          setSearchParams(nextParams)
+        }
+      }
       setSceneId(previousSceneId)
       return
     }
@@ -85,10 +125,15 @@ export default function EndingStoryPage() {
     }
   }, [nextSceneId, resolvedScene.id])
 
+  useEffect(() => {
+    const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
+    if (debugSceneId) setSceneId(debugSceneId)
+  }, [debugStep])
+
   const dialogueBody = <StoryDialogue scene={resolvedScene} showSpeaker={!speakerDialogue} />
 
   const dialoguePanel =
-    resolvedScene.kind === 'stage' ? null : speakerDialogue?.position === 'right' ? (
+    resolvedScene.kind === 'stage' || usesEndingCustomSceneLayout(resolvedScene) ? null : speakerDialogue?.position === 'right' ? (
       <StoryCharacterDialogueRight
         characterName={speakerDialogue.characterName}
         characterImageSrc={speakerDialogue.characterImageSrc}
@@ -144,3 +189,4 @@ export default function EndingStoryPage() {
     </main>
   )
 }
+

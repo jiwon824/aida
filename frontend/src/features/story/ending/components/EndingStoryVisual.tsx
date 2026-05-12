@@ -3,6 +3,7 @@ import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
 import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle-1.webp'
+import namiTalkSrc from '@/assets/sprites/characters/nami/nami_talk.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
@@ -27,21 +28,45 @@ function getSpeakingCharacterId(scene: StoryScene) {
   return scene.characters?.find((character) => character.speaking)?.id ?? null
 }
 
+function getEndingBackgroundSrc(_scene: StoryScene) {
+  return bgAidaSrc
+}
+
+function getVisibleEndingCharacters(scene: StoryScene) {
+  if (scene.sourceId === 'S261') {
+    return ENDING_CHARACTERS.filter((character) =>
+      ['nami', 'player', 'ai'].includes(character.id),
+    )
+  }
+
+  return ENDING_CHARACTERS
+}
+
+function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacter) {
+  if (scene.sourceId === 'S261' && character.id === 'nami') return namiTalkSrc
+  return character.imageSrc
+}
+
 export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
   const isOverviewScene = scene.sourceId === 'S260'
+  const isNamiBrightScene = scene.sourceId === 'S261'
+  const usesImageBackground = isOverviewScene || isNamiBrightScene
   const isFinalScene = scene.sourceId === 'S276'
+  const visibleCharacters = getVisibleEndingCharacters(scene)
 
   return (
     <div
       className={`ending-story-visual${isOverviewScene ? ' is-overview' : ''}${
+        isNamiBrightScene ? ' is-nami-bright' : ''
+      }${
         isFinalScene ? ' is-final' : ''
       }`}
     >
-      {isOverviewScene ? (
+      {usesImageBackground ? (
         <img
           className="ending-story-background-image"
-          src={bgAidaSrc}
+          src={getEndingBackgroundSrc(scene)}
           alt=""
           draggable="false"
         />
@@ -55,18 +80,24 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
         </>
       )}
       <div className="ending-story-cast" aria-hidden="true">
-        {ENDING_CHARACTERS.map((character) => (
+        {visibleCharacters.map((character) => (
           <div
             key={character.id}
             className={`ending-story-character ending-story-character-${character.id}${
               speakingCharacterId === character.id ? ' is-speaking' : ''
             }`}
           >
-            <img src={character.imageSrc} alt="" draggable="false" />
+            <img src={getEndingCharacterImageSrc(scene, character)} alt="" draggable="false" />
             <span>{character.name}</span>
           </div>
         ))}
       </div>
+      {isNamiBrightScene ? (
+        <div className="ending-story-dialogue-card">
+          <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
+          <div className="ending-story-dialogue-text">{scene.body}</div>
+        </div>
+      ) : null}
       {isFinalScene ? (
         <div className="ending-story-final-caption" aria-hidden="true">
           AI가 틀리는 순간, 배움이 시작된다.

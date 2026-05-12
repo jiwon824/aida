@@ -10,10 +10,19 @@
   position: absolute;
   inset: 0;
   width: 100%;
+  max-width: none;
   height: 100%;
   object-fit: cover;
   object-position: center;
   user-select: none;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-background-image {
+  left: -16.02%;
+  top: -15.5%;
+  width: 132.03%;
+  height: 132.13%;
+  object-fit: fill;
 }
 
 .ending-story-sky {
@@ -83,13 +92,27 @@
   gap: 0;
 }
 
+.ending-story-visual.is-nami-bright .ending-story-character {
+  gap: 0;
+}
+
 .ending-story-visual.is-overview .ending-story-character img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
+.ending-story-visual.is-nami-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .ending-story-visual.is-overview .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character span {
   display: none;
 }
 
@@ -104,6 +127,11 @@
   transform: translateY(-12px) scale(1.08);
   filter: drop-shadow(0 0 18px rgba(255, 244, 167, 0.95));
   z-index: 6;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
 }
 
 .ending-story-character-nami {
@@ -196,6 +224,71 @@
 .ending-story-visual.is-overview .ending-story-character-player img,
 .ending-story-visual.is-overview .ending-story-character-ai img {
   transform: scaleX(-1);
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-nami {
+  left: 27.81%;
+  top: 38.25%;
+  bottom: auto;
+  width: 16.25%;
+  height: 46.13%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-player img,
+.ending-story-visual.is-nami-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-dialogue-card {
+  position: absolute;
+  left: 12.42%;
+  top: 74%;
+  z-index: 12;
+  width: 75.23%;
+  height: 21.75%;
+  box-sizing: border-box;
+  border: 5px solid #b08a69;
+  border-radius: 30px;
+  background: #fdedd8;
+  color: #000;
+  font-family: DungGeunMo, 'Courier New', monospace;
+}
+
+.ending-story-dialogue-speaker {
+  position: absolute;
+  left: 9.45%;
+  top: 20.11%;
+  font-size: 32px;
+  line-height: 32px;
+}
+
+.ending-story-dialogue-text {
+  position: absolute;
+  left: 9.45%;
+  top: 56.9%;
+  font-size: 32px;
+  line-height: 32px;
 }
 
 .ending-story-final-caption {
