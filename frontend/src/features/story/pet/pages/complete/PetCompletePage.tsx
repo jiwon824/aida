@@ -188,7 +188,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
           getDestination={() =>
             resolveStorySkipDestination('PET', completeLearningScenario)
           }
-          targetLabel="MNIST"
+          label="우체국으로 건너뛰기"
         />
         <section className={`story-scene-frame dialogue pet-train2-complete-scene${isZoomingOut ? " is-zooming-out" : ""}`}>
           <PetFixedStage>

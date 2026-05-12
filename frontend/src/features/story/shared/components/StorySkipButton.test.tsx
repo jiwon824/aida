@@ -10,10 +10,13 @@ vi.mock('react-router-dom', () => ({
 describe('StorySkipButton', () => {
   it('renders the shared story skip action with the target label', () => {
     const html = renderToStaticMarkup(
-      <StorySkipButton getDestination={() => "/story/mnist"} targetLabel="MNIST" />,
+      <StorySkipButton
+        getDestination={() => "/story/mnist"}
+        label="우체국으로 건너뛰기"
+      />,
     )
 
     expect(html).toContain('story-skip-action')
-    expect(html).toContain('MNIST 건너뛰기')
+    expect(html).toContain('우체국으로 건너뛰기')
   })
 })

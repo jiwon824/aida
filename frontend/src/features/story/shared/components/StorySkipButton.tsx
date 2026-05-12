@@ -2,12 +2,12 @@ import { useNavigate } from 'react-router-dom'
 
 type StorySkipButtonProps = {
   getDestination: () => string | Promise<string>
-  targetLabel: string
+  label: string
 }
 
 export default function StorySkipButton({
   getDestination,
-  targetLabel,
+  label,
 }: StorySkipButtonProps) {
   const navigate = useNavigate()
 
@@ -24,7 +24,7 @@ export default function StorySkipButton({
         void handleSkip()
       }}
     >
-      {targetLabel} 건너뛰기
+      {label}
     </button>
   )
 }

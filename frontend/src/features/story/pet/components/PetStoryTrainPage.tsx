@@ -491,7 +491,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
         getDestination={() =>
           resolveStorySkipDestination('PET', completeLearningScenario)
         }
-        targetLabel="MNIST"
+        label="우체국으로 건너뛰기"
       />
       <PetSharedBoardLayout showHeader={false}>
         <div className="pet-intro-stage-area story-pet-stage-area">

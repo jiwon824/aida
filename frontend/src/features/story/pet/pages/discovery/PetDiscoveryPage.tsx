@@ -147,7 +147,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
             getDestination={() =>
               resolveStorySkipDestination('PET', completeLearningScenario)
             }
-            targetLabel="MNIST"
+            label="우체국으로 건너뛰기"
           />
           <section className={`story-scene-frame dialogue pet-discovery-scene pet-train-round1-scene${isQuizScene ? " pet-discovery-quiz-scene" : ""}`}>
             <PetFixedStage>

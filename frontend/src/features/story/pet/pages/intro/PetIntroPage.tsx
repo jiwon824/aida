@@ -245,7 +245,7 @@ export default function PetIntroPage() {
           getDestination={() =>
             resolveStorySkipDestination('PET', completeLearningScenario)
           }
-          targetLabel="MNIST"
+          label="우체국으로 건너뛰기"
         />
         <section className="story-scene-frame dialogue pet-intro-scene">
           <PetFixedStage>

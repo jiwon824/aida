@@ -316,11 +316,11 @@ export default function StoryPrototypePage({
           : null;
   const skipTargetLabel =
     entryMode === "onboarding"
-      ? "PET"
+      ? "동물 유치원으로 건너뛰기"
       : isMnistScenario
-        ? "RAG"
+        ? "마을사무소로 건너뛰기"
         : isRagScenario
-          ? "ending"
+          ? "엔딩으로 건너뛰기"
           : null;
 
   const loadScenario = useCallback(() => {
@@ -1186,7 +1186,7 @@ export default function StoryPrototypePage({
             getDestination={() =>
               resolveStorySkipDestination(skipSource, completeLearningScenario)
             }
-            targetLabel={skipTargetLabel}
+            label={skipTargetLabel}
           />
         ) : null}
         {loadingScenario ? (
