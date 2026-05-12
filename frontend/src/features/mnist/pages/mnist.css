@@ -1011,6 +1011,23 @@
     calc(clamp(144px, 20dvh, 176px) + clamp(12px, 2dvh, 22px));
 }
 
+.mnist-learning-discovery-test::before {
+  display: none;
+}
+
+.mnist-learning-discovery-test.write-test .mnist-story-pad,
+.mnist-learning-discovery-test.write-test .story-mnist-discovery-guide img,
+.mnist-learning-discovery-test.write-test .story-mnist-discovery-coachmark,
+.mnist-learning-discovery-test .mnist-story-actions.is-visible {
+  animation: none;
+}
+
+.mnist-learning-discovery-test .mnist-story-actions.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+
 .mnist-story-test-dialogue {
   position: absolute;
   right: 0;

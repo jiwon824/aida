@@ -31,6 +31,9 @@ type MnistDiscoveryHandwritingSceneProps = {
   drawingDataUrl?: string | null
   showAction?: boolean
   showDevSkip?: boolean
+  className?: string
+  showPadExample?: boolean
+  alwaysShowActions?: boolean
   targetDigit?: number
   coachmarkText?: string
   actionLabels?: MnistDiscoveryActionLabels
@@ -76,6 +79,9 @@ export default function MnistDiscoveryHandwritingScene({
   drawingDataUrl = null,
   showAction = true,
   showDevSkip = true,
+  className = '',
+  showPadExample = true,
+  alwaysShowActions = false,
   targetDigit = TARGET_DIGIT,
   coachmarkText = DEFAULT_COACHMARK_TEXT,
   actionLabels = {},
@@ -155,7 +161,7 @@ export default function MnistDiscoveryHandwritingScene({
     setPredictedDigit(null)
   }
 
-  const showActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const showActions = !isAnalyzing && (alwaysShowActions || phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
   const shouldRenderActions = !isAnalyzing && (showAction || phase !== 'result')
   const showPostOfficeAi = phase === 'result' || hasResult || isAnalyzing
   const postOfficeAiFrameSources = isAnalyzing
@@ -223,7 +229,7 @@ export default function MnistDiscoveryHandwritingScene({
 
   return (
     <section
-      className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase}`}
+      className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase} ${className}`.trim()}
     >
       {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
       {showDevSkip && phase === 'write-test' ? (
@@ -287,7 +293,7 @@ export default function MnistDiscoveryHandwritingScene({
                 aria-hidden="true"
               />
             ) : null}
-            {!isAnalyzing && !hasResult && phase !== 'result' ? (
+            {showPadExample && !isAnalyzing && !hasResult && phase !== 'result' ? (
               <div className="mnist-story-pad-placeholder">
               <strong className="mnist-story-digit-font-ongleip">{targetDigit}</strong>
             </div>

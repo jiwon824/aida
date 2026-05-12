@@ -700,14 +700,17 @@ function MnistLearningPage() {
           <MnistDiscoveryHandwritingScene
             key={`write-test-${baselineDiscoveryAttempt}`}
             phase="write-test"
+            className="mnist-learning-discovery-test"
             targetDigit={3}
-            coachmarkText="회색 3을 따라 써보자."
+            coachmarkText="자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자."
             actionLabels={{
               predict: 'AI에게 보여주기',
               next: testCount >= MIN_BASELINE_TEST_COUNT ? '다음' : '한 번 더 써보기',
               clear: '다시 쓰기',
             }}
             showDevSkip={false}
+            showPadExample={false}
+            alwaysShowActions
             forceTargetMisread={false}
             predictDigit={handleBaselineDiscoveryPredict}
             onComplete={handleBaselineDiscoveryComplete}
