@@ -37,7 +37,7 @@ describe('PetTrainingScreen', () => {
     )
 
     expect(html).toContain('width:5%')
-    expect(html).toContain('1 / 20번 살펴보는 중')
+    expect(html).toContain('유치원 AI가 사진을 1번째 다시 보며 특징을 배우고 있어요.')
   })
 
   it('never moves the displayed training progress backward during a mounted training screen', () => {
