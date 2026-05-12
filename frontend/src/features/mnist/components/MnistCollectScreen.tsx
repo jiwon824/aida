@@ -300,7 +300,7 @@ export default function MnistCollectScreen({
           <p>
             {isChallenge
               ? '도전 모드에서는 숫자별 제한 없이 손글씨를 계속 모을 수 있어요. 한 숫자만 너무 많이 넣으면 AI가 치우쳐 배울 수 있어요.'
-              : '각 숫자를 10장씩 모아 AI가 내 손글씨를 배울 수 있게 해보세요. 이미 다 모은 숫자도 눌러서 다시 확인할 수 있어요.'}
+              : `각 숫자를 ${MNIST_SAMPLES_PER_DIGIT}장씩 모아 AI가 내 손글씨를 배울 수 있게 해보세요. 이미 다 모은 숫자도 눌러서 다시 확인할 수 있어요.`}
           </p>
         </div>
 
