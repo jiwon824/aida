@@ -49,6 +49,12 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     )
   }
 
+  if (scene.sourceId === 'S267') {
+    return ENDING_CHARACTERS.filter((character) =>
+      ['hoho', 'player', 'ai'].includes(character.id),
+    )
+  }
+
   if (
     scene.sourceId === 'S262' ||
     scene.sourceId === 'S263' ||
@@ -84,13 +90,15 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isWonniBrightScene = scene.sourceId === 'S264'
   const isWonniMistakeScene = scene.sourceId === 'S265'
   const isWonniLearningScene = scene.sourceId === 'S266'
+  const isHohoBrightScene = scene.sourceId === 'S267'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
     isNamiLessonScene ||
     isWonniBrightScene ||
     isWonniMistakeScene ||
-    isWonniLearningScene
+    isWonniLearningScene ||
+    isHohoBrightScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -98,7 +106,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isNamiLessonScene ||
     isWonniBrightScene ||
     isWonniMistakeScene ||
-    isWonniLearningScene
+    isWonniLearningScene ||
+    isHohoBrightScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -116,6 +125,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isWonniMistakeScene ? ' is-wonni-mistake' : ''
       }${
         isWonniLearningScene ? ' is-wonni-learning' : ''
+      }${
+        isHohoBrightScene ? ' is-hoho-bright' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
