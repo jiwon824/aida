@@ -25,7 +25,6 @@ function renderPanel(
       savingCompletion={false}
       entryMode="authenticated"
       onAdvance={() => {}}
-      onMoveToRagExperience={() => {}}
       onSelectChoice={() => {}}
       {...options}
     />,
@@ -48,19 +47,20 @@ describe('RagStoryScenePanel', () => {
     expect(html).not.toContain('story-character-dialogue')
   })
 
-  it('renders the handoff placeholder action for the rag handoff scene', () => {
+  it('does not render the removed handoff CTA for normal rag dialogue scenes', () => {
     const html = renderPanel({
-      id: 'rag-handoff',
+      id: 'rag-s218',
+      sourceId: 'S218',
       chapter: 'Ch.03',
-      kind: 'ui',
-      title: 'handoff',
-      speaker: '',
+      kind: 'dialogue',
+      title: 'guide prompt',
+      speaker: 'guide',
       body: 'body',
-      placeholder: true,
+      nextSceneId: null,
     })
 
-    expect(html).toContain('story-placeholder')
-    expect(html).toContain('type="button"')
+    expect(html).toContain('story-scene-dialogue-panel')
+    expect(html).not.toContain('체험하러 가기')
   })
 
   it('renders the evidence card for ending scenes from S248 onward', () => {

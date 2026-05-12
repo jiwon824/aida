@@ -15,6 +15,7 @@ import {
   goToEvidence,
   goToQuiz,
   goToReward,
+  goToStoryOpening,
   revealRagEvidence,
   resetRagMissionSelection,
   selectRagSourceCard,
@@ -223,6 +224,26 @@ describe('ragMissionFlow', () => {
     expect(emptyResult.dialogIndex).toBe(1)
     expect(emptyReward.step).toBe('reward')
     expect(emptyReward.selectedCard).toBe('empty')
+  })
+
+  it('enters the RAG story opening without using debug state', () => {
+    const reward = goToReward(revealRagEvidence(goToEvidence(
+      applyRagAnswerSuccess(
+        setRagScanPhase(selectRagSourceCard(createInitialRagMissionState(), 'resident'), 'done'),
+        {
+          answer: '주민등록 책에서 찾았어요.',
+          evidence,
+        },
+      ),
+    )))
+
+    const story = goToStoryOpening(reward)
+    const nextStory = goToStoryOpening(story, 10)
+
+    expect(story.step).toBe('story-opening')
+    expect(story.dialogIndex).toBe(5)
+    expect(nextStory.step).toBe('story-opening')
+    expect(nextStory.dialogIndex).toBe(10)
   })
 
   it('does not finish the quiz when the wrong answer is selected', () => {

@@ -26,8 +26,8 @@ describe('ragStory', () => {
     expect(getInitialRagStoryScene('complete').id).toBe('rag-s245')
   })
 
-  it('links the intro scenes to the rag page handoff and the ending scenes to the wrap-up', () => {
-    expect(getNextRagStorySceneId('rag-s219')).toBe('rag-handoff')
+  it('ends the intro flow at rag-s218 and keeps the ending scenes linked to the wrap-up', () => {
+    expect(getNextRagStorySceneId('rag-s218')).toBeNull()
     expect(getNextRagStorySceneId('rag-s259')).toBeNull()
     expect(getPreviousRagStorySceneId('rag-s245')).toBeNull()
   })

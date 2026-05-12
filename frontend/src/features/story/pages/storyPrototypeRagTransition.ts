@@ -19,6 +19,8 @@ type StoryPrototypeAdvanceLabelArgs = {
   scene: StoryScene
 }
 
+type RagExperienceEntrySceneArgs = Pick<StoryPrototypeAdvanceLabelArgs, 'scenarioCode' | 'scene'>
+
 export type StoryPrototypeAdvanceState =
   | { type: 'ignore' }
   | { type: 'start-rag-cappy-transition'; transitionSceneId: string; targetSceneId: string }
@@ -58,6 +60,13 @@ export function getStoryPrototypeKeyboardAdvanceState({
   return canAdvanceDialogue ? 'enabled' as const : 'disabled' as const
 }
 
+export function isDirectRagExperienceEntryScene({
+  scenarioCode,
+  scene,
+}: RagExperienceEntrySceneArgs) {
+  return scenarioCode === 'RAG' && scene.id === 'rag-s218'
+}
+
 export function getStoryPrototypeAdvanceLabel({
   entryMode,
   scenarioCode,
@@ -65,6 +74,7 @@ export function getStoryPrototypeAdvanceLabel({
 }: StoryPrototypeAdvanceLabelArgs) {
   if (scene.nextSceneId) return '다음'
   if (entryMode === 'onboarding') return '마을로 이동하기'
+  if (isDirectRagExperienceEntryScene({ scenarioCode, scene })) return '다음'
   if (scenarioCode !== 'RAG') return '다음'
 
   return '스토리 완료'

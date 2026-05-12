@@ -28,7 +28,6 @@ import {
   normalizeSelectedCharacterId,
 } from "@/features/profile/utils/profileForm";
 import { useAuth } from "@/hooks/useAuth";
-import { isRagStoryHandoffScene } from "../data/ragStory";
 import {
   getMnistDiscoveryHandwritingPhase,
   isMnistCorrectFeedbackScene,
@@ -59,6 +58,7 @@ import {
 } from "../rag/utils/ragStoryTransition";
 import {
   getNextStoryPrototypeState,
+  isDirectRagExperienceEntryScene,
   getStoryPrototypeAdvanceLabel,
   getStoryPrototypeKeyboardAdvanceState,
 } from "./storyPrototypeRagTransition";
@@ -71,6 +71,7 @@ import StoryDialogue from "../shared/components/StoryDialogue";
 import StoryDialoguePanel from "../shared/components/StoryDialoguePanel";
 import StoryMiniGameShell from "../shared/components/StoryMiniGameShell";
 import StorySceneFrame from "../shared/components/StorySceneFrame";
+import StorySkipButton from "../shared/components/StorySkipButton";
 import onboardingPlayerIdleFrame1Src from "@/assets/sprites/story/rag/player_idle_1.webp";
 import onboardingPlayerIdleFrame2Src from "@/assets/sprites/story/rag/player_idle_2.webp";
 import onboardingPlayerIdleFrame3Src from "@/assets/sprites/story/rag/player_idle_3.webp";
@@ -93,6 +94,7 @@ import {
 import { getStorySpeakerDialogueConfig } from "../utils/storySpeakerDialogue";
 import { resolveStoryScenario } from "../utils/storyScenario";
 import { shouldAdvanceStoryFromKeyboard } from "../utils/storyAdvanceInput";
+import { resolveStorySkipDestination } from "../utils/storySkipNavigation";
 import type { LearningScenarioCode } from "../utils/storyProgress";
 
 import "../shared/story.css";
@@ -304,6 +306,22 @@ export default function StoryPrototypePage({
         resolvedScenarioCode: scenarioCode,
       })
     : null;
+  const skipSource =
+    entryMode === "onboarding"
+      ? 'onboarding'
+      : isMnistScenario
+        ? 'MNIST'
+        : isRagScenario
+          ? 'RAG'
+          : null;
+  const skipTargetLabel =
+    entryMode === "onboarding"
+      ? "동물 유치원으로 건너뛰기"
+      : isMnistScenario
+        ? "마을사무소로 건너뛰기"
+        : isRagScenario
+          ? "엔딩으로 건너뛰기"
+          : null;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -546,6 +564,25 @@ export default function StoryPrototypePage({
     navigate("/rag?fromStory=1", { replace: true });
   };
 
+  const shouldMoveDirectlyToRagExperience = isDirectRagExperienceEntryScene({
+    scenarioCode,
+    scene: resolvedScene,
+  });
+
+  const handleStandardAdvance = () => {
+    if (shouldMoveDirectlyToRagExperience) {
+      moveToRagExperience();
+      return;
+    }
+
+    if (resolvedScene.nextSceneId) {
+      goNext();
+      return;
+    }
+
+    void finishStory();
+  };
+
   const finishStory = async () => {
     if (savingCompletion) return;
 
@@ -630,6 +667,11 @@ export default function StoryPrototypePage({
   };
 
   const advanceStory = (predictedDigit?: number, drawingDataUrl?: string) => {
+    if (shouldMoveDirectlyToRagExperience) {
+      moveToRagExperience();
+      return;
+    }
+
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
       scene: resolvedScene,
@@ -1011,8 +1053,7 @@ export default function StoryPrototypePage({
     const showAdvanceAction =
       !registrationStep &&
       !resolvedScene.choices &&
-      !showPlaceholder &&
-      !isRagStoryHandoffScene(resolvedScene.id);
+      !showPlaceholder;
     const storySpeakerDialogue = onboardingVisualBeatNarration
       ? null
       : getStorySpeakerDialogueConfig(resolvedScene);
@@ -1047,7 +1088,7 @@ export default function StoryPrototypePage({
             <button
               className="story-text-action"
               type="button"
-              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              onClick={handleStandardAdvance}
               disabled={!resolvedScene.nextSceneId && savingCompletion}
             >
               {advanceLabel}
@@ -1074,7 +1115,7 @@ export default function StoryPrototypePage({
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,
-        onAdvance: resolvedScene.nextSceneId ? goNext : finishStory,
+        onAdvance: handleStandardAdvance,
       };
 
       if (storySpeakerDialogue.position === "left") {
@@ -1116,7 +1157,7 @@ export default function StoryPrototypePage({
             <button
               className="story-text-action"
               type="button"
-              onClick={resolvedScene.nextSceneId ? goNext : finishStory}
+              onClick={handleStandardAdvance}
               disabled={!resolvedScene.nextSceneId && savingCompletion}
             >
               {advanceLabel}
@@ -1140,6 +1181,14 @@ export default function StoryPrototypePage({
         <button className="story-back-action" type="button" onClick={goBack}>
           {"< 이전"}
         </button>
+        {skipSource && skipTargetLabel ? (
+          <StorySkipButton
+            getDestination={() =>
+              resolveStorySkipDestination(skipSource, completeLearningScenario)
+            }
+            label={skipTargetLabel}
+          />
+        ) : null}
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
             <div className="story-scene-content">
@@ -1195,7 +1244,6 @@ export default function StoryPrototypePage({
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}
                   onAdvance={advanceStory}
-                  onMoveToRagExperience={moveToRagExperience}
                   onSelectChoice={selectChoice}
                 />
               ) : (

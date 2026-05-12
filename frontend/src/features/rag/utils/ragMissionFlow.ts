@@ -33,6 +33,17 @@ export function goToCardSelect(_state: RagMissionState): RagMissionState {
   return createResetState('card-select')
 }
 
+export function goToStoryOpening(
+  state: RagMissionState,
+  dialogIndex = 5,
+): RagMissionState {
+  return {
+    ...state,
+    step: 'story-opening',
+    dialogIndex,
+  }
+}
+
 export function goToSourceCardAdded(
   state: RagMissionState,
   selectedCard: RagSourceCardType,

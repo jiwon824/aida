@@ -7,6 +7,7 @@ import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 const IS_DEV = import.meta.env.DEV
 
 type MnistTrainScreenProps = {
+  className?: string
   samples: MnistSample[]
   isRound2: boolean
   mode: MnistMode
@@ -22,6 +23,7 @@ type EpochLog = {
 }
 
 export default function MnistTrainScreen({
+  className = '',
   samples,
   isRound2,
   mode,
@@ -59,8 +61,11 @@ export default function MnistTrainScreen({
     setErrorMessage('')
 
     try {
-      const result = await trainDenseHead(samples, (epoch, loss, accuracy) => {
-        setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
+      const result = await trainDenseHead(samples, {
+        onProgress: (epoch, loss, accuracy) => {
+          setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
+        },
+        includeExternalSamples: false,
       })
 
       setSummary(result)
@@ -72,7 +77,7 @@ export default function MnistTrainScreen({
   }
 
   return (
-    <div className="mnist-center-screen">
+    <div className={['mnist-center-screen', className].filter(Boolean).join(' ')}>
       <div className="mnist-panel mnist-train-panel">
         <h2>{title}</h2>
         <h3 className="mnist-train-subtitle">AI가 데이터를 살펴보며 숫자 판단 기준을 다시 배우는 중이에요.</h3>

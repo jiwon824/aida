@@ -22,9 +22,13 @@ import RagTypewriterText from './RagTypewriterText'
 type RagStoryOpeningCloneScreenProps = {
   stepNumber: number
   residentProfile: RagResidentProfile
+  initialTypingComplete?: boolean
+  initialStampImpactComplete?: boolean
   onTypingReadyChange?: (isReady: boolean) => void
   onNext: (nextStepNumber?: number) => void
 }
+
+const STAMP_IMPACT_ADVANCE_DELAY_MS = 650
 
 type StoryCloneScene = {
   speaker?: '아이' | '카피' | '호호'
@@ -32,7 +36,6 @@ type StoryCloneScene = {
   highlightText?: string
   showQuestion?: boolean
   showResidentCard?: boolean
-  showStamp?: boolean
   canAdvance?: boolean
 }
 
@@ -92,6 +95,20 @@ const VISUAL_SCENE: StoryScene = {
   nextSceneId: 'rag-story-opening-next',
 }
 
+export function shouldShowStampForStoryOpening(stepNumber: number, isTypingComplete: boolean): boolean {
+  return stepNumber === 11 && isTypingComplete
+}
+
+export function shouldShowAdvanceForStoryOpening(
+  stepNumber: number,
+  isTypingComplete: boolean,
+  isStampImpactComplete: boolean,
+): boolean {
+  if (!isTypingComplete) return false
+  if (stepNumber !== 11) return true
+  return isStampImpactComplete
+}
+
 function getScene(stepNumber: number): StoryCloneScene {
   if (stepNumber === 6) {
     return {
@@ -115,7 +132,7 @@ function getScene(stepNumber: number): StoryCloneScene {
   if (stepNumber === 8) {
     return {
       speaker: '아이',
-      text: '좋아요! 정확한 자료를 골랐어요.',
+      text: '좋아! 정확한 자료를 골랐어.',
       highlightText: '정확한 자료',
       canAdvance: true,
     }
@@ -124,7 +141,7 @@ function getScene(stepNumber: number): StoryCloneScene {
   if (stepNumber === 9) {
     return {
       speaker: '아이',
-      text: '앗, 이 자료는 조금 위험해요! 정확한 자료를 다시 골라볼까요?',
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
       highlightText: '정확한 자료',
       canAdvance: true,
     }
@@ -138,12 +155,11 @@ function getScene(stepNumber: number): StoryCloneScene {
     }
   }
 
-  if (stepNumber === 11 || stepNumber === 12) {
+  if (stepNumber === 11) {
     return {
       speaker: '호호',
       text: '이제 진짜 우리 마을 주민이에요!',
       showResidentCard: true,
-      showStamp: stepNumber === 12,
       canAdvance: true,
     }
   }
@@ -335,6 +351,8 @@ function StoryCloneDialogue({
 export default function RagStoryOpeningCloneScreen({
   stepNumber,
   residentProfile,
+  initialTypingComplete = false,
+  initialStampImpactComplete = false,
   onTypingReadyChange,
   onNext,
 }: RagStoryOpeningCloneScreenProps) {
@@ -345,13 +363,16 @@ export default function RagStoryOpeningCloneScreen({
   const scene = stepNumber === 7 && showWrongFeedback
     ? {
       ...baseScene,
-      text: '앗, 이 자료는 조금 위험해요! 정확한 자료를 다시 골라볼까요?',
+      text: '앗, 이 자료는 조금 위험해! 정확한 자료를 다시 골라보자!',
       highlightText: '정확한 자료',
     }
     : baseScene
   const isRetryQuestion = stepNumber === 7 && wrongAttemptKey > 0 && !showWrongFeedback
   const hasTypewriterDialogue = Boolean(scene.speaker && scene.text)
-  const [isTypingComplete, setIsTypingComplete] = useState(() => !hasTypewriterDialogue)
+  const [isTypingComplete, setIsTypingComplete] = useState(() => initialTypingComplete || !hasTypewriterDialogue)
+  const [isStampImpactComplete, setIsStampImpactComplete] = useState(initialStampImpactComplete)
+  const showResidentStamp = shouldShowStampForStoryOpening(stepNumber, isTypingComplete)
+  const canAdvanceDialogue = shouldShowAdvanceForStoryOpening(stepNumber, isTypingComplete, isStampImpactComplete)
 
   useEffect(() => {
     if (wrongFeedbackResetTimerRef.current !== undefined) {
@@ -359,7 +380,8 @@ export default function RagStoryOpeningCloneScreen({
       wrongFeedbackResetTimerRef.current = undefined
     }
     setShowWrongFeedback(false)
-  }, [stepNumber])
+    setIsStampImpactComplete(initialStampImpactComplete)
+  }, [initialStampImpactComplete, stepNumber])
 
   useEffect(() => () => {
     if (wrongFeedbackResetTimerRef.current !== undefined) {
@@ -368,14 +390,32 @@ export default function RagStoryOpeningCloneScreen({
   }, [])
 
   useEffect(() => {
-    const isReady = !hasTypewriterDialogue || isRetryQuestion
+    const isReady = initialTypingComplete || !hasTypewriterDialogue || isRetryQuestion
     setIsTypingComplete(isReady)
-    onTypingReadyChange?.(isReady)
-  }, [hasTypewriterDialogue, isRetryQuestion, onTypingReadyChange, scene.text, stepNumber, wrongAttemptKey])
+    onTypingReadyChange?.(stepNumber === 11 ? false : isReady)
+  }, [hasTypewriterDialogue, initialTypingComplete, isRetryQuestion, onTypingReadyChange, scene.text, stepNumber, wrongAttemptKey])
+
+  useEffect(() => {
+    if (!showResidentStamp) return undefined
+
+    setIsStampImpactComplete(initialStampImpactComplete)
+    if (initialStampImpactComplete) {
+      onTypingReadyChange?.(true)
+      return undefined
+    }
+
+    onTypingReadyChange?.(false)
+    const stampTimer = window.setTimeout(() => {
+      setIsStampImpactComplete(true)
+      onTypingReadyChange?.(true)
+    }, STAMP_IMPACT_ADVANCE_DELAY_MS)
+
+    return () => window.clearTimeout(stampTimer)
+  }, [initialStampImpactComplete, onTypingReadyChange, showResidentStamp])
 
   const completeTyping = () => {
     setIsTypingComplete(true)
-    onTypingReadyChange?.(true)
+    onTypingReadyChange?.(stepNumber !== 11)
 
     if (stepNumber === 7 && showWrongFeedback) {
       wrongFeedbackResetTimerRef.current = window.setTimeout(() => {
@@ -404,8 +444,8 @@ export default function RagStoryOpeningCloneScreen({
       dialogue={(
         <StoryCloneDialogue
           scene={scene}
-          isTypingComplete={isTypingComplete}
-          disableTypewriter={isRetryQuestion}
+          isTypingComplete={canAdvanceDialogue}
+          disableTypewriter={isRetryQuestion || initialTypingComplete}
           onTypingComplete={completeTyping}
           onNext={() => onNext()}
         />
@@ -428,7 +468,7 @@ export default function RagStoryOpeningCloneScreen({
           />
         ) : null}
         {scene.showResidentCard ? (
-          <StoryCloneResidentCard profile={residentProfile} showStamp={Boolean(scene.showStamp)} />
+          <StoryCloneResidentCard profile={residentProfile} showStamp={showResidentStamp} />
         ) : null}
       </div>
     </RagMissionFrame>

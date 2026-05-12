@@ -76,5 +76,5 @@ export type StoryScene = {
   placeholder?: boolean
   mission?: string
   choices?: StoryChoice[]
-  nextSceneId?: string
+  nextSceneId?: string | null
 }

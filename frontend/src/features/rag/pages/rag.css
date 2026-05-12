@@ -25,6 +25,14 @@
   z-index: 0;
 }
 
+.rag-background-layer::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  content: '';
+  pointer-events: none;
+}
+
 .rag-main-frame-layer {
   position: absolute;
   inset: 0;
@@ -76,14 +84,6 @@
 
 .rag-mission-background {
   background: #d9c2a3;
-}
-
-.rag-mission-background::after {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  content: '';
-  pointer-events: none;
 }
 
 .rag-mission-background-image {
@@ -1568,6 +1568,18 @@
   max-width: none;
   max-height: none;
   object-fit: contain;
+}
+
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai {
+  left: -59px;
+  top: -132px;
+  width: 456px;
+  height: 456px;
+}
+
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai img {
+  width: 456px;
+  height: 456px;
 }
 
 .rag-character-dialogue-panel .story-dialogue-speaker {
@@ -3876,18 +3888,6 @@
   font-family: 'DungGeunMo', sans-serif;
 }
 
-.rag-a3-scan-panel::after {
-  position: absolute;
-  left: 0;
-  top: 602px;
-  z-index: 1;
-  width: 1280px;
-  height: 198px;
-  background: #fff;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-  content: '';
-}
-
 .rag-a3-book {
   position: absolute;
   left: 297px;
@@ -3983,11 +3983,6 @@
   animation: ragA4HighlightBreath 1.8s ease-in-out infinite;
 }
 
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-dialogue-text,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-dialogue-text {
-  white-space: pre-line;
-}
-
 @keyframes ragA3ScanLineMove {
   0%, 100% {
     opacity: 0.68;
@@ -4008,50 +4003,6 @@
   50% {
     background: linear-gradient(transparent 58%, rgba(255, 143, 170, 0.92) 58%);
   }
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel {
-  top: 602px;
-  height: 198px;
-  border-top: 0;
-  background: #fff;
-  box-shadow: none;
-}
-
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel {
-  top: auto;
-  bottom: 0;
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait {
-  left: -54px;
-  top: -132px;
-  width: 456px;
-  height: 456px;
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel .story-character-portrait img,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img {
-  width: 456px;
-  height: 456px;
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker {
-  left: 329px;
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
-.rag-stage-viewport:has(.rag-a3-scan-panel) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
-  left: 340px;
-  top: 96px;
-}
-
-.rag-mission-frame:has(.rag-a3-scan-panel.found) .rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
-.rag-stage-viewport:has(.rag-a3-scan-panel.found) .rag-dialogue-layer .rag-character-dialogue-panel.speaker-ai .story-dialogue-text {
-  top: 86px;
 }
 
 .rag-a5-answer-panel {
@@ -5961,14 +5912,6 @@
   filter: none;
 }
 
-.rag-stage-viewport:has(.rag-story-opening-stage.choice-active) .rag-story-background::after {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  content: "";
-  pointer-events: none;
-}
-
 .rag-stage-viewport:has(.rag-story-opening-stage.choice-active) .rag-world-layer .rag-story-character-sprite,
 .rag-stage-viewport:has(.rag-story-opening-stage.resident-card-active) .rag-world-layer .rag-story-character-sprite {
   opacity: 0;
@@ -6309,10 +6252,6 @@
   animation: ragStoryBookIn 450ms ease-out both;
 }
 
-.rag-story-resident-book.stamp-impact {
-  animation: ragStoryBookImpact 220ms ease-out 280ms both;
-}
-
 .rag-story-resident-book.stamp-impact::after {
   position: absolute;
   left: 414px;
@@ -6379,7 +6318,10 @@
   font-style: normal;
   font-weight: 400;
   line-height: 32px;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rag-story-resident-book .book-line {
@@ -6605,20 +6547,6 @@
   100% {
     opacity: 1;
     transform: translateY(0) scale(1) rotate(0);
-  }
-}
-
-@keyframes ragStoryBookImpact {
-  0%, 100% {
-    transform: translateY(0) rotate(0);
-  }
-
-  35% {
-    transform: translateY(3px) rotate(0.25deg);
-  }
-
-  70% {
-    transform: translateY(-2px) rotate(-0.15deg);
   }
 }
 

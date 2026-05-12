@@ -133,8 +133,6 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
       return { ...base, step: 'story-opening', dialogIndex: 10 }
     case 'rag-story-11':
       return { ...base, step: 'story-opening', dialogIndex: 11 }
-    case 'rag-story-12':
-      return { ...base, step: 'story-opening', dialogIndex: 12 }
     case 'rag-1':
     case 'intro':
       return base
@@ -331,6 +329,12 @@ export function isInvalidCardResultRewardBridgeState(state: RagMissionState): bo
     && state.dialogIndex === 1
 }
 
+export function isInvalidCardRewardReturnState(state: RagMissionState): boolean {
+  return state.step === 'reward'
+    && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
+    && state.scanPhase === 'done'
+}
+
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -401,6 +405,7 @@ export default function RagPage() {
     retryAsk,
     advanceDialog,
     goEvidence,
+    goStoryOpening,
     revealEvidence,
     goReward,
     goQuiz,
@@ -518,6 +523,11 @@ export default function RagPage() {
     const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
 
     if (nextStepNumber) {
+      if (!debugStep) {
+        goStoryOpening(nextStepNumber)
+        return
+      }
+
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', `rag-story-${nextStepNumber}`)
       setSearchParams(nextParams, { replace: true })
@@ -533,6 +543,11 @@ export default function RagPage() {
     }
 
     if (storyStepNumber === 8) {
+      if (!debugStep) {
+        goStoryOpening(10)
+        return
+      }
+
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-story-10')
       setSearchParams(nextParams, { replace: true })
@@ -540,20 +555,30 @@ export default function RagPage() {
     }
 
     if (storyStepNumber === 9) {
+      if (!debugStep) {
+        goStoryOpening(7)
+        return
+      }
+
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', 'rag-story-7')
       setSearchParams(nextParams, { replace: true })
       return
     }
 
-    if (storyStepNumber >= 5 && storyStepNumber < 12) {
+    if (storyStepNumber >= 5 && storyStepNumber < 11) {
+      if (!debugStep) {
+        goStoryOpening(storyStepNumber + 1)
+        return
+      }
+
       const nextParams = new URLSearchParams(searchParams)
       nextParams.set('debugStep', `rag-story-${storyStepNumber + 1}`)
       setSearchParams(nextParams, { replace: true })
       return
     }
 
-    if (storyStepNumber >= 12) {
+    if (storyStepNumber >= 11) {
       navigate('/story/ending', { replace: true })
       return
     }
@@ -562,7 +587,7 @@ export default function RagPage() {
   }, [
     debugStep,
     effectiveState.dialogIndex,
-    fromStory,
+    goStoryOpening,
     navigate,
     searchParams,
     setSearchParams,
@@ -726,9 +751,7 @@ export default function RagPage() {
     }
 
     if (!debugStep && isResidentRewardStoryBridgeState(effectiveState)) {
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.set('debugStep', 'rag-story-5')
-      setSearchParams(nextParams, { replace: true })
+      goStoryOpening(5)
       return
     }
 
@@ -739,8 +762,14 @@ export default function RagPage() {
       return
     }
 
+    if (!debugStep && isInvalidCardRewardReturnState(effectiveState)) {
+      resetSelection()
+      setCardSelectionEnabled(true)
+      return
+    }
+
     goQuiz()
-  }, [debugStep, effectiveState, goQuiz, searchParams, setSearchParams])
+  }, [debugStep, effectiveState, goQuiz, goStoryOpening, resetSelection, searchParams, setSearchParams])
 
   useEffect(() => {
     if (effectiveState.step !== 'story-opening') return undefined

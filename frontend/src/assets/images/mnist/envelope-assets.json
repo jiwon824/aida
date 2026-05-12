@@ -1,0 +1,24 @@
+{
+  "spriteSheet": "envelope-rain-spritesheet.webp",
+  "sourceSpriteSheet": "envelope-rain-spritesheet-source.webp",
+  "idle": "envelope-card-idle.webp",
+  "openFrames": [
+    "envelope-open-1.webp",
+    "envelope-open-2.webp",
+    "envelope-open-3.webp"
+  ],
+  "tornFrames": [
+    "envelope-torn-1.webp",
+    "envelope-torn-2.webp",
+    "envelope-torn-3.webp"
+  ],
+  "frameSize": {
+    "width": 256,
+    "height": 256
+  },
+  "usage": {
+    "digitOverlay": "Render the falling MNIST digit on top of the large blank cream panel in the idle frame.",
+    "correct": "Play openFrames in order when the player answers correctly.",
+    "miss": "Play tornFrames in order when the card reaches the floor."
+  }
+}

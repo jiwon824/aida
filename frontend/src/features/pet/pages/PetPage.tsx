@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PetPage — 이미지 분류 편향 체험 학습
  *
  * 현재 버전:
@@ -19,6 +19,7 @@ import PetLabelingScreen from '../components/PetLabelingScreen'
 import PetIntroScreen from '../components/PetIntroScreen'
 import PetSharedBoardLayout from '../components/PetSharedBoardLayout'
 import PetReflectionScreen, { type PetReflectionResult } from '../components/PetReflectionScreen'
+import PetReflectReadyScreen from '../components/PetReflectReadyScreen'
 import PetStageBar from '../components/PetStageBar'
 import PetTrainingScreen from '../components/PetTrainingScreen'
 import useModel from '../hooks/useModel'
@@ -52,7 +53,7 @@ const TEST_DATA_WAIT_RETRY_COUNT = 6
 const TEST_DATA_WAIT_MS = 50
 const DEV_LOG = import.meta.env.DEV
 const SKEW_WARNING_RATIO = 0.9
-const WARNING_TOAST_MS = 3200
+const WARNING_TOAST_MS = 3000
 
 interface LabelSkewInfo {
   total: number
@@ -118,10 +119,13 @@ export default function PetPage() {
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
   const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
+  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
   const warningTimerRef = useRef<number | null>(null)
+  const reflectReadyTimerRef = useRef<number | null>(null)
+  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
 
   const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
     if (!skew) return
@@ -153,6 +157,8 @@ export default function PetPage() {
     setFirstAcc(0)
     resetSecondRound()
     resetClassifier()
+    setPendingReflectStep(null)
+    reflectReadyShownRef.current = { reflect1: false, reflect2: false }
   }, [biasedData.length, resetClassifier, resetSecondRound])
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
@@ -227,11 +233,11 @@ export default function PetPage() {
   const evaluateModel = useCallback(async (round: PetRound) => {
     const testRound = round === 'round1' ? 'round1_test' as const : 'round2_test' as const
 
-    // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
+        // 서버 임베딩 경로: sessionId + fixedTestSetId가 있으면 서버에서 테스트 임베딩 조회 후 추론
     if (sessionId && fixedTestSetId) {
       try {
         if (DEV_LOG) {
-          console.info(`[PET][테스트] 서버 임베딩 경로로 추론을 시작합니다. (${round})`, {
+              console.info(`[PET][테스트] 서버 임베딩 경로로 추론을 시작합니다. (${round})`, {
             sessionId,
             fixedTestSetId,
             testDataCount: testData.length,
@@ -241,7 +247,7 @@ export default function PetPage() {
         let readyTestData = testData
         if (readyTestData.length === 0) {
           if (DEV_LOG) {
-            console.warn('[PET][테스트] testData가 아직 비어 있어 잠시 대기 후 재확인합니다.')
+                        console.warn('[PET][테스트] testData가 아직 비어 있어 잠시 대기 후 재확인합니다.')
           }
           for (let retry = 0; retry < TEST_DATA_WAIT_RETRY_COUNT; retry += 1) {
             await new Promise((resolve) => window.setTimeout(resolve, TEST_DATA_WAIT_MS))
@@ -283,14 +289,14 @@ export default function PetPage() {
           }
         })
         if (DEV_LOG && missingPathCount > 0) {
-          console.warn('[PET][테스트] 일부 결과의 이미지 경로 매핑에 실패했습니다.', {
+            console.warn('[PET][테스트] 일부 결과의 이미지 경로 매핑에 실패했습니다.', {
             missingPathCount,
             sampleCount: testResponse.samples.length,
             cachedTestDataCount: readyTestData.length,
           })
         }
         if (DEV_LOG) {
-          console.info(`[PET][테스트] 서버 임베딩 추론이 완료되었습니다. (${round})`, {
+                    console.info(`[PET][테스트] 서버 임베딩 추론이 완료되었습니다. (${round})`, {
             sampleCount: testResponse.samples.length,
             mappedPathCount: testResponse.samples.length - missingPathCount,
             missingPathCount,
@@ -306,7 +312,7 @@ export default function PetPage() {
     }
 
     if (DEV_LOG) {
-      console.info(`[PET][테스트] 클라이언트 이미지 경로로 추론합니다. (${round})`, {
+            console.info(`[PET][테스트] 클라이언트 이미지 경로로 추론합니다. (${round})`, {
         testDataCount: testData.length,
       })
     }
@@ -413,7 +419,7 @@ export default function PetPage() {
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round1' })
       } else {
         if (DEV_LOG) {
-          console.warn('[PET][학습] 1차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            console.warn('[PET][학습] 1차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
             labeledCount: trainingItems.length,
           })
         }
@@ -446,7 +452,7 @@ export default function PetPage() {
     try {
       if (sessionId) {
         if (DEV_LOG) {
-          console.info('[PET][학습] 2차 라운드를 서버 임베딩 경로로 학습합니다.', {
+                      console.info('[PET][학습] 2차 라운드를 서버 임베딩 경로로 학습합니다.', {
             sessionId,
             labeledCount: secondRoundItems.length,
           })
@@ -456,7 +462,7 @@ export default function PetPage() {
         await trainFromEmbeddings(embeddingResponse.trainSamples, { round: 'round2' })
       } else {
         if (DEV_LOG) {
-          console.warn('[PET][학습] 2차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
+            console.warn('[PET][학습] 2차 라운드는 sessionId가 없어 클라이언트 이미지 fallback 학습으로 진행합니다.', {
             firstRoundCount: firstRoundItems.length,
             secondRoundCount: secondRoundItems.length,
           })
@@ -555,9 +561,33 @@ export default function PetPage() {
   }, [step, busy, handleBiasedPick, handleDiversePick])
 
   useEffect(() => {
+    if (step !== 'reflect-1' && step !== 'reflect-2') {
+      setPendingReflectStep(null)
+      return
+    }
+
+    const shownKey = step === 'reflect-1' ? 'reflect1' : 'reflect2'
+    if (reflectReadyShownRef.current[shownKey]) return
+
+    reflectReadyShownRef.current[shownKey] = true
+    setPendingReflectStep(step)
+    if (reflectReadyTimerRef.current) {
+      window.clearTimeout(reflectReadyTimerRef.current)
+    }
+    const holdMs = step === 'reflect-1' ? 4000 : 2000
+    reflectReadyTimerRef.current = window.setTimeout(() => {
+      setPendingReflectStep((prev) => (prev === step ? null : prev))
+      reflectReadyTimerRef.current = null
+    }, holdMs)
+  }, [step])
+
+  useEffect(() => {
     return () => {
       if (warningTimerRef.current) {
         window.clearTimeout(warningTimerRef.current)
+      }
+      if (reflectReadyTimerRef.current) {
+        window.clearTimeout(reflectReadyTimerRef.current)
       }
     }
   }, [])
@@ -642,7 +672,7 @@ export default function PetPage() {
           />
         </div>
 
-        {/* ── INTRO: 화면 ── */}
+                {/* ── INTRO: 화면 ── */}
         {step === 'intro' && biasedData.length > 0 && (
           <PetIntroScreen
             onStart={handleStart}
@@ -653,13 +683,13 @@ export default function PetPage() {
 
         {step === 'intro' && biasedData.length === 0 && !datasetError && (
           <div className="pet-center">
-            <h2>AI 두뇌를 준비하고 있어요</h2>
+           <h2>AI 두뇌를 준비하고 있어요</h2>
             <p>처음에는 조금 시간이 걸려요. 잠시만 기다려 주세요!</p>
             <div className="pet-loader" />
           </div>
         )}
 
-        {/* ── 2~7단계: 공통 콘텐츠 영역 ── */}
+         {/* ── 2~7단계: 공통 콘텐츠 영역 ── */}
         {step !== 'intro' && (
           <div className="pet-intro-content">
             {displayError && <div className="pet-error">문제가 발생했어요. 페이지를 새로고침 해주세요.</div>}
@@ -699,7 +729,11 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-1' && (
+              {step === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect1.stageLabel}
                   title={flowCopy.reflect1.title}
@@ -731,7 +765,11 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-2' && (
+              {step === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
+                <PetReflectReadyScreen />
+              )}
+
+              {step === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect2.stageLabel}
                   title={flowCopy.reflect2.title}
