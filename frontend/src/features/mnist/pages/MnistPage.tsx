@@ -694,6 +694,10 @@ function MnistLearningPage() {
         setBaselineDiscoveryAttempt((prev) => prev + 1)
         resetPrediction()
       }
+      const handleBaselineDiscoveryRetry = () => {
+        setBaselineDiscoveryAttempt((prev) => prev + 1)
+        resetPrediction()
+      }
 
       return (
         <div className="mnist-story-test-scene">
@@ -707,6 +711,7 @@ function MnistLearningPage() {
               predict: 'AI에게 보여주기',
               next: testCount >= MIN_BASELINE_TEST_COUNT ? '다음' : '한 번 더 써보기',
               clear: '다시 쓰기',
+              retry: '한 번 더 써보기',
             }}
             showDevSkip={false}
             showPadExample={false}
@@ -714,6 +719,7 @@ function MnistLearningPage() {
             forceTargetMisread={false}
             predictDigit={handleBaselineDiscoveryPredict}
             onComplete={handleBaselineDiscoveryComplete}
+            onRetry={testCount >= MIN_BASELINE_TEST_COUNT ? handleBaselineDiscoveryRetry : undefined}
           />
         </div>
       )

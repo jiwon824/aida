@@ -22,6 +22,7 @@ type MnistDiscoveryActionLabels = Partial<{
   predict: string
   next: string
   clear: string
+  retry: string
 }>
 
 type MnistDiscoveryHandwritingSceneProps = {
@@ -40,6 +41,7 @@ type MnistDiscoveryHandwritingSceneProps = {
   forceTargetMisread?: boolean
   postOfficeAiVariant?: MnistDiscoveryPostOfficeAiVariant
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  onRetry?: () => void
 }
 
 const TARGET_DIGIT = 3
@@ -88,6 +90,7 @@ export default function MnistDiscoveryHandwritingScene({
   forceTargetMisread = true,
   postOfficeAiVariant = 'idle',
   predictDigit = predictDiscoveryDigit,
+  onRetry,
 }: MnistDiscoveryHandwritingSceneProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -359,6 +362,16 @@ export default function MnistDiscoveryHandwritingScene({
                   onClick={clearCanvas}
                 >
                   {actionLabels.clear ?? '다시 쓰기'}
+                </button>
+              ) : null}
+              {(hasResult || phase === 'result') && onRetry ? (
+                <button
+                  type="button"
+                  className="mnist-story-clear"
+                  disabled={!canUseActions}
+                  onClick={onRetry}
+                >
+                  {actionLabels.retry ?? '한 번 더 써보기'}
                 </button>
               ) : null}
             </div>
