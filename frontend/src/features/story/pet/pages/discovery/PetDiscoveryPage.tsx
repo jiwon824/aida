@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import namiIdle1Src from "@/assets/sprites/characters/nami/nami-idle-1.webp";
@@ -20,6 +22,7 @@ import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGua
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
 import {
   BRANCH_END_NEXT,
   CHOICE_START,
@@ -140,6 +143,12 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
       <main className="story-page">
         <StoryMiniGameShell>
+          <StorySkipButton
+            getDestination={() =>
+              resolveStorySkipDestination('PET', completeLearningScenario)
+            }
+            targetLabel="MNIST"
+          />
           <section className={`story-scene-frame dialogue pet-discovery-scene pet-train-round1-scene${isQuizScene ? " pet-discovery-quiz-scene" : ""}`}>
             <PetFixedStage>
               <div className={`story-scene-background pet-intro-background${isQuizScene ? " pet-discovery-quiz-background" : ""}`} aria-hidden="true">

@@ -4,6 +4,7 @@ import { completeLearningScenario, fetchLearningScenarioProgress } from "@/api/l
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
@@ -25,6 +26,7 @@ import shelterBotObj3Src from "@/assets/sprites/characters/bot/pet/animal_shelte
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
 import { useAuth } from "@/hooks/useAuth";
 import {
   PET_TRAIN2_COMPLETE_SCENES,
@@ -182,6 +184,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StorySkipButton
+          getDestination={() =>
+            resolveStorySkipDestination('PET', completeLearningScenario)
+          }
+          targetLabel="MNIST"
+        />
         <section className={`story-scene-frame dialogue pet-train2-complete-scene${isZoomingOut ? " is-zooming-out" : ""}`}>
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">

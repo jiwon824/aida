@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { type RoundEmbeddingLabeledItem, type PetLabel } from '@/api/pet'
+import { completeLearningScenario } from '@/api/learningScenarios'
 import PetLabelingScreen from '@/features/pet/components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '@/features/pet/components/PetReflectionScreen'
 import PetReflectReadyScreen from '@/features/pet/components/PetReflectReadyScreen'
 import PetSharedBoardLayout from '@/features/pet/components/PetSharedBoardLayout'
 import PetStageBar from '@/features/pet/components/PetStageBar'
 import PetTrainingScreen from '@/features/pet/components/PetTrainingScreen'
+import StorySkipButton from '@/features/story/shared/components/StorySkipButton'
 import useModel from '@/features/pet/hooks/useModel'
 import {
   buildRound2Corpus,
@@ -39,6 +41,7 @@ import {
   shouldResetStoryPetSession,
   requestStoryPetRound,
 } from '../services/petStoryBridge'
+import { resolveStorySkipDestination } from '../../utils/storySkipNavigation'
 import {
   usePetStorySession,
   usePetStorySessionDispatch,
@@ -484,6 +487,12 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
   return (
     <section className="pet-main">
+      <StorySkipButton
+        getDestination={() =>
+          resolveStorySkipDestination('PET', completeLearningScenario)
+        }
+        targetLabel="MNIST"
+      />
       <PetSharedBoardLayout showHeader={false}>
         <div className="pet-intro-stage-area story-pet-stage-area">
           <PetStageBar

@@ -1,9 +1,11 @@
 ﻿/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useMemo, useRef, useState, type KeyboardEventHandler, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
@@ -18,6 +20,7 @@ import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_port
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -163,6 +166,12 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StorySkipButton
+          getDestination={() =>
+            resolveStorySkipDestination('PET', completeLearningScenario)
+          }
+          targetLabel="MNIST"
+        />
         <section className="story-scene-frame dialogue pet-train-round1-scene">
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
