@@ -991,6 +991,10 @@
   pointer-events: none;
 }
 
+.mnist-layout-story .story-mnist-interaction-layer::before {
+  display: none;
+}
+
 .mnist-layout-story .mnist-stage-indicator {
   display: none;
 }

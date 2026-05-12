@@ -1034,8 +1034,24 @@ function MnistLearningPage() {
         storyCollectionState,
         user?.nickname,
       );
+      const initialCollectionReaction: {
+        speaker: keyof typeof MNIST_COLLECTION_REACTION_IMAGES;
+        message: string;
+      } | null =
+        storyCollectionState.step === "collect-cards" &&
+        storyCollectionState.currentDigitIndex === 0 &&
+        storyCollectionState.collectedCount === 0
+          ? {
+              speaker: "아이",
+              message:
+                "첫 번째 숫자 0부터 손글씨 카드를 모아볼게. 같은 숫자도 모양이 조금씩 달라서 AI가 여러 예시를 보면 더 잘 배워.",
+            }
+          : null;
+      const visibleCollectionReaction =
+        collectionReaction ?? initialCollectionReaction;
       const showCollectionReaction =
-        collectionReaction !== null && storyCollectionState.step === "collect-cards";
+        visibleCollectionReaction !== null &&
+        storyCollectionState.step === "collect-cards";
 
       return (
         <div
@@ -1045,7 +1061,7 @@ function MnistLearningPage() {
           <MnistStoryExperience
             collectedSamples={roundData.samples}
             collectionReactionSlot={
-              showCollectionReaction && collectionReaction ? (
+              showCollectionReaction && visibleCollectionReaction ? (
                 <div
                   className="story-mnist-collection-reaction"
                   aria-hidden="true"
@@ -1054,13 +1070,13 @@ function MnistLearningPage() {
                     <img
                       src={
                         MNIST_COLLECTION_REACTION_IMAGES[
-                          collectionReaction.speaker
+                          visibleCollectionReaction.speaker
                         ]
                       }
                       alt=""
                     />
                     <div className="mnist-speech-bubble story-mnist-collection-reaction-bubble">
-                      {collectionReaction.message}
+                      {visibleCollectionReaction.message}
                     </div>
                   </div>
                 </div>

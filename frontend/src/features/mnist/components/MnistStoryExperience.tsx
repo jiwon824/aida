@@ -443,24 +443,25 @@ export default function MnistStoryExperience({
 
       if (isMnistStoryDigitCompletionSample(state)) {
         const completionState = getMnistStoryDigitCompletionPreviewState(state)
-        const nextCollectionState = advanceMnistStoryExperienceState(state)
-
         setIsCompletingDigit(true)
         setState(completionState)
         clearCanvas()
         digitCompletionTimerRef.current = setTimeout(() => {
           digitCompletionTimerRef.current = null
-          setState((currentState) => (
-            currentState.step === completionState.step &&
-            currentState.targetDigit === completionState.targetDigit &&
-            currentState.currentDigitIndex === completionState.currentDigitIndex &&
-            currentState.collectedCount === completionState.collectedCount
-              ? nextCollectionState
-              : currentState
-          ))
-          setIsCompletingDigit(false)
+          const nextCollectionState = advanceMnistStoryExperienceState(state)
           if (completeAfterCollection && nextCollectionState.step === 'ready-to-train') {
+            setIsCompletingDigit(false)
             onComplete?.()
+          } else {
+            setState((currentState) => (
+              currentState.step === completionState.step &&
+              currentState.targetDigit === completionState.targetDigit &&
+              currentState.currentDigitIndex === completionState.currentDigitIndex &&
+              currentState.collectedCount === completionState.collectedCount
+                ? nextCollectionState
+                : currentState
+            ))
+            setIsCompletingDigit(false)
           }
         }, getDigitCompletionFeedbackMs(state))
         return

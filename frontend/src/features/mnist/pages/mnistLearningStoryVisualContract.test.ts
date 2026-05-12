@@ -130,9 +130,13 @@ describe('MNIST learning story visual contract', () => {
 
   it('adopts story MNIST card, pad, and action treatment for collection and training', () => {
     const collectBlock = cssBlock(css, '.mnist-layout-story .mnist-story-collect-board')
+    const storyInteractionBackdropBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer::before')
     const panelBlock = cssBlocks(css, '.mnist-layout-story .mnist-panel')
     const canvasShellBlock = cssBlock(css, '.mnist-layout-story .mnist-canvas-shell')
 
+    expect(pageSource).toContain('initialCollectionReaction')
+    expect(pageSource).toContain('\uCCAB \uBC88\uC9F8 \uC22B\uC790 0\uBD80\uD130 \uC190\uAE00\uC528 \uCE74\uB4DC\uB97C \uBAA8\uC544\uBCFC\uAC8C.')
+    expect(storyInteractionBackdropBlock).toContain('display: none')
     expect(collectBlock).toContain('grid-template-columns: minmax(300px, 0.82fr) minmax(360px, 1fr)')
     expect(panelBlock).toContain('border: 3px solid #5b3b1e')
     expect(panelBlock).toContain('background: #fff8dc')
