@@ -35,7 +35,12 @@ function replaceEndingProfileTokens(value: string, profile: StoryProfileDraft) {
 }
 
 function usesEndingCustomSceneLayout(scene: StoryScene) {
-  return scene.sourceId === 'S261' || scene.sourceId === 'S262' || scene.sourceId === 'S263'
+  return (
+    scene.sourceId === 'S261' ||
+    scene.sourceId === 'S262' ||
+    scene.sourceId === 'S263' ||
+    scene.sourceId === 'S264'
+  )
 }
 
 function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): StoryScene {
@@ -66,6 +71,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       speaker: '나미',
       body: '한쪽 모습만 배우면, AI도 똑같이 헷갈릴 수 있는 거였어!',
       characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S264') {
+    return {
+      ...scene,
+      title: '워니가 숫자 학습 결과를 말한다.',
+      speaker: '워니',
+      body: `${profile.nickname}! 숫자들도 이제 훨씬 잘 알아보게 됐어!`,
+      characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
     }
   }
 

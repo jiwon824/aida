@@ -37,6 +37,12 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
 }
 
 function getVisibleEndingCharacters(scene: StoryScene) {
+  if (scene.sourceId === 'S264') {
+    return ENDING_CHARACTERS.filter((character) =>
+      ['wonni', 'player', 'ai'].includes(character.id),
+    )
+  }
+
   if (scene.sourceId === 'S262' || scene.sourceId === 'S263') return []
 
   if (scene.sourceId === 'S261') {
@@ -59,8 +65,13 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
   const isNamiBrightScene = scene.sourceId === 'S261'
   const isNamiConfusionScene = scene.sourceId === 'S262'
   const isNamiLessonScene = scene.sourceId === 'S263'
+  const isWonniBrightScene = scene.sourceId === 'S264'
   const usesImageBackground =
-    isOverviewScene || isNamiBrightScene || isNamiConfusionScene || isNamiLessonScene
+    isOverviewScene ||
+    isNamiBrightScene ||
+    isNamiConfusionScene ||
+    isNamiLessonScene ||
+    isWonniBrightScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -72,6 +83,8 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
         isNamiConfusionScene ? ' is-nami-confusion' : ''
       }${
         isNamiLessonScene ? ' is-nami-lesson' : ''
+      }${
+        isWonniBrightScene ? ' is-wonni-bright' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
@@ -105,7 +118,7 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
           </div>
         ))}
       </div>
-      {isNamiBrightScene || isNamiConfusionScene || isNamiLessonScene ? (
+      {isNamiBrightScene || isNamiConfusionScene || isNamiLessonScene || isWonniBrightScene ? (
         <div className="ending-story-dialogue-card">
           <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
           <div className="ending-story-dialogue-text">{scene.body}</div>
