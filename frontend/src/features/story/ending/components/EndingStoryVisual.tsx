@@ -1,6 +1,7 @@
 import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
 import bgAi1Src from '@/assets/images/story/ending/bg-ai-1.webp'
 import bgAi2Src from '@/assets/images/story/ending/bg-ai-2.webp'
+import bgAi3Src from '@/assets/images/story/ending/bg-ai-3.webp'
 import bgCapySrc from '@/assets/images/story/ending/bg-capy.webp'
 import bgHoho1Src from '@/assets/images/story/ending/bg-hoho-1.webp'
 import bgHoho2Src from '@/assets/images/story/ending/bg-hoho-2.webp'
@@ -50,6 +51,7 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
   if (_scene.sourceId === 'S271') return bgCapySrc
   if (_scene.sourceId === 'S273') return bgAi1Src
   if (_scene.sourceId === 'S274') return bgAi2Src
+  if (_scene.sourceId === 'S275') return bgAi3Src
   return bgAidaSrc
 }
 
@@ -87,7 +89,8 @@ function getVisibleEndingCharacters(scene: StoryScene) {
     scene.sourceId === 'S269' ||
     scene.sourceId === 'S271' ||
     scene.sourceId === 'S273' ||
-    scene.sourceId === 'S274'
+    scene.sourceId === 'S274' ||
+    scene.sourceId === 'S275'
   ) return []
 
   if (scene.sourceId === 'S261') {
@@ -127,6 +130,7 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
   const isAiPraiseScene = scene.sourceId === 'S272'
   const isAiFallibleScene = scene.sourceId === 'S273'
   const isAiTrustScene = scene.sourceId === 'S274'
+  const isAiReasonScene = scene.sourceId === 'S275'
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -141,7 +145,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isCappyReliefScene ||
     isAiPraiseScene ||
     isAiFallibleScene ||
-    isAiTrustScene
+    isAiTrustScene ||
+    isAiReasonScene
   const usesImageBackground =
     isOverviewScene ||
     isNamiBrightScene ||
@@ -157,7 +162,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
     isCappyReliefScene ||
     isAiPraiseScene ||
     isAiFallibleScene ||
-    isAiTrustScene
+    isAiTrustScene ||
+    isAiReasonScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -191,6 +197,8 @@ export default function EndingStoryVisual({ scene, onAdvance }: EndingStoryVisua
         isAiFallibleScene ? ' is-ai-fallible' : ''
       }${
         isAiTrustScene ? ' is-ai-trust' : ''
+      }${
+        isAiReasonScene ? ' is-ai-reason' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
