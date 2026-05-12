@@ -1,4 +1,5 @@
 import bgAidaSrc from '@/assets/images/story/ending/bg-aida.webp'
+import bgNami1Src from '@/assets/images/story/ending/bg-nami-1.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
@@ -29,10 +30,13 @@ function getSpeakingCharacterId(scene: StoryScene) {
 }
 
 function getEndingBackgroundSrc(_scene: StoryScene) {
+  if (_scene.sourceId === 'S262') return bgNami1Src
   return bgAidaSrc
 }
 
 function getVisibleEndingCharacters(scene: StoryScene) {
+  if (scene.sourceId === 'S262') return []
+
   if (scene.sourceId === 'S261') {
     return ENDING_CHARACTERS.filter((character) =>
       ['nami', 'player', 'ai'].includes(character.id),
@@ -51,7 +55,8 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
   const isOverviewScene = scene.sourceId === 'S260'
   const isNamiBrightScene = scene.sourceId === 'S261'
-  const usesImageBackground = isOverviewScene || isNamiBrightScene
+  const isNamiConfusionScene = scene.sourceId === 'S262'
+  const usesImageBackground = isOverviewScene || isNamiBrightScene || isNamiConfusionScene
   const isFinalScene = scene.sourceId === 'S276'
   const visibleCharacters = getVisibleEndingCharacters(scene)
 
@@ -59,6 +64,8 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
     <div
       className={`ending-story-visual${isOverviewScene ? ' is-overview' : ''}${
         isNamiBrightScene ? ' is-nami-bright' : ''
+      }${
+        isNamiConfusionScene ? ' is-nami-confusion' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
@@ -92,7 +99,7 @@ export default function EndingStoryVisual({ scene }: { scene: StoryScene }) {
           </div>
         ))}
       </div>
-      {isNamiBrightScene ? (
+      {isNamiBrightScene || isNamiConfusionScene ? (
         <div className="ending-story-dialogue-card">
           <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
           <div className="ending-story-dialogue-text">{scene.body}</div>

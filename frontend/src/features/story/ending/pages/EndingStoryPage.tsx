@@ -35,7 +35,7 @@ function replaceEndingProfileTokens(value: string, profile: StoryProfileDraft) {
 }
 
 function usesEndingCustomSceneLayout(scene: StoryScene) {
-  return scene.sourceId === 'S261'
+  return scene.sourceId === 'S261' || scene.sourceId === 'S262'
 }
 
 function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): StoryScene {
@@ -45,6 +45,16 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
       title: '나미가 고마움을 전한다.',
       speaker: '나미',
       body: `${profile.nickname}! 너 덕분에 동물 유치원이 다시 밝아졌어!`,
+      characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S262') {
+    return {
+      ...scene,
+      title: '나미가 AI가 헷갈린 이유를 말한다.',
+      speaker: '나미',
+      body: 'AI가 자꾸 고양이랑 강아지를 헷갈렸던 이유도 이제 알겠어',
       characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
     }
   }

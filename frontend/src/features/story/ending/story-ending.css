@@ -25,6 +25,14 @@
   object-fit: fill;
 }
 
+.ending-story-visual.is-nami-confusion .ending-story-background-image {
+  left: -8.2%;
+  top: 0;
+  width: 111.09%;
+  height: 100%;
+  object-fit: fill;
+}
+
 .ending-story-sky {
   position: absolute;
   inset: 0;
@@ -94,6 +102,10 @@
 
 .ending-story-visual.is-nami-bright .ending-story-character {
   gap: 0;
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-character {
+  display: none;
 }
 
 .ending-story-visual.is-overview .ending-story-character img {
@@ -275,6 +287,13 @@
   font-family: DungGeunMo, 'Courier New', monospace;
 }
 
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-card {
+  left: 12.42%;
+  top: 74%;
+  width: 75.23%;
+  height: 21.75%;
+}
+
 .ending-story-dialogue-speaker {
   position: absolute;
   left: 9.45%;
@@ -283,12 +302,22 @@
   line-height: 32px;
 }
 
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-speaker {
+  left: 4.26%;
+  top: 25.29%;
+}
+
 .ending-story-dialogue-text {
   position: absolute;
   left: 9.45%;
   top: 56.9%;
   font-size: 32px;
   line-height: 32px;
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-text {
+  left: 4.26%;
+  top: 59.77%;
 }
 
 .ending-story-final-caption {
