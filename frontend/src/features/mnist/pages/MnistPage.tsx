@@ -5,6 +5,7 @@ import "./mnist.css";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import confetti from "canvas-confetti";
 
 import { fetchLearningScenarioProgress } from "@/api/learningScenarios";
 import {
@@ -49,6 +50,7 @@ import MnistDiscoveryHandwritingScene from "@/features/story/mnist/components/Mn
 import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
 import wonniJumpSrc from "@/assets/sprites/characters/wonni/wonni-jump-1.webp";
 import postOfficeBotPixelFail1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp";
@@ -105,6 +107,24 @@ const MNIST_ZERO_COLLECTION_REACTION_MESSAGES = [
   "여러 모양을 보여주면 AI가 0의 공통점을 더 잘 배워.",
 ] as const;
 
+const MNIST_READY_CHEER_CHARACTERS = [
+  {
+    id: "child",
+    imageSrc: aiIdleSrc,
+    message: "30장을 다 모았어!",
+  },
+  {
+    id: "wonni",
+    imageSrc: wonniJumpSrc,
+    message: "손글씨 카드가 가득해!",
+  },
+  {
+    id: "player",
+    imageSrc: playerIdleSrc,
+    message: "이제 학습 시작!",
+  },
+] as const;
+
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
 const MIN_BASELINE_TEST_COUNT = 2;
 
@@ -120,6 +140,38 @@ function waitForNextPaint() {
       window.requestAnimationFrame(() => resolve());
     });
   });
+}
+
+function fireMnistReadyConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const colors = ["#f6c65b", "#f18aa7", "#7fc9ff", "#95dd7c", "#c99bff"];
+  const end = Date.now() + 2000;
+
+  function frame() {
+    confetti({
+      particleCount: 7,
+      angle: 58,
+      spread: 72,
+      startVelocity: 48,
+      scalar: 1.35,
+      origin: { x: 0.12, y: 0.78 },
+      colors,
+    });
+    confetti({
+      particleCount: 7,
+      angle: 122,
+      spread: 72,
+      startVelocity: 48,
+      scalar: 1.35,
+      origin: { x: 0.58, y: 0.78 },
+      colors,
+    });
+
+    if (Date.now() < end) requestAnimationFrame(frame);
+  }
+
+  frame();
 }
 
 function createTrainRunId() {
@@ -152,6 +204,20 @@ function getHigherAccuracy(
   if (left === null || left === undefined) return right ?? null;
   if (right === null || right === undefined) return left;
   return Math.max(left, right);
+}
+
+function createMnistStoryTrainingInitialState(): MnistStoryExperienceState {
+  const initialState = createInitialMnistStoryExperienceState();
+
+  return {
+    ...initialState,
+    step: "ready-to-train",
+    targetDigit: 9,
+    collectedCount: initialState.requiredCount,
+    currentDigitIndex: 9,
+    predictedDigit: null,
+    testIndex: 0,
+  };
 }
 
 const MNIST_STORY_PRELUDE_DIALOGUES = [
@@ -541,8 +607,15 @@ function MnistLearningPage() {
     useState<MnistStoryExperienceState>(() =>
       createInitialMnistStoryExperienceState(),
     );
+  const [storyTrainingState, setStoryTrainingState] =
+    useState<MnistStoryExperienceState>(() =>
+      createMnistStoryTrainingInitialState(),
+    );
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
+  const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
+  const hasFiredStoryTrainReadyConfettiRef = useRef(false);
+  const shouldCelebrateStoryTrainRef = useRef(false);
 
   const tutorialCompleted = trainingState?.trained ?? false;
 
@@ -601,6 +674,7 @@ function MnistLearningPage() {
       setShowBaselineExplanation(false);
       setShowBaselineGuide(false);
       setStoryCollectionState(createInitialMnistStoryExperienceState());
+      setStoryTrainingState(createMnistStoryTrainingInitialState());
       setBaselineDiscoveryAttempt(0);
       setHasDrawing(false);
       setTestCount(0);
@@ -622,6 +696,27 @@ function MnistLearningPage() {
       void refreshScenarioProgress();
     }
   }, [showModeSelect, user?.userId]);
+
+  useEffect(() => {
+    const showStoryTrainReadyCheer =
+      currentMode === "tutorial" &&
+      currentStage === "train-round1" &&
+      storyTrainingState.step === "ready-to-train";
+    const shouldFireStoryTrainReadyConfetti =
+      showStoryTrainReadyCheer && shouldCelebrateStoryTrainRef.current;
+
+    if (!showStoryTrainReadyCheer) {
+      hasFiredStoryTrainReadyConfettiRef.current = false;
+      shouldCelebrateStoryTrainRef.current = false;
+      return;
+    }
+    if (!shouldFireStoryTrainReadyConfetti) return;
+    if (hasFiredStoryTrainReadyConfettiRef.current) return;
+
+    hasFiredStoryTrainReadyConfettiRef.current = true;
+    shouldCelebrateStoryTrainRef.current = false;
+    fireMnistReadyConfetti();
+  }, [currentMode, currentStage, storyTrainingState.step]);
 
   const goToNextStage = () => {
     const currentIndex = STAGE_ORDER.indexOf(currentStage);
@@ -656,6 +751,7 @@ function MnistLearningPage() {
     setShowBaselineExplanation(false);
     setShowBaselineGuide(false);
     setStoryCollectionState(createInitialMnistStoryExperienceState());
+    setStoryTrainingState(createMnistStoryTrainingInitialState());
     setBaselineDiscoveryAttempt(0);
     setHasDrawing(false);
     setTestCount(0);
@@ -1101,6 +1197,7 @@ function MnistLearningPage() {
               return savedSample;
             }}
             onComplete={() => {
+              shouldCelebrateStoryTrainRef.current = true;
               setTestCount(0);
               goToNextStage();
             }}
@@ -1190,6 +1287,67 @@ function MnistLearningPage() {
       }
       goToNextStage();
     };
+
+    if (currentMode === "tutorial" && currentStage === "train-round1") {
+      const showStoryTrainReadyCheer =
+        storyTrainingState.step === "ready-to-train";
+
+      return (
+        <div
+          className={[
+            "story-mnist-interaction-layer",
+            showStoryTrainReadyCheer ? "is-story-train-ready" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          data-story-learning-connected="true"
+        >
+          <MnistStoryExperience
+            collectedSamples={trainSamples}
+            initialState={createMnistStoryTrainingInitialState()}
+            showDevSkip={false}
+            onStateChange={(nextState) => {
+              setStoryTrainingState(nextState);
+              if (nextState.step === "test-draw") {
+                void refreshCumulativeSamples();
+              }
+            }}
+            onTrainSamples={async (samples) => {
+              pendingStoryTrainSummaryRef.current = null;
+              const summary = await trainDenseHead(samples, {
+                includeExternalSamples: false,
+              });
+              pendingStoryTrainSummaryRef.current = summary;
+            }}
+            onComplete={() => {
+              const summary = pendingStoryTrainSummaryRef.current;
+              if (!summary) return;
+
+              pendingStoryTrainSummaryRef.current = null;
+              handleTrainComplete(summary);
+            }}
+          />
+          {showStoryTrainReadyCheer ? (
+            <>
+              <style>{`.mnist-character { opacity: 0 !important; }`}</style>
+              <div className="story-mnist-ready-cheer" aria-hidden="true">
+                {MNIST_READY_CHEER_CHARACTERS.map((character) => (
+                  <div
+                    key={character.id}
+                    className={`story-mnist-ready-cheer-character ${character.id}`}
+                  >
+                    <img src={character.imageSrc} alt="" />
+                    <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">
+                      {character.message}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </div>
+      );
+    }
 
     return (
       <MnistTrainScreen

@@ -28,6 +28,19 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('mnist-story-result-screen')
   })
 
+  it('uses the story ready-to-train scene for the first tutorial training step', () => {
+    expect(pageSource).toContain('createMnistStoryTrainingInitialState')
+    expect(pageSource).toContain('pendingStoryTrainSummaryRef')
+    expect(pageSource).toContain('currentMode === "tutorial" && currentStage === "train-round1"')
+    expect(pageSource).toContain('initialState={createMnistStoryTrainingInitialState()}')
+    expect(pageSource).toContain('nextState.step === "test-draw"')
+    expect(pageSource).toContain('fireMnistReadyConfetti')
+    expect(pageSource).toContain('shouldCelebrateStoryTrainRef.current = true')
+    expect(pageSource).toContain('showStoryTrainReadyCheer && shouldCelebrateStoryTrainRef.current')
+    expect(pageSource).toContain('is-story-train-ready')
+    expect(pageSource).toContain('story-mnist-ready-cheer')
+  })
+
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
     expect(pageSource).toContain('showStoryPrelude')
     expect(pageSource).toContain('MnistStoryPreludeScreen')
@@ -139,6 +152,9 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('\uAC19\uC740 0\uC774\uC5B4\uB3C4 \uC0AC\uB78C\uB9C8\uB2E4 \uBAA8\uC591\uC774 \uC870\uAE08\uC529 \uB2EC\uB77C.')
     expect(pageSource).toContain('\uC5EC\uB7EC \uBAA8\uC591\uC744 \uBCF4\uC5EC\uC8FC\uBA74 AI\uAC00 0\uC758 \uACF5\uD1B5\uC810\uC744 \uB354 \uC798 \uBC30\uC6CC.')
     expect(storyInteractionBackdropBlock).toContain('display: none')
+    expect(css).toContain('.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer')
+    expect(css).toContain('.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience')
+    expect(css).toContain('.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide')
     expect(collectBlock).toContain('grid-template-columns: minmax(300px, 0.82fr) minmax(360px, 1fr)')
     expect(panelBlock).toContain('border: 3px solid #5b3b1e')
     expect(panelBlock).toContain('background: #fff8dc')

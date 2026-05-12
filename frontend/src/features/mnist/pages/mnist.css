@@ -995,6 +995,20 @@
   display: none;
 }
 
+.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer {
+  top: 54%;
+  left: 34%;
+  transform: translate(-50%, -48%) translateY(clamp(220px, 26dvh, 300px));
+}
+
+.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience {
+  transform: translateY(clamp(210px, 24dvh, 272px));
+}
+
+.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide {
+  transform: translateY(clamp(36px, 5dvh, 64px));
+}
+
 .mnist-layout-story .mnist-stage-indicator {
   display: none;
 }
