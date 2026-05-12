@@ -10,14 +10,15 @@ import {
 
 describe('endingStory', () => {
   it('uses the final script range as the ending story scope', () => {
-    expect(ENDING_STORY_SCENES).toHaveLength(17)
+    expect(ENDING_STORY_SCENES).toHaveLength(18)
     expect(getInitialEndingStoryScene().sourceId).toBe('S260')
-    expect(ENDING_STORY_SCENES.at(-1)?.sourceId).toBe('S276')
+    expect(ENDING_STORY_SCENES.at(-1)?.sourceId).toBe('S277')
   })
 
   it('links the ending scenes linearly', () => {
     expect(getNextEndingStorySceneId('ending-s260')).toBe('ending-s261')
-    expect(getNextEndingStorySceneId('ending-s276')).toBeNull()
+    expect(getNextEndingStorySceneId('ending-s276')).toBe('ending-s277')
+    expect(getNextEndingStorySceneId('ending-s277')).toBeNull()
     expect(getPreviousEndingStorySceneId('ending-s261')).toBe('ending-s260')
     expect(getPreviousEndingStorySceneId('ending-s260')).toBeNull()
   })

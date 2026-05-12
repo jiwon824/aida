@@ -193,6 +193,7 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
   if (scene.sourceId === 'S274') {
     return {
       ...scene,
+      kind: 'dialogue',
       title: '아이가 답을 그냥 믿지 말라고 말한다.',
       speaker: '아이',
       body: '그래서 답을 그냥 믿기보다...',
