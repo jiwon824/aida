@@ -1566,6 +1566,7 @@ function MnistLearningPage() {
         isRound2={round === 2}
         mode={currentMode}
         useRound2Design={currentMode === "challenge"}
+        kioskLayout={currentMode === "challenge"}
         trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
         bestAccuracy={
           currentMode === "challenge"
@@ -1700,6 +1701,16 @@ function MnistLearningPage() {
         mode={currentMode}
         useRound2Design={currentMode === "challenge"}
         onComplete={handleTrainComplete}
+        onBack={
+          currentMode === "challenge"
+            ? () => {
+                setCurrentStage("collect-round2");
+                setCompletedStages(new Set());
+                setHasDrawing(false);
+                resetPrediction();
+              }
+            : undefined
+        }
       />
     );
   }
@@ -1851,9 +1862,18 @@ function MnistLearningPage() {
     !showModeSelect &&
     !showGame &&
     (currentMode === "tutorial" || showChallengePrelude);
+  const isChallengeKiosk =
+    !showModeSelect &&
+    !showGame &&
+    !showChallengePrelude &&
+    currentMode === "challenge" &&
+    (currentStage === "collect-round2" ||
+      currentStage === "train-round2" ||
+      currentStage === "challenge-result");
   const layoutClassName = [
-    'modal-9slice',
+    isChallengeKiosk ? '' : 'modal-9slice',
     'mnist-layout',
+    isChallengeKiosk ? 'mnist-layout-challenge' : '',
     showModeSelect ? 'mnist-layout-intro' : '',
     showGame ? 'mnist-layout-game' : '',
     isStoryLearningSurface ? 'mnist-layout-story' : '',

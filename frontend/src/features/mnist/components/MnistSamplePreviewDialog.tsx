@@ -28,14 +28,26 @@ export default function MnistSamplePreviewDialog({
           <SampleThumbnail sample={sample} size={224} />
         </div>
 
-        <div className="mnist-dialog-actions">
-          <button type="button" className="btn-confirm blue mnist-next-button" onClick={onClose}>
+        <div className="mnist-sample-preview-actions">
+          <button
+            type="button"
+            className="mnist-sample-preview-action is-close"
+            onClick={onClose}
+          >
             닫기
           </button>
-          <button type="button" className="btn-confirm blue mnist-next-button" onClick={() => onEdit(sample)}>
+          <button
+            type="button"
+            className="mnist-sample-preview-action is-edit"
+            onClick={() => onEdit(sample)}
+          >
             수정
           </button>
-          <button type="button" className="btn-confirm mnist-next-button" onClick={() => onDelete(sample)}>
+          <button
+            type="button"
+            className="mnist-sample-preview-action is-delete"
+            onClick={() => onDelete(sample)}
+          >
             삭제
           </button>
         </div>
