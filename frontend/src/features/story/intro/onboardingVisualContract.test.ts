@@ -20,9 +20,8 @@ describe('onboarding visual contract', () => {
     expect(actorBlock).toContain('bottom: var(--onboarding-dialogue-safe-bottom)')
   })
 
-  it('keeps entry props and registration desk above the dialogue-safe area on 1280 by 800 layouts', () => {
+  it('keeps entry props above the dialogue-safe area on 1280 by 800 layouts', () => {
     expect(cssBlock('.onboarding-letters')).toContain('bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(18px, 3vmin, 32px))')
-    expect(cssBlock('.onboarding-registration-desk')).toContain('bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 2vmin, 18px))')
   })
 
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {

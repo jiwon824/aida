@@ -26,14 +26,24 @@ describe('OnboardingStoryVisual', () => {
 
     expect(darkTownHtml).toContain('town_dark')
     expect(entryHtml).toContain('town_entry')
+    expect(entryHtml).not.toContain('onboarding-town-buildings')
   })
 
-  it('reuses available town backgrounds for registration and mission-map beats', () => {
+  it('reuses the town entry background for registration and mission-map beats', () => {
     const registrationHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
-    const missionMapHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+    const missionMapHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
 
     expect(registrationHtml).toContain('town_entry')
-    expect(missionMapHtml).toContain('town_overview')
+    expect(missionMapHtml).toContain('town_entry')
+    expect(registrationHtml).not.toContain('onboarding-registration-desk')
+  })
+
+  it('keeps using the town entry background after the guide child appears', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+
+    expect(html).toContain('onboarding-guide-child')
+    expect(html).toContain('town_entry')
+    expect(html).not.toContain('town_overview')
   })
 
   it('renders minor beats as speech bubbles inside the visual area', () => {
@@ -77,7 +87,7 @@ describe('OnboardingStoryVisual', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
 
     expect(html).toContain('onboarding-player')
-    expect(html).toContain('player_idle_1')
+    expect(html).toContain('player_img')
   })
 
   it('renders the guide child in the visual area after Ai appears', () => {

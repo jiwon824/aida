@@ -4,6 +4,7 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
+import playerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
@@ -12,7 +13,6 @@ import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_b
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
@@ -32,7 +32,7 @@ const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
   townOpening: townOverviewBackgroundSrc,
   townEntry: townEntryBackgroundSrc,
   townRegistration: townEntryBackgroundSrc,
-  townMissionMap: townOverviewBackgroundSrc,
+  townMissionMap: townEntryBackgroundSrc,
 }
 
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
@@ -57,17 +57,7 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
           style={{ backgroundImage: `url(${scenarioBackground})` }}
           aria-hidden="true"
         />
-      ) : (
-        <>
-          <div className="onboarding-town-sky" aria-hidden="true" />
-          <div className="onboarding-town-ground" aria-hidden="true" />
-          <div className="onboarding-town-buildings" aria-hidden="true">
-            <div className="onboarding-building animal-shelter">동물보호소</div>
-            <div className="onboarding-building post-office">우체국</div>
-            <div className="onboarding-building town-office">마을사무소</div>
-          </div>
-        </>
-      )}
+      ) : null}
 
       {layout.place === 'animal-shelter' ? (
         <div className="onboarding-bot onboarding-bot-animal">
@@ -93,7 +83,7 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
 
       {layout.showPlayer ? (
         <div className="onboarding-player">
-          <img src={playerIdleSrc} alt="" draggable="false" />
+          <img src={playerImageSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
@@ -115,12 +105,6 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
           <span className="onboarding-letter letter-1" />
           <span className="onboarding-letter letter-2" />
           <span className="onboarding-letter letter-3" />
-        </div>
-      ) : null}
-
-      {layout.place === 'registration' ? (
-        <div className="onboarding-registration-desk" aria-hidden="true">
-          입구 등록대
         </div>
       ) : null}
 

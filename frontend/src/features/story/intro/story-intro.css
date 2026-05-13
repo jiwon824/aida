@@ -35,58 +35,6 @@
   background-position: center 54%;
 }
 
-.onboarding-town-sky {
-  position: absolute;
-  inset: 0 0 45%;
-  background:
-    radial-gradient(circle at 17% 18%, rgba(255, 255, 255, 0.86) 0 7%, transparent 8%),
-    radial-gradient(circle at 74% 16%, rgba(255, 255, 255, 0.68) 0 6%, transparent 7%);
-}
-
-.onboarding-town-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 45%;
-  background:
-    repeating-linear-gradient(90deg, rgba(80, 126, 54, 0.2) 0 4px, transparent 4px 96px),
-    linear-gradient(180deg, #94be66 0%, #77a84f 100%);
-  border-top: 7px solid rgba(78, 118, 61, 0.64);
-}
-
-.onboarding-town-buildings {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 43%;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-}
-
-.onboarding-building {
-  width: clamp(118px, 13vw, 180px);
-  height: clamp(76px, 8vw, 112px);
-  display: grid;
-  place-items: center;
-  border: 4px solid #5b3b1e;
-  border-radius: 6px 6px 0 0;
-  color: #3a2618;
-  font-size: clamp(12px, 1.2vw, 16px);
-  font-weight: 800;
-  background: #d2aa72;
-  box-shadow: 0 8px 0 rgba(55, 35, 20, 0.16);
-}
-
-.onboarding-building.post-office {
-  background: #bd7f61;
-}
-
-.onboarding-building.town-office {
-  background: #d8c286;
-}
-
 .onboarding-bot,
 .onboarding-cappy,
 .onboarding-resident,
@@ -243,23 +191,6 @@
   left: 122px;
   top: 14px;
   transform: rotate(17deg);
-}
-
-.onboarding-registration-desk {
-  position: absolute;
-  left: 36%;
-  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 2vmin, 18px));
-  width: clamp(180px, 22vw, 300px);
-  height: clamp(86px, 10vw, 130px);
-  display: grid;
-  place-items: center;
-  border: 5px solid #5b3b1e;
-  border-radius: 8px 8px 4px 4px;
-  color: #fff8e8;
-  font-size: clamp(15px, 1.5vw, 22px);
-  font-weight: 900;
-  background: #bd7f61;
-  box-shadow: 0 10px 0 rgba(55, 35, 20, 0.16);
 }
 
 .onboarding-speech-bubble {
@@ -636,16 +567,6 @@
 }
 
 @media (max-width: 720px) {
-  .onboarding-town-buildings {
-    left: 4%;
-    right: 4%;
-  }
-
-  .onboarding-building {
-    width: 30%;
-    font-size: 11px;
-  }
-
   .onboarding-speech-bubble {
     max-width: 58vw;
     font-size: 14px;
