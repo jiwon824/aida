@@ -77,8 +77,14 @@ export default function RagStoryVisual({
   const showCappyTransition = isRagCappyTransitionActive(cappyTransition)
   const cappyTransitionTarget = getRagCappyTransitionTargetPlacement(viewport)
 
+  const isIntroOpeningScene = scene.id === 'rag-s191'
+
   return (
-    <div className={`rag-story-visual rag-story-visual-${phase}`}>
+    <div
+      className={`rag-story-visual rag-story-visual-${phase}${
+        isIntroOpeningScene ? ' rag-story-visual-intro-opening' : ''
+      }`}
+    >
       <div
         className="rag-story-background"
         aria-hidden="true"

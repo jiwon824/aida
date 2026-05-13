@@ -144,6 +144,8 @@ const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   targetSceneId: null,
 };
 
+const RAG_INTRO_OPENING_AUTO_ADVANCE_MS = 5000;
+
 function normalizeScenarioCode(
   value: string | undefined,
 ): LearningScenarioCode | null {
@@ -435,6 +437,20 @@ export default function StoryPrototypePage({
     );
     if (nextSceneId) setSceneId(nextSceneId);
   };
+
+  useEffect(() => {
+    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s191") {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s192");
+    }, RAG_INTRO_OPENING_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id]);
 
   const goBack = () => {
     const previousSceneId = getPreviousSceneIdForScenario(
@@ -1252,7 +1268,11 @@ export default function StoryPrototypePage({
             ) : (
               <button
                 aria-label="다음 장면으로 이동"
-                className="story-scene-advance"
+                className={`story-scene-advance${
+                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s191"
+                    ? " rag-story-opening-advance"
+                    : ""
+                }`}
                 type="button"
                 onClick={
                   resolvedScene.nextSceneId ? goNext : () => void finishStory()

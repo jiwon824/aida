@@ -26,6 +26,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).not.toContain('rag-story-desk')
     expect(html).toContain('community_center_bg_bigger.webp')
+    expect(html).toContain('rag-story-visual-intro-opening')
   })
 
   it('renders the office AI as a sprite without the rounded rectangle frame', () => {
