@@ -26,6 +26,7 @@ describe('RagStoryVisual', () => {
 
     expect(html).not.toContain('rag-story-desk')
     expect(html).toContain('community_center_bg_bigger.webp')
+    expect(html).toContain('rag-story-visual-intro-opening')
   })
 
   it('renders the office AI as a sprite without the rounded rectangle frame', () => {
@@ -401,6 +402,7 @@ describe('RagStoryVisual', () => {
     })
 
     expect(beforeRangeHtml).toContain('data-character-id="hoho"')
+    expect(beforeRangeHtml).toContain('rag-story-visual-office-ai-book-focus')
     expect(beforeRangeHtml).toContain('data-sprite-key="hoho_plain_idle"')
     expect(beforeRangeHtml).not.toContain('data-sprite-key="hoho_startle"')
 

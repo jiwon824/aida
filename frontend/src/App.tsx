@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
@@ -23,6 +23,7 @@ import { AuthProvider } from "@/hooks/AuthProvider";
 function PetStorySessionLayout() {
   return (
     <PetStorySessionProvider>
+      <audio src="/assets/audio/pet_bgm.mp3" autoPlay loop />
       <Outlet />
     </PetStorySessionProvider>
   );

@@ -30,14 +30,6 @@ describe('story visual contract', () => {
     expect(cssBlock('.app-main:has(.story-page)')).toContain('padding: 0')
   })
 
-  it('keeps the back action as a quiet scene overlay', () => {
-    const backActionBlock = cssBlock('.story-back-action')
-
-    expect(backActionBlock).toContain('position: absolute')
-    expect(backActionBlock).toContain('z-index: 3')
-    expect(backActionBlock).toContain('border: 0')
-  })
-
   it('lets character portraits rise above the dialogue panel without clipping', () => {
     const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
     const characterDialogueBlock = cssBlock('.story-character-dialogue')
@@ -50,15 +42,21 @@ describe('story visual contract', () => {
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
     expect(portraitBlock).toContain('position: absolute')
-    expect(portraitBlock).toContain('bottom: calc(100% - 64px)')
+    expect(portraitBlock).toContain('bottom: 20px')
     expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
     expect(dialogueBodyBlock).toContain('gap: 12px')
     expect(dialogueBodyBlock).not.toContain('max-height')
     expect(dialogueBodyBlock).not.toContain('overflow')
   })
 
+  it('uses a smaller lifted portrait for the rushed Cappy arrival dialogue', () => {
+    expect(cssBlock('.story-character-portrait.story-portrait-cappy-delivery')).toContain('bottom: calc(100% - 48px)')
+    expect(cssBlock('.story-character-portrait.story-portrait-cappy-delivery img')).toContain('max-height: clamp(164px, 30dvh, 272px)')
+  })
+
   it('keeps the next action anchored in the dialogue panel', () => {
     const actionsBlock = cssBlock('.story-actions')
+    const rightDialogueActionsBlock = cssBlock('.story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions')
     const textActionBlock = cssBlock('.story-text-action')
     const anchoredTextActionBlock = cssBlock('.story-actions .story-text-action')
 
@@ -66,6 +64,7 @@ describe('story visual contract', () => {
     expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
     expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
     expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
+    expect(rightDialogueActionsBlock).toContain('right: calc(clamp(20px, 4vw, 52px) + 150px)')
     expect(textActionBlock).toContain('white-space: nowrap')
     expect(textActionBlock).not.toContain('width: 100%')
     expect(textActionBlock).not.toContain('text-align: right')

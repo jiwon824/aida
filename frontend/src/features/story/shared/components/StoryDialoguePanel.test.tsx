@@ -85,6 +85,38 @@ describe('StoryDialoguePanel', () => {
     expect(advanced).toBe(1)
   })
 
+  it('does not advance twice when a child button is clicked inside an advanceable panel', () => {
+    let advanced = 0
+    let childClicks = 0
+    const element = StoryDialoguePanel({
+      canAdvance: true,
+      onAdvance: () => {
+        advanced += 1
+      },
+      children: (
+        <button
+          type="button"
+          onClick={() => {
+            childClicks += 1
+          }}
+        >
+          다음
+        </button>
+      ),
+    })
+
+    const childButton = element.props.children[0]
+    childButton.props.onClick()
+    element.props.onClick({
+      target: {
+        closest: () => childButton,
+      },
+    })
+
+    expect(childClicks).toBe(1)
+    expect(advanced).toBe(0)
+  })
+
   it('allows the fixed advance action even when panel click advancing is disabled', () => {
     let advanced = 0
     const element = StoryDialoguePanel({

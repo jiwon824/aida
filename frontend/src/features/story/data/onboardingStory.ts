@@ -1,4 +1,5 @@
 import type { StoryScene } from '../types'
+import { shouldSkipOnboardingVisualBeatInPlayback } from '../intro/onboardingVisualLayout'
 
 export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
 
@@ -253,9 +254,9 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "chapter": "인트로: 마을 입주 신청",
       "section": "0:40 ~ 1:10 | 카피 등장 + 임무 부여",
       "kind": "dialogue",
-      "title": "카피_앗! (허둥지둥 주움)",
+      "title": "카피_앗! (허둥지둥)",
       "speaker": "카피",
-      "body": "\"앗!\" _(허둥지둥 주움)_",
+      "body": "\"앗!\" _(허둥지둥)_",
       "backgroundKey": "townEntry",
       "characters": [
         {
@@ -1127,7 +1128,7 @@ export function getOnboardingStoryScene(sceneId: string) {
 }
 
 function shouldSkipOnboardingScene(scene: StoryScene) {
-  return scene.kind === 'stage'
+  return scene.kind === 'stage' || shouldSkipOnboardingVisualBeatInPlayback(scene)
 }
 
 export function getNextOnboardingStorySceneId(sceneId: string) {

@@ -54,6 +54,33 @@ describe('getStorySpeakerDialogueConfig', () => {
     })
   })
 
+  it('uses the rushed delivery portrait for Cappy arrival dialogue', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s013',
+      sourceId: 'S013',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'cappy arrival',
+      speaker: '\uCE74\uD53C',
+      body: 'body',
+      characters: [
+        {
+          id: 'cappy',
+          name: '\uCE74\uD53C',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uCE74\uD53C',
+      characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
+      portraitClassName: 'story-portrait-cappy-delivery',
+      position: 'left',
+    })
+  })
+
   it('falls back to the generic dialogue panel when the speaking character is centered', () => {
     const scene: StoryScene = {
       id: 'onboarding-s-center',

@@ -294,8 +294,9 @@ export default function RagCardFeedbackScreen({
           <strong>찾았어요!</strong>
           <p>
             <span className="rag-a5-result-line">주민등록 책에서 찾았어요!</span>
-            <span className="rag-a5-result-line">
-              당신은 <span className="rag-a5-result-keyword">{residentProfile.nickname}</span>님이시고,
+            <span className="rag-a5-result-line">당신은</span>
+            <span className="rag-a5-result-line rag-a5-nickname-line">
+              <span className="rag-a5-result-keyword">{residentProfile.nickname}</span>님이시고,
             </span>
             <span className="rag-a5-result-line">
               좋아하는 색은 <span className="rag-a5-result-keyword">{residentProfile.favoriteColor}</span>,
