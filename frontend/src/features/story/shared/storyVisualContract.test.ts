@@ -42,7 +42,7 @@ describe('story visual contract', () => {
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
     expect(portraitBlock).toContain('position: absolute')
-    expect(portraitBlock).toContain('bottom: calc(100% - 64px)')
+    expect(portraitBlock).toContain('bottom: 20px')
     expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
     expect(dialogueBodyBlock).toContain('gap: 12px')
     expect(dialogueBodyBlock).not.toContain('max-height')

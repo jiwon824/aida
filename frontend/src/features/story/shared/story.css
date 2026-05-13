@@ -350,7 +350,7 @@
 
 .story-character-portrait {
   position: absolute;
-  bottom: calc(100% - 64px);
+  bottom: 20px;
   display: grid;
   place-items: end center;
   pointer-events: none;
