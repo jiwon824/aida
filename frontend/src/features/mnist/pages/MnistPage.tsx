@@ -1055,9 +1055,12 @@ function MnistLearningPage() {
 
   function startStoryUpgradeTraining(summary: MnistTrainSummary) {
     storage.setTrainSummary(1, summary);
-    storage.setCurrentStage("insight-round2");
-    setCurrentStage("insight-round2");
-    setCompletedStages(new Set(["collect-round1", "train-round1", "retest-round1"]));
+    storage.setCurrentStage("collect-round2");
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null);
+    setCurrentMode("challenge");
+    enterPhase("challenge");
+    setCurrentStage("collect-round2");
+    setCompletedStages(new Set());
     setHasDrawing(false);
     setTestCount(0);
     setShowStoryUpgradePrelude(false);
@@ -1454,6 +1457,7 @@ function MnistLearningPage() {
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
+        useRound2Design={currentMode === "challenge"}
         trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
         bestAccuracy={
           currentMode === "challenge"
@@ -1586,6 +1590,7 @@ function MnistLearningPage() {
         samples={trainSamples}
         isRound2={round === 2}
         mode={currentMode}
+        useRound2Design={currentMode === "challenge"}
         onComplete={handleTrainComplete}
       />
     );

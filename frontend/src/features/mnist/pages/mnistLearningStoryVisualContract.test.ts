@@ -108,10 +108,30 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.')
     expect(pageSource).toContain('업그레이드하기')
     expect(pageSource).toContain('홈으로 나가기')
-    expect(pageSource).toContain('setCurrentStage("insight-round2")')
-    expect(pageSource).toContain('storage.setCurrentStage("insight-round2")')
+    expect(pageSource).toContain('enterPhase("challenge")')
+    expect(pageSource).toContain('setCurrentMode("challenge")')
+    expect(pageSource).toContain('setCurrentStage("collect-round2")')
+    expect(pageSource).toContain('storage.setCurrentStage("collect-round2")')
+    expect(pageSource).toContain('useRound2Design={currentMode === "challenge"}')
     expect(pageSource).toContain('setShowStoryUpgradePrelude(true)')
     expect(pageSource).toContain('setShowStoryUpgradePrelude(false)')
+  })
+
+  it('keeps the challenge API flow while presenting round-two learning components', () => {
+    const collectSource = readFileSync(
+      'src/features/mnist/components/MnistCollectScreen.tsx',
+      'utf8',
+    )
+    const trainSource = readFileSync(
+      'src/features/mnist/components/MnistTrainScreen.tsx',
+      'utf8',
+    )
+
+    expect(collectSource).toContain('useRound2Design')
+    expect(collectSource).toContain("const showsChallengeChrome = isChallenge && !useRound2Design")
+    expect(collectSource).toContain('sourceMode: mode')
+    expect(trainSource).toContain('useRound2Design')
+    expect(trainSource).toContain("const title = mode === 'challenge' && !useRound2Design")
   })
 
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {

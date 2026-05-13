@@ -11,6 +11,7 @@ type MnistTrainScreenProps = {
   samples: MnistSample[]
   isRound2: boolean
   mode: MnistMode
+  useRound2Design?: boolean
   onComplete: (summary: MnistTrainSummary) => void
 }
 
@@ -27,6 +28,7 @@ export default function MnistTrainScreen({
   samples,
   isRound2,
   mode,
+  useRound2Design = false,
   onComplete,
 }: MnistTrainScreenProps) {
   const [trainState, setTrainState] = useState<TrainState>('ready')
@@ -36,7 +38,7 @@ export default function MnistTrainScreen({
 
   const currentEpoch = epochLogs.length
   const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
-  const title = mode === 'challenge'
+  const title = mode === 'challenge' && !useRound2Design
     ? '도전 학습'
     : isRound2 ? '2차 재학습' : '1차 재학습'
 
