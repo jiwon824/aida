@@ -253,11 +253,10 @@ export default function EndingStoryVisual({
       }
     >
       {usesImageBackground ? (
-        <img
+        <div
           className="ending-story-background-image"
-          src={getEndingBackgroundSrc(scene)}
-          alt=""
-          draggable="false"
+          style={{ backgroundImage: `url(${getEndingBackgroundSrc(scene)})` }}
+          aria-hidden="true"
         />
       ) : (
         <>
