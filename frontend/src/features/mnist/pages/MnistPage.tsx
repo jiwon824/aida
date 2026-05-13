@@ -130,6 +130,7 @@ const MNIST_READY_CHEER_CHARACTERS = [
 
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
 const MIN_BASELINE_TEST_COUNT = 2;
+const CHALLENGE_TUTORIAL_SEEN_KEY_PREFIX = "aida_mnist_challenge_tutorial_seen";
 
 function wait(ms: number) {
   return new Promise((resolve) => {
@@ -305,6 +306,13 @@ const MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES = [
 const MNIST_BASELINE_EXPLANATION_DIALOGUES = [
   '방금 본 AI는 아직 숫자를 많이 배운 상태가 아니야. 그래서 가끔 맞히기도 하지만, 조금 다른 글씨를 보면 쉽게 헷갈릴 수 있어.',
   '우리가 여러 숫자 예시를 보여주면, AI는 어떤 모양이 어떤 숫자인지 점점 더 잘 배우게 돼.',
+]
+
+const MNIST_CHALLENGE_PRELUDE_DIALOGUES = [
+  "이번엔 AI에게 카드를 더 모아 한 번 더 학습시켜볼 거야. 어떤 카드를 모아야 잘 배울까?",
+  "0부터 9까지 다양한 숫자를 골고루 모으는 게 중요해. 한 숫자만 많으면 AI가 다른 숫자에서 헷갈리거든.",
+  "같은 숫자라도 다양한 모양으로 써보자. 크게, 작게, 각지게, 둥글게 — 여러 글씨체를 보여주면 좋아.",
+  "다양한 카드가 많이 쌓일수록 AI가 어떤 손글씨도 잘 알아볼 거야. 자, 시작해볼까!",
 ]
 
 function MnistStoryTypewriterText({
@@ -592,6 +600,78 @@ function MnistStoryUpgradePreludeScreen({
   );
 }
 
+function MnistChallengePreludeScreen({ onStart }: { onStart: () => void }) {
+  const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false);
+  const isLastDialogue =
+    dialogueIndex === MNIST_CHALLENGE_PRELUDE_DIALOGUES.length - 1;
+  const currentDialogue = MNIST_CHALLENGE_PRELUDE_DIALOGUES[dialogueIndex];
+
+  const handleAdvanceDialogue = () => {
+    if (!isDialogueComplete) return;
+    if (isLastDialogue) {
+      onStart();
+      return;
+    }
+    setIsDialogueComplete(false);
+    setDialogueIndex((currentIndex) => currentIndex + 1);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || event.repeat) return;
+      event.preventDefault();
+      handleAdvanceDialogue();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleAdvanceDialogue]);
+
+  return (
+    <div
+      className="mnist-story-prelude-scene mnist-challenge-prelude-scene"
+      aria-label="AI 배달 실력 확인 시작 안내"
+    >
+      <aside
+        className="mnist-story-prelude-dialogue"
+        aria-label="아이의 챌린지 시작 안내"
+      >
+        <button
+          type="button"
+          className="mnist-story-prelude-skip"
+          onClick={onStart}
+        >
+          건너뛰기
+        </button>
+        <img
+          className="mnist-story-prelude-guide"
+          src={aiIdleSrc}
+          alt=""
+          aria-hidden="true"
+        />
+        <div className="mnist-story-prelude-copy">
+          <strong>아이</strong>
+          <MnistStoryTypewriterText
+            key={currentDialogue}
+            className="mnist-story-prelude-typewriter"
+            text={currentDialogue}
+            onComplete={() => setIsDialogueComplete(true)}
+          />
+        </div>
+        <button
+          type="button"
+          className="mnist-story-action"
+          disabled={!isDialogueComplete}
+          onClick={handleAdvanceDialogue}
+        >
+          {isLastDialogue ? "시작" : "다음"}
+        </button>
+      </aside>
+    </div>
+  );
+}
+
 function MnistBaselineExplanationScreen({ onNext }: { onNext: () => void }) {
   const [dialogueIndex, setDialogueIndex] = useState(0)
   const [isDialogueComplete, setIsDialogueComplete] = useState(false)
@@ -789,6 +869,12 @@ function MnistLearningPage() {
   const [showStoryUpgradePrelude, setShowStoryUpgradePrelude] = useState(false);
   const [showBaselineExplanation, setShowBaselineExplanation] = useState(false);
   const [showBaselineGuide, setShowBaselineGuide] = useState(false);
+  const [showChallengePrelude, setShowChallengePrelude] = useState(false);
+  const challengeTutorialKey = useMemo(
+    () =>
+      `${CHALLENGE_TUTORIAL_SEEN_KEY_PREFIX}:${user ? `user:${user.userId}` : "dev-local"}`,
+    [user],
+  );
   const storyTrainingInitialState = useMemo(
     () => createMnistStoryTrainingInitialState(),
     [],
@@ -863,6 +949,7 @@ function MnistLearningPage() {
       setShowStoryUpgradePrelude(false);
       setShowBaselineExplanation(false);
       setShowBaselineGuide(false);
+      setShowChallengePrelude(false);
       setStoryCollectionState(createInitialMnistStoryExperienceState());
       setStoryTrainingState(createMnistStoryTrainingInitialState());
       setBaselineDiscoveryAttempt(0);
@@ -998,6 +1085,27 @@ function MnistLearningPage() {
     setShowBaselineGuide(false);
     setCurrentStage("collect-round2");
     setCompletedStages(new Set());
+
+    // 첫 진입 시에만 챌린지 튜토리얼 가이드 표시
+    try {
+      if (
+        typeof window !== "undefined" &&
+        localStorage.getItem(challengeTutorialKey) !== "true"
+      ) {
+        setShowChallengePrelude(true);
+      }
+    } catch {
+      // localStorage 접근 실패 시 무시
+    }
+  };
+
+  const completeChallengePrelude = () => {
+    try {
+      localStorage.setItem(challengeTutorialKey, "true");
+    } catch {
+      // ignore
+    }
+    setShowChallengePrelude(false);
   };
 
   const startGame = () => {
@@ -1657,6 +1765,10 @@ function MnistLearningPage() {
       );
     }
 
+    if (showChallengePrelude) {
+      return <MnistChallengePreludeScreen onStart={completeChallengePrelude} />;
+    }
+
     if (showBaselineExplanation) {
       return (
         <MnistBaselineExplanationScreen
@@ -1736,14 +1848,16 @@ function MnistLearningPage() {
   }
 
   const isStoryLearningSurface =
-    !showModeSelect && !showGame && currentMode === "tutorial";
+    !showModeSelect &&
+    !showGame &&
+    (currentMode === "tutorial" || showChallengePrelude);
   const layoutClassName = [
     'modal-9slice',
     'mnist-layout',
     showModeSelect ? 'mnist-layout-intro' : '',
     showGame ? 'mnist-layout-game' : '',
     isStoryLearningSurface ? 'mnist-layout-story' : '',
-    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}` : '',
+    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? 'prelude' : currentStage}` : '',
   ].filter(Boolean).join(' ')
 
   return (
