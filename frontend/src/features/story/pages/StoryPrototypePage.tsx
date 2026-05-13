@@ -88,7 +88,6 @@ import {
 import {
   getInitialSceneIdForScenario,
   getNextSceneIdForScenario,
-  getPreviousSceneIdForScenario,
   getSceneForScenario,
 } from "../utils/storySceneRegistry";
 import { getStorySpeakerDialogueConfig } from "../utils/storySpeakerDialogue";
@@ -451,29 +450,6 @@ export default function StoryPrototypePage({
       window.clearTimeout(timer);
     };
   }, [isRagScenario, ragPhase, resolvedScene.id]);
-
-  const goBack = () => {
-    const previousSceneId = getPreviousSceneIdForScenario(
-      scenarioCode,
-      resolvedScene.id,
-    );
-    if (previousSceneId) {
-      setSceneId(previousSceneId);
-      return;
-    }
-
-    if (isRagEnding) {
-      navigate("/rag", { replace: true });
-      return;
-    }
-
-    if (requestedScenarioCode) {
-      navigate("/story", { replace: true });
-      return;
-    }
-
-    navigate("/", { replace: true });
-  };
 
   const updateRegistrationField = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -1194,9 +1170,6 @@ export default function StoryPrototypePage({
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {"< 이전"}
-        </button>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
             getDestination={() =>
