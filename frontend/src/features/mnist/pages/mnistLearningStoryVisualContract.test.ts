@@ -43,6 +43,33 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('story-mnist-ready-cheer')
   })
 
+  it('centers the first tutorial training celebration and augmentation scenes on the MNIST learning page', () => {
+    const readyLayerBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready')
+    const readyCheerBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer')
+    const readyExperienceBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience')
+    const readyGuideBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide')
+    const augmentingLayerBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer:has(.mnist-story-experience.augmenting)')
+    const augmentingBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer .mnist-story-experience.augmenting')
+    const augmentFullscreenBlock = cssBlock(css, '.mnist-layout-story .story-mnist-interaction-layer .mnist-story-experience.augmenting .mnist-story-augment-fullscreen')
+
+    expect(pageSource).toContain('currentMode === "tutorial" && currentStage === "train-round1"')
+    expect(pageSource).toContain('onTrainSamples={async (samples) =>')
+    expect(pageSource).not.toContain('showStoryAugmentingScene ? "is-story-augmenting" : ""')
+    expect(readyLayerBlock).toContain('place-items: center')
+    expect(readyCheerBlock).toContain('top: 50%')
+    expect(readyCheerBlock).toContain('left: 34%')
+    expect(readyCheerBlock).not.toContain('left: 50%')
+    expect(readyCheerBlock).toContain('transform: translate(-50%, -50%)')
+    expect(readyExperienceBlock).not.toContain('translateY(')
+    expect(readyGuideBlock).not.toContain('translateY(')
+    expect(augmentingLayerBlock).toContain('place-items: center')
+    expect(augmentingLayerBlock).not.toContain('bottom: clamp(72px, 10dvh, 120px)')
+    expect(augmentingLayerBlock).not.toContain('align-items: end')
+    expect(augmentingBlock).toContain('align-self: center')
+    expect(augmentingBlock).not.toContain('transform: translateY(')
+    expect(augmentFullscreenBlock).not.toContain('transform: translateY(')
+  })
+
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
     expect(pageSource).toContain('showStoryPrelude')
     expect(pageSource).toContain('MnistStoryPreludeScreen')
@@ -132,6 +159,7 @@ describe('MNIST learning story visual contract', () => {
 
   it('uses the story post office background as a full-viewport learning stage', () => {
     const layoutBlock = cssBlock(css, '.mnist-layout-story')
+    const directChildBlock = cssBlock(css, '.mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer)')
     const backgroundBlock = cssBlock(css, '.mnist-learning-story-background')
     const overlayBlock = cssBlock(css, '.mnist-layout-story::before')
 
@@ -139,6 +167,8 @@ describe('MNIST learning story visual contract', () => {
     expect(layoutBlock).toContain('height: 100dvh')
     expect(layoutBlock).toContain('min-height: 0')
     expect(layoutBlock).toContain('padding: clamp(24px, 4vmin, 46px)')
+    expect(directChildBlock).toContain('position: relative')
+    expect(css).not.toContain('.mnist-layout-story > :not(.mnist-learning-story-background) {')
     expect(backgroundBlock).toContain('background-size: cover')
     expect(overlayBlock).toContain('background: rgb(0 0 0 / 72%)')
   })

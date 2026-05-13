@@ -963,7 +963,7 @@
   box-shadow: none;
 }
 
-.mnist-layout-story > :not(.mnist-learning-story-background) {
+.mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer) {
   position: relative;
   z-index: 1;
 }
@@ -995,18 +995,30 @@
   display: none;
 }
 
+.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready {
+  place-items: center;
+}
+
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer {
-  top: 54%;
+  top: 50%;
   left: 34%;
-  transform: translate(-50%, -48%) translateY(clamp(220px, 26dvh, 300px));
+  transform: translate(-50%, -50%);
 }
 
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience {
-  transform: translateY(clamp(210px, 24dvh, 272px));
+  transform: none;
 }
 
 .mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide {
-  transform: translateY(clamp(36px, 5dvh, 64px));
+  transform: none;
+}
+
+.mnist-layout-story .story-mnist-interaction-layer:has(.mnist-story-experience.augmenting) {
+  place-items: center;
+}
+
+.mnist-layout-story .story-mnist-interaction-layer .mnist-story-experience.augmenting {
+  align-self: center;
 }
 
 .mnist-layout-story .mnist-stage-indicator {
