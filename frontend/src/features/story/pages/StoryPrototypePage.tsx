@@ -8,7 +8,12 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 
 import { ApiError, signup } from "@/api/auth";
 import {
@@ -95,6 +100,7 @@ import {
 import {
   getInitialSceneIdForScenario,
   getNextSceneIdForScenario,
+  getPreviousSceneIdForScenario,
   getSceneForScenario,
 } from "../utils/storySceneRegistry";
 import { getStorySpeakerDialogueConfig } from "../utils/storySpeakerDialogue";
@@ -227,17 +233,22 @@ export default function StoryPrototypePage({
   const { user, login, loginAsDevUser } = useAuth();
   const requestedScenarioCode = normalizeScenarioCode(scenarioParam);
   const mnistPreviewStep =
-    requestedScenarioCode === "MNIST" ? getMnistPreviewStep(searchParams) : null;
-  const mnistPreviewSceneId =
-    requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "pad-intro"
-      ? "mnist-s134"
-      : requestedScenarioCode === "MNIST" && searchParams.get("mnistDiscovery") === "write-test"
-        ? "mnist-s135"
-        : requestedScenarioCode === "MNIST" && searchParams.get("mnistScene") === "mnist-s133"
-      ? "mnist-s133"
-      : requestedScenarioCode === "MNIST" && mnistPreviewStep
-        ? "mnist-interaction"
+    requestedScenarioCode === "MNIST"
+      ? getMnistPreviewStep(searchParams)
       : null;
+  const mnistPreviewSceneId =
+    requestedScenarioCode === "MNIST" &&
+    searchParams.get("mnistDiscovery") === "pad-intro"
+      ? "mnist-s134"
+      : requestedScenarioCode === "MNIST" &&
+          searchParams.get("mnistDiscovery") === "write-test"
+        ? "mnist-s135"
+        : requestedScenarioCode === "MNIST" &&
+            searchParams.get("mnistScene") === "mnist-s133"
+          ? "mnist-s133"
+          : requestedScenarioCode === "MNIST" && mnistPreviewStep
+            ? "mnist-interaction"
+            : null;
   const ragPhase =
     phaseParam === "complete"
       ? "complete"
@@ -344,9 +355,9 @@ export default function StoryPrototypePage({
     : null;
   const skipSource =
     entryMode === "onboarding"
-      ? 'onboarding'
+      ? "onboarding"
       : isMnistScenario
-        ? 'MNIST'
+        ? "MNIST"
         : null;
   const skipTargetLabel =
     entryMode === "onboarding"
@@ -414,7 +425,8 @@ export default function StoryPrototypePage({
   }, [resolvedScene.id]);
 
   useEffect(() => {
-    if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
+    if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId)
+      return undefined;
 
     const timer = window.setTimeout(() => {
       setSceneId(ragCappyTransition.targetSceneId ?? "rag-s212");
@@ -472,6 +484,29 @@ export default function StoryPrototypePage({
     if (nextSceneId) setSceneId(nextSceneId);
   };
 
+  const goBack = () => {
+    const previousSceneId = getPreviousSceneIdForScenario(
+      scenarioCode,
+      resolvedScene.id,
+    );
+    if (previousSceneId) {
+      setSceneId(previousSceneId);
+      return;
+    }
+
+    if (isRagEnding) {
+      navigate("/rag", { replace: true });
+      return;
+    }
+
+    if (requestedScenarioCode) {
+      navigate("/story", { replace: true });
+      return;
+    }
+
+    navigate("/", { replace: true });
+  };
+
   const advanceOnboardingVisualBeat = () => {
     if (onboardingVisualBeatSourceIds.length <= 1) return false;
     if (onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1) {
@@ -522,7 +557,11 @@ export default function StoryPrototypePage({
   }, [entryMode, scenarioCode, resolvedScene.id]);
 
   useEffect(() => {
-    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s191") {
+    if (
+      !isRagScenario ||
+      ragPhase !== "intro" ||
+      resolvedScene.id !== "rag-s191"
+    ) {
       return undefined;
     }
 
@@ -536,7 +575,11 @@ export default function StoryPrototypePage({
   }, [isRagScenario, ragPhase, resolvedScene.id]);
 
   useEffect(() => {
-    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s197") {
+    if (
+      !isRagScenario ||
+      ragPhase !== "intro" ||
+      resolvedScene.id !== "rag-s197"
+    ) {
       return undefined;
     }
 
@@ -587,7 +630,11 @@ export default function StoryPrototypePage({
   }, [isRagScenario, ragPhase, resolvedScene.id, isTransitioningRagCappy]);
 
   useEffect(() => {
-    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s214") {
+    if (
+      !isRagScenario ||
+      ragPhase !== "intro" ||
+      resolvedScene.id !== "rag-s214"
+    ) {
       return undefined;
     }
 
@@ -1066,66 +1113,71 @@ export default function StoryPrototypePage({
           className="onboarding-nickname-registration-scene onboarding-character-registration-scene"
           aria-label="함께 다닐 캐릭터 선택"
         >
-        <div className="onboarding-nickname-registration-card onboarding-character-registration-card">
-          <div className="onboarding-nickname-registration-copy">
-            <span className="onboarding-nickname-registration-badge">
-              주민 모습 선택
-            </span>
-            <strong>마을에서 사용할 내 모습을 골라 주세요.</strong>
-          </div>
-          {characterError ? (
-            <p className="story-registration-error onboarding-nickname-registration-error">{characterError}</p>
-          ) : null}
-          <div className="story-character-grid onboarding-character-registration-grid">
-            {visibleCharacters.map((character) => (
-              <button
-                key={character.characterId}
-                type="button"
-                className={`story-character-card onboarding-character-registration-option ${
-                  registrationForm.selectedCharacterId === character.characterId
-                    ? "selected"
-                    : ""
-                }`}
-                onClick={() => selectCharacter(character.characterId)}
-              >
-                <span className="story-character-thumb onboarding-character-registration-actor">
-                  {onboardingPlayerIdleFrames.map((frameSrc, frameIndex) => (
-                    <img
-                      key={frameSrc}
-                      className={`onboarding-character-registration-actor-frame onboarding-character-registration-actor-frame-${frameIndex + 1}`}
-                      src={frameSrc}
-                      alt=""
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                      }}
-                    />
-                  ))}
-                </span>
-              </button>
-            ))}
-          </div>
-          {registrationError ? (
-            <p className="story-registration-error onboarding-nickname-registration-error">{registrationError}</p>
-          ) : null}
-          <div className="story-registration-actions onboarding-nickname-registration-actions">
-            {canBypassRegistration ? (
-              <button
-                className="story-registration-dev-action"
-                type="button"
-                onClick={bypassRegistrationStep}
-              >
-                개발용으로 건너뛰기
-              </button>
+          <div className="onboarding-nickname-registration-card onboarding-character-registration-card">
+            <div className="onboarding-nickname-registration-copy">
+              <span className="onboarding-nickname-registration-badge">
+                주민 모습 선택
+              </span>
+              <strong>마을에서 사용할 내 모습을 골라 주세요.</strong>
+            </div>
+            {characterError ? (
+              <p className="story-registration-error onboarding-nickname-registration-error">
+                {characterError}
+              </p>
             ) : null}
-            <button
-              className="story-text-action"
-              type="button"
-              onClick={continueCharacterStep}
-            >
-              다음
-            </button>
+            <div className="story-character-grid onboarding-character-registration-grid">
+              {visibleCharacters.map((character) => (
+                <button
+                  key={character.characterId}
+                  type="button"
+                  className={`story-character-card onboarding-character-registration-option ${
+                    registrationForm.selectedCharacterId ===
+                    character.characterId
+                      ? "selected"
+                      : ""
+                  }`}
+                  onClick={() => selectCharacter(character.characterId)}
+                >
+                  <span className="story-character-thumb onboarding-character-registration-actor">
+                    {onboardingPlayerIdleFrames.map((frameSrc, frameIndex) => (
+                      <img
+                        key={frameSrc}
+                        className={`onboarding-character-registration-actor-frame onboarding-character-registration-actor-frame-${frameIndex + 1}`}
+                        src={frameSrc}
+                        alt=""
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {registrationError ? (
+              <p className="story-registration-error onboarding-nickname-registration-error">
+                {registrationError}
+              </p>
+            ) : null}
+            <div className="story-registration-actions onboarding-nickname-registration-actions">
+              {canBypassRegistration ? (
+                <button
+                  className="story-registration-dev-action"
+                  type="button"
+                  onClick={bypassRegistrationStep}
+                >
+                  개발용으로 건너뛰기
+                </button>
+              ) : null}
+              <button
+                className="story-text-action"
+                type="button"
+                onClick={continueCharacterStep}
+              >
+                다음
+              </button>
+            </div>
           </div>
-        </div>
         </section>
       );
     }
@@ -1207,9 +1259,7 @@ export default function StoryPrototypePage({
 
   const renderStandardScenePanel = () => {
     const showAdvanceAction =
-      !registrationStep &&
-      !resolvedScene.choices &&
-      !showPlaceholder;
+      !registrationStep && !resolvedScene.choices && !showPlaceholder;
     const storySpeakerDialogue = onboardingVisualBeatNarration
       ? null
       : getStorySpeakerDialogueConfig(resolvedScene);
@@ -1268,7 +1318,8 @@ export default function StoryPrototypePage({
       registrationStep === "password" ||
       registrationStep === "character" ||
       registrationStep === "preference"
-    ) return renderRegistrationStep();
+    )
+      return renderRegistrationStep();
 
     if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
       const dialogueProps = {
@@ -1346,6 +1397,11 @@ export default function StoryPrototypePage({
     <main className="story-page">
       {loadingScenario ? null : <StoryScenarioBgm scenarioCode={scenarioCode} />}
       <StoryMiniGameShell>
+        {!isMnistScenario && (
+          <button className="story-back-action" type="button" onClick={goBack}>
+            {"< 이전"}
+          </button>
+        )}
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
             getDestination={() =>
@@ -1408,33 +1464,33 @@ export default function StoryPrototypePage({
               isMnistDiscoveryScene ? null : isMnistDiscoveryPreview ? (
                 renderStandardScenePanel()
               ) : isMnistScenario &&
-              isMnistMiniChoiceScene(resolvedScene.id) ? (
+                isMnistMiniChoiceScene(resolvedScene.id) ? (
                 <MnistMiniChoiceScene
                   predictedDigit={mnistDiscoveryResultDigit}
                   onComplete={(choiceId) => {
-                    if (choiceId === 'diverse') {
-                      setSceneId('mnist-correct-visual')
-                    } else if (choiceId === 'same-three') {
-                      setSceneId('mnist-s152')
+                    if (choiceId === "diverse") {
+                      setSceneId("mnist-correct-visual");
+                    } else if (choiceId === "same-three") {
+                      setSceneId("mnist-s152");
                     } else {
-                      setSceneId('mnist-s156')
+                      setSceneId("mnist-s156");
                     }
                   }}
                 />
               ) : isMnistScenario &&
-              isMnistCorrectFeedbackScene(resolvedScene.id) ? (
+                isMnistCorrectFeedbackScene(resolvedScene.id) ? (
                 <MnistCorrectFeedbackScene onComplete={advanceStory} />
               ) : isMnistScenario &&
-              isMnistCorrectOverlayScene(resolvedScene.id) ? (
+                isMnistCorrectOverlayScene(resolvedScene.id) ? (
                 renderStandardScenePanel()
               ) : isMnistScenario &&
-              isMnistWrongFeedbackScene(resolvedScene.id) ? (
+                isMnistWrongFeedbackScene(resolvedScene.id) ? (
                 <MnistWrongFeedbackScene onComplete={advanceStory} />
               ) : isMnistScenario &&
-              isMnistWrongOverlayScene(resolvedScene.id) ? (
+                isMnistWrongOverlayScene(resolvedScene.id) ? (
                 renderStandardScenePanel()
               ) : isMnistScenario &&
-              isMnistStoryInteractionScene(resolvedScene.id) ? (
+                isMnistStoryInteractionScene(resolvedScene.id) ? (
                 <MnistStoryScenePanel
                   onComplete={advanceStory}
                   previewStep={mnistPreviewStep ?? undefined}
@@ -1458,11 +1514,15 @@ export default function StoryPrototypePage({
               <button
                 aria-label="다음 장면으로 이동"
                 className={`story-scene-advance${
-                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s191"
+                  isRagScenario &&
+                  ragPhase === "intro" &&
+                  resolvedScene.id === "rag-s191"
                     ? " rag-story-opening-advance"
                     : ""
                 }${
-                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s197"
+                  isRagScenario &&
+                  ragPhase === "intro" &&
+                  resolvedScene.id === "rag-s197"
                     ? " rag-story-book-focus-advance"
                     : ""
                 }${

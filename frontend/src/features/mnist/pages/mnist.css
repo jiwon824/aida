@@ -1,6 +1,6 @@
 /* /mnist 페이지에서만 전역 농장 배경을 우체국 배경으로 교체 */
 #root:has(.mnist-layout) {
-  background-image: url('@/assets/images/story/mnist/mnist-post-office-background.webp');
+  background-image: url("@/assets/images/story/mnist/mnist-post-office-background.webp");
 }
 
 .mnist-layout {
@@ -138,7 +138,11 @@
   gap: 24px;
   border: 4px solid #a67c52;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 247, 230, 0.95) 0%, rgba(245, 224, 187, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.95) 0%,
+    rgba(245, 224, 187, 0.95) 100%
+  );
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.22);
 }
 
@@ -201,8 +205,12 @@
 }
 
 @keyframes mnist-game-tutorial-demo-bob {
-  from { transform: translateY(-6px); }
-  to { transform: translateY(6px); }
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
 }
 
 .mnist-game-tutorial-bubble {
@@ -226,7 +234,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(880px, calc(100% - 80px));
-  min-height: clamp(140px, 18dvh, 172px);
+  /* 건너뛰기 버튼 영역(~44~74px)이 위에 떠 있어 그만큼 짧아 보이는 시각 차이를 보정 */
   padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
@@ -236,17 +244,14 @@
   left: calc((100vw - clamp(260px, 24vw, 340px)) / 2);
   transform: translateX(-50%);
   width: min(880px, calc(100vw - clamp(260px, 24vw, 340px) - 40px));
-  min-height: clamp(140px, 18dvh, 172px);
   padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
 .mnist-game-tutorial-avatar {
   width: clamp(74px, 8vw, 108px);
-  height: clamp(74px, 8vw, 108px);
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 0 rgba(33, 20, 9, 0.18));
 }
-
 
 .mnist-game-tutorial-bubble-body {
   display: flex;
@@ -256,7 +261,7 @@
 }
 
 .mnist-game-tutorial-speaker {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(15px, 1.4vw, 18px);
   color: #4a6b1f;
 }
@@ -269,11 +274,10 @@
   word-break: keep-all;
 }
 
-
 .mnist-game-tutorial-next {
   min-width: min(180px, 22vw);
   padding: 12px 22px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(16px, 1.35vw, 18px);
   color: #2a2119;
   background: #ffb84d;
@@ -281,14 +285,15 @@
   border-radius: 8px;
   box-shadow: 0 5px 0 #8b5a24;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .mnist-game-tutorial-next:hover {
   transform: translateY(1px);
   box-shadow: 0 4px 0 #8b5a24;
 }
-
 
 .mnist-game-tutorial-skip {
   position: absolute;
@@ -372,24 +377,29 @@
   top: 14px;
   left: 18px;
   z-index: 5;
-  padding: 6px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  color: #fdfaf2;
-  background: #6b8e3a;
-  border: 3px solid #4a6b1f;
+  padding: 8px 18px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(14px, 1.2vw, 16px);
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
   border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
   cursor: pointer;
   image-rendering: pixelated;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-game-back-button:hover {
-  background: #4a6b1f;
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
 }
 
 .mnist-game-back-button:active {
-  transform: translateY(1px);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
 }
 
 /* ── 게임 모드 ── */
@@ -450,7 +460,7 @@
   border: none;
   border-radius: 0;
   background-color: transparent;
-  background-image: url('@/assets/images/mnist/MNIST_Game_background.webp');
+  background-image: url("@/assets/images/mnist/MNIST_Game_background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -472,8 +482,12 @@
 }
 
 @keyframes mnist-envelope-fall {
-  from { top: -96px; }
-  to { top: calc(100% - 96px); }
+  from {
+    top: -96px;
+  }
+  to {
+    top: calc(100% - 96px);
+  }
 }
 
 /* 매칭 성공 → opening: 낙하 일시정지 + 살짝 떠오르며 사라지는 느낌 */
@@ -486,9 +500,18 @@
 }
 
 @keyframes mnist-envelope-clear {
-  0% { transform: scale(1) translateY(0); opacity: 1; }
-  60% { transform: scale(1.15) translateY(-4px); opacity: 1; }
-  100% { transform: scale(0.8) translateY(-18px); opacity: 0; }
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.15) translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8) translateY(-18px);
+    opacity: 0;
+  }
 }
 
 /* 바닥 도달 → torn: 낙하 끝 위치에서 정지 */
@@ -501,11 +524,21 @@
 }
 
 @keyframes mnist-envelope-shake {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-  75% { transform: translateX(-2px); }
-  100% { transform: translateX(0); }
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 .mnist-game-envelope-img {
@@ -521,7 +554,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 38px;
   font-weight: bold;
   color: #4a2a0a;
@@ -540,7 +573,7 @@
   border: 4px solid #fff7df;
   border-radius: 14px;
   color: #fff7df;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 38px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -582,19 +615,19 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  background: rgba(74, 42, 10, 0.82);
-  border: 2px solid #4a2a0a;
-  border-radius: 10px;
-  color: #fdfaf2;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  gap: 10px;
+  padding: 8px 16px;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  color: #2a2119;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  box-shadow: 0 5px 0 #8b5a24;
 }
 
 .mnist-game-score-label {
   font-size: 14px;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .mnist-game-score-value {
@@ -618,7 +651,9 @@
   font-size: 32px;
   line-height: 1;
   filter: drop-shadow(1px 1px 0 #4a2a0a);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .mnist-game-heart.is-full {
@@ -659,7 +694,7 @@
 
 .mnist-game-overlay-score {
   margin: 0;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 22px;
   color: #4a2a0a;
 }
@@ -669,8 +704,33 @@
   padding: 12px 32px;
 }
 
+/* 게임 시작 / 다시 시작 버튼 — 튜토리얼 다음 버튼과 동일 픽셀 톤 */
+.btn-confirm.mnist-game-start-button {
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: bold;
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
+  text-shadow: none;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.btn-confirm.mnist-game-start-button:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.btn-confirm.mnist-game-start-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
 .mnist-game-countdown {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 120px;
   font-weight: bold;
   color: #4a2a0a;
@@ -766,7 +826,7 @@
 }
 
 .mnist-game-prediction-digit {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(80px, 10vw, 140px);
   font-weight: bold;
   line-height: 1;
@@ -775,7 +835,7 @@
 }
 
 .mnist-game-prediction-confidence {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(26px, 3.4vw, 46px);
   font-weight: bold;
   line-height: 1;
@@ -783,9 +843,18 @@
 }
 
 @keyframes mnist-prediction-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .mnist-game-canvas-buttons {
@@ -798,7 +867,7 @@
   flex: 1;
   min-width: 0;
   padding: 12px 18px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(16px, 1.35vw, 18px);
   font-weight: bold;
   color: #2a2119;
@@ -808,7 +877,9 @@
   box-shadow: 0 5px 0 #8b5a24;
   text-shadow: none;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-game-canvas-buttons .mnist-game-action-button:hover:not(:disabled) {
@@ -833,11 +904,13 @@
   box-shadow: 0 5px 0 #2a5b80;
 }
 
-.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:hover:not(:disabled) {
+.mnist-game-canvas-buttons
+  .btn-confirm.blue.mnist-game-action-button:hover:not(:disabled) {
   box-shadow: 0 4px 0 #2a5b80;
 }
 
-.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:active:not(:disabled) {
+.mnist-game-canvas-buttons
+  .btn-confirm.blue.mnist-game-action-button:active:not(:disabled) {
   box-shadow: 0 2px 0 #2a5b80;
 }
 
@@ -866,7 +939,9 @@
   color: #4a2a0a;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .mnist-mode-card:hover {
@@ -1042,9 +1117,7 @@
   min-height: 0;
   margin: 0 auto;
   overflow: hidden;
-  padding:
-    clamp(4px, 1dvh, 12px)
-    0
+  padding: clamp(4px, 1dvh, 12px) 0
     calc(clamp(144px, 20dvh, 176px) + clamp(12px, 2dvh, 22px));
 }
 
@@ -1085,7 +1158,8 @@
   box-shadow:
     0 8px 0 rgb(54 36 17 / 20%),
     inset 0 0 0 4px rgb(255 255 255 / 32%);
-  animation: mnist-story-element-enter 340ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mnist-story-element-enter 340ms 120ms
+    cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mnist-story-test-dialogue img {
@@ -1129,7 +1203,7 @@
   border-radius: 8px;
   background: #ffb84d;
   color: #2a2119;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(1rem, 1.35vw, 1.1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1201,9 +1275,11 @@
   overflow: hidden;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 36px 36px, 36px 36px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    36px 36px,
+    36px 36px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 0 0 999px rgb(0 0 0 / 0%),
@@ -1226,10 +1302,14 @@
   z-index: 5;
   content: "";
   background:
-    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
-    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
-    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
-    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left
+      top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left
+      bottom / 26px 18px repeat-x;
   pointer-events: none;
 }
 
@@ -1241,7 +1321,12 @@
   height: 9px;
   content: "";
   background:
-    linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 82%) 50%, transparent 100%),
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 82%) 50%,
+      transparent 100%
+    ),
     rgb(72 190 255 / 94%);
   border-radius: 999px;
   box-shadow:
@@ -1284,7 +1369,7 @@
 .mnist-story-test-actions .mnist-story-action,
 .mnist-story-test-actions .mnist-story-clear {
   width: min(360px, 100%);
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-weight: 900;
   cursor: pointer;
   transition:
@@ -1401,7 +1486,8 @@
   width: clamp(112px, 13vw, 150px);
   aspect-ratio: 1 / 1;
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
-  animation: story-mnist-postoffice-idle-breathe 2200ms 560ms ease-in-out infinite;
+  animation: story-mnist-postoffice-idle-breathe 2200ms 560ms ease-in-out
+    infinite;
 }
 
 .mnist-story-test-ai .mnist-story-postoffice-sprite-frame {
@@ -1415,7 +1501,9 @@
   image-rendering: pixelated;
 }
 
-.mnist-story-test-ai .mnist-story-postoffice-sprite.is-idle .mnist-story-postoffice-sprite-frame {
+.mnist-story-test-ai
+  .mnist-story-postoffice-sprite.is-idle
+  .mnist-story-postoffice-sprite-frame {
   opacity: 1;
 }
 
@@ -1425,7 +1513,9 @@
     story-mnist-postoffice-scan-glow 720ms 360ms ease-in-out infinite;
 }
 
-.mnist-story-test-ai .mnist-story-postoffice-sprite.is-scanning .mnist-story-postoffice-sprite-frame {
+.mnist-story-test-ai
+  .mnist-story-postoffice-sprite.is-scanning
+  .mnist-story-postoffice-sprite-frame {
   animation: story-mnist-postoffice-scan-frame-a 1800ms steps(1) 360ms infinite;
 }
 
@@ -1462,7 +1552,8 @@
   box-shadow:
     inset -3px -3px 0 #e3bd78,
     3px 3px 0 rgb(28 18 10 / 35%);
-  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1)
+    both;
 }
 
 .mnist-story-guide-muted {
@@ -1472,7 +1563,8 @@
 }
 
 .mnist-story-test-ai-bubble.is-scanning {
-  animation: story-mnist-coachmark-pop 360ms 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 360ms 360ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-test-ai-bubble::after {
@@ -1581,7 +1673,7 @@
   border-radius: 8px;
   background: #fff8dc;
   color: #3d2814;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(0.9rem, 1.25vw, 1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1606,7 +1698,8 @@
     story-mnist-postoffice-idle-breathe 1800ms 560ms ease-in-out infinite;
 }
 
-.mnist-baseline-explanation-robot.is-success .mnist-story-postoffice-sprite-frame {
+.mnist-baseline-explanation-robot.is-success
+  .mnist-story-postoffice-sprite-frame {
   animation: mnist-baseline-success-frame-a 1400ms steps(1) infinite;
 }
 
@@ -1674,7 +1767,8 @@
   max-width: min(230px, 26vw);
   transform: translateX(-50%);
   text-align: center;
-  animation: story-mnist-coachmark-pop 520ms 260ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 520ms 260ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-prelude-demo {
@@ -1684,7 +1778,8 @@
   align-self: center;
   width: min(260px, 24vw);
   aspect-ratio: 1;
-  animation: story-mnist-prelude-pop 520ms 60ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-prelude-pop 520ms 60ms cubic-bezier(0.2, 1.35, 0.34, 1)
+    both;
 }
 
 .mnist-story-prelude-letter {
@@ -1695,9 +1790,11 @@
   border-radius: 8px;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 30px 30px, 30px 30px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    30px 30px,
+    30px 30px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 14px 0 rgb(28 21 16 / 22%),
@@ -1705,7 +1802,7 @@
 }
 
 .mnist-story-prelude-letter span {
-  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
+  font-family: "Ownglyph wiseelist", "DungGeunMo", cursive;
   color: #221915;
   font-size: clamp(7rem, 18dvh, 12rem);
   line-height: 1;
@@ -1752,7 +1849,9 @@
   image-rendering: pixelated;
 }
 
-.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .mnist-story-postoffice-sprite-frame {
+.mnist-story-prelude-character
+  .mnist-story-postoffice-sprite.is-fail
+  .mnist-story-postoffice-sprite-frame {
   animation: story-mnist-prelude-fail-frame-a 1200ms steps(1) infinite;
 }
 
@@ -1770,32 +1869,22 @@
 
 .mnist-story-prelude-skip {
   position: absolute;
-  right: clamp(8px, 1.4vw, 18px);
-  bottom: calc(clamp(144px, 20dvh, 176px) + clamp(52px, 7dvh, 72px));
+  top: -44px;
+  right: 0;
   z-index: 2;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: rgb(255 248 220 / 88%);
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
-  font-size: clamp(0.88rem, 1.15vw, 1rem);
-  font-weight: 900;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #fff7df;
+  background: rgba(74, 42, 10, 0.72);
+  border: 2px solid #fff7df;
+  border-radius: 8px;
   cursor: pointer;
-  text-shadow: 0 2px 0 rgb(54 36 17 / 55%);
-  transition:
-    color 140ms ease,
-    filter 140ms ease,
-    transform 140ms ease;
+  transition: background 0.15s ease;
 }
 
 .mnist-story-prelude-skip:hover {
-  color: #fff8dc;
-  filter: brightness(1.04);
-  transform: translateY(-1px);
-}
-
-.mnist-story-prelude-skip:active {
-  transform: translateY(2px);
+  background: rgba(74, 42, 10, 0.92);
 }
 
 .mnist-story-prelude-dialogue {
@@ -1816,7 +1905,8 @@
   box-shadow:
     0 8px 0 rgb(54 36 17 / 20%),
     inset 0 0 0 4px rgb(255 255 255 / 32%);
-  animation: mnist-story-element-enter 340ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mnist-story-element-enter 340ms 120ms
+    cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mnist-story-prelude-guide {
@@ -1862,7 +1952,7 @@
   border-radius: 8px;
   background: #ffb84d;
   color: #2a2119;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(1rem, 1.35vw, 1.1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1909,7 +1999,8 @@
   box-shadow: 0 5px 0 #9a7a45;
 }
 
-.mnist-story-upgrade-actions .mnist-story-action-secondary:not(:disabled):active {
+.mnist-story-upgrade-actions
+  .mnist-story-action-secondary:not(:disabled):active {
   box-shadow: 0 2px 0 #9a7a45;
 }
 
@@ -1979,66 +2070,98 @@
 
 @keyframes story-mnist-prelude-fail-frame-a {
   0%,
-  24.99% { opacity: 1; }
+  24.99% {
+    opacity: 1;
+  }
   25%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-b {
   0%,
   24.99%,
   50%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   25%,
-  49.99% { opacity: 1; }
+  49.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-c {
   0%,
   49.99%,
   75%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   50%,
-  74.99% { opacity: 1; }
+  74.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-d {
   0%,
-  74.99% { opacity: 0; }
+  74.99% {
+    opacity: 0;
+  }
   75%,
-  100% { opacity: 1; }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-a {
   0%,
-  24.99% { opacity: 1; }
+  24.99% {
+    opacity: 1;
+  }
   25%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-b {
   0%,
   24.99%,
   50%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   25%,
-  49.99% { opacity: 1; }
+  49.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-c {
   0%,
   49.99%,
   75%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   50%,
-  74.99% { opacity: 1; }
+  74.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-d {
   0%,
-  74.99% { opacity: 0; }
+  74.99% {
+    opacity: 0;
+  }
   75%,
-  100% { opacity: 1; }
+  100% {
+    opacity: 1;
+  }
 }
 
 .mnist-layout-story .mnist-board,
@@ -2106,9 +2229,11 @@
   border-radius: 8px;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 36px 36px, 36px 36px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    36px 36px,
+    36px 36px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 14px 0 rgb(28 21 16 / 22%),
@@ -2121,10 +2246,14 @@
   z-index: 5;
   content: "";
   background:
-    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
-    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
-    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
-    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left
+      top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left
+      bottom / 26px 18px repeat-x;
   pointer-events: none;
 }
 
@@ -2434,7 +2563,11 @@
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(22, 14, 8, 0.14), rgba(22, 14, 8, 0.34)),
-    radial-gradient(circle at 46% 44%, rgba(255, 244, 210, 0.28) 0 22%, transparent 52%);
+    radial-gradient(
+      circle at 46% 44%,
+      rgba(255, 244, 210, 0.28) 0 22%,
+      transparent 52%
+    );
 }
 
 .mnist-mode-panel {
@@ -2445,7 +2578,8 @@
   max-width: none;
   width: min(1148px, calc(100vw - 80px), calc((100dvh - 64px) * 1.599));
   aspect-ratio: 1148 / 718;
-  padding: clamp(78px, 12%, 116px) clamp(70px, 10.5%, 120px) clamp(62px, 8.5%, 88px);
+  padding: clamp(78px, 12%, 116px) clamp(70px, 10.5%, 120px)
+    clamp(62px, 8.5%, 88px);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -2633,7 +2767,7 @@
   border-radius: 8px;
   background: #f7e7bd;
   color: #4a2b12;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(13px, 1.2vw, 16px);
   line-height: 1.1;
   cursor: pointer;
@@ -2672,7 +2806,7 @@
     0 0 0 4px rgb(255 211 106 / 80%),
     0 5px 0 rgb(28 21 16 / 22%);
   color: #2f2924;
-  font-family: 'HakgyoansimNalgae', serif;
+  font-family: "HakgyoansimNalgae", serif;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
   font-weight: 800;
 }
@@ -2713,7 +2847,8 @@
   position: relative;
   box-sizing: border-box;
   height: clamp(118px, 15dvh, 150px);
-  padding: clamp(16px, 1.9vw, 20px) clamp(18px, 2.2vw, 24px) clamp(22px, 2.7vw, 32px);
+  padding: clamp(16px, 1.9vw, 20px) clamp(18px, 2.2vw, 24px)
+    clamp(22px, 2.7vw, 32px);
   overflow: hidden;
   border: 4px solid #2f2924;
   border-radius: 18px;
@@ -2855,7 +2990,7 @@
 
 /* 조건/재시작 다이얼로그 버튼 — 게임 캔버스 픽셀 버튼과 동일 톤 */
 .mnist-status-dialog .btn-confirm.mnist-next-button {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-weight: bold;
   color: #2a2119;
   background: #ffb84d;
@@ -2863,7 +2998,9 @@
   border-radius: 8px;
   box-shadow: 0 5px 0 #8b5a24;
   text-shadow: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-status-dialog .btn-confirm.mnist-next-button:hover:not(:disabled) {
@@ -2919,7 +3056,7 @@
 }
 
 .mnist-dialog-conditions li > strong {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 22px;
   min-width: 84px;
   text-align: center;
@@ -2950,7 +3087,7 @@
 
 .mnist-dialog-icon-cross::before,
 .mnist-dialog-icon-cross::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2993,9 +3130,19 @@
 }
 
 @keyframes pulse-warn {
-  0% { opacity: 0.8; transform: scale(0.98); }
-  50% { opacity: 1; transform: scale(1.02); text-shadow: 0 0 8px rgba(200, 130, 42, 0.4); }
-  100% { opacity: 0.8; transform: scale(0.98); }
+  0% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+    text-shadow: 0 0 8px rgba(200, 130, 42, 0.4);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
 }
 
 .mnist-progress-bar-wrapper {
@@ -3308,15 +3455,27 @@
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
-  background: url('@/assets/sprites/advanced/mnist/collect-runner.webp') no-repeat 0 0;
+  background: url("@/assets/sprites/advanced/mnist/collect-runner.webp")
+    no-repeat 0 0;
   background-size: 384px 48px;
   animation:
     runner-walk 0.6s steps(8) infinite,
     runner-move 1.2s linear forwards;
 }
 
-@keyframes runner-walk { to { background-position: -384px 0; } }
-@keyframes runner-move { from { left: -48px; } to { left: 110%; } }
+@keyframes runner-walk {
+  to {
+    background-position: -384px 0;
+  }
+}
+@keyframes runner-move {
+  from {
+    left: -48px;
+  }
+  to {
+    left: 110%;
+  }
+}
 
 /* ── 수집 현황 전체 진행 바 ── */
 .mnist-collect-progress-bar {
@@ -3463,33 +3622,43 @@
 }
 
 .mnist-sample-tab {
-  min-height: 54px;
+  min-height: 60px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border: 3px solid #a67c52;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 3px solid #5b3b1e;
   border-radius: 10px;
-  background: #f5e6c8;
-  color: #4a2a0a;
+  background: #fff8dc;
+  color: #2a2119;
   cursor: pointer;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
 }
 
 .mnist-sample-tab.selected {
-  background: #6b8e3a;
-  border-color: #4a6b1f;
-  color: #fff;
+  background: #ffb84d;
+  border-color: #5b3b1e;
+  color: #2a2119;
 }
 
 .mnist-sample-tab strong {
-  font-size: 22px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 900;
   line-height: 1;
+  color: #2a2119;
 }
 
 .mnist-sample-tab span {
-  font-size: 12px;
-  font-weight: bold;
+  font-size: clamp(13px, 1.05vw, 15px);
+  font-weight: 900;
+  line-height: 1;
+  color: #5b3b1e;
+}
+
+.mnist-sample-tab.selected span {
+  color: #2a2119;
 }
 
 .mnist-sample-group {
@@ -3646,8 +3815,11 @@
 .mnist-panel {
   border: 4px solid #a67c52;
   border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 247, 230, 0.95) 0%, rgba(245, 224, 187, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.95) 0%,
+    rgba(245, 224, 187, 0.95) 100%
+  );
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.22);
 }
 
@@ -3817,8 +3989,11 @@
   border: 4px solid #6b3e15;
   border-radius: 20px;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(38, 32, 62, 0.96) 0%, rgba(23, 20, 41, 0.98) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(38, 32, 62, 0.96) 0%,
+    rgba(23, 20, 41, 0.98) 100%
+  );
   box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.08);
 }
 
@@ -3999,33 +4174,49 @@
 }
 
 .mnist-ai-sprite.idle {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-idle.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-idle.webp");
   background-size: 864px 96px;
   animation: goblin-idle 0.9s steps(9) infinite;
 }
 
 .mnist-ai-sprite.thinking {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-thinking.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-thinking.webp");
   background-size: 768px 96px;
   animation: goblin-doing 0.8s steps(8) infinite;
 }
 
 .mnist-ai-sprite.happy {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-happy.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-happy.webp");
   background-size: 864px 96px;
   animation: goblin-jump 0.9s steps(9) infinite;
 }
 
 .mnist-ai-sprite.sad {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-sad.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-sad.webp");
   background-size: 768px 96px;
   animation: goblin-hurt 0.8s steps(8) infinite;
 }
 
-@keyframes goblin-idle    { to { background-position: -864px 0; } }
-@keyframes goblin-doing   { to { background-position: -768px 0; } }
-@keyframes goblin-jump    { to { background-position: -864px 0; } }
-@keyframes goblin-hurt    { to { background-position: -768px 0; } }
+@keyframes goblin-idle {
+  to {
+    background-position: -864px 0;
+  }
+}
+@keyframes goblin-doing {
+  to {
+    background-position: -768px 0;
+  }
+}
+@keyframes goblin-jump {
+  to {
+    background-position: -864px 0;
+  }
+}
+@keyframes goblin-hurt {
+  to {
+    background-position: -768px 0;
+  }
+}
 
 .mnist-ai-bubble {
   background: #fdfaf2;
@@ -4040,7 +4231,7 @@
 }
 
 .mnist-ai-bubble::before {
-  content: '';
+  content: "";
   position: absolute;
   left: -14px;
   top: 50%;
@@ -4050,7 +4241,7 @@
 }
 
 .mnist-ai-bubble::after {
-  content: '';
+  content: "";
   position: absolute;
   left: -9px;
   top: 50%;
@@ -4194,4 +4385,1285 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* ── 챌린지 모드 collect-round2 컴팩트 키오스크 레이아웃 ── */
+.app-main:has(.mnist-layout-challenge) {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  min-height: 100dvh;
+}
+
+.mnist-layout.mnist-layout-challenge {
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-width: 0;
+  border-image: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  overflow: hidden;
+}
+
+.mnist-layout-challenge > .label-header {
+  display: none;
+}
+
+.mnist-layout-challenge > .mnist-stage-indicator {
+  display: none;
+}
+
+.mnist-collect-kiosk {
+  width: clamp(720px, 68vw, 940px);
+  max-height: calc(100dvh - 24px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  padding: clamp(14px, 2vh, 22px);
+  background: #fff4d6;
+  border: 5px solid #5b3b1e;
+  border-radius: 18px;
+  box-shadow: 0 8px 0 rgba(91, 59, 30, 0.32);
+  font-family: "DungGeunMo", system-ui, sans-serif;
+}
+
+/* 좌/우 컬럼은 2-자식 구조 (top group / bottom group)로
+ * justify-content: space-between 으로 위·아래로 갈라놓아
+ * 각 컬럼의 마지막 버튼 하단이 같은 라인에 정렬되도록 함 */
+.mnist-collect-kiosk-left,
+.mnist-collect-kiosk-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(10px, 1.4dvh, 18px);
+}
+
+.mnist-collect-kiosk-left {
+  align-items: center;
+  min-width: 0;
+}
+
+.mnist-collect-kiosk-right {
+  min-width: 0;
+}
+
+.mnist-collect-kiosk-left-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2dvh, 14px);
+}
+
+.mnist-collect-kiosk-right-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4dvh, 18px);
+}
+
+/* 봇 영역 — 말풍선과 봇 sprite를 같은 flex column 으로 묶어
+ * 우측 컬럼 top group 첫 자식이 말풍선이 되도록 함 (헤더 top 과 정렬) */
+.mnist-collect-kiosk-bot-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2dvh, 14px);
+}
+
+/* idle / success 두 sprite를 항상 동시에 마운트해서
+ * 이미지 로딩 지연 없이 opacity로 부드럽게 크로스페이드.
+ * 재트리거는 JS에서 .is-playing 토글 + force reflow 로 처리. */
+.mnist-collect-kiosk-bot {
+  position: relative;
+  align-self: center;
+  width: clamp(140px, 16vw, 200px);
+  aspect-ratio: 1;
+}
+
+/* 봇 위 말풍선 — 5초 주기 랜덤 대사, 4.5초 노출.
+ * 항상 layout 에 존재 (visibility 토글) → 보일 때만 페이드인, 사라질 때는 즉시 숨김
+ * (페이드아웃 중간에 빈 박스가 보이는 현상 방지) */
+.mnist-collect-kiosk-bot-bubble {
+  position: relative;
+  align-self: center;
+  padding: 10px 18px;
+  background: #fff1c9;
+  border: 3px solid #3a2618;
+  border-radius: 12px;
+  color: #3a2618;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow:
+    inset -3px -3px 0 #e3bd78,
+    3px 3px 0 rgba(28, 18, 10, 0.35);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mnist-collect-kiosk-bot-bubble.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 240ms ease;
+}
+
+.mnist-collect-kiosk-bot-bubble::after {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: #fff1c9;
+  border-right: 3px solid #3a2618;
+  border-bottom: 3px solid #3a2618;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mnist-collect-kiosk-bot-idle,
+.mnist-collect-kiosk-bot-success {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── idle: 단일 프레임 + 살짝 호흡 + 기본 표시 ── */
+.mnist-collect-kiosk-bot-idle {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 220ms ease;
+  animation: story-mnist-postoffice-idle-breathe 1800ms ease-in-out infinite;
+}
+
+.mnist-collect-kiosk-bot-idle.is-hidden {
+  opacity: 0;
+}
+
+.mnist-collect-kiosk-bot-idle-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgb(33 20 9 / 18%));
+}
+
+/* ── success: 4프레임 스택, 기본 opacity 0, .is-playing 일 때만 재생 ── */
+.mnist-collect-kiosk-bot-success {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.mnist-collect-kiosk-bot-success.is-playing {
+  opacity: 1;
+}
+
+.mnist-collect-kiosk-bot-success .mnist-story-postoffice-sprite-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgb(33 20 9 / 18%));
+}
+
+.mnist-collect-kiosk-bot-success.is-playing
+  .mnist-story-postoffice-sprite-frame {
+  animation: mnist-baseline-success-frame-a 1400ms steps(1);
+}
+
+.mnist-collect-kiosk-bot-success.is-playing .frame-2 {
+  animation-name: mnist-baseline-success-frame-b;
+}
+
+.mnist-collect-kiosk-bot-success.is-playing .frame-3 {
+  animation-name: mnist-baseline-success-frame-c;
+}
+
+.mnist-collect-kiosk-bot-success.is-playing .frame-4 {
+  animation-name: mnist-baseline-success-frame-d;
+}
+
+/* 헤더 태그 (현재 수집할 숫자) */
+.mnist-collect-kiosk-header {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 30px 8px;
+  background: #ffe197;
+  border: 3px solid #5b3b1e;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-collect-kiosk-tag-label {
+  font-size: clamp(12px, 1.05vw, 14px);
+  color: #5b3b1e;
+  line-height: 1.2;
+}
+
+.mnist-collect-kiosk-tag-digit {
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 900;
+  line-height: 1;
+  color: #2a2119;
+}
+
+/* 캔버스 영역 */
+.mnist-collect-kiosk-canvas-shell {
+  position: relative;
+  align-self: center;
+  width: clamp(300px, 30vw, 380px);
+  aspect-ratio: 1;
+  background: #ffffff;
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mnist-collect-kiosk-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: rgba(91, 59, 30, 0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mnist-collect-kiosk-grid-h {
+  width: 100%;
+  height: 1px;
+  transform: translate(-50%, -50%);
+}
+
+.mnist-collect-kiosk-grid-v {
+  width: 1px;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+.mnist-collect-kiosk-grid-d1 {
+  width: 145%;
+  height: 1px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mnist-collect-kiosk-grid-d2 {
+  width: 145%;
+  height: 1px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.mnist-collect-kiosk-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* 액션 버튼 (지우기, 제출하기) */
+.mnist-collect-kiosk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-self: center;
+  width: clamp(300px, 30vw, 380px);
+}
+
+.mnist-collect-kiosk-clear,
+.mnist-collect-kiosk-save {
+  padding: 10px 14px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(14px, 1.25vw, 16px);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-collect-kiosk-clear {
+  color: #5b3b1e;
+  background: #fff1c9;
+  border: 3px solid #5b3b1e;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-collect-kiosk-clear:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-collect-kiosk-clear:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-collect-kiosk-save {
+  color: #ffffff;
+  background: #6fcf3a;
+  border: 3px solid #2e7d12;
+  box-shadow: 0 4px 0 #1b5e08;
+  text-shadow: 1px 1px 0 #2e7d12;
+}
+
+.mnist-collect-kiosk-save:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #1b5e08;
+}
+
+.mnist-collect-kiosk-save:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1b5e08;
+}
+
+.mnist-collect-kiosk-save:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.15);
+}
+
+/* 숫자 패드 (2 x 5) */
+.mnist-collect-kiosk-numpad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(6px, 0.7vw, 10px);
+}
+
+.mnist-collect-kiosk-numpad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: clamp(6px, 0.9vh, 10px) clamp(4px, 0.6vw, 8px);
+  background: #fff8dc;
+  border: 2px solid #5b3b1e;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
+}
+
+.mnist-collect-kiosk-numpad-btn:hover {
+  transform: translateY(-1px);
+}
+
+.mnist-collect-kiosk-numpad-digit {
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  line-height: 1;
+  color: #2a2119;
+}
+
+.mnist-collect-kiosk-numpad-count {
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(11px, 0.95vw, 13px);
+  line-height: 1;
+  color: #5b3b1e;
+}
+
+.mnist-collect-kiosk-numpad-btn.is-full {
+  background: #d6e8a8;
+  border-color: #6b8e3a;
+}
+
+.mnist-collect-kiosk-numpad-btn.is-full .mnist-collect-kiosk-numpad-count {
+  color: #4a6b1f;
+}
+
+.mnist-collect-kiosk-numpad-btn.is-empty .mnist-collect-kiosk-numpad-count {
+  color: #c53030;
+}
+
+.mnist-collect-kiosk-numpad-btn.is-selected {
+  background: #ffb84d;
+  border-color: #5b3b1e;
+  box-shadow: 0 3px 0 #8b5a24;
+}
+
+.mnist-collect-kiosk-numpad-btn.is-selected .mnist-collect-kiosk-numpad-count {
+  color: #2a2119;
+}
+
+/* 푸터 (진행률 + 모아보기) */
+.mnist-collect-kiosk-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.mnist-collect-kiosk-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mnist-collect-kiosk-progress-head {
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 900;
+  color: #5b3b1e;
+}
+
+.mnist-collect-kiosk-progress-bar {
+  width: 100%;
+  height: 12px;
+  background: rgba(91, 59, 30, 0.18);
+  border: 2px solid #5b3b1e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mnist-collect-kiosk-progress-fill {
+  height: 100%;
+  background: #6fcf3a;
+  transition: width 280ms ease;
+}
+
+.mnist-collect-kiosk-gallery-btn {
+  padding: 6px 14px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(13px, 1.05vw, 15px);
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #5b3b1e;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #8b5a24;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-collect-kiosk-gallery-btn:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #8b5a24;
+}
+
+.mnist-collect-kiosk-gallery-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
+/* 학습 완료 / 개발용 건너뛰기 */
+.mnist-collect-kiosk-finish {
+  padding: 12px 14px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(14px, 1.25vw, 16px);
+  color: #ffffff;
+  background: #6fcf3a;
+  border: 3px solid #2e7d12;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #1b5e08;
+  text-shadow: 1px 1px 0 #2e7d12;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-collect-kiosk-finish:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #1b5e08;
+}
+
+.mnist-collect-kiosk-finish:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1b5e08;
+}
+
+.mnist-collect-kiosk-finish-dev {
+  background: #3a8ccf;
+  border-color: #124d7d;
+  box-shadow: 0 4px 0 #083c5e;
+  text-shadow: 1px 1px 0 #124d7d;
+}
+
+.mnist-collect-kiosk-finish-dev:hover {
+  box-shadow: 0 3px 0 #083c5e;
+}
+
+.mnist-collect-kiosk-finish-dev:active {
+  box-shadow: 0 2px 0 #083c5e;
+}
+
+/* runner 트랙 (저장 효과) */
+.mnist-collect-kiosk-runner {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  pointer-events: none;
+}
+
+/* ── 챌린지 모드 train-round2 화면 ── */
+.mnist-train-challenge {
+  width: clamp(600px, 60vw, 820px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.4dvh, 32px);
+  padding: clamp(20px, 2.6vh, 32px) clamp(24px, 3vw, 40px);
+  background: #fff4d6;
+  border: 5px solid #5b3b1e;
+  border-radius: 18px;
+  box-shadow: 0 8px 0 rgba(91, 59, 30, 0.32);
+  font-family: "DungGeunMo", system-ui, sans-serif;
+}
+
+.mnist-train-challenge-stage {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  flex: 1;
+  min-height: clamp(280px, 36dvh, 420px);
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+
+/* idle: 아이가 서있는 (단일 프레임 + 호흡) */
+.mnist-train-challenge-idle {
+  width: clamp(180px, 18vw, 260px);
+  aspect-ratio: 1;
+  animation: story-mnist-postoffice-idle-breathe 1800ms ease-in-out infinite;
+}
+
+.mnist-train-challenge-idle-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgb(33 20 9 / 18%));
+}
+
+/* 증강 단계: MnistStoryExperience의 augment 스타일을 재사용
+ * (위치 보정만 추가 — 좁은 컨테이너에 맞춤) */
+.mnist-train-challenge-augment {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(280px, 36dvh, 420px);
+}
+
+.mnist-train-challenge-augment .mnist-story-augment-mega-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* 학습 중에는 카드 애니메이션을 멈춰서 TF.js(GPU)와 컴포지터 충돌을 줄임.
+ * 카드들은 인트로가 끝난 최종 위치에서 정지 상태로 유지됨. */
+.mnist-train-challenge-augment.is-static .mnist-story-augment-mega-card {
+  animation-play-state: paused;
+}
+
+/* 성공: 봇 success 4프레임을 loop (infinite). */
+.mnist-train-challenge-success {
+  position: relative;
+  width: clamp(180px, 18vw, 260px);
+  aspect-ratio: 1;
+  animation: story-mnist-postoffice-idle-breathe 1800ms ease-in-out infinite;
+}
+
+.mnist-train-challenge-success .mnist-story-postoffice-sprite-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgb(33 20 9 / 18%));
+}
+
+.mnist-train-challenge-success.is-success .mnist-story-postoffice-sprite-frame {
+  animation: mnist-baseline-success-frame-a 1400ms steps(1) infinite;
+}
+
+.mnist-train-challenge-success.is-success .frame-2 {
+  animation-name: mnist-baseline-success-frame-b;
+}
+
+.mnist-train-challenge-success.is-success .frame-3 {
+  animation-name: mnist-baseline-success-frame-c;
+}
+
+.mnist-train-challenge-success.is-success .frame-4 {
+  animation-name: mnist-baseline-success-frame-d;
+}
+
+/* 학습 진행 바 */
+.mnist-train-challenge-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(255, 248, 220, 0.94);
+  border: 3px solid #5b3b1e;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 rgba(91, 59, 30, 0.28);
+}
+
+.mnist-train-challenge-progress-bar {
+  width: 100%;
+  height: 14px;
+  background: rgba(91, 59, 30, 0.18);
+  border: 2px solid #5b3b1e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mnist-train-challenge-progress-fill {
+  height: 100%;
+  background: #6fcf3a;
+  transition: width 280ms ease;
+}
+
+.mnist-train-challenge-progress-status {
+  margin: 0;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(13px, 1.1vw, 15px);
+  color: #5b3b1e;
+  text-align: center;
+}
+
+/* 액션 버튼 영역 */
+.mnist-train-challenge-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.mnist-train-challenge-back,
+.mnist-train-challenge-start,
+.mnist-train-challenge-dev {
+  flex: 1;
+  min-width: 180px;
+  max-width: 300px;
+  padding: 14px 18px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(15px, 1.3vw, 18px);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-train-challenge-back {
+  color: #5b3b1e;
+  background: #fff1c9;
+  border: 3px solid #5b3b1e;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-train-challenge-back:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-train-challenge-back:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-train-challenge-back:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mnist-train-challenge-start {
+  color: #ffffff;
+  background: #6fcf3a;
+  border: 3px solid #2e7d12;
+  box-shadow: 0 4px 0 #1b5e08;
+  text-shadow: 1px 1px 0 #2e7d12;
+}
+
+.mnist-train-challenge-start:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #1b5e08;
+}
+
+.mnist-train-challenge-start:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1b5e08;
+}
+
+.mnist-train-challenge-start:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.2);
+  cursor: not-allowed;
+}
+
+.mnist-train-challenge-dev {
+  color: #ffffff;
+  background: #3a8ccf;
+  border: 3px solid #124d7d;
+  box-shadow: 0 4px 0 #083c5e;
+  text-shadow: 1px 1px 0 #124d7d;
+}
+
+.mnist-train-challenge-dev:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #083c5e;
+}
+
+.mnist-train-challenge-dev:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #083c5e;
+}
+
+.mnist-train-challenge-error {
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  background: rgba(245, 187, 179, 0.9);
+  border: 3px solid #b73b2d;
+  border-radius: 10px;
+  color: #7a1717;
+  font-size: clamp(13px, 1.1vw, 15px);
+  text-align: center;
+}
+
+/* ── 챌린지 학습 풀스크린 다크 오버레이 ── */
+.mnist-train-challenge-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5dvh, 56px);
+  padding: clamp(40px, 6dvh, 80px) clamp(32px, 4vw, 80px);
+  background: rgba(0, 0, 0, 0.72);
+  animation: mnist-train-overlay-fade-in 320ms ease-out;
+}
+
+@keyframes mnist-train-overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mnist-train-challenge-overlay-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 6vw, 100px);
+  width: 100%;
+  max-width: 1100px;
+  flex: 1;
+  min-height: 0;
+}
+
+.mnist-train-challenge-overlay-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 2.6dvh, 32px);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.mnist-train-challenge-overlay-character {
+  width: clamp(140px, 14vw, 200px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgb(33 20 9 / 32%));
+  animation:
+    mnist-train-overlay-character-pop 500ms cubic-bezier(0.2, 1.35, 0.34, 1)
+      both,
+    story-mnist-postoffice-idle-breathe 1800ms 500ms ease-in-out infinite;
+}
+
+@keyframes mnist-train-overlay-character-pop {
+  from {
+    transform: translateY(20px) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.mnist-train-challenge-overlay-bubble {
+  position: relative;
+  max-width: 320px;
+  padding: 14px 20px;
+  background: #fff1c9;
+  border: 3px solid #3a2618;
+  border-radius: 16px;
+  color: #3a2618;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.45;
+  word-break: keep-all;
+  box-shadow:
+    inset -3px -3px 0 #e3bd78,
+    3px 3px 0 rgb(28 18 10 / 35%);
+  animation: mnist-train-overlay-bubble-pop 600ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) 200ms both;
+}
+
+@keyframes mnist-train-overlay-bubble-pop {
+  from {
+    transform: translateY(10px) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.mnist-train-challenge-overlay-bubble::after {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: #fff1c9;
+  border-right: 3px solid #3a2618;
+  border-bottom: 3px solid #3a2618;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mnist-train-challenge-overlay-augment {
+  position: relative;
+  width: clamp(420px, 50vw, 600px);
+  height: clamp(360px, 46dvh, 500px);
+}
+
+.mnist-train-challenge-overlay-augment .mnist-story-augment-mega-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* 학습 중에는 증강 카드 애니메이션 정지 → TF.js(GPU)와 컴포지터 충돌 방지 */
+.mnist-train-challenge-overlay-augment.is-static
+  .mnist-story-augment-mega-card {
+  animation-play-state: paused;
+}
+
+/* 로딩바 (training 단계에서만 표시) */
+.mnist-train-challenge-overlay-progress {
+  width: clamp(420px, 50vw, 600px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 22px;
+  background: rgba(255, 248, 220, 0.94);
+  border: 3px solid #5b3b1e;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 rgba(91, 59, 30, 0.32);
+  animation: mnist-train-overlay-bubble-pop 380ms ease-out both;
+}
+
+.mnist-train-challenge-overlay-progress-bar {
+  width: 100%;
+  height: 16px;
+  background: rgba(91, 59, 30, 0.18);
+  border: 2px solid #5b3b1e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mnist-train-challenge-overlay-progress-fill {
+  height: 100%;
+  background: #6fcf3a;
+  transition: width 280ms ease;
+}
+
+.mnist-train-challenge-overlay-progress-status {
+  margin: 0;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(14px, 1.15vw, 16px);
+  color: #5b3b1e;
+  text-align: center;
+}
+
+/* 학습 완료 / 에러 상태 (다크 오버레이 위 봇 + 메시지 + 버튼) */
+.mnist-train-challenge-overlay-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3dvh, 32px);
+  animation: mnist-train-overlay-bubble-pop 420ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) both;
+}
+
+.mnist-train-challenge-overlay-bot {
+  position: relative;
+  width: clamp(200px, 22vw, 280px);
+  aspect-ratio: 1;
+  animation: story-mnist-postoffice-idle-breathe 1800ms ease-in-out infinite;
+}
+
+.mnist-train-challenge-overlay-bot .mnist-story-postoffice-sprite-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 0 rgb(0 0 0 / 38%));
+}
+
+.mnist-train-challenge-overlay-bot.is-success
+  .mnist-story-postoffice-sprite-frame {
+  animation: mnist-baseline-success-frame-a 1400ms steps(1) infinite;
+}
+
+.mnist-train-challenge-overlay-bot.is-success .frame-2 {
+  animation-name: mnist-baseline-success-frame-b;
+}
+
+.mnist-train-challenge-overlay-bot.is-success .frame-3 {
+  animation-name: mnist-baseline-success-frame-c;
+}
+
+.mnist-train-challenge-overlay-bot.is-success .frame-4 {
+  animation-name: mnist-baseline-success-frame-d;
+}
+
+.mnist-train-challenge-overlay-result-message {
+  margin: 0;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 900;
+  color: #fff7df;
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 65%);
+}
+
+.mnist-train-challenge-overlay-action {
+  min-width: 220px;
+  padding: 14px 28px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(16px, 1.4vw, 20px);
+  color: #ffffff;
+  background: #6fcf3a;
+  border: 3px solid #2e7d12;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #1b5e08;
+  text-shadow: 1px 1px 0 #2e7d12;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-train-challenge-overlay-action:hover {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #1b5e08;
+}
+
+.mnist-train-challenge-overlay-action:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1b5e08;
+}
+
+/* ── 챌린지 결과 비교 패널 (challenge-result 단계) ── */
+.mnist-challenge-result-kiosk {
+  width: clamp(560px, 56vw, 780px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2dvh, 24px);
+  padding: clamp(24px, 3vh, 36px) clamp(28px, 3.5vw, 44px);
+  background: #fff4d6;
+  border: 5px solid #5b3b1e;
+  border-radius: 18px;
+  box-shadow: 0 8px 0 rgba(91, 59, 30, 0.32);
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  text-align: center;
+}
+
+.mnist-challenge-result-kiosk-title {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: #2a2119;
+}
+
+.mnist-challenge-result-kiosk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.mnist-challenge-result-kiosk-box {
+  min-height: clamp(96px, 12dvh, 124px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  background: #fff8dc;
+  border: 3px solid #5b3b1e;
+  border-radius: 10px;
+}
+
+.mnist-challenge-result-kiosk-box span {
+  font-size: clamp(12px, 1.05vw, 14px);
+  color: #5b3b1e;
+}
+
+.mnist-challenge-result-kiosk-box strong {
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 900;
+  color: #2a2119;
+}
+
+.mnist-challenge-result-kiosk-box.is-previous {
+  background: #cfdce8;
+  border-color: #5b3b1e;
+}
+
+.mnist-challenge-result-kiosk-box.is-previous strong {
+  color: #2c4458;
+}
+
+.mnist-challenge-result-kiosk-box.is-highlight {
+  background: #ffd987;
+  border-color: #5b3b1e;
+}
+
+.mnist-challenge-result-kiosk-box.is-improved {
+  background: #d6e8a8;
+  border-color: #6b8e3a;
+}
+
+.mnist-challenge-result-kiosk-box.is-improved strong {
+  color: #4a6b1f;
+}
+
+.mnist-challenge-result-kiosk-box.is-worsened {
+  background: #f4c8c8;
+  border-color: #c0463a;
+}
+
+.mnist-challenge-result-kiosk-box.is-worsened strong {
+  color: #8b2222;
+}
+
+.mnist-challenge-result-kiosk-note {
+  margin: 0;
+  padding: 14px 18px;
+  background: rgba(255, 248, 220, 0.94);
+  border: 3px solid #5b3b1e;
+  border-radius: 10px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 900;
+  color: #5b3b1e;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.mnist-challenge-result-kiosk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mnist-challenge-result-kiosk-finish,
+.mnist-challenge-result-kiosk-retry {
+  padding: 14px 16px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(15px, 1.3vw, 18px);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-challenge-result-kiosk-finish {
+  color: #5b3b1e;
+  background: #fff1c9;
+  border: 3px solid #5b3b1e;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-challenge-result-kiosk-finish:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-challenge-result-kiosk-finish:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-challenge-result-kiosk-retry {
+  color: #ffffff;
+  background: #6fcf3a;
+  border: 3px solid #2e7d12;
+  box-shadow: 0 4px 0 #1b5e08;
+  text-shadow: 1px 1px 0 #2e7d12;
+}
+
+.mnist-challenge-result-kiosk-retry:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #1b5e08;
+}
+
+.mnist-challenge-result-kiosk-retry:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1b5e08;
+}
+
+/* 갤러리(수정하기) 다이얼로그 닫기 버튼 — 챌린지 키오스크 톤 */
+.mnist-sample-gallery-close-kiosk {
+  align-self: center;
+  min-width: 220px;
+  padding: 12px 22px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(15px, 1.3vw, 18px);
+  color: #5b3b1e;
+  background: #fff1c9;
+  border: 3px solid #5b3b1e;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-sample-gallery-close-kiosk:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-sample-gallery-close-kiosk:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(91, 59, 30, 0.32);
+}
+
+/* 갤러리 / 미리보기 다이얼로그 우상단 뱃지 — 흰색 텍스트 가독성 문제 해결 */
+.mnist-sample-gallery .mnist-badge,
+.mnist-sample-preview .mnist-badge {
+  color: #2a2119;
+  background: #ffe197;
+  border: 2px solid #5b3b1e;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+}
+
+/* 미리보기 다이얼로그 액션 버튼 (닫기 / 수정 / 삭제) — 챌린지 키오스크 톤 */
+.mnist-sample-preview-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.mnist-sample-preview-action {
+  padding: 12px 14px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(14px, 1.2vw, 17px);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.mnist-sample-preview-action.is-close {
+  color: #5b3b1e;
+  background: #fff1c9;
+  border: 3px solid #5b3b1e;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-sample-preview-action.is-close:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-sample-preview-action.is-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(91, 59, 30, 0.32);
+}
+
+.mnist-sample-preview-action.is-edit {
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #5b3b1e;
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.mnist-sample-preview-action.is-edit:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #8b5a24;
+}
+
+.mnist-sample-preview-action.is-edit:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
+.mnist-sample-preview-action.is-delete {
+  color: #ffffff;
+  background: #c0463a;
+  border: 3px solid #8b2222;
+  box-shadow: 0 4px 0 #6b1818;
+  text-shadow: 1px 1px 0 #6b1818;
+}
+
+.mnist-sample-preview-action.is-delete:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #6b1818;
+}
+
+.mnist-sample-preview-action.is-delete:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #6b1818;
 }

@@ -54,7 +54,7 @@ describe('MNIST learning story visual contract', () => {
   })
 
   it('maps the normal MNIST learning stages to story surface classes', () => {
-    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}")
+    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
     expect(pageSource).toContain('mnist-story-train-screen')
     expect(pageSource).toContain('mnist-story-result-screen')
@@ -306,6 +306,8 @@ describe('MNIST learning story visual contract', () => {
     expect(castBlock).toContain('grid-template-columns')
     expect(dialogueBlock).toContain('position: absolute')
     expect(dialogueBlock).toContain('bottom: 0')
-    expect(skipBlock).toContain('bottom: calc(clamp(144px, 20dvh, 176px) + clamp(52px, 7dvh, 72px))')
+    expect(skipBlock).toContain('position: absolute')
+    expect(skipBlock).toContain('top: -44px')
+    expect(skipBlock).toContain('right: 0')
   })
 })
