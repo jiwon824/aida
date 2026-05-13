@@ -350,7 +350,7 @@
 
 .story-character-portrait {
   position: absolute;
-  bottom: calc(100% - 64px);
+  bottom: 20px;
   display: grid;
   place-items: end center;
   pointer-events: none;
@@ -618,6 +618,10 @@
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
+}
+
+.story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions {
+  right: calc(clamp(20px, 4vw, 52px) + 150px);
 }
 
 .story-text-action {
