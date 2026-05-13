@@ -70,6 +70,26 @@ describe('MNIST learning story visual contract', () => {
     expect(augmentFullscreenBlock).not.toContain('transform: translateY(')
   })
 
+  it('brings the story final-test character bubble into the first tutorial training test', () => {
+    const focusedGuideReactionBlock = cssBlock(storyCss, '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction')
+    const focusedGuideImageBlock = cssBlock(storyCss, '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction img')
+    const focusedGuideBubbleBlock = cssBlock(storyCss, '.story-mnist-interaction-layer .mnist-story-experience.focused-test .mnist-story-guide-reaction-bubble')
+
+    expect(pageSource).toContain('renderMnistStoryTrainingGuideReaction')
+    expect(pageSource).toContain('const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] = useState(false)')
+    expect(pageSource).toContain('const storyTrainingReaction = getMnistStoryExperienceCharacterReaction(')
+    expect(pageSource).toContain('guideReactionSlot={renderMnistStoryTrainingGuideReaction(')
+    expect(pageSource).toContain('onPredictingChange={setIsStoryTrainingPredicting}')
+    expect(pageSource).toContain('guideChildPointLeftSrc')
+    expect(pageSource).toContain('mnist-story-guide-reaction')
+    expect(pageSource).toContain('mnist-story-postoffice-ai')
+    expect(pageSource).toContain('mnist-story-postoffice-bubble')
+    expect(focusedGuideReactionBlock).toContain('min-height: 190px')
+    expect(focusedGuideImageBlock).toContain('bottom: 0')
+    expect(focusedGuideImageBlock).toContain('left: 0')
+    expect(focusedGuideBubbleBlock).toContain('bottom: 136px')
+  })
+
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
     expect(pageSource).toContain('showStoryPrelude')
     expect(pageSource).toContain('MnistStoryPreludeScreen')

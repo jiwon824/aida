@@ -42,6 +42,7 @@ import {
 import {
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceCharacterReaction,
+  type MnistStoryExperienceCharacterReaction,
   type MnistStoryExperienceState,
 } from "@/features/mnist/utils/mnistStoryExperience";
 import { predictMnist } from "@/features/mnist/utils/mnistModel";
@@ -49,6 +50,7 @@ import { trainDenseHead } from "@/features/mnist/utils/mnistTraining";
 import MnistDiscoveryHandwritingScene from "@/features/story/mnist/components/MnistDiscoveryHandwritingScene";
 import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
+import guideChildPointLeftSrc from "@/assets/sprites/common/guide-child-point-left.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
@@ -218,6 +220,71 @@ function createMnistStoryTrainingInitialState(): MnistStoryExperienceState {
     predictedDigit: null,
     testIndex: 0,
   };
+}
+
+function renderMnistStoryTrainingGuideReaction(
+  reaction: MnistStoryExperienceCharacterReaction | null,
+  isPredicting: boolean,
+  state: MnistStoryExperienceState,
+) {
+  const isFocusedTestReaction =
+    reaction !== null &&
+    (state.step === "test-draw" || state.step === "test-result");
+
+  if (!reaction || !isFocusedTestReaction) return null;
+
+  if (isPredicting || reaction.speaker === "우체국 AI") {
+    const showFail =
+      !isPredicting &&
+      state.step === "test-result" &&
+      state.predictedDigit !== null &&
+      state.predictedDigit !== state.targetDigit;
+    const spriteState = isPredicting ? "is-scanning" : showFail ? "is-fail" : "is-idle";
+    const spriteFrames = isPredicting
+      ? postOfficeBotScanFrames
+      : showFail
+        ? postOfficeBotFailFrames
+        : [postOfficeBotPixelIdle1Src];
+
+    return (
+      <div className="mnist-story-guide-reaction" aria-hidden="true">
+        <div className="mnist-story-postoffice-ai">
+          <div className={["mnist-story-postoffice-sprite", spriteState].join(" ")}>
+            {spriteFrames.map((source, index) => (
+              <img
+                key={source}
+                className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                src={source}
+                alt=""
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+          <div
+            className={[
+              "mnist-speech-bubble",
+              "mnist-speech-bubble-left",
+              "mnist-story-postoffice-bubble",
+              isPredicting ? "is-scanning" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {isPredicting ? "손글씨를 읽어보는 중이야." : reaction.message}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mnist-story-guide-reaction" aria-hidden="true">
+      <img src={guideChildPointLeftSrc} alt="" />
+      <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-guide-reaction-bubble">
+        {reaction.message}
+      </div>
+    </div>
+  );
 }
 
 const MNIST_STORY_PRELUDE_DIALOGUES = [
@@ -613,6 +680,7 @@ function MnistLearningPage() {
     );
   const [storyTrainingState, setStoryTrainingState] =
     useState<MnistStoryExperienceState>(() => storyTrainingInitialState);
+  const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] = useState(false);
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
   const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
@@ -1293,6 +1361,10 @@ function MnistLearningPage() {
     if (currentMode === "tutorial" && currentStage === "train-round1") {
       const showStoryTrainReadyCheer =
         storyTrainingState.step === "ready-to-train";
+      const storyTrainingReaction = getMnistStoryExperienceCharacterReaction(
+        storyTrainingState,
+        user?.nickname,
+      );
 
       return (
         <div
@@ -1307,6 +1379,11 @@ function MnistLearningPage() {
           <MnistStoryExperience
             collectedSamples={trainSamples}
             initialState={storyTrainingInitialState}
+            guideReactionSlot={renderMnistStoryTrainingGuideReaction(
+              storyTrainingReaction,
+              isStoryTrainingPredicting,
+              storyTrainingState,
+            )}
             showDevSkip={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
@@ -1314,6 +1391,7 @@ function MnistLearningPage() {
                 void refreshCumulativeSamples();
               }
             }}
+            onPredictingChange={setIsStoryTrainingPredicting}
             onTrainSamples={async (samples) => {
               pendingStoryTrainSummaryRef.current = null;
               const summary = await trainDenseHead(samples, {
