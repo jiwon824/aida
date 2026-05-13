@@ -3826,12 +3826,14 @@
 
 .rag5-search-error {
   position: absolute;
-  left: 319px;
-  top: 468px;
+  left: 50%;
+  top: 50%;
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 14px;
+  box-sizing: border-box;
+  max-width: 560px;
   min-height: 44px;
   padding: 8px 14px;
   border: 3px solid #d88c4d;
@@ -3839,8 +3841,8 @@
   background: rgba(255, 247, 224, 0.96);
   box-shadow: 0 4px 0 rgba(95, 54, 18, 0.16);
   opacity: 0;
-  transform: translateY(8px);
-  animation: ragSearchHintEnter 220ms ease-out forwards;
+  transform: translate(-50%, calc(-50% + 8px));
+  animation: ragSearchErrorCenterEnter 220ms ease-out forwards;
 }
 
 .rag5-search-error p {
@@ -4344,6 +4346,18 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes ragSearchErrorCenterEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
   }
 }
 
