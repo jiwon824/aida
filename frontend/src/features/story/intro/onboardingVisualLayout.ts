@@ -27,7 +27,7 @@ export type OnboardingVisualLayout = {
 
 export const ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS = 1400
 const STRANGE_AI_VISUAL_BEAT_SOURCE_IDS = ['S006', 'S007', 'S008'] as const
-const VISUAL_BEAT_SOURCE_IDS = new Set(STRANGE_AI_VISUAL_BEAT_SOURCE_IDS)
+const VISUAL_BEAT_SOURCE_IDS = new Set<string>(STRANGE_AI_VISUAL_BEAT_SOURCE_IDS)
 export const ONBOARDING_STRANGE_AI_NARRATION =
   '그런데 어느 날부터… AI 친구들의 말이 자꾸 이상해지기 시작했어.'
 
@@ -142,7 +142,7 @@ export function getOnboardingVisualLayout(scene: StoryScene): OnboardingVisualLa
     cappy: getCappyPose(scene),
     showPlayer: shouldShowPlayer(scene),
     showGuideChild: shouldShowGuideChild(scene),
-    showLetters: sourceId === 'S012' || sourceId === 'S014',
+    showLetters: false,
     speechBubbles: BUBBLES_BY_SOURCE_ID[sourceId] ?? [],
   }
 }

@@ -1256,6 +1256,7 @@ export default function StoryPrototypePage({
       const dialogueProps = {
         characterName: storySpeakerDialogue.characterName,
         characterImageSrc: storySpeakerDialogue.characterImageSrc,
+        portraitClassName: storySpeakerDialogue.portraitClassName,
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,

@@ -4,12 +4,17 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
-import playerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
-import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
 import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
+import cappyDeliveryRunFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_run_2.webp'
+import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_run_3.webp'
+import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
+import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
+import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
@@ -42,6 +47,15 @@ const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   hoho: hohoIdleSrc,
 }
 
+const CAPPY_DELIVERY_RUN_FRAMES = [
+  cappyDeliveryRunFrame1Src,
+  cappyDeliveryRunFrame2Src,
+  cappyDeliveryRunFrame3Src,
+  cappyDeliveryRunFrame4Src,
+  cappyDeliveryRunFrame5Src,
+  cappyDeliveryRunFrame6Src,
+]
+
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
@@ -57,7 +71,14 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
   const renderVisualCut = (sourceId: string) => {
     const visualScene = { ...scene, sourceId }
     const layout = getOnboardingVisualLayout(visualScene)
-    const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
+    const isCappyPickupBeat = sourceId === 'S015'
+    const isCappyRunningAlertBeat = sourceId === 'S013'
+    const cappySrc =
+      layout.cappy === 'run'
+        ? cappyDeliveryRunFrame1Src
+        : layout.cappy === 'alert'
+          ? cappyDeliveryRunFrame3Src
+          : cappyIdleSrc
     const scenarioBackground =
       SCENARIO_BACKGROUNDS[layout.scenario] ??
       (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
@@ -101,7 +122,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
 
       {layout.showPlayer ? (
         <div className="onboarding-player">
-          <img src={playerImageSrc} alt="" draggable="false" />
+          <img src={playerIdleSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
@@ -112,17 +133,23 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.cappy !== 'none' ? (
-        <div className={`onboarding-cappy cappy-${layout.cappy}`}>
-          <img src={cappySrc} alt="" draggable="false" />
+        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}`}>
+          {isCappyRunningAlertBeat ? (
+            <div className="onboarding-cappy-run-loop" aria-hidden="true">
+              {CAPPY_DELIVERY_RUN_FRAMES.map((frameSrc, index) => (
+                <img
+                  key={frameSrc}
+                  className={`onboarding-cappy-run-frame run-frame-${index + 1}`}
+                  src={frameSrc}
+                  alt=""
+                  draggable="false"
+                />
+              ))}
+            </div>
+          ) : (
+            <img src={cappySrc} alt="" draggable="false" />
+          )}
           {layout.cappy === 'alert' ? <span className="onboarding-alert-mark">!!</span> : null}
-        </div>
-      ) : null}
-
-      {layout.showLetters ? (
-        <div className="onboarding-letters" aria-hidden="true">
-          <span className="onboarding-letter letter-1" />
-          <span className="onboarding-letter letter-2" />
-          <span className="onboarding-letter letter-3" />
         </div>
       ) : null}
 

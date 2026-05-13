@@ -34,6 +34,7 @@ describe('onboardingStory', () => {
     expect(getNextOnboardingStorySceneId('onboarding-s001')).toBe('onboarding-s002')
     expect(getNextOnboardingStorySceneId('onboarding-s002')).toBe('onboarding-s004')
     expect(getNextOnboardingStorySceneId('onboarding-s006')).toBe('onboarding-s010')
+    expect(getNextOnboardingStorySceneId('onboarding-s013')).toBe('onboarding-s015')
     expect(getNextOnboardingStorySceneId('onboarding-s060')).toBeNull()
     expect(getPreviousOnboardingStorySceneId('onboarding-s002')).toBeNull()
     expect(getPreviousOnboardingStorySceneId('onboarding-s010')).toBe('onboarding-s006')

@@ -94,19 +94,34 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('community_center_bg')
   })
 
-  it('renders Cappy, the player, and letter props for the entry sequence', () => {
+  it('renders Cappy and the player for the entry sequence', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
 
     expect(html).toContain('onboarding-cappy')
+    expect(html).toContain('cappy_delivery_run_1')
     expect(html).toContain('onboarding-player')
-    expect(html).toContain('onboarding-letter letter-1')
+    expect(html).toContain('player_idle_1')
+    expect(html).not.toContain('wonni-letter-pile')
+    expect(html).not.toContain('onboarding-letter letter-1')
+  })
+
+  it('renders a pickup animation for the visible dropped-letter dialogue beat', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S015')} />)
+
+    expect(html).toContain('cappy-pickup')
+    expect(html).toContain('cappy_delivery_run_3')
+    expect(html).not.toContain('cappy_giving_a_letter')
+    expect(html).not.toContain('wonni-letter-pile')
   })
 
   it('keeps rendering the player when Cappy asks who arrived', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
 
     expect(html).toContain('onboarding-player')
-    expect(html).toContain('player_img')
+    expect(html).toContain('player_idle_1')
+    expect(html).toContain('cappy-run-looping')
+    expect(html).toContain('onboarding-cappy-run-frame run-frame-6')
+    expect(html).toContain('cappy_delivery_run_3')
   })
 
   it('renders the guide child in the visual area after Ai appears', () => {

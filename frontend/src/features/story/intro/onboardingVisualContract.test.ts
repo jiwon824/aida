@@ -20,8 +20,20 @@ describe('onboarding visual contract', () => {
     expect(actorBlock).toContain('bottom: var(--onboarding-dialogue-safe-bottom)')
   })
 
-  it('keeps entry props above the dialogue-safe area on 1280 by 800 layouts', () => {
-    expect(cssBlock('.onboarding-letters')).toContain('bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(18px, 3vmin, 32px))')
+  it('keeps the entry player and Cappy clear of the dialogue panel', () => {
+    expect(cssBlock('.onboarding-player')).toContain('bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(16px, 2.8vmin, 34px))')
+    expect(cssBlock('.onboarding-player')).toContain('width: clamp(86px, 7.2vw, 116px)')
+    expect(cssBlock('.onboarding-player')).toContain('z-index: 3')
+    expect(cssBlock('.onboarding-player')).toContain('transform: scaleX(-1)')
+    expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('left: 43%')
+    expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('width: clamp(118px, 9.8vw, 152px)')
+    expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('z-index: 2')
+    expect(cssBlock('.onboarding-cappy.cappy-alert')).toContain('left: 44%')
+    expect(cssBlock('.onboarding-cappy.cappy-alert')).toContain('bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px))')
+    expect(cssBlock('.onboarding-cappy.cappy-alert')).toContain('width: clamp(112px, 9.2vw, 144px)')
+    expect(cssBlock('.onboarding-cappy.cappy-alert')).toContain('z-index: 2')
+    expect(cssBlock('.onboarding-cappy.cappy-pickup')).toContain('animation: onboarding-cappy-pickup-motion 820ms ease-in-out infinite')
+    expect(cssBlock('.onboarding-cappy.cappy-run-looping')).toContain('animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite')
   })
 
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {
