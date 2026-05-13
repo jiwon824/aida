@@ -17,7 +17,7 @@ import {
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
 } from '../endingStory'
-import EndingStoryVisual from '../components/EndingStoryVisual'
+import EndingStoryVisual, { EndingStoryBackgroundPreloader } from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
 import { shouldAdvanceStoryFromKeyboard } from '../../utils/storyAdvanceInput'
@@ -395,6 +395,7 @@ export default function EndingStoryPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <EndingStoryBackgroundPreloader />
         {resolvedScene.sourceId === 'S260' ? (
           <button
             className="ending-story-next-action"

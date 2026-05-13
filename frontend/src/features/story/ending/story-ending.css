@@ -63,6 +63,21 @@
   will-change: transform, opacity;
 }
 
+.ending-story-background-preloader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ending-story-background-preloader img {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
 .ending-story-visual.is-transition-animated {
   animation: ending-scene-cross-fade 620ms ease-out both;
 }

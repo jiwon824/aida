@@ -39,6 +39,30 @@ const ENDING_CHARACTERS: EndingCharacter[] = [
   { id: 'ai', name: '아이', imageSrc: aiIdleSrc },
 ]
 
+const ENDING_BACKGROUND_SOURCES = [
+  bgAidaSrc,
+  bgNami1Src,
+  bgNami2Src,
+  bgWoni1Src,
+  bgWoni2Src,
+  bgHoho1Src,
+  bgHoho2Src,
+  bgCapySrc,
+  bgAi1Src,
+  bgAi2Src,
+  bgAi3Src,
+]
+
+export function EndingStoryBackgroundPreloader() {
+  return (
+    <div className="ending-story-background-preloader" aria-hidden="true">
+      {ENDING_BACKGROUND_SOURCES.map((backgroundSrc) => (
+        <img key={backgroundSrc} src={backgroundSrc} alt="" decoding="async" />
+      ))}
+    </div>
+  )
+}
+
 function getSpeakingCharacterId(scene: StoryScene) {
   return scene.characters?.find((character) => character.speaking)?.id ?? null
 }
