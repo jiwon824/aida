@@ -1266,7 +1266,11 @@ export default function StoryPrototypePage({
     }
 
     return (
-      <StoryDialoguePanel>
+      <StoryDialoguePanel
+        canAdvance={canAdvanceDialogue}
+        advanceDisabled={!resolvedScene.nextSceneId && savingCompletion}
+        onAdvance={handleStandardAdvance}
+      >
         {registrationStep
           ? renderRegistrationStep()
           : showPlaceholder

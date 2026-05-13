@@ -58,4 +58,13 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('setOnboardingVisualBeatIndex((currentIndex) =>')
     expect(source).toContain('visualSourceId={onboardingVisualBeatSourceId}')
   })
+
+  it('wires the generic dialogue panel to the standard advance handler', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('<StoryDialoguePanel')
+    expect(source).toContain('canAdvance={canAdvanceDialogue}')
+    expect(source).toContain('advanceDisabled={!resolvedScene.nextSceneId && savingCompletion}')
+    expect(source).toContain('onAdvance={handleStandardAdvance}')
+  })
 })
