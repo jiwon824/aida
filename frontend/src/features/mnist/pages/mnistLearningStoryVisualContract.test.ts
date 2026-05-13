@@ -54,7 +54,7 @@ describe('MNIST learning story visual contract', () => {
   })
 
   it('maps the normal MNIST learning stages to story surface classes', () => {
-    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}")
+    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
     expect(pageSource).toContain('mnist-story-train-screen')
     expect(pageSource).toContain('mnist-story-result-screen')
