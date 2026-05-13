@@ -249,3 +249,24 @@ export function getEndingDebugStepFromSceneId(sceneId: string) {
   if (sceneIndex < 0) return null
   return `end-${sceneIndex + 1}`
 }
+
+export type EndingStoryTransitionEffect = 'nami-zoom' | 'recap'
+
+export function getEndingStoryTransitionEffect(
+  fromSceneId: string,
+  toSceneId: string,
+): EndingStoryTransitionEffect | null {
+  if (fromSceneId === 'ending-s260' && toSceneId === 'ending-s261') return 'nami-zoom'
+
+  if (
+    (fromSceneId === 'ending-s262' && toSceneId === 'ending-s263') ||
+    (fromSceneId === 'ending-s265' && toSceneId === 'ending-s266') ||
+    (fromSceneId === 'ending-s268' && toSceneId === 'ending-s269')
+  ) return 'recap'
+
+  return null
+}
+
+export function shouldAnimateEndingStoryTransition(fromSceneId: string, toSceneId: string) {
+  return getEndingStoryTransitionEffect(fromSceneId, toSceneId) !== null
+}

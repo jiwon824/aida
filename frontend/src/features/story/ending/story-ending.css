@@ -6,15 +6,107 @@
   background: linear-gradient(180deg, #96d8ff 0%, #d9f5ff 45%, #f6e6b8 100%);
 }
 
+.ending-story-transition-stack,
+.ending-story-transition-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ending-story-transition-layer {
+  pointer-events: none;
+}
+
+.ending-story-transition-layer.is-entering {
+  z-index: 2;
+}
+
+.ending-story-transition-layer.is-exiting {
+  z-index: 1;
+  animation: ending-scene-fade-out 620ms ease-out both;
+}
+
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition {
+  z-index: 2;
+  transform-origin: center;
+  animation: ending-nami-camera-zoom-out 640ms ease-in-out both;
+}
+
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-wonni,
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-hoho,
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-cappy {
+  animation: ending-nami-side-character-fade 360ms ease-out both;
+}
+
+.ending-story-transition-layer.is-entering .ending-story-visual {
+  pointer-events: auto;
+}
+
+.ending-story-transition-layer.is-exiting .ending-story-visual,
+.ending-story-transition-layer.is-exiting .ending-story-background-image,
+.ending-story-transition-layer.is-exiting .ending-story-character,
+.ending-story-transition-layer.is-exiting .ending-story-dialogue-card {
+  animation: none;
+}
+
 .ending-story-background-image {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   max-width: none;
   height: 100%;
   object-fit: cover;
   object-position: center;
   user-select: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.ending-story-visual.is-transition-animated {
+  animation: ending-scene-cross-fade 620ms ease-out both;
+}
+
+.ending-story-visual.is-transition-animated .ending-story-background-image {
+  animation: ending-scene-slow-zoom 700ms ease-out both;
+}
+
+.ending-story-visual.is-nami-zoom-transition .ending-story-background-image {
+  transform-origin: center;
+  animation: ending-nami-close-up-in 640ms ease-out both;
+}
+
+.ending-story-visual.is-story-recall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 247, 190, 0.34) 0 2px, transparent 3px),
+    radial-gradient(circle at 64% 28%, rgba(255, 255, 225, 0.28) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 58%, rgba(255, 240, 170, 0.24) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 50%, rgba(255, 231, 142, 0.18), transparent 54%);
+  opacity: 0;
+  pointer-events: none;
+  animation: ending-recall-glow 1600ms ease-out 160ms both;
+}
+
+.ending-story-visual.is-story-focus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(22, 18, 14, 0.08);
+  pointer-events: none;
+  animation: ending-focus-dim 520ms ease-out both;
+}
+
+.ending-story-visual.is-story-focus .ending-story-background-image {
+  filter: brightness(0.92) saturate(0.98);
+}
+
+.ending-story-visual.is-final-fade .ending-story-background-image {
+  animation: ending-final-slow-zoom 7200ms ease-out both;
 }
 
 .ending-story-visual.is-nami-bright .ending-story-background-image,
@@ -89,6 +181,7 @@
 .ending-story-cast {
   position: absolute;
   inset: 0;
+  z-index: 2;
 }
 
 .ending-story-character {
@@ -102,6 +195,12 @@
   font-weight: 800;
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.72);
   transition: transform 180ms ease, filter 180ms ease;
+}
+
+.ending-story-visual.is-transition-animated .ending-story-character {
+  animation:
+    ending-character-pop 520ms ease-out 120ms both,
+    ending-character-idle 3200ms ease-in-out 820ms infinite;
 }
 
 .ending-story-visual.is-overview .ending-story-character {
@@ -539,6 +638,15 @@
   font-family: DungGeunMo, 'Courier New', monospace;
 }
 
+.ending-story-visual.is-transition-animated .ending-story-dialogue-card {
+  animation: ending-dialogue-fade-up 280ms ease-out 210ms both;
+}
+
+.ending-story-visual.is-nami-zoom-transition .ending-story-dialogue-card {
+  opacity: 0;
+  animation: ending-nami-dialogue-rise 280ms ease-out 460ms both;
+}
+
 .ending-story-dialogue-image,
 .ending-story-dialogue-name-image {
   position: absolute;
@@ -796,6 +904,45 @@
   outline-offset: 4px;
 }
 
+.ending-story-overview-advance {
+  padding: 0 7.2% 6.4% 0;
+  color: #fff;
+  font-family: DungGeunMo, 'Courier New', monospace;
+}
+
+.ending-story-overview-advance .story-scene-advance-label {
+  opacity: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 18px;
+  text-shadow:
+    0 2px 0 rgba(78, 50, 23, 0.82),
+    0 0 8px rgba(40, 24, 10, 0.62),
+    0 0 14px rgba(255, 241, 188, 0.48);
+  transition:
+    color 160ms ease,
+    transform 160ms ease,
+    text-shadow 160ms ease;
+}
+
+.ending-story-next-action {
+  top: auto;
+  left: auto;
+  right: clamp(18px, 3vmin, 30px);
+  bottom: clamp(18px, 3vmin, 30px);
+  z-index: 4;
+}
+
+.ending-story-overview-advance:hover .story-scene-advance-label,
+.ending-story-overview-advance:focus-visible .story-scene-advance-label {
+  color: #fff8dc;
+  transform: translateX(4px);
+  text-shadow:
+    0 2px 0 rgba(78, 50, 23, 0.92),
+    0 0 10px rgba(255, 246, 210, 0.9),
+    0 0 18px rgba(255, 221, 120, 0.72);
+}
+
 .ending-story-visual.is-nami-confusion .ending-story-dialogue-text {
   left: 13%;
   top: 45.4%;
@@ -888,6 +1035,10 @@
   pointer-events: auto;
 }
 
+.ending-story-visual.is-final-fade .ending-story-ending-overlay {
+  animation: ending-final-overlay-in 1800ms ease-out both;
+}
+
 .ending-story-ending-overlay::after {
   content: '';
   position: absolute;
@@ -922,6 +1073,12 @@
   animation: ending-logo-float 2600ms ease-in-out infinite;
 }
 
+.ending-story-visual.is-final-fade .ending-story-ending-logo {
+  animation:
+    ending-final-logo-in 900ms ease-out 260ms both,
+    ending-logo-float 2600ms ease-in-out 1160ms infinite;
+}
+
 .ending-story-ending-caption {
   display: none;
 }
@@ -941,6 +1098,14 @@
   text-shadow: 0 4px 4px rgba(255, 255, 255, 0.25);
   transform: translateX(-50%);
   white-space: nowrap;
+}
+
+.ending-story-visual.is-final-fade .ending-story-ending-caption-rich {
+  animation: ending-final-caption-in 900ms ease-out 960ms both;
+}
+
+.ending-story-visual.is-final-fade .ending-story-home-button {
+  animation: ending-final-caption-in 700ms ease-out 1500ms both;
 }
 
 .ending-story-visual.is-home-transitioning {
@@ -1017,6 +1182,202 @@
 
 .ending-story-home-button:disabled {
   cursor: default;
+}
+
+@keyframes ending-scene-cross-fade {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ending-scene-fade-out {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ending-scene-slow-zoom {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ending-nami-camera-zoom-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  55% {
+    opacity: 0.92;
+    transform: scale(1.045);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.055);
+  }
+}
+
+@keyframes ending-nami-side-character-fade {
+  0% {
+    filter: blur(0);
+    opacity: 1;
+  }
+
+  100% {
+    filter: blur(0.35px);
+    opacity: 0.62;
+  }
+}
+
+@keyframes ending-nami-close-up-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.018);
+  }
+
+  35% {
+    opacity: 0.28;
+    transform: scale(1.012);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ending-nami-dialogue-rise {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-final-slow-zoom {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes ending-character-pop {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  60% {
+    opacity: 0.82;
+    translate: 0 3px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-character-idle {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -1px;
+  }
+}
+
+@keyframes ending-dialogue-fade-up {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-recall-glow {
+  0% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes ending-focus-dim {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ending-final-overlay-in {
+  0% {
+    background: rgba(0, 0, 0, 0);
+  }
+
+  100% {
+    background: rgba(0, 0, 0, 0.8);
+  }
+}
+
+@keyframes ending-final-logo-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes ending-final-caption-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 @keyframes ending-logo-float {

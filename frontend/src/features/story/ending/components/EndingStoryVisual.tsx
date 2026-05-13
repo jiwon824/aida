@@ -22,6 +22,7 @@ import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
+import type { EndingStoryTransitionEffect } from '../endingStory'
 
 type EndingCharacter = {
   id: string
@@ -117,12 +118,14 @@ type EndingStoryVisualProps = {
   scene: StoryScene
   onAdvance?: () => void
   isHomeTransitioning?: boolean
+  transitionEffect?: EndingStoryTransitionEffect | null
 }
 
 export default function EndingStoryVisual({
   scene,
   onAdvance,
   isHomeTransitioning = false,
+  transitionEffect = null,
 }: EndingStoryVisualProps) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
   const isOverviewScene = scene.sourceId === 'S260'
@@ -143,6 +146,14 @@ export default function EndingStoryVisual({
   const isAiReasonScene = scene.sourceId === 'S275'
   const isAiWelcomeScene = scene.sourceId === 'S276'
   const isEndingLogoScene = scene.sourceId === 'S277'
+  const isStoryRecallScene =
+    isNamiConfusionScene ||
+    isNamiLessonScene ||
+    isWonniMistakeScene ||
+    isWonniLearningScene ||
+    isHohoRumorScene ||
+    isHohoEvidenceScene
+  const isStoryFocusScene = isAiFallibleScene || isAiTrustScene || isAiReasonScene
   const usesCustomDialogue =
     isNamiBrightScene ||
     isNamiConfusionScene ||
@@ -181,6 +192,8 @@ export default function EndingStoryVisual({
     isEndingLogoScene
   const isFinalScene = false
   const visibleCharacters = getVisibleEndingCharacters(scene)
+  const transitionEffectEnabled = transitionEffect !== null
+  const isNamiZoomTransition = transitionEffect === 'nami-zoom'
 
   return (
     <div
@@ -219,11 +232,25 @@ export default function EndingStoryVisual({
       }${
         isEndingLogoScene ? ' is-ending-logo' : ''
       }${
+        transitionEffectEnabled ? ' is-transition-animated' : ''
+      }${
+        isNamiZoomTransition ? ' is-nami-zoom-transition' : ''
+      }${
+        transitionEffectEnabled && isStoryRecallScene ? ' is-story-recall' : ''
+      }${
+        transitionEffectEnabled && isStoryFocusScene ? ' is-story-focus' : ''
+      }${
+        transitionEffectEnabled && isEndingLogoScene ? ' is-final-fade' : ''
+      }${
         isHomeTransitioning ? ' is-home-transitioning' : ''
       }${
         isFinalScene ? ' is-final' : ''
       }`}
-      onClick={isEndingLogoScene && !isHomeTransitioning ? onAdvance : undefined}
+      onClick={
+        (isEndingLogoScene && !isHomeTransitioning) || isNamiBrightScene
+          ? onAdvance
+          : undefined
+      }
     >
       {usesImageBackground ? (
         <img
@@ -264,7 +291,10 @@ export default function EndingStoryVisual({
             <button
               className="ending-story-dialogue-next"
               type="button"
-              onClick={onAdvance}
+              onClick={(event) => {
+                event.stopPropagation()
+                onAdvance()
+              }}
             >
               다음 <span aria-hidden="true">▶</span>
             </button>
