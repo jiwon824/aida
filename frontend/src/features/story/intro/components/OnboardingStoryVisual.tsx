@@ -1,6 +1,9 @@
 import petShelterBackgroundSrc from '@/assets/images/story/pet/animal_shelter_background.webp'
 import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
+import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
+import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
+import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
@@ -25,6 +28,13 @@ const SCENARIO_BACKGROUNDS: Partial<Record<OnboardingVisualScenario, string>> = 
   rag: ragCommunityBackgroundSrc,
 }
 
+const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
+  townOpening: townOverviewBackgroundSrc,
+  townEntry: townEntryBackgroundSrc,
+  townRegistration: townEntryBackgroundSrc,
+  townMissionMap: townOverviewBackgroundSrc,
+}
+
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   nami: namiDifficultySrc,
   wonni: wonniIdleSrc,
@@ -34,7 +44,9 @@ const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
 export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) {
   const layout = getOnboardingVisualLayout(scene)
   const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
-  const scenarioBackground = SCENARIO_BACKGROUNDS[layout.scenario]
+  const scenarioBackground =
+    SCENARIO_BACKGROUNDS[layout.scenario] ??
+    (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[scene.backgroundKey ?? ''])
   const residentSrc = RESIDENT_SOURCES[layout.resident]
 
   return (

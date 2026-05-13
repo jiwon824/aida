@@ -17,6 +17,23 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('onboarding-story-visual')
     expect(html).toContain('place-town')
     expect(html).toContain('tone-bright')
+    expect(html).toContain('town_overview')
+  })
+
+  it('uses the dark town and entry backgrounds for the matching onboarding beats', () => {
+    const darkTownHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S009')} />)
+    const entryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
+
+    expect(darkTownHtml).toContain('town_dark')
+    expect(entryHtml).toContain('town_entry')
+  })
+
+  it('reuses available town backgrounds for registration and mission-map beats', () => {
+    const registrationHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
+    const missionMapHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+
+    expect(registrationHtml).toContain('town_entry')
+    expect(missionMapHtml).toContain('town_overview')
   })
 
   it('renders minor beats as speech bubbles inside the visual area', () => {
