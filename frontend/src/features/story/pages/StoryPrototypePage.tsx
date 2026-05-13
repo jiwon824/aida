@@ -146,6 +146,7 @@ const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
 const RAG_INTRO_OPENING_AUTO_ADVANCE_MS = 3500;
 const RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS = 3000;
 const RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS = 1000;
+const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 900;
 
 function normalizeScenarioCode(
   value: string | undefined,
@@ -435,6 +436,24 @@ export default function StoryPrototypePage({
     );
     if (nextSceneId) setSceneId(nextSceneId);
   };
+
+  useEffect(() => {
+    if (
+      entryMode !== "onboarding" ||
+      scenarioCode !== "PET" ||
+      resolvedScene.id !== "onboarding-s001"
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("onboarding-s002");
+    }, ONBOARDING_OPENING_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [entryMode, scenarioCode, resolvedScene.id]);
 
   useEffect(() => {
     if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s191") {

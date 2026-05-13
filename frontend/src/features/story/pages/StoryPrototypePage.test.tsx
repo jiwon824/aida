@@ -38,4 +38,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('계속 보기')
     expect(source).toContain('navigate("/rag")')
   })
+  it('automatically reveals the first onboarding narration after the opening town beat', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 900')
+    expect(source).toContain('entryMode !== "onboarding"')
+    expect(source).toContain('scenarioCode !== "PET"')
+    expect(source).toContain('resolvedScene.id !== "onboarding-s001"')
+    expect(source).toContain('setSceneId("onboarding-s002")')
+    expect(source).toContain('ONBOARDING_OPENING_AUTO_ADVANCE_MS')
+  })
 })
