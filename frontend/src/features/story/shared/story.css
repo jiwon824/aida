@@ -371,15 +371,6 @@
   image-rendering: pixelated;
 }
 
-.story-character-portrait.story-portrait-cappy-delivery {
-  bottom: calc(100% - 48px);
-}
-
-.story-character-portrait.story-portrait-cappy-delivery img {
-  max-height: clamp(164px, 30dvh, 272px);
-}
-
-
 .story-character-portrait span {
   display: grid;
   place-items: center;

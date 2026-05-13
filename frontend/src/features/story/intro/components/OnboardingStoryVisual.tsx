@@ -108,7 +108,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const layout = getOnboardingVisualLayout(visualScene)
     const isCappyPickupBeat = sourceId === 'S015'
     const isCappyRunningAlertBeat = sourceId === 'S013'
-    const isCappyWelcomeBeat = sourceId === 'S016' || sourceId === 'S017'
+    const isCappyWelcomeBeat = sourceId === 'S016' || sourceId === 'S017' || sourceId === 'S018' || sourceId === 'S019'
+    const isRegistrationGuideBeat = sourceId === 'S018' || sourceId === 'S019'
     const cappySrc =
       layout.cappy === 'run'
         ? cappyDeliveryRunFrame1Src
@@ -145,7 +146,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         </div>
       ) : null}
       {layout.place === 'town-office' || layout.place === 'registration' ? (
-        <div className="onboarding-bot onboarding-bot-office">
+        <div className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}`}>
           <img src={communityCenterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
@@ -157,7 +158,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.showPlayer ? (
-        <div className="onboarding-player onboarding-player-animated">
+        <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}`}>
           <img src={PLAYER_IDLE_FRAMES[playerIdleFrameIndex]} alt="" draggable="false" />
         </div>
       ) : null}

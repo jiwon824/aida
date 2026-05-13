@@ -85,6 +85,13 @@
   left: 55%;
 }
 
+.onboarding-bot-registration-guide {
+  left: 66%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(12px, 2.2vmin, 28px));
+  width: clamp(102px, 8.8vw, 140px);
+  z-index: 2;
+}
+
 .onboarding-visual-cut.scenario-pet .onboarding-bot-animal {
   left: 63%;
   width: clamp(138px, 15vw, 210px);
@@ -182,6 +189,13 @@
   animation: onboarding-player-stage-bob 1600ms ease-in-out infinite;
 }
 
+.onboarding-player-cappy-welcome {
+  left: 55%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(20px, 3.2vmin, 40px));
+  width: clamp(92px, 7.6vw, 122px);
+  z-index: 4;
+}
+
 .onboarding-guide-child {
   right: 28%;
   width: clamp(88px, 7.5vw, 116px);
@@ -209,8 +223,16 @@
 }
 
 .onboarding-cappy.cappy-welcome {
+  right: auto;
+  left: 45%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
+  z-index: 3;
   animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-welcome img {
+  transform: scaleX(-1);
+  transform-origin: center bottom;
 }
 
 .onboarding-cappy.cappy-run-looping {

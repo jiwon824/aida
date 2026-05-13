@@ -129,8 +129,18 @@ describe('OnboardingStoryVisual', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S016')} />)
 
     expect(html).toContain('cappy-welcome')
+    expect(html).toContain('onboarding-player-cappy-welcome')
     expect(html).toContain('cappy_delivery_idle_1')
     expect(html).not.toContain('onboarding-alert-mark')
+  })
+
+  it('keeps Cappy, the player, and the entrance AI separated for the registration guide line', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
+
+    expect(html).toContain('cappy-welcome')
+    expect(html).toContain('onboarding-player-cappy-welcome')
+    expect(html).toContain('onboarding-bot-registration-guide')
+    expect(html).toContain('cappy_delivery_idle_1')
   })
 
   it('renders the guide child in the visual area after Ai appears', () => {

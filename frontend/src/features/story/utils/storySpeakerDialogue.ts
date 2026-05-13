@@ -16,12 +16,14 @@ function isCharacterDialoguePosition(position: StoryCharacter['position']): posi
   return position === 'left' || position === 'right'
 }
 
-function isOnboardingCappyArrivalDialogue(scene: StoryScene, characterName: string) {
-  if (characterName !== '카피') return false
+function isOnboardingCappyDeliveryDialogue(scene: StoryScene, character: StoryCharacter) {
+  if (character.id !== 'cappy' && character.id !== '\uCE74\uD53C' && character.name !== '\uCE74\uD53C') {
+    return false
+  }
 
   const sourceNumber = Number((scene.sourceId ?? '').replace(/^S/, ''))
 
-  return sourceNumber >= 13 && sourceNumber <= 17
+  return sourceNumber >= 13 && sourceNumber <= 19
 }
 
 export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
@@ -33,18 +35,17 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
   }
 
   const mnistOverride = getMnistSceneSpeakerPortrait(scene, speakingCharacter.name)
-  const cappyArrivalOverride = isOnboardingCappyArrivalDialogue(scene, speakingCharacter.name)
+  const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
 
   return {
     characterName: speakingCharacter.name,
     characterImageSrc:
       mnistOverride ??
-      (cappyArrivalOverride ? cappyDeliveryPortraitSrc : undefined) ??
+      (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
       resolveStoryCharacterPortrait({
         portraitKey: speakingCharacter.portraitKey,
         characterName: speakingCharacter.name,
       }),
-    portraitClassName: cappyArrivalOverride ? 'story-portrait-cappy-delivery' : undefined,
     position: speakingCharacter.position,
   }
 }

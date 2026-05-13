@@ -54,7 +54,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     })
   })
 
-  it('uses the rushed delivery portrait for Cappy arrival dialogue', () => {
+  it('uses the delivery portrait at the common panel position for Cappy arrival dialogue', () => {
     const scene: StoryScene = {
       id: 'onboarding-s013',
       sourceId: 'S013',
@@ -76,9 +76,36 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: '\uCE74\uD53C',
       characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
-      portraitClassName: 'story-portrait-cappy-delivery',
       position: 'left',
     })
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
+  })
+
+  it('uses the calmer delivery portrait placement for Cappy welcome dialogue', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s018',
+      sourceId: 'S018',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'cappy welcome',
+      speaker: '\uCE74\uD53C',
+      body: 'body',
+      characters: [
+        {
+          id: '\uCE74\uD53C',
+          name: '\uCE74\uD53C',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uCE74\uD53C',
+      characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
+      position: 'left',
+    })
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('falls back to the generic dialogue panel when the speaking character is centered', () => {
