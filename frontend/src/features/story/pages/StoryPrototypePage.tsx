@@ -19,7 +19,10 @@ import { saveRagUserCard } from "@/api/rag";
 import { fetchCharacters, type CharacterSummary } from "@/api/user";
 import AiMissionFeedback from "@/components/guide/AiMissionFeedback";
 import { useBgm } from "@/features/audio/BgmProvider";
-import { getStoryBgmKey } from "@/features/audio/storyBgm";
+import {
+  getStoryBgmKey,
+  type StoryScenarioBgmKey,
+} from "@/features/audio/storyBgm";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
   getAuthNicknameValidationMessage,
@@ -119,7 +122,7 @@ function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode
   return <StoryScenarioBgmTrack bgmKey={bgmKey} />;
 }
 
-function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: "mnist" | "rag" }) {
+function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: StoryScenarioBgmKey }) {
   useBgm(bgmKey);
   return null;
 }
