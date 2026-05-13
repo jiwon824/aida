@@ -1886,6 +1886,26 @@
   box-shadow: 0 2px 0 #8b5a24;
 }
 
+.mnist-story-upgrade-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  justify-items: stretch;
+}
+
+.mnist-story-upgrade-actions .mnist-story-action {
+  width: min(240px, 24vw);
+}
+
+.mnist-story-upgrade-actions .mnist-story-action-secondary {
+  background: #fff4cf;
+  box-shadow: 0 5px 0 #9a7a45;
+}
+
+.mnist-story-upgrade-actions .mnist-story-action-secondary:not(:disabled):active {
+  box-shadow: 0 2px 0 #9a7a45;
+}
+
 @keyframes story-mnist-prelude-pop {
   0% {
     transform: translateY(16px) scale(0.95);

@@ -22,7 +22,7 @@ function cssBlocks(source: string, selector: string) {
 
 describe('MNIST learning story visual contract', () => {
   it('maps the normal MNIST learning stages to story surface classes', () => {
-    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showBaselineExplanation ? 'prelude' : currentStage}")
+    expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
     expect(pageSource).toContain('mnist-story-train-screen')
     expect(pageSource).toContain('mnist-story-result-screen')
@@ -99,6 +99,19 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('setCurrentStage("baseline-test")')
     expect(pageSource).toContain('replaceToModeSelect()')
     expect(pageSource).toContain('finishStoryTutorialTraining(summary)')
+  })
+
+  it('shows an upgrade choice prelude after the third story training test', () => {
+    expect(pageSource).toContain('showStoryUpgradePrelude')
+    expect(pageSource).toContain('MnistStoryUpgradePreludeScreen')
+    expect(pageSource).toContain('MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES')
+    expect(pageSource).toContain('아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.')
+    expect(pageSource).toContain('업그레이드하기')
+    expect(pageSource).toContain('홈으로 나가기')
+    expect(pageSource).toContain('setCurrentStage("insight-round2")')
+    expect(pageSource).toContain('storage.setCurrentStage("insight-round2")')
+    expect(pageSource).toContain('setShowStoryUpgradePrelude(true)')
+    expect(pageSource).toContain('setShowStoryUpgradePrelude(false)')
   })
 
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {
