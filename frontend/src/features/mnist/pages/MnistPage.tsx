@@ -42,6 +42,7 @@ import {
 import {
   createInitialMnistStoryExperienceState,
   getMnistStoryExperienceCharacterReaction,
+  type MnistStoryExperienceCharacterReaction,
   type MnistStoryExperienceState,
 } from "@/features/mnist/utils/mnistStoryExperience";
 import { predictMnist } from "@/features/mnist/utils/mnistModel";
@@ -49,9 +50,11 @@ import { trainDenseHead } from "@/features/mnist/utils/mnistTraining";
 import MnistDiscoveryHandwritingScene from "@/features/story/mnist/components/MnistDiscoveryHandwritingScene";
 import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
+import guideChildPointLeftSrc from "@/assets/sprites/common/guide-child-point-left.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
+import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle-1.webp";
 import wonniJumpSrc from "@/assets/sprites/characters/wonni/wonni-jump-1.webp";
 import postOfficeBotPixelFail1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp";
 import postOfficeBotPixelFail2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp";
@@ -220,10 +223,83 @@ function createMnistStoryTrainingInitialState(): MnistStoryExperienceState {
   };
 }
 
+function renderMnistStoryTrainingGuideReaction(
+  reaction: MnistStoryExperienceCharacterReaction | null,
+  isPredicting: boolean,
+  state: MnistStoryExperienceState,
+) {
+  const isFocusedTestReaction =
+    reaction !== null &&
+    (state.step === "test-draw" || state.step === "test-result");
+
+  if (!reaction || !isFocusedTestReaction) return null;
+
+  if (isPredicting || reaction.speaker === "우체국 AI") {
+    const showFail =
+      !isPredicting &&
+      state.step === "test-result" &&
+      state.predictedDigit !== null &&
+      state.predictedDigit !== state.targetDigit;
+    const spriteState = isPredicting ? "is-scanning" : showFail ? "is-fail" : "is-idle";
+    const spriteFrames = isPredicting
+      ? postOfficeBotScanFrames
+      : showFail
+        ? postOfficeBotFailFrames
+        : [postOfficeBotPixelIdle1Src];
+
+    return (
+      <div className="mnist-story-guide-reaction" aria-hidden="true">
+        <div className="mnist-story-postoffice-ai">
+          <div className={["mnist-story-postoffice-sprite", spriteState].join(" ")}>
+            {spriteFrames.map((source, index) => (
+              <img
+                key={source}
+                className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                src={source}
+                alt=""
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+          <div
+            className={[
+              "mnist-speech-bubble",
+              "mnist-speech-bubble-left",
+              "mnist-story-postoffice-bubble",
+              isPredicting ? "is-scanning" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {isPredicting
+              ? "AI가 손글씨를 읽는 중이야."
+              : `AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.`}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mnist-story-guide-reaction" aria-hidden="true">
+      <img src={guideChildPointLeftSrc} alt="" />
+      <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-guide-reaction-bubble">
+        아무 숫자나 자유롭게 써봐!
+      </div>
+    </div>
+  );
+}
+
 const MNIST_STORY_PRELUDE_DIALOGUES = [
   "우체국 AI가 일부러 틀리는 건 아니야. 아직 워니 손글씨 예시를 충분히 보지 못해서 헷갈리는 거야.",
   "우리가 숫자 카드를 더 모아주면, AI가 다양한 손글씨 모양을 보고 다시 배울 수 있어.",
   "먼저 네 손글씨도 어떻게 읽는지 테스트해보자.",
+];
+
+const MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES = [
+  "아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.",
+  "업그레이드하기를 누르면 손글씨 카드를 더 모아서 AI를 한 번 더 학습시킬 수 있어.",
+  "지금은 여기서 멈추고 MNIST 숫자 학습소 홈으로 나갈 수도 있어.",
 ];
 
 const MNIST_BASELINE_EXPLANATION_DIALOGUES = [
@@ -402,6 +478,116 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         >
           {isLastDialogue ? "테스트해보기" : "다음"}
         </button>
+      </aside>
+    </div>
+  );
+}
+
+function MnistStoryUpgradePreludeScreen({
+  onUpgrade,
+  onHome,
+}: {
+  onUpgrade: () => void;
+  onHome: () => void;
+}) {
+  const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [isDialogueComplete, setIsDialogueComplete] = useState(false);
+  const isLastDialogue =
+    dialogueIndex === MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES.length - 1;
+  const currentDialogue = MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES[dialogueIndex];
+
+  const handleAdvanceDialogue = () => {
+    if (!isDialogueComplete) return;
+    if (isLastDialogue) return;
+
+    setIsDialogueComplete(false);
+    setDialogueIndex((currentIndex) => currentIndex + 1);
+  };
+
+  return (
+    <div
+      className="mnist-story-prelude-scene mnist-story-upgrade-prelude-scene"
+      aria-label="MNIST AI 업그레이드 안내"
+    >
+      <div className="mnist-story-prelude-cast" aria-hidden="true">
+        <div className="mnist-story-prelude-character wonni">
+          <div className="mnist-speech-bubble mnist-story-prelude-mini-bubble">
+            더 잘하게 만들 수 있어!
+          </div>
+          <img src={wonniIdleSrc} alt="" />
+        </div>
+
+        <div className="mnist-story-prelude-demo">
+          <div className="mnist-story-prelude-letter">
+            <span>?</span>
+          </div>
+          <div className="mnist-story-prelude-misread">AI?</div>
+        </div>
+
+        <div className="mnist-story-prelude-character robot">
+          <div className="mnist-story-postoffice-sprite is-fail">
+            {postOfficeBotFailFrames.map((source, index) => (
+              <img
+                key={source}
+                className={`mnist-story-postoffice-sprite-frame frame-${index + 1}`}
+                src={source}
+                alt=""
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <aside
+        className="mnist-story-prelude-dialogue"
+        aria-label="AI 업그레이드 선택 안내"
+      >
+        <img
+          className="mnist-story-prelude-guide"
+          src={aiIdleSrc}
+          alt=""
+          aria-hidden="true"
+        />
+        <div className="mnist-story-prelude-copy">
+          <strong>아이</strong>
+          <MnistStoryTypewriterText
+            key={currentDialogue}
+            className="mnist-story-prelude-typewriter"
+            text={currentDialogue}
+            onComplete={() => setIsDialogueComplete(true)}
+          />
+        </div>
+        <div className="mnist-story-upgrade-actions">
+          {!isLastDialogue ? (
+            <button
+              type="button"
+              className="mnist-story-action"
+              disabled={!isDialogueComplete}
+              onClick={handleAdvanceDialogue}
+            >
+              다음
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="mnist-story-action"
+                disabled={!isDialogueComplete}
+                onClick={onUpgrade}
+              >
+                업그레이드하기
+              </button>
+              <button
+                type="button"
+                className="mnist-story-action mnist-story-action-secondary"
+                disabled={!isDialogueComplete}
+                onClick={onHome}
+              >
+                홈으로 나가기
+              </button>
+            </>
+          )}
+        </div>
       </aside>
     </div>
   );
@@ -601,6 +787,7 @@ function MnistLearningPage() {
   );
   const [isBaselineAnalyzing, setIsBaselineAnalyzing] = useState(false);
   const [showStoryPrelude, setShowStoryPrelude] = useState(false);
+  const [showStoryUpgradePrelude, setShowStoryUpgradePrelude] = useState(false);
   const [showBaselineExplanation, setShowBaselineExplanation] = useState(false);
   const [showBaselineGuide, setShowBaselineGuide] = useState(false);
   const storyTrainingInitialState = useMemo(
@@ -613,6 +800,7 @@ function MnistLearningPage() {
     );
   const [storyTrainingState, setStoryTrainingState] =
     useState<MnistStoryExperienceState>(() => storyTrainingInitialState);
+  const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] = useState(false);
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
   const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
@@ -673,6 +861,7 @@ function MnistLearningPage() {
       setCompletedStages(new Set());
       replaceToModeSelect();
       setShowStoryPrelude(false);
+      setShowStoryUpgradePrelude(false);
       setShowBaselineExplanation(false);
       setShowBaselineGuide(false);
       setStoryCollectionState(createInitialMnistStoryExperienceState());
@@ -727,6 +916,7 @@ function MnistLearningPage() {
       const nextStage = STAGE_ORDER[currentIndex + 1];
       setCurrentStage(nextStage);
       storage.setCurrentStage(nextStage);
+      setShowStoryUpgradePrelude(false);
       setShowBaselineExplanation(false);
       setShowBaselineGuide(false);
       setHasDrawing(false);
@@ -750,6 +940,7 @@ function MnistLearningPage() {
     setCurrentStage("baseline-test");
     setCompletedStages(new Set());
     setShowStoryPrelude(false);
+    setShowStoryUpgradePrelude(false);
     setShowBaselineExplanation(false);
     setShowBaselineGuide(false);
     setStoryCollectionState(createInitialMnistStoryExperienceState());
@@ -788,6 +979,7 @@ function MnistLearningPage() {
       setDialog(null);
       enterPhase("tutorial");
       setShowStoryPrelude(true);
+      setShowStoryUpgradePrelude(false);
     } catch {
       setRestartTutorialError(
         "서버 학습 기록을 초기화하지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -802,6 +994,7 @@ function MnistLearningPage() {
     setCurrentMode("challenge");
     enterPhase("challenge");
     setShowStoryPrelude(false);
+    setShowStoryUpgradePrelude(false);
     setShowBaselineExplanation(false);
     setShowBaselineGuide(false);
     setCurrentStage("collect-round2");
@@ -824,6 +1017,7 @@ function MnistLearningPage() {
     setCurrentStage("collect-round2");
     setCompletedStages(new Set());
     setShowStoryPrelude(false);
+    setShowStoryUpgradePrelude(false);
     setShowBaselineExplanation(false);
     setShowBaselineGuide(false);
     setHasDrawing(false);
@@ -839,12 +1033,41 @@ function MnistLearningPage() {
     setTestCount(0);
     setChallengeBaselineBestAccuracy(null);
     setShowStoryPrelude(false);
+    setShowStoryUpgradePrelude(false);
     setShowBaselineExplanation(false);
     setShowBaselineGuide(false);
     replaceToModeSelect();
     resetPrediction();
     void refreshTrainingState();
   };
+
+  function finishStoryTutorialTraining(summary: MnistTrainSummary) {
+    storage.setTrainSummary(1, summary);
+    storage.setCurrentStage("baseline-test");
+    setCurrentStage("baseline-test");
+    setCompletedStages(new Set());
+    setHasDrawing(false);
+    setTestCount(0);
+    setShowStoryUpgradePrelude(false);
+    resetPrediction();
+    replaceToModeSelect();
+    void refreshTrainingState();
+  }
+
+  function startStoryUpgradeTraining(summary: MnistTrainSummary) {
+    storage.setTrainSummary(1, summary);
+    storage.setCurrentStage("collect-round2");
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null);
+    setCurrentMode("challenge");
+    enterPhase("challenge");
+    setCurrentStage("collect-round2");
+    setCompletedStages(new Set());
+    setHasDrawing(false);
+    setTestCount(0);
+    setShowStoryUpgradePrelude(false);
+    resetPrediction();
+    void refreshCumulativeSamples();
+  }
 
   function renderTestScreen() {
     const isBaselineTest = currentStage === "baseline-test";
@@ -1235,6 +1458,7 @@ function MnistLearningPage() {
         gallerySamples={cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
+        useRound2Design={currentMode === "challenge"}
         trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
         bestAccuracy={
           currentMode === "challenge"
@@ -1293,6 +1517,10 @@ function MnistLearningPage() {
     if (currentMode === "tutorial" && currentStage === "train-round1") {
       const showStoryTrainReadyCheer =
         storyTrainingState.step === "ready-to-train";
+      const storyTrainingReaction = getMnistStoryExperienceCharacterReaction(
+        storyTrainingState,
+        user?.nickname,
+      );
 
       return (
         <div
@@ -1307,6 +1535,11 @@ function MnistLearningPage() {
           <MnistStoryExperience
             collectedSamples={trainSamples}
             initialState={storyTrainingInitialState}
+            guideReactionSlot={renderMnistStoryTrainingGuideReaction(
+              storyTrainingReaction,
+              isStoryTrainingPredicting,
+              storyTrainingState,
+            )}
             showDevSkip={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
@@ -1314,6 +1547,7 @@ function MnistLearningPage() {
                 void refreshCumulativeSamples();
               }
             }}
+            onPredictingChange={setIsStoryTrainingPredicting}
             onTrainSamples={async (samples) => {
               pendingStoryTrainSummaryRef.current = null;
               const summary = await trainDenseHead(samples, {
@@ -1325,8 +1559,8 @@ function MnistLearningPage() {
               const summary = pendingStoryTrainSummaryRef.current;
               if (!summary) return;
 
-              pendingStoryTrainSummaryRef.current = null;
-              handleTrainComplete(summary);
+              storage.setTrainSummary(1, summary);
+              setShowStoryUpgradePrelude(true);
             }}
           />
           {showStoryTrainReadyCheer ? (
@@ -1357,6 +1591,7 @@ function MnistLearningPage() {
         samples={trainSamples}
         isRound2={round === 2}
         mode={currentMode}
+        useRound2Design={currentMode === "challenge"}
         onComplete={handleTrainComplete}
       />
     );
@@ -1380,6 +1615,27 @@ function MnistLearningPage() {
           onLockedChallenge={() => setDialog("locked-challenge")}
           onStartGame={startGame}
           onLockedGame={() => setDialog("locked-game")}
+        />
+      );
+    }
+
+    if (showStoryUpgradePrelude) {
+      return (
+        <MnistStoryUpgradePreludeScreen
+          onUpgrade={() => {
+            const summary = pendingStoryTrainSummaryRef.current;
+            if (!summary) return;
+
+            pendingStoryTrainSummaryRef.current = null;
+            startStoryUpgradeTraining(summary);
+          }}
+          onHome={() => {
+            const summary = pendingStoryTrainSummaryRef.current;
+            if (!summary) return;
+
+            pendingStoryTrainSummaryRef.current = null;
+            finishStoryTutorialTraining(summary);
+          }}
         />
       );
     }
@@ -1488,7 +1744,7 @@ function MnistLearningPage() {
     showModeSelect ? 'mnist-layout-intro' : '',
     showGame ? 'mnist-layout-game' : '',
     isStoryLearningSurface ? 'mnist-layout-story' : '',
-    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude || showBaselineExplanation ? 'prelude' : currentStage}` : '',
+    isStoryLearningSurface ? `mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}` : '',
   ].filter(Boolean).join(' ')
 
   return (
