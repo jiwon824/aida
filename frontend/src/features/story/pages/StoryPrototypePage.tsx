@@ -912,7 +912,15 @@ export default function StoryPrototypePage({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [canAdvanceDialogue, isTransitioningRagCappy, resolvedScene, savingCompletion, scenarioCode]);
+  }, [
+    canAdvanceDialogue,
+    isTransitioningRagCappy,
+    onboardingVisualBeatIndex,
+    onboardingVisualBeatSourceIds.length,
+    resolvedScene,
+    savingCompletion,
+    scenarioCode,
+  ]);
 
   const renderRegistrationStep = () => {
     if (registrationStep === "nickname") {

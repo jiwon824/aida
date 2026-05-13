@@ -67,4 +67,11 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('advanceDisabled={!resolvedScene.nextSceneId && savingCompletion}')
     expect(source).toContain('onAdvance={handleStandardAdvance}')
   })
+
+  it('keeps keyboard advance synced with the current onboarding visual cut', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('onboardingVisualBeatIndex,')
+    expect(source).toContain('onboardingVisualBeatSourceIds.length,')
+  })
 })
