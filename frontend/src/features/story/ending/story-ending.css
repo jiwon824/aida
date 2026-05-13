@@ -418,7 +418,7 @@
   bottom: auto;
   width: 14.53%;
   height: 34.38%;
-  z-index: 5;
+  z-index: 6;
 }
 
 .ending-story-visual.is-overview .ending-story-character-cappy {
@@ -437,7 +437,7 @@
   bottom: auto;
   width: 16.48%;
   height: 30.75%;
-  z-index: 5;
+  z-index: 4;
 }
 
 .ending-story-visual.is-overview .ending-story-character-player {
