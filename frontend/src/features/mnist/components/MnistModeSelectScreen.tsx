@@ -115,7 +115,10 @@ export default function MnistModeSelectScreen({
                 <span>5</span>
                 <span>8</span>
               </span>
-              <strong>숫자 카드 모으기</strong>
+              <strong className="mnist-mode-card-title">
+                <span>우체국 AI</span>
+                <span>고치기</span>
+              </strong>
             </div>
           </button>
 
@@ -135,7 +138,10 @@ export default function MnistModeSelectScreen({
                 <span>9</span>
                 <span>4</span>
               </span>
-              <strong>AI 배달 실력 확인</strong>
+              <strong className="mnist-mode-card-title">
+                <span>우체국 AI</span>
+                <span>학습시키기</span>
+              </strong>
             </div>
           </button>
 
