@@ -30,14 +30,6 @@ describe('story visual contract', () => {
     expect(cssBlock('.app-main:has(.story-page)')).toContain('padding: 0')
   })
 
-  it('keeps the back action as a quiet scene overlay', () => {
-    const backActionBlock = cssBlock('.story-back-action')
-
-    expect(backActionBlock).toContain('position: absolute')
-    expect(backActionBlock).toContain('z-index: 3')
-    expect(backActionBlock).toContain('border: 0')
-  })
-
   it('lets character portraits rise above the dialogue panel without clipping', () => {
     const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
     const characterDialogueBlock = cssBlock('.story-character-dialogue')

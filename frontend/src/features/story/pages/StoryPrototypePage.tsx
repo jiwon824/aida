@@ -88,7 +88,6 @@ import {
 import {
   getInitialSceneIdForScenario,
   getNextSceneIdForScenario,
-  getPreviousSceneIdForScenario,
   getSceneForScenario,
 } from "../utils/storySceneRegistry";
 import { getStorySpeakerDialogueConfig } from "../utils/storySpeakerDialogue";
@@ -143,6 +142,10 @@ const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   transitionSceneId: null,
   targetSceneId: null,
 };
+
+const RAG_INTRO_OPENING_AUTO_ADVANCE_MS = 3500;
+const RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS = 3000;
+const RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS = 1000;
 
 function normalizeScenarioCode(
   value: string | undefined,
@@ -248,6 +251,7 @@ export default function StoryPrototypePage({
   );
   const [ragCappyTransition, setRagCappyTransition] =
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
+  const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -311,17 +315,13 @@ export default function StoryPrototypePage({
       ? 'onboarding'
       : isMnistScenario
         ? 'MNIST'
-        : isRagScenario
-          ? 'RAG'
-          : null;
+        : null;
   const skipTargetLabel =
     entryMode === "onboarding"
       ? "동물 유치원으로 건너뛰기"
       : isMnistScenario
         ? "마을사무소로 건너뛰기"
-        : isRagScenario
-          ? "엔딩으로 건너뛰기"
-          : null;
+        : null;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -383,7 +383,7 @@ export default function StoryPrototypePage({
     const timer = window.setTimeout(() => {
       setSceneId(ragCappyTransition.targetSceneId ?? "rag-s212");
       setRagCappyTransition(INITIAL_RAG_CAPPY_TRANSITION);
-    }, RAG_S210_TO_S212_TRANSITION_MS);
+    }, RAG_S210_TO_S212_TRANSITION_MS + RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS);
 
     return () => {
       window.clearTimeout(timer);
@@ -436,28 +436,84 @@ export default function StoryPrototypePage({
     if (nextSceneId) setSceneId(nextSceneId);
   };
 
-  const goBack = () => {
-    const previousSceneId = getPreviousSceneIdForScenario(
-      scenarioCode,
-      resolvedScene.id,
-    );
-    if (previousSceneId) {
-      setSceneId(previousSceneId);
+  useEffect(() => {
+    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s191") {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s192");
+    }, RAG_INTRO_OPENING_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id]);
+
+  useEffect(() => {
+    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s197") {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s198");
+    }, RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id]);
+
+  useEffect(() => {
+    if (
+      !isRagScenario ||
+      ragPhase !== "intro" ||
+      isTransitioningRagCappy ||
+      resolvedScene.id !== "rag-s209"
+    ) {
       return;
     }
 
-    if (isRagEnding) {
-      navigate("/rag", { replace: true });
-      return;
+    setRagCappyTransition({
+      active: true,
+      transitionSceneId: "rag-s211",
+      targetSceneId: "rag-s212",
+    });
+    setSceneId("rag-s211");
+  }, [isRagScenario, ragPhase, resolvedScene.id, isTransitioningRagCappy]);
+
+  useEffect(() => {
+    if (
+      !isRagScenario ||
+      ragPhase !== "intro" ||
+      isTransitioningRagCappy ||
+      resolvedScene.id !== "rag-s211"
+    ) {
+      return undefined;
     }
 
-    if (requestedScenarioCode) {
-      navigate("/story", { replace: true });
-      return;
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s212");
+    }, RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id, isTransitioningRagCappy]);
+
+  useEffect(() => {
+    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s214") {
+      return undefined;
     }
 
-    navigate("/", { replace: true });
-  };
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s215");
+    }, RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id]);
 
   const updateRegistrationField = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -1178,9 +1234,6 @@ export default function StoryPrototypePage({
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {"< 이전"}
-        </button>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
             getDestination={() =>
@@ -1188,6 +1241,46 @@ export default function StoryPrototypePage({
             }
             label={skipTargetLabel}
           />
+        ) : null}
+        {isRagScenario ? (
+          <button
+            className="story-skip-action"
+            type="button"
+            onClick={() => setShowRagSkipConfirm(true)}
+          >
+            스토리 건너뛰기
+          </button>
+        ) : null}
+        {showRagSkipConfirm ? (
+          <div className="story-skip-confirm-overlay" role="presentation">
+            <section
+              className="story-skip-confirm-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="story-rag-skip-confirm-title"
+            >
+              <strong id="story-rag-skip-confirm-title">
+                스토리를 건너뛸까요?
+              </strong>
+              <p>스토리를 다시 진행할 수 없습니다.</p>
+              <div className="story-skip-confirm-actions">
+                <button
+                  className="story-skip-confirm-button secondary"
+                  type="button"
+                  onClick={() => setShowRagSkipConfirm(false)}
+                >
+                  계속 보기
+                </button>
+                <button
+                  className="story-skip-confirm-button primary"
+                  type="button"
+                  onClick={() => navigate("/rag")}
+                >
+                  건너뛰기
+                </button>
+              </div>
+            </section>
+          </div>
         ) : null}
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">
@@ -1252,7 +1345,23 @@ export default function StoryPrototypePage({
             ) : (
               <button
                 aria-label="다음 장면으로 이동"
-                className="story-scene-advance"
+                className={`story-scene-advance${
+                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s191"
+                    ? " rag-story-opening-advance"
+                    : ""
+                }${
+                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s197"
+                    ? " rag-story-book-focus-advance"
+                    : ""
+                }${
+                  isRagScenario &&
+                  ragPhase === "intro" &&
+                  (resolvedScene.id === "rag-s209" ||
+                    resolvedScene.id === "rag-s211" ||
+                    resolvedScene.id === "rag-s214")
+                    ? " rag-story-cappy-auto-advance"
+                    : ""
+                }`}
                 type="button"
                 onClick={
                   resolvedScene.nextSceneId ? goNext : () => void finishStory()
