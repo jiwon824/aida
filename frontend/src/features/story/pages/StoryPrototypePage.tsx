@@ -18,6 +18,8 @@ import {
 import { saveRagUserCard } from "@/api/rag";
 import { fetchCharacters, type CharacterSummary } from "@/api/user";
 import AiMissionFeedback from "@/components/guide/AiMissionFeedback";
+import { useBgm } from "@/features/audio/BgmProvider";
+import { getStoryBgmKey } from "@/features/audio/storyBgm";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
   getAuthNicknameValidationMessage,
@@ -108,6 +110,19 @@ import "../ending/story-ending.css";
 type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode;
 };
+
+function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode }) {
+  const bgmKey = getStoryBgmKey(scenarioCode);
+
+  if (!bgmKey) return null;
+
+  return <StoryScenarioBgmTrack bgmKey={bgmKey} />;
+}
+
+function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: "mnist" | "rag" }) {
+  useBgm(bgmKey);
+  return null;
+}
 
 type StoryRegistrationForm = {
   nickname: string;
@@ -1326,6 +1341,7 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
+      {loadingScenario ? null : <StoryScenarioBgm scenarioCode={scenarioCode} />}
       <StoryMiniGameShell>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton

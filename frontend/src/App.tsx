@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
@@ -34,19 +34,6 @@ function MnistBgm() {
 function RagBgm() {
   useBgm("rag");
   return null;
-}
-
-function StoryPrototypePageWithBgm() {
-  const { scenarioCode } = useParams();
-  const normalizedScenarioCode = scenarioCode?.toUpperCase();
-
-  return (
-    <>
-      {normalizedScenarioCode === "MNIST" ? <MnistBgm /> : null}
-      {normalizedScenarioCode === "RAG" ? <RagBgm /> : null}
-      <StoryPrototypePage />
-    </>
-  );
 }
 
 function MnistPageWithBgm() {
@@ -120,11 +107,11 @@ function App() {
               <Route path="/story/ending" element={<EndingStoryPage />} />
               <Route
                 path="/story/:scenarioCode"
-                element={<StoryPrototypePageWithBgm />}
+                element={<StoryPrototypePage />}
               />
               <Route
                 path="/story/:scenarioCode/:phase"
-                element={<StoryPrototypePageWithBgm />}
+                element={<StoryPrototypePage />}
               />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPageWithBgm />} />

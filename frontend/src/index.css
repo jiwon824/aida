@@ -133,6 +133,107 @@ body {
     inset 0 0 0 2px rgb(255 255 255 / 42%);
 }
 
+.bgm-control {
+  position: absolute;
+  left: 23px;
+  top: 52px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+}
+
+.bgm-control-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 3px solid #5b3b1e;
+  border-radius: 4px;
+  background: #fff4c8;
+  color: #3b220d;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #8b5a24,
+    inset 0 0 0 2px rgb(255 255 255 / 52%);
+}
+
+.bgm-control-toggle:hover,
+.bgm-control-toggle:focus-visible {
+  transform: translateY(1px);
+  background: #ffe18a;
+  box-shadow:
+    0 3px 0 #8b5a24,
+    inset 0 0 0 2px rgb(255 255 255 / 60%);
+}
+
+.bgm-control-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 0;
+  height: 42px;
+  padding: 0;
+  overflow: hidden;
+  border: 0 solid transparent;
+  border-radius: 4px;
+  background: rgba(255, 244, 200, 0.96);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    width 180ms ease,
+    padding 180ms ease,
+    border-width 180ms ease,
+    opacity 150ms ease,
+    transform 180ms ease;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+  pointer-events: none;
+}
+
+.bgm-control:hover .bgm-control-panel,
+.bgm-control:focus-within .bgm-control-panel {
+  width: 232px;
+  padding: 0 10px;
+  border: 3px solid #5b3b1e;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.bgm-control-slider-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #3b220d;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.bgm-control-slider {
+  width: 126px;
+  accent-color: #6aae2f;
+  cursor: pointer;
+}
+
+.bgm-control-mute {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 8px;
+  border: 2px solid #5b3b1e;
+  border-radius: 4px;
+  background: #ffd86b;
+  color: #3b220d;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .app-navbar-logout {
   width: 100%;
   padding: 9px 12px;
