@@ -180,9 +180,17 @@
   left: 56%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(16px, 2.8vmin, 34px));
   width: clamp(86px, 7.2vw, 116px);
+  height: clamp(112px, 9.6vw, 150px);
   z-index: 3;
   transform: scaleX(-1);
   transform-origin: center bottom;
+}
+
+.onboarding-player img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .onboarding-player-animated img {
@@ -193,6 +201,7 @@
   left: 55%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(20px, 3.2vmin, 40px));
   width: clamp(92px, 7.6vw, 122px);
+  height: clamp(118px, 10vw, 156px);
   z-index: 4;
 }
 
