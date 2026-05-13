@@ -46,4 +46,11 @@ describe('onboarding visual contract', () => {
     expect(layerBlock).toContain('transition: opacity 280ms ease')
     expect(activeLayerBlock).toContain('opacity: 1')
   })
+
+  it('gives the montage narration label a stable visual width', () => {
+    const speakerBlock = cssBlock('.onboarding-narration-speaker')
+
+    expect(speakerBlock).toContain('min-width:')
+    expect(speakerBlock).toContain('text-align: center')
+  })
 })

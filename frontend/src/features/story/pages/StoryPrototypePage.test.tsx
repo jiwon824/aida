@@ -63,6 +63,7 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('story-dialogue-speaker')
+    expect(source).toContain('onboarding-narration-speaker')
     expect(source).toContain('내레이션')
     expect(source).toContain('{onboardingVisualBeatNarration}')
   })

@@ -1202,7 +1202,7 @@ export default function StoryPrototypePage({
     });
     const dialogueBody = onboardingVisualBeatNarration ? (
       <>
-        <strong className="story-dialogue-speaker">내레이션</strong>
+        <strong className="story-dialogue-speaker onboarding-narration-speaker">내레이션</strong>
         <p className="story-dialogue-text">{onboardingVisualBeatNarration}</p>
       </>
     ) : (
