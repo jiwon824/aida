@@ -17,7 +17,7 @@ function isCharacterDialoguePosition(position: StoryCharacter['position']): posi
 }
 
 function isOnboardingCappyArrivalDialogue(scene: StoryScene, characterName: string) {
-  if (characterName !== '\uCE74\uD53C') return false
+  if (characterName !== '카피') return false
 
   const sourceNumber = Number((scene.sourceId ?? '').replace(/^S/, ''))
 
