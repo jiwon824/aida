@@ -1764,7 +1764,7 @@
 .mnist-story-prelude-skip {
   position: absolute;
   right: clamp(8px, 1.4vw, 18px);
-  bottom: calc(clamp(144px, 20dvh, 176px) + clamp(18px, 2.6dvh, 30px));
+  bottom: calc(clamp(144px, 20dvh, 176px) + clamp(52px, 7dvh, 72px));
   z-index: 2;
   padding: 4px 0;
   border: 0;

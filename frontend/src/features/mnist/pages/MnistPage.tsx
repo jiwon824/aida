@@ -54,6 +54,7 @@ import guideChildPointLeftSrc from "@/assets/sprites/common/guide-child-point-le
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
+import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle-1.webp";
 import wonniJumpSrc from "@/assets/sprites/characters/wonni/wonni-jump-1.webp";
 import postOfficeBotPixelFail1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp";
 import postOfficeBotPixelFail2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp";
@@ -513,7 +514,7 @@ function MnistStoryUpgradePreludeScreen({
           <div className="mnist-speech-bubble mnist-story-prelude-mini-bubble">
             더 잘하게 만들 수 있어!
           </div>
-          <img src={wonniJumpSrc} alt="" />
+          <img src={wonniIdleSrc} alt="" />
         </div>
 
         <div className="mnist-story-prelude-demo">
