@@ -16,11 +16,6 @@
   filter: grayscale(0.78) saturate(0.48);
 }
 
-.onboarding-narration-speaker {
-  min-width: clamp(132px, 11vw, 176px);
-  text-align: center;
-}
-
 .onboarding-visual-cut {
   position: absolute;
   inset: 0;
