@@ -251,6 +251,7 @@ export default function StoryPrototypePage({
   );
   const [ragCappyTransition, setRagCappyTransition] =
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
+  const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -1245,10 +1246,41 @@ export default function StoryPrototypePage({
           <button
             className="story-skip-action"
             type="button"
-            onClick={() => navigate("/rag")}
+            onClick={() => setShowRagSkipConfirm(true)}
           >
             스토리 건너뛰기
           </button>
+        ) : null}
+        {showRagSkipConfirm ? (
+          <div className="story-skip-confirm-overlay" role="presentation">
+            <section
+              className="story-skip-confirm-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="story-rag-skip-confirm-title"
+            >
+              <strong id="story-rag-skip-confirm-title">
+                스토리를 건너뛸까요?
+              </strong>
+              <p>스토리를 다시 진행할 수 없습니다.</p>
+              <div className="story-skip-confirm-actions">
+                <button
+                  className="story-skip-confirm-button secondary"
+                  type="button"
+                  onClick={() => setShowRagSkipConfirm(false)}
+                >
+                  계속 보기
+                </button>
+                <button
+                  className="story-skip-confirm-button primary"
+                  type="button"
+                  onClick={() => navigate("/rag")}
+                >
+                  건너뛰기
+                </button>
+              </div>
+            </section>
+          </div>
         ) : null}
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">

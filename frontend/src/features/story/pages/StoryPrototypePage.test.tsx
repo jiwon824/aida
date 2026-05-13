@@ -32,6 +32,10 @@ describe('StoryPrototypePage MNIST preview routing', () => {
 
     expect(source).toContain('{isRagScenario ? (')
     expect(source).toContain('스토리 건너뛰기')
-    expect(source).toContain('onClick={() => navigate("/rag")}')
+    expect(source).toContain('setShowRagSkipConfirm(true)')
+    expect(source).toContain('story-skip-confirm-dialog')
+    expect(source).toContain('aria-modal="true"')
+    expect(source).toContain('계속 보기')
+    expect(source).toContain('navigate("/rag")')
   })
 })
