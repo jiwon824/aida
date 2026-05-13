@@ -11,6 +11,10 @@ import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_
 import playerIdleFrame2Src from '@/assets/sprites/characters/player/player_idle_2.webp'
 import playerIdleFrame3Src from '@/assets/sprites/characters/player/player_idle_3.webp'
 import playerIdleFrame4Src from '@/assets/sprites/characters/player/player_idle_4.webp'
+import playerCuriousFrame1Src from '@/assets/sprites/characters/player/player_curious_1.webp'
+import playerCuriousFrame2Src from '@/assets/sprites/characters/player/player_curious_2.webp'
+import playerCuriousFrame3Src from '@/assets/sprites/characters/player/player_curious_3.webp'
+import playerCuriousFrame4Src from '@/assets/sprites/characters/player/player_curious_4.webp'
 import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
 import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_idle_1.webp'
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
@@ -78,6 +82,13 @@ const PLAYER_IDLE_FRAMES = [
   playerIdleFrame4Src,
 ]
 
+const PLAYER_CONFUSED_FRAMES = [
+  playerCuriousFrame1Src,
+  playerCuriousFrame2Src,
+  playerCuriousFrame3Src,
+  playerCuriousFrame4Src,
+]
+
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
@@ -96,6 +107,10 @@ function isCappyWelcomeSource(sourceId: string) {
 function isRegistrationGuideSource(sourceId: string) {
   const sourceNumber = parseOnboardingSourceNumber(sourceId)
   return sourceNumber !== null && sourceNumber >= 18 && sourceNumber <= 49
+}
+
+function isPlayerConfusedSource(sourceId: string) {
+  return sourceId === 'S022'
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
@@ -125,6 +140,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isCappyRunningAlertBeat = sourceId === 'S013'
     const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
+    const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
       layout.cappy === 'run'
         ? cappyDeliveryRunFrame1Src
@@ -174,7 +190,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
 
       {layout.showPlayer ? (
         <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}`}>
-          <img src={PLAYER_IDLE_FRAMES[playerIdleFrameIndex]} alt="" draggable="false" />
+          <img src={playerFrames[playerIdleFrameIndex % playerFrames.length]} alt="" draggable="false" />
         </div>
       ) : null}
 

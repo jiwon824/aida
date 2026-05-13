@@ -108,6 +108,32 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
+  it('uses the player confused asset for the onboarding rebuttal line', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s022',
+      sourceId: 'S022',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player confused',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uD50C\uB808\uC774\uC5B4',
+      characterImageSrc: expect.stringContaining('player_curious_1'),
+      position: 'left',
+    })
+  })
+
   it('falls back to the generic dialogue panel when the speaking character is centered', () => {
     const scene: StoryScene = {
       id: 'onboarding-s-center',

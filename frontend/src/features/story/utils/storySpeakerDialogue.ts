@@ -1,5 +1,6 @@
 import { getMnistSceneSpeakerPortrait } from '../mnist/utils/mnistSpeakerPortrait'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
+import playerCuriousPortraitSrc from '@/assets/sprites/characters/player/player_curious_1.webp'
 import type { StoryCharacter, StoryScene } from '../types'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
@@ -26,6 +27,14 @@ function isOnboardingCappyDeliveryDialogue(scene: StoryScene, character: StoryCh
   return sourceNumber >= 13 && sourceNumber <= 49
 }
 
+function isOnboardingPlayerConfusedDialogue(scene: StoryScene, character: StoryCharacter) {
+  if (character.id !== '\uD50C\uB808\uC774\uC5B4' && character.name !== '\uD50C\uB808\uC774\uC5B4') {
+    return false
+  }
+
+  return scene.sourceId === 'S022'
+}
+
 export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
   if (scene.kind !== 'dialogue') return null
 
@@ -36,11 +45,13 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
 
   const mnistOverride = getMnistSceneSpeakerPortrait(scene, speakingCharacter.name)
   const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
+  const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
 
   return {
     characterName: speakingCharacter.name,
     characterImageSrc:
       mnistOverride ??
+      (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
       resolveStoryCharacterPortrait({
         portraitKey: speakingCharacter.portraitKey,
