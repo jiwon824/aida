@@ -367,18 +367,17 @@ function MnistStoryPreludeScreen({ onStartTest }: { onStartTest: () => void }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="mnist-story-prelude-skip"
-        onClick={onStartTest}
-      >
-        건너뛰기
-      </button>
-
       <aside
         className="mnist-story-prelude-dialogue"
         aria-label="아이의 우체국 AI 안내"
       >
+        <button
+          type="button"
+          className="mnist-story-prelude-skip"
+          onClick={onStartTest}
+        >
+          건너뛰기
+        </button>
         <img
           className="mnist-story-prelude-guide"
           src={aiIdleSrc}

@@ -1,6 +1,6 @@
 /* /mnist 페이지에서만 전역 농장 배경을 우체국 배경으로 교체 */
 #root:has(.mnist-layout) {
-  background-image: url('@/assets/images/story/mnist/mnist-post-office-background.webp');
+  background-image: url("@/assets/images/story/mnist/mnist-post-office-background.webp");
 }
 
 .mnist-layout {
@@ -138,7 +138,11 @@
   gap: 24px;
   border: 4px solid #a67c52;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 247, 230, 0.95) 0%, rgba(245, 224, 187, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.95) 0%,
+    rgba(245, 224, 187, 0.95) 100%
+  );
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.22);
 }
 
@@ -201,8 +205,12 @@
 }
 
 @keyframes mnist-game-tutorial-demo-bob {
-  from { transform: translateY(-6px); }
-  to { transform: translateY(6px); }
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
 }
 
 .mnist-game-tutorial-bubble {
@@ -226,7 +234,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(880px, calc(100% - 80px));
-  min-height: clamp(140px, 18dvh, 172px);
+  /* 건너뛰기 버튼 영역(~44~74px)이 위에 떠 있어 그만큼 짧아 보이는 시각 차이를 보정 */
   padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
@@ -236,17 +244,14 @@
   left: calc((100vw - clamp(260px, 24vw, 340px)) / 2);
   transform: translateX(-50%);
   width: min(880px, calc(100vw - clamp(260px, 24vw, 340px) - 40px));
-  min-height: clamp(140px, 18dvh, 172px);
   padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 32px);
 }
 
 .mnist-game-tutorial-avatar {
   width: clamp(74px, 8vw, 108px);
-  height: clamp(74px, 8vw, 108px);
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 0 rgba(33, 20, 9, 0.18));
 }
-
 
 .mnist-game-tutorial-bubble-body {
   display: flex;
@@ -256,7 +261,7 @@
 }
 
 .mnist-game-tutorial-speaker {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(15px, 1.4vw, 18px);
   color: #4a6b1f;
 }
@@ -269,11 +274,10 @@
   word-break: keep-all;
 }
 
-
 .mnist-game-tutorial-next {
   min-width: min(180px, 22vw);
   padding: 12px 22px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(16px, 1.35vw, 18px);
   color: #2a2119;
   background: #ffb84d;
@@ -281,14 +285,15 @@
   border-radius: 8px;
   box-shadow: 0 5px 0 #8b5a24;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .mnist-game-tutorial-next:hover {
   transform: translateY(1px);
   box-shadow: 0 4px 0 #8b5a24;
 }
-
 
 .mnist-game-tutorial-skip {
   position: absolute;
@@ -372,24 +377,29 @@
   top: 14px;
   left: 18px;
   z-index: 5;
-  padding: 6px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  color: #fdfaf2;
-  background: #6b8e3a;
-  border: 3px solid #4a6b1f;
+  padding: 8px 18px;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(14px, 1.2vw, 16px);
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
   border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
   cursor: pointer;
   image-rendering: pixelated;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-game-back-button:hover {
-  background: #4a6b1f;
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
 }
 
 .mnist-game-back-button:active {
-  transform: translateY(1px);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
 }
 
 /* ── 게임 모드 ── */
@@ -450,7 +460,7 @@
   border: none;
   border-radius: 0;
   background-color: transparent;
-  background-image: url('@/assets/images/mnist/MNIST_Game_background.webp');
+  background-image: url("@/assets/images/mnist/MNIST_Game_background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -472,8 +482,12 @@
 }
 
 @keyframes mnist-envelope-fall {
-  from { top: -96px; }
-  to { top: calc(100% - 96px); }
+  from {
+    top: -96px;
+  }
+  to {
+    top: calc(100% - 96px);
+  }
 }
 
 /* 매칭 성공 → opening: 낙하 일시정지 + 살짝 떠오르며 사라지는 느낌 */
@@ -486,9 +500,18 @@
 }
 
 @keyframes mnist-envelope-clear {
-  0% { transform: scale(1) translateY(0); opacity: 1; }
-  60% { transform: scale(1.15) translateY(-4px); opacity: 1; }
-  100% { transform: scale(0.8) translateY(-18px); opacity: 0; }
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.15) translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8) translateY(-18px);
+    opacity: 0;
+  }
 }
 
 /* 바닥 도달 → torn: 낙하 끝 위치에서 정지 */
@@ -501,11 +524,21 @@
 }
 
 @keyframes mnist-envelope-shake {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-  75% { transform: translateX(-2px); }
-  100% { transform: translateX(0); }
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 .mnist-game-envelope-img {
@@ -521,7 +554,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 38px;
   font-weight: bold;
   color: #4a2a0a;
@@ -540,7 +573,7 @@
   border: 4px solid #fff7df;
   border-radius: 14px;
   color: #fff7df;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 38px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -582,19 +615,19 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  background: rgba(74, 42, 10, 0.82);
-  border: 2px solid #4a2a0a;
-  border-radius: 10px;
-  color: #fdfaf2;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  gap: 10px;
+  padding: 8px 16px;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  color: #2a2119;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  box-shadow: 0 5px 0 #8b5a24;
 }
 
 .mnist-game-score-label {
   font-size: 14px;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .mnist-game-score-value {
@@ -618,7 +651,9 @@
   font-size: 32px;
   line-height: 1;
   filter: drop-shadow(1px 1px 0 #4a2a0a);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .mnist-game-heart.is-full {
@@ -659,7 +694,7 @@
 
 .mnist-game-overlay-score {
   margin: 0;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 22px;
   color: #4a2a0a;
 }
@@ -669,8 +704,33 @@
   padding: 12px 32px;
 }
 
+/* 게임 시작 / 다시 시작 버튼 — 튜토리얼 다음 버튼과 동일 픽셀 톤 */
+.btn-confirm.mnist-game-start-button {
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-weight: bold;
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
+  text-shadow: none;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.btn-confirm.mnist-game-start-button:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.btn-confirm.mnist-game-start-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
+}
+
 .mnist-game-countdown {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 120px;
   font-weight: bold;
   color: #4a2a0a;
@@ -766,7 +826,7 @@
 }
 
 .mnist-game-prediction-digit {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(80px, 10vw, 140px);
   font-weight: bold;
   line-height: 1;
@@ -775,7 +835,7 @@
 }
 
 .mnist-game-prediction-confidence {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(26px, 3.4vw, 46px);
   font-weight: bold;
   line-height: 1;
@@ -783,9 +843,18 @@
 }
 
 @keyframes mnist-prediction-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .mnist-game-canvas-buttons {
@@ -798,7 +867,7 @@
   flex: 1;
   min-width: 0;
   padding: 12px 18px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(16px, 1.35vw, 18px);
   font-weight: bold;
   color: #2a2119;
@@ -808,7 +877,9 @@
   box-shadow: 0 5px 0 #8b5a24;
   text-shadow: none;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-game-canvas-buttons .mnist-game-action-button:hover:not(:disabled) {
@@ -833,11 +904,13 @@
   box-shadow: 0 5px 0 #2a5b80;
 }
 
-.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:hover:not(:disabled) {
+.mnist-game-canvas-buttons
+  .btn-confirm.blue.mnist-game-action-button:hover:not(:disabled) {
   box-shadow: 0 4px 0 #2a5b80;
 }
 
-.mnist-game-canvas-buttons .btn-confirm.blue.mnist-game-action-button:active:not(:disabled) {
+.mnist-game-canvas-buttons
+  .btn-confirm.blue.mnist-game-action-button:active:not(:disabled) {
   box-shadow: 0 2px 0 #2a5b80;
 }
 
@@ -866,7 +939,9 @@
   color: #4a2a0a;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .mnist-mode-card:hover {
@@ -995,17 +1070,23 @@
   display: none;
 }
 
-.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .story-mnist-ready-cheer {
+.mnist-layout-story
+  .story-mnist-interaction-layer.is-story-train-ready
+  .story-mnist-ready-cheer {
   top: 54%;
   left: 34%;
   transform: translate(-50%, -48%) translateY(clamp(220px, 26dvh, 300px));
 }
 
-.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-experience {
+.mnist-layout-story
+  .story-mnist-interaction-layer.is-story-train-ready
+  .mnist-story-experience {
   transform: translateY(clamp(210px, 24dvh, 272px));
 }
 
-.mnist-layout-story .story-mnist-interaction-layer.is-story-train-ready .mnist-story-guide {
+.mnist-layout-story
+  .story-mnist-interaction-layer.is-story-train-ready
+  .mnist-story-guide {
   transform: translateY(clamp(36px, 5dvh, 64px));
 }
 
@@ -1023,9 +1104,7 @@
   min-height: 0;
   margin: 0 auto;
   overflow: hidden;
-  padding:
-    clamp(4px, 1dvh, 12px)
-    0
+  padding: clamp(4px, 1dvh, 12px) 0
     calc(clamp(144px, 20dvh, 176px) + clamp(12px, 2dvh, 22px));
 }
 
@@ -1066,7 +1145,8 @@
   box-shadow:
     0 8px 0 rgb(54 36 17 / 20%),
     inset 0 0 0 4px rgb(255 255 255 / 32%);
-  animation: mnist-story-element-enter 340ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mnist-story-element-enter 340ms 120ms
+    cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mnist-story-test-dialogue img {
@@ -1110,7 +1190,7 @@
   border-radius: 8px;
   background: #ffb84d;
   color: #2a2119;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(1rem, 1.35vw, 1.1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1182,9 +1262,11 @@
   overflow: hidden;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 36px 36px, 36px 36px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    36px 36px,
+    36px 36px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 0 0 999px rgb(0 0 0 / 0%),
@@ -1207,10 +1289,14 @@
   z-index: 5;
   content: "";
   background:
-    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
-    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
-    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
-    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left
+      top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left
+      bottom / 26px 18px repeat-x;
   pointer-events: none;
 }
 
@@ -1222,7 +1308,12 @@
   height: 9px;
   content: "";
   background:
-    linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 82%) 50%, transparent 100%),
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 82%) 50%,
+      transparent 100%
+    ),
     rgb(72 190 255 / 94%);
   border-radius: 999px;
   box-shadow:
@@ -1265,7 +1356,7 @@
 .mnist-story-test-actions .mnist-story-action,
 .mnist-story-test-actions .mnist-story-clear {
   width: min(360px, 100%);
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-weight: 900;
   cursor: pointer;
   transition:
@@ -1382,7 +1473,8 @@
   width: clamp(112px, 13vw, 150px);
   aspect-ratio: 1 / 1;
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
-  animation: story-mnist-postoffice-idle-breathe 2200ms 560ms ease-in-out infinite;
+  animation: story-mnist-postoffice-idle-breathe 2200ms 560ms ease-in-out
+    infinite;
 }
 
 .mnist-story-test-ai .mnist-story-postoffice-sprite-frame {
@@ -1396,7 +1488,9 @@
   image-rendering: pixelated;
 }
 
-.mnist-story-test-ai .mnist-story-postoffice-sprite.is-idle .mnist-story-postoffice-sprite-frame {
+.mnist-story-test-ai
+  .mnist-story-postoffice-sprite.is-idle
+  .mnist-story-postoffice-sprite-frame {
   opacity: 1;
 }
 
@@ -1406,7 +1500,9 @@
     story-mnist-postoffice-scan-glow 720ms 360ms ease-in-out infinite;
 }
 
-.mnist-story-test-ai .mnist-story-postoffice-sprite.is-scanning .mnist-story-postoffice-sprite-frame {
+.mnist-story-test-ai
+  .mnist-story-postoffice-sprite.is-scanning
+  .mnist-story-postoffice-sprite-frame {
   animation: story-mnist-postoffice-scan-frame-a 1800ms steps(1) 360ms infinite;
 }
 
@@ -1443,7 +1539,8 @@
   box-shadow:
     inset -3px -3px 0 #e3bd78,
     3px 3px 0 rgb(28 18 10 / 35%);
-  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 560ms cubic-bezier(0.2, 1.35, 0.34, 1)
+    both;
 }
 
 .mnist-story-guide-muted {
@@ -1453,7 +1550,8 @@
 }
 
 .mnist-story-test-ai-bubble.is-scanning {
-  animation: story-mnist-coachmark-pop 360ms 360ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 360ms 360ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-test-ai-bubble::after {
@@ -1562,7 +1660,7 @@
   border-radius: 8px;
   background: #fff8dc;
   color: #3d2814;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(0.9rem, 1.25vw, 1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1587,7 +1685,8 @@
     story-mnist-postoffice-idle-breathe 1800ms 560ms ease-in-out infinite;
 }
 
-.mnist-baseline-explanation-robot.is-success .mnist-story-postoffice-sprite-frame {
+.mnist-baseline-explanation-robot.is-success
+  .mnist-story-postoffice-sprite-frame {
   animation: mnist-baseline-success-frame-a 1400ms steps(1) infinite;
 }
 
@@ -1655,7 +1754,8 @@
   max-width: min(230px, 26vw);
   transform: translateX(-50%);
   text-align: center;
-  animation: story-mnist-coachmark-pop 520ms 260ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-coachmark-pop 520ms 260ms
+    cubic-bezier(0.2, 1.35, 0.34, 1) both;
 }
 
 .mnist-story-prelude-demo {
@@ -1665,7 +1765,8 @@
   align-self: center;
   width: min(260px, 24vw);
   aspect-ratio: 1;
-  animation: story-mnist-prelude-pop 520ms 60ms cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  animation: story-mnist-prelude-pop 520ms 60ms cubic-bezier(0.2, 1.35, 0.34, 1)
+    both;
 }
 
 .mnist-story-prelude-letter {
@@ -1676,9 +1777,11 @@
   border-radius: 8px;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 30px 30px, 30px 30px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    30px 30px,
+    30px 30px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 14px 0 rgb(28 21 16 / 22%),
@@ -1686,7 +1789,7 @@
 }
 
 .mnist-story-prelude-letter span {
-  font-family: 'Ownglyph wiseelist', 'DungGeunMo', cursive;
+  font-family: "Ownglyph wiseelist", "DungGeunMo", cursive;
   color: #221915;
   font-size: clamp(7rem, 18dvh, 12rem);
   line-height: 1;
@@ -1733,7 +1836,9 @@
   image-rendering: pixelated;
 }
 
-.mnist-story-prelude-character .mnist-story-postoffice-sprite.is-fail .mnist-story-postoffice-sprite-frame {
+.mnist-story-prelude-character
+  .mnist-story-postoffice-sprite.is-fail
+  .mnist-story-postoffice-sprite-frame {
   animation: story-mnist-prelude-fail-frame-a 1200ms steps(1) infinite;
 }
 
@@ -1751,32 +1856,22 @@
 
 .mnist-story-prelude-skip {
   position: absolute;
-  right: clamp(8px, 1.4vw, 18px);
-  bottom: calc(clamp(144px, 20dvh, 176px) + clamp(18px, 2.6dvh, 30px));
+  top: -44px;
+  right: 0;
   z-index: 2;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: rgb(255 248 220 / 88%);
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
-  font-size: clamp(0.88rem, 1.15vw, 1rem);
-  font-weight: 900;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #fff7df;
+  background: rgba(74, 42, 10, 0.72);
+  border: 2px solid #fff7df;
+  border-radius: 8px;
   cursor: pointer;
-  text-shadow: 0 2px 0 rgb(54 36 17 / 55%);
-  transition:
-    color 140ms ease,
-    filter 140ms ease,
-    transform 140ms ease;
+  transition: background 0.15s ease;
 }
 
 .mnist-story-prelude-skip:hover {
-  color: #fff8dc;
-  filter: brightness(1.04);
-  transform: translateY(-1px);
-}
-
-.mnist-story-prelude-skip:active {
-  transform: translateY(2px);
+  background: rgba(74, 42, 10, 0.92);
 }
 
 .mnist-story-prelude-dialogue {
@@ -1797,7 +1892,8 @@
   box-shadow:
     0 8px 0 rgb(54 36 17 / 20%),
     inset 0 0 0 4px rgb(255 255 255 / 32%);
-  animation: mnist-story-element-enter 340ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mnist-story-element-enter 340ms 120ms
+    cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mnist-story-prelude-guide {
@@ -1843,7 +1939,7 @@
   border-radius: 8px;
   background: #ffb84d;
   color: #2a2119;
-  font-family: 'DungGeunMo', 'NeoDunggeunmo', 'Courier New', monospace;
+  font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(1rem, 1.35vw, 1.1rem);
   font-weight: 900;
   line-height: 1.25;
@@ -1940,66 +2036,98 @@
 
 @keyframes story-mnist-prelude-fail-frame-a {
   0%,
-  24.99% { opacity: 1; }
+  24.99% {
+    opacity: 1;
+  }
   25%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-b {
   0%,
   24.99%,
   50%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   25%,
-  49.99% { opacity: 1; }
+  49.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-c {
   0%,
   49.99%,
   75%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   50%,
-  74.99% { opacity: 1; }
+  74.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes story-mnist-prelude-fail-frame-d {
   0%,
-  74.99% { opacity: 0; }
+  74.99% {
+    opacity: 0;
+  }
   75%,
-  100% { opacity: 1; }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-a {
   0%,
-  24.99% { opacity: 1; }
+  24.99% {
+    opacity: 1;
+  }
   25%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-b {
   0%,
   24.99%,
   50%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   25%,
-  49.99% { opacity: 1; }
+  49.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-c {
   0%,
   49.99%,
   75%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
   50%,
-  74.99% { opacity: 1; }
+  74.99% {
+    opacity: 1;
+  }
 }
 
 @keyframes mnist-baseline-success-frame-d {
   0%,
-  74.99% { opacity: 0; }
+  74.99% {
+    opacity: 0;
+  }
   75%,
-  100% { opacity: 1; }
+  100% {
+    opacity: 1;
+  }
 }
 
 .mnist-layout-story .mnist-board,
@@ -2067,9 +2195,11 @@
   border-radius: 8px;
   background:
     linear-gradient(90deg, rgb(123 82 39 / 12%) 1px, transparent 1px),
-    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px),
-    #fff8e8;
-  background-size: 36px 36px, 36px 36px, auto;
+    linear-gradient(rgb(123 82 39 / 12%) 1px, transparent 1px), #fff8e8;
+  background-size:
+    36px 36px,
+    36px 36px,
+    auto;
   box-shadow:
     0 0 0 8px rgb(255 211 106 / 72%),
     0 14px 0 rgb(28 21 16 / 22%),
@@ -2082,10 +2212,14 @@
   z-index: 5;
   content: "";
   background:
-    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left top / 18px 26px repeat-y,
-    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right top / 18px 26px repeat-y,
-    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left top / 26px 18px repeat-x,
-    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left bottom / 26px 18px repeat-x;
+    radial-gradient(circle at 0 13px, #ffd36a 0 8px, transparent 8.5px) left
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 100% 13px, #ffd36a 0 8px, transparent 8.5px) right
+      top / 18px 26px repeat-y,
+    radial-gradient(circle at 13px 0, #ffd36a 0 8px, transparent 8.5px) left
+      top / 26px 18px repeat-x,
+    radial-gradient(circle at 13px 100%, #ffd36a 0 8px, transparent 8.5px) left
+      bottom / 26px 18px repeat-x;
   pointer-events: none;
 }
 
@@ -2395,7 +2529,11 @@
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(22, 14, 8, 0.14), rgba(22, 14, 8, 0.34)),
-    radial-gradient(circle at 46% 44%, rgba(255, 244, 210, 0.28) 0 22%, transparent 52%);
+    radial-gradient(
+      circle at 46% 44%,
+      rgba(255, 244, 210, 0.28) 0 22%,
+      transparent 52%
+    );
 }
 
 .mnist-mode-panel {
@@ -2406,7 +2544,8 @@
   max-width: none;
   width: min(1148px, calc(100vw - 80px), calc((100dvh - 64px) * 1.599));
   aspect-ratio: 1148 / 718;
-  padding: clamp(78px, 12%, 116px) clamp(70px, 10.5%, 120px) clamp(62px, 8.5%, 88px);
+  padding: clamp(78px, 12%, 116px) clamp(70px, 10.5%, 120px)
+    clamp(62px, 8.5%, 88px);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -2597,7 +2736,7 @@
     0 0 0 4px rgb(255 211 106 / 80%),
     0 5px 0 rgb(28 21 16 / 22%);
   color: #2f2924;
-  font-family: 'HakgyoansimNalgae', serif;
+  font-family: "HakgyoansimNalgae", serif;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
   font-weight: 800;
 }
@@ -2778,7 +2917,7 @@
 
 /* 조건/재시작 다이얼로그 버튼 — 게임 캔버스 픽셀 버튼과 동일 톤 */
 .mnist-status-dialog .btn-confirm.mnist-next-button {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-weight: bold;
   color: #2a2119;
   background: #ffb84d;
@@ -2786,7 +2925,9 @@
   border-radius: 8px;
   box-shadow: 0 5px 0 #8b5a24;
   text-shadow: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .mnist-status-dialog .btn-confirm.mnist-next-button:hover:not(:disabled) {
@@ -2842,7 +2983,7 @@
 }
 
 .mnist-dialog-conditions li > strong {
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: 22px;
   min-width: 84px;
   text-align: center;
@@ -2873,7 +3014,7 @@
 
 .mnist-dialog-icon-cross::before,
 .mnist-dialog-icon-cross::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2916,9 +3057,19 @@
 }
 
 @keyframes pulse-warn {
-  0% { opacity: 0.8; transform: scale(0.98); }
-  50% { opacity: 1; transform: scale(1.02); text-shadow: 0 0 8px rgba(200, 130, 42, 0.4); }
-  100% { opacity: 0.8; transform: scale(0.98); }
+  0% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+    text-shadow: 0 0 8px rgba(200, 130, 42, 0.4);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
 }
 
 .mnist-progress-bar-wrapper {
@@ -3231,15 +3382,27 @@
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
-  background: url('@/assets/sprites/advanced/mnist/collect-runner.webp') no-repeat 0 0;
+  background: url("@/assets/sprites/advanced/mnist/collect-runner.webp")
+    no-repeat 0 0;
   background-size: 384px 48px;
   animation:
     runner-walk 0.6s steps(8) infinite,
     runner-move 1.2s linear forwards;
 }
 
-@keyframes runner-walk { to { background-position: -384px 0; } }
-@keyframes runner-move { from { left: -48px; } to { left: 110%; } }
+@keyframes runner-walk {
+  to {
+    background-position: -384px 0;
+  }
+}
+@keyframes runner-move {
+  from {
+    left: -48px;
+  }
+  to {
+    left: 110%;
+  }
+}
 
 /* ── 수집 현황 전체 진행 바 ── */
 .mnist-collect-progress-bar {
@@ -3569,8 +3732,11 @@
 .mnist-panel {
   border: 4px solid #a67c52;
   border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 247, 230, 0.95) 0%, rgba(245, 224, 187, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.95) 0%,
+    rgba(245, 224, 187, 0.95) 100%
+  );
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.22);
 }
 
@@ -3740,8 +3906,11 @@
   border: 4px solid #6b3e15;
   border-radius: 20px;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(38, 32, 62, 0.96) 0%, rgba(23, 20, 41, 0.98) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(38, 32, 62, 0.96) 0%,
+    rgba(23, 20, 41, 0.98) 100%
+  );
   box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.08);
 }
 
@@ -3922,33 +4091,49 @@
 }
 
 .mnist-ai-sprite.idle {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-idle.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-idle.webp");
   background-size: 864px 96px;
   animation: goblin-idle 0.9s steps(9) infinite;
 }
 
 .mnist-ai-sprite.thinking {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-thinking.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-thinking.webp");
   background-size: 768px 96px;
   animation: goblin-doing 0.8s steps(8) infinite;
 }
 
 .mnist-ai-sprite.happy {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-happy.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-happy.webp");
   background-size: 864px 96px;
   animation: goblin-jump 0.9s steps(9) infinite;
 }
 
 .mnist-ai-sprite.sad {
-  background-image: url('@/assets/sprites/advanced/mnist/goblin-sad.webp');
+  background-image: url("@/assets/sprites/advanced/mnist/goblin-sad.webp");
   background-size: 768px 96px;
   animation: goblin-hurt 0.8s steps(8) infinite;
 }
 
-@keyframes goblin-idle    { to { background-position: -864px 0; } }
-@keyframes goblin-doing   { to { background-position: -768px 0; } }
-@keyframes goblin-jump    { to { background-position: -864px 0; } }
-@keyframes goblin-hurt    { to { background-position: -768px 0; } }
+@keyframes goblin-idle {
+  to {
+    background-position: -864px 0;
+  }
+}
+@keyframes goblin-doing {
+  to {
+    background-position: -768px 0;
+  }
+}
+@keyframes goblin-jump {
+  to {
+    background-position: -864px 0;
+  }
+}
+@keyframes goblin-hurt {
+  to {
+    background-position: -768px 0;
+  }
+}
 
 .mnist-ai-bubble {
   background: #fdfaf2;
@@ -3963,7 +4148,7 @@
 }
 
 .mnist-ai-bubble::before {
-  content: '';
+  content: "";
   position: absolute;
   left: -14px;
   top: 50%;
@@ -3973,7 +4158,7 @@
 }
 
 .mnist-ai-bubble::after {
-  content: '';
+  content: "";
   position: absolute;
   left: -9px;
   top: 50%;

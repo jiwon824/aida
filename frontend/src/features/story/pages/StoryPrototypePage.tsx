@@ -1178,9 +1178,11 @@ export default function StoryPrototypePage({
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {"< 이전"}
-        </button>
+        {!isMnistScenario && (
+          <button className="story-back-action" type="button" onClick={goBack}>
+            {"< 이전"}
+          </button>
+        )}
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
             getDestination={() =>
