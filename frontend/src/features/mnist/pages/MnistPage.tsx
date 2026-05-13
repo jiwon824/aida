@@ -270,7 +270,9 @@ function renderMnistStoryTrainingGuideReaction(
               .filter(Boolean)
               .join(" ")}
           >
-            {isPredicting ? "손글씨를 읽어보는 중이야." : reaction.message}
+            {isPredicting
+              ? "AI가 손글씨를 읽는 중이야."
+              : `AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.`}
           </div>
         </div>
       </div>
@@ -281,7 +283,7 @@ function renderMnistStoryTrainingGuideReaction(
     <div className="mnist-story-guide-reaction" aria-hidden="true">
       <img src={guideChildPointLeftSrc} alt="" />
       <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-guide-reaction-bubble">
-        {reaction.message}
+        아무 숫자나 자유롭게 써봐!
       </div>
     </div>
   );
@@ -1358,6 +1360,18 @@ function MnistLearningPage() {
       goToNextStage();
     };
 
+    function finishStoryTutorialTraining(summary: MnistTrainSummary) {
+      storage.setTrainSummary(1, summary);
+      storage.setCurrentStage("baseline-test");
+      setCurrentStage("baseline-test");
+      setCompletedStages(new Set());
+      setHasDrawing(false);
+      setTestCount(0);
+      resetPrediction();
+      replaceToModeSelect();
+      void refreshTrainingState();
+    }
+
     if (currentMode === "tutorial" && currentStage === "train-round1") {
       const showStoryTrainReadyCheer =
         storyTrainingState.step === "ready-to-train";
@@ -1404,7 +1418,7 @@ function MnistLearningPage() {
               if (!summary) return;
 
               pendingStoryTrainSummaryRef.current = null;
-              handleTrainComplete(summary);
+              finishStoryTutorialTraining(summary);
             }}
           />
           {showStoryTrainReadyCheer ? (

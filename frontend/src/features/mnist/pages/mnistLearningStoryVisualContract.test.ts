@@ -84,10 +84,21 @@ describe('MNIST learning story visual contract', () => {
     expect(pageSource).toContain('mnist-story-guide-reaction')
     expect(pageSource).toContain('mnist-story-postoffice-ai')
     expect(pageSource).toContain('mnist-story-postoffice-bubble')
+    expect(pageSource).toContain('아무 숫자나 자유롭게 써봐!')
+    expect(pageSource).toContain('AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.')
     expect(focusedGuideReactionBlock).toContain('min-height: 190px')
     expect(focusedGuideImageBlock).toContain('bottom: 0')
     expect(focusedGuideImageBlock).toContain('left: 0')
     expect(focusedGuideBubbleBlock).toContain('bottom: 136px')
+  })
+
+  it('returns to the MNIST learning home after the first tutorial story training test', () => {
+    expect(pageSource).toContain('function finishStoryTutorialTraining')
+    expect(pageSource).toContain('storage.setTrainSummary(1, summary)')
+    expect(pageSource).toContain('storage.setCurrentStage("baseline-test")')
+    expect(pageSource).toContain('setCurrentStage("baseline-test")')
+    expect(pageSource).toContain('replaceToModeSelect()')
+    expect(pageSource).toContain('finishStoryTutorialTraining(summary)')
   })
 
   it('starts the first MNIST tutorial with a misconception-safe story prelude', () => {

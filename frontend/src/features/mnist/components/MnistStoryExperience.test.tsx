@@ -120,7 +120,7 @@ describe('MnistStoryExperience', () => {
 
     expect(html).toContain('mnist-story-experience test-result focused-test')
     expect(html).toContain('mnist-story-pad')
-    expect(html).toContain('mnist-story-pad-example')
+    expect(html).not.toContain('mnist-story-pad-example')
     expect(html).toContain(NEXT_LABEL)
     expect(html).not.toContain('mnist-story-verdict')
     expect(html).not.toContain('AI가 본 숫자')
@@ -197,7 +197,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-target-digit mnist-story-digit-font-ongleip')
   })
 
-  it('uses the discovery handwriting font for the final test guide digit', () => {
+  it('lets the learner freely draw on final tests without an example digit', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -213,7 +213,9 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('mnist-story-pad-example mnist-story-digit-font-ongleip')
+    expect(html).toContain('mnist-story-experience test-draw focused-test')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).not.toContain('mnist-story-pad-example')
   })
 
   it('hides the example digit on the third collection card for each digit', () => {
@@ -441,6 +443,18 @@ describe('MnistStoryExperience', () => {
     expect(source).toContain('setState(initialState)')
     expect(source).toContain('setLocalCollectedSamples(collectedSamples)')
     expect(source).toContain('setSubmittedDrawingUrl(null)')
+  })
+
+  it('uses the model prediction directly for final test results', () => {
+    const source = readFileSync(
+      resolve(__dirname, './MnistStoryExperience.tsx'),
+      'utf8',
+    )
+
+    expect(source).toContain('advanceMnistStoryExperienceState(state, { predictedDigit })')
+    expect(source).not.toContain('adjustedDigit')
+    expect(source).not.toContain('wrongDigit')
+    expect(source).not.toContain('state.testIndex === 1')
   })
 
   it('asks the learner to start AI training after all cards are collected', () => {
