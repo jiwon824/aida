@@ -1,4 +1,4 @@
-export type BgmKey = 'pet'
+export type BgmKey = 'pet' | 'mnist'
 
 export type BgmTrack = {
   key: BgmKey
@@ -9,6 +9,10 @@ const BGM_TRACKS: Record<BgmKey, BgmTrack> = {
   pet: {
     key: 'pet',
     src: '/assets/audio/pet_bgm.mp3',
+  },
+  mnist: {
+    key: 'mnist',
+    src: '/assets/audio/mnist_bgm.mp3',
   },
 }
 

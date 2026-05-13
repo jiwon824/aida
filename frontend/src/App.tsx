@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
@@ -24,6 +24,32 @@ import { AuthProvider } from "@/hooks/AuthProvider";
 function PetStoryBgm() {
   useBgm("pet");
   return null;
+}
+
+function MnistBgm() {
+  useBgm("mnist");
+  return null;
+}
+
+function StoryPrototypePageWithBgm() {
+  const { scenarioCode } = useParams();
+  const isMnistStory = scenarioCode?.toUpperCase() === "MNIST";
+
+  return (
+    <>
+      {isMnistStory ? <MnistBgm /> : null}
+      <StoryPrototypePage />
+    </>
+  );
+}
+
+function MnistPageWithBgm() {
+  return (
+    <>
+      <MnistBgm />
+      <MnistPage />
+    </>
+  );
 }
 
 function PetStorySessionLayout() {
@@ -79,14 +105,14 @@ function App() {
               <Route path="/story/ending" element={<EndingStoryPage />} />
               <Route
                 path="/story/:scenarioCode"
-                element={<StoryPrototypePage />}
+                element={<StoryPrototypePageWithBgm />}
               />
               <Route
                 path="/story/:scenarioCode/:phase"
-                element={<StoryPrototypePage />}
+                element={<StoryPrototypePageWithBgm />}
               />
               <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/mnist" element={<MnistPage />} />
+              <Route path="/mnist" element={<MnistPageWithBgm />} />
               <Route path="/pet" element={<PetPage />} />
               <Route path="/rag" element={<RagPage />} />
             </Route>

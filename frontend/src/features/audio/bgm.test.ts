@@ -9,4 +9,11 @@ describe('bgm', () => {
       src: '/assets/audio/pet_bgm.mp3',
     })
   })
+
+  it('resolves the mnist story bgm track', () => {
+    expect(resolveBgmTrack('mnist')).toEqual({
+      key: 'mnist',
+      src: '/assets/audio/mnist_bgm.mp3',
+    })
+  })
 })
