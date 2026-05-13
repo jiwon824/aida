@@ -39,7 +39,7 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-cappy.cappy-alert')).toContain('z-index: 2')
     expect(cssBlock('.onboarding-cappy.cappy-pickup')).toContain('animation: onboarding-cappy-pickup-motion 820ms ease-in-out infinite')
     expect(cssBlock('.onboarding-cappy.cappy-welcome')).toContain('left: 45%')
-    expect(cssBlock('.onboarding-cappy.cappy-welcome')).not.toContain('width:')
+    expect(cssBlock('.onboarding-cappy.cappy-welcome')).toContain('width: clamp(112px, 9.2vw, 144px)')
     expect(cssBlock('.onboarding-cappy.cappy-welcome')).toContain('animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite')
     expect(cssBlock('.onboarding-cappy.cappy-welcome img')).toContain('transform: scaleX(-1)')
     expect(cssBlock('.onboarding-cappy.cappy-run-looping')).toContain('animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite')

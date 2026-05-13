@@ -23,7 +23,7 @@ function isOnboardingCappyDeliveryDialogue(scene: StoryScene, character: StoryCh
 
   const sourceNumber = Number((scene.sourceId ?? '').replace(/^S/, ''))
 
-  return sourceNumber >= 13 && sourceNumber <= 19
+  return sourceNumber >= 13 && sourceNumber <= 49
 }
 
 export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {

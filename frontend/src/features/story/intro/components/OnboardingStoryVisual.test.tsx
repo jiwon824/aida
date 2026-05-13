@@ -143,6 +143,28 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('cappy_delivery_idle_1')
   })
 
+  it('keeps the same Cappy and player treatment for the unsure line', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S020')} />)
+
+    expect(html).toContain('cappy-welcome')
+    expect(html).toContain('onboarding-player-cappy-welcome')
+    expect(html).toContain('cappy_delivery_idle_1')
+  })
+
+  it('keeps the same Cappy and player treatment through later registration lines', () => {
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+    const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
+
+    expect(aiLineHtml).toContain('cappy-welcome')
+    expect(aiLineHtml).toContain('onboarding-player-cappy-welcome')
+    expect(aiLineHtml).toContain('onboarding-bot-registration-guide')
+    expect(aiLineHtml).toContain('cappy_delivery_idle_1')
+    expect(beforeAiHtml).toContain('cappy-welcome')
+    expect(beforeAiHtml).toContain('onboarding-player-cappy-welcome')
+    expect(beforeAiHtml).toContain('onboarding-bot-registration-guide')
+    expect(beforeAiHtml).toContain('cappy_delivery_idle_1')
+  })
+
   it('renders the guide child in the visual area after Ai appears', () => {
     const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
     const aiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
@@ -150,5 +172,8 @@ describe('OnboardingStoryVisual', () => {
     expect(beforeAiHtml).not.toContain('onboarding-guide-child')
     expect(aiHtml).toContain('onboarding-guide-child')
     expect(aiHtml).toContain('ai-idle-1')
+    expect(aiHtml).toContain('cappy-welcome')
+    expect(aiHtml).toContain('onboarding-player-cappy-welcome')
+    expect(aiHtml).toContain('cappy_delivery_idle_1')
   })
 })

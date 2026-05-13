@@ -83,6 +83,21 @@ type OnboardingStoryVisualProps = {
   visualSourceId?: string
 }
 
+function parseOnboardingSourceNumber(sourceId: string) {
+  const sourceNumber = Number(sourceId.replace(/^S/, ''))
+  return Number.isNaN(sourceNumber) ? null : sourceNumber
+}
+
+function isCappyWelcomeSource(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber !== null && sourceNumber >= 16 && sourceNumber <= 51
+}
+
+function isRegistrationGuideSource(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber !== null && sourceNumber >= 18 && sourceNumber <= 49
+}
+
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
@@ -108,8 +123,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const layout = getOnboardingVisualLayout(visualScene)
     const isCappyPickupBeat = sourceId === 'S015'
     const isCappyRunningAlertBeat = sourceId === 'S013'
-    const isCappyWelcomeBeat = sourceId === 'S016' || sourceId === 'S017' || sourceId === 'S018' || sourceId === 'S019'
-    const isRegistrationGuideBeat = sourceId === 'S018' || sourceId === 'S019'
+    const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
+    const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const cappySrc =
       layout.cappy === 'run'
         ? cappyDeliveryRunFrame1Src

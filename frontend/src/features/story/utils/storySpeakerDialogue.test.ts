@@ -81,10 +81,10 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
-  it('uses the calmer delivery portrait placement for Cappy welcome dialogue', () => {
+  it('uses the calmer delivery portrait placement for later Cappy onboarding dialogue', () => {
     const scene: StoryScene = {
-      id: 'onboarding-s018',
-      sourceId: 'S018',
+      id: 'onboarding-s049',
+      sourceId: 'S049',
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'cappy welcome',
