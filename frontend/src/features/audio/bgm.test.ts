@@ -16,4 +16,11 @@ describe('bgm', () => {
       src: '/assets/audio/mnist_bgm.mp3',
     })
   })
+
+  it('resolves the rag story bgm track', () => {
+    expect(resolveBgmTrack('rag')).toEqual({
+      key: 'rag',
+      src: '/assets/audio/rag_bgm.mp3',
+    })
+  })
 })

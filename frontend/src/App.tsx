@@ -31,13 +31,19 @@ function MnistBgm() {
   return null;
 }
 
+function RagBgm() {
+  useBgm("rag");
+  return null;
+}
+
 function StoryPrototypePageWithBgm() {
   const { scenarioCode } = useParams();
-  const isMnistStory = scenarioCode?.toUpperCase() === "MNIST";
+  const normalizedScenarioCode = scenarioCode?.toUpperCase();
 
   return (
     <>
-      {isMnistStory ? <MnistBgm /> : null}
+      {normalizedScenarioCode === "MNIST" ? <MnistBgm /> : null}
+      {normalizedScenarioCode === "RAG" ? <RagBgm /> : null}
       <StoryPrototypePage />
     </>
   );
@@ -48,6 +54,15 @@ function MnistPageWithBgm() {
     <>
       <MnistBgm />
       <MnistPage />
+    </>
+  );
+}
+
+function RagPageWithBgm() {
+  return (
+    <>
+      <RagBgm />
+      <RagPage />
     </>
   );
 }
@@ -114,7 +129,7 @@ function App() {
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/mnist" element={<MnistPageWithBgm />} />
               <Route path="/pet" element={<PetPage />} />
-              <Route path="/rag" element={<RagPage />} />
+              <Route path="/rag" element={<RagPageWithBgm />} />
             </Route>
             </Route>
           </Routes>
