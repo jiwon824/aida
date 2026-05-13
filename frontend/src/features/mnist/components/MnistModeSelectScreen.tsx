@@ -30,6 +30,12 @@ function formatAccuracy(accuracy: number | null | undefined) {
 
 type MnistModeIntroCardId = "intro" | "collect" | "challenge" | "game";
 
+const modeGuideTabs: Array<{ id: Exclude<MnistModeIntroCardId, "intro">; label: string }> = [
+  { id: "collect", label: "고치기 설명" },
+  { id: "challenge", label: "학습시키기 설명" },
+  { id: "game", label: "게임 설명" },
+];
+
 export default function MnistModeSelectScreen({
   tutorialCompleted: _tutorialCompleted,
   mnistStoryCompleted,
@@ -51,21 +57,21 @@ export default function MnistModeSelectScreen({
   const [activeCard, setActiveCard] = useState<MnistModeIntroCardId>("intro");
 
   const challengeLockReason = !mnistStoryCompleted
-    ? "먼저 우체국 스토리를 끝내면, 모은 카드로 AI 배달 실력을 확인해 볼 수 있어."
-    : `숫자 카드를 ${REQUIRED_CARD_COUNT}장 모으면 열려. 지금까지 ${collectedCardCount}장 모았어.`;
+    ? "먼저 우체국 스토리를 끝내면, 모은 손글씨 카드로 AI를 학습시켜 볼 수 있어."
+    : `손글씨 카드를 ${REQUIRED_CARD_COUNT}장 모으면 AI 학습시키기가 열려. 지금까지 ${collectedCardCount}장 모았어.`;
   const challengeReadyMessage = isTrainingStateLoading
     ? "기록을 확인하는 중이야."
     : hasAccuracyRecord
-      ? `숫자 카드 ${collectedCardCount}장으로 한 번 더 학습해서 최고 기록 ${formatAccuracy(trainingState?.bestAccuracy)}을 넘어보자!`
-      : "아직 정확도 기록이 없어. 한 번 학습시켜서 네 AI 실력을 확인해보자!";
+      ? `손글씨 카드 ${collectedCardCount}장으로 AI를 다시 학습시키고, 최고 기록 ${formatAccuracy(trainingState?.bestAccuracy)}을 넘어보자!`
+      : "모은 손글씨 카드로 AI를 다시 학습시키고, 더 잘 읽는지 확인해요.";
 
   const guideMessage = {
-    intro: "우체국에서는 손글씨 숫자 카드를 모아 숫자를 읽는 AI를 훈련해요.",
+    intro: "우체국 AI를 고치거나 학습시켜 손글씨 숫자를 더 잘 읽게 해요.",
     collect:
-      "여기로 들어가면 모아둔 손글씨 카드를 모두 비우고 처음부터 다시 모아. 새 마음으로 우체국 AI를 길러보자.",
+      "손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐요. 기존 카드는 비우고 처음부터 시작해요.",
     challenge: challengeLocked ? challengeLockReason : challengeReadyMessage,
     game: gameLocked
-      ? "AI 배달 실력 확인을 한 번 끝내면 산성비 게임에 도전할 수 있어."
+      ? "AI 학습시키기를 한 번 끝내면 산성비 게임에 도전할 수 있어."
       : "하늘에서 떨어지는 숫자를 손글씨로 그려서 내가 학습시킨 AI가 인식하면 비가 사라져.",
   }[activeCard];
 
@@ -164,6 +170,20 @@ export default function MnistModeSelectScreen({
               <strong>쏟아지는 숫자 우편물</strong>
             </div>
           </button>
+        </div>
+
+        <div className="mnist-mode-guide-tabs" aria-label="설명 보기">
+          {modeGuideTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={activeCard === tab.id ? "is-active" : undefined}
+              aria-pressed={activeCard === tab.id}
+              onClick={() => setActiveCard(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         <aside className="mnist-mode-guide" aria-live="polite">

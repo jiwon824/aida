@@ -37,4 +37,14 @@ describe('MnistModeSelectScreen', () => {
     expect(html).not.toContain('숫자 카드 모으기')
     expect(html).not.toContain('AI 배달 실력 확인')
   })
+
+  it('uses matching guide copy and explicit explanation controls', () => {
+    const html = renderScreen()
+
+    expect(html).toContain('설명 보기')
+    expect(html).toContain('고치기 설명')
+    expect(html).toContain('학습시키기 설명')
+    expect(html).not.toContain('AI 배달 실력')
+    expect(html).not.toContain('AI를 길러보자')
+  })
 })

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 const pageSource = readFileSync('src/features/mnist/pages/MnistPage.tsx', 'utf8')
 const css = readFileSync('src/features/mnist/pages/mnist.css', 'utf8').replace(/\r\n/g, '\n')
 const storyCss = readFileSync('src/features/story/mnist/story-mnist.css', 'utf8').replace(/\r\n/g, '\n')
+const modeSelectSource = readFileSync('src/features/mnist/components/MnistModeSelectScreen.tsx', 'utf8')
 
 function cssBlock(source: string, selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -21,6 +22,17 @@ function cssBlocks(source: string, selector: string) {
 }
 
 describe('MNIST learning story visual contract', () => {
+  it('keeps mode guide layout stable and available without hover', () => {
+    const guideBubbleBlock = cssBlock(css, '.mnist-mode-guide-bubble')
+
+    expect(modeSelectSource).toContain('mnist-mode-guide-tabs')
+    expect(modeSelectSource).toContain('설명 보기')
+    expect(modeSelectSource).toContain('손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐요')
+    expect(modeSelectSource).toContain('AI를 다시 학습시키고, 더 잘 읽는지 확인해요')
+    expect(guideBubbleBlock).toContain('height:')
+    expect(guideBubbleBlock).toContain('overflow: hidden')
+  })
+
   it('maps the normal MNIST learning stages to story surface classes', () => {
     expect(pageSource).toContain("mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation ? 'prelude' : currentStage}")
     expect(pageSource).toContain('mnist-story-collect-board')
