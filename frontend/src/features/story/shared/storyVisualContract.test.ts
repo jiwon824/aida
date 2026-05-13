@@ -49,6 +49,11 @@ describe('story visual contract', () => {
     expect(dialogueBodyBlock).not.toContain('overflow')
   })
 
+  it('uses a smaller lifted portrait for the rushed Cappy arrival dialogue', () => {
+    expect(cssBlock('.story-character-portrait.story-portrait-cappy-delivery')).toContain('bottom: calc(100% - 48px)')
+    expect(cssBlock('.story-character-portrait.story-portrait-cappy-delivery img')).toContain('max-height: clamp(164px, 30dvh, 272px)')
+  })
+
   it('keeps the next action anchored in the dialogue panel', () => {
     const actionsBlock = cssBlock('.story-actions')
     const rightDialogueActionsBlock = cssBlock('.story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions')

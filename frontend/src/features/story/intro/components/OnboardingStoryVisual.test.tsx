@@ -17,6 +17,33 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('onboarding-story-visual')
     expect(html).toContain('place-town')
     expect(html).toContain('tone-bright')
+    expect(html).toContain('town_overview')
+  })
+
+  it('uses the dark town and entry backgrounds for the matching onboarding beats', () => {
+    const darkTownHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S009')} />)
+    const entryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
+
+    expect(darkTownHtml).toContain('town_dark')
+    expect(entryHtml).toContain('town_entry')
+    expect(entryHtml).not.toContain('onboarding-town-buildings')
+  })
+
+  it('reuses the town entry background for registration and mission-map beats', () => {
+    const registrationHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
+    const missionMapHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
+
+    expect(registrationHtml).toContain('town_entry')
+    expect(missionMapHtml).toContain('town_entry')
+    expect(registrationHtml).not.toContain('onboarding-registration-desk')
+  })
+
+  it('keeps using the town entry background after the guide child appears', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+
+    expect(html).toContain('onboarding-guide-child')
+    expect(html).toContain('town_entry')
+    expect(html).not.toContain('town_overview')
   })
 
   it('renders minor beats as speech bubbles inside the visual area', () => {
@@ -48,12 +75,43 @@ describe('OnboardingStoryVisual', () => {
     expect(ragHtml).toContain('resident-hoho')
   })
 
-  it('renders Cappy, the player, and letter props for the entry sequence', () => {
+  it('can render a later montage cut while keeping the first narration scene active', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} visualSourceId="S008" />)
+
+    expect(html).toContain('onboarding-visual-cut scenario-rag is-active')
+    expect(html).toContain('community_center_bg')
+    expect(html).toContain('resident-hoho')
+  })
+
+  it('renders visual beat examples as stacked crossfade layers', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} visualSourceId="S007" />)
+
+    expect(html).toContain('onboarding-visual-cut scenario-pet')
+    expect(html).toContain('onboarding-visual-cut scenario-mnist is-active')
+    expect(html).toContain('onboarding-visual-cut scenario-rag')
+    expect(html).toContain('animal_shelter_background')
+    expect(html).toContain('story-mnist-post-office-background')
+    expect(html).toContain('community_center_bg')
+  })
+
+  it('renders Cappy and the player for the entry sequence', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
 
     expect(html).toContain('onboarding-cappy')
+    expect(html).toContain('cappy_delivery_run_1')
     expect(html).toContain('onboarding-player')
-    expect(html).toContain('onboarding-letter letter-1')
+    expect(html).toContain('player_idle_1')
+    expect(html).not.toContain('wonni-letter-pile')
+    expect(html).not.toContain('onboarding-letter letter-1')
+  })
+
+  it('renders a pickup animation for the visible dropped-letter dialogue beat', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S015')} />)
+
+    expect(html).toContain('cappy-pickup')
+    expect(html).toContain('cappy_delivery_run_3')
+    expect(html).not.toContain('cappy_giving_a_letter')
+    expect(html).not.toContain('wonni-letter-pile')
   })
 
   it('keeps rendering the player when Cappy asks who arrived', () => {
@@ -61,6 +119,9 @@ describe('OnboardingStoryVisual', () => {
 
     expect(html).toContain('onboarding-player')
     expect(html).toContain('player_idle_1')
+    expect(html).toContain('cappy-run-looping')
+    expect(html).toContain('onboarding-cappy-run-frame run-frame-6')
+    expect(html).toContain('cappy_delivery_run_3')
   })
 
   it('renders the guide child in the visual area after Ai appears', () => {

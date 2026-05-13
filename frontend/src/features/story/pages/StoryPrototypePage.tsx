@@ -42,6 +42,8 @@ import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
 import {
+  ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from "../intro/onboardingVisualLayout";
@@ -146,6 +148,7 @@ const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
 const RAG_INTRO_OPENING_AUTO_ADVANCE_MS = 3500;
 const RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS = 3000;
 const RAG_CAPPY_ARRIVED_AUTO_ADVANCE_MS = 1000;
+const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 800;
 
 function normalizeScenarioCode(
   value: string | undefined,
@@ -252,6 +255,7 @@ export default function StoryPrototypePage({
   const [ragCappyTransition, setRagCappyTransition] =
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
+  const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -275,6 +279,16 @@ export default function StoryPrototypePage({
     entryMode === "onboarding"
       ? getOnboardingVisualBeatNarration(resolvedScene)
       : null;
+  const onboardingVisualBeatSourceIds = useMemo(
+    () =>
+      entryMode === "onboarding"
+        ? getOnboardingVisualBeatSourceIds(resolvedScene)
+        : [],
+    [entryMode, resolvedScene],
+  );
+  const onboardingVisualBeatSourceId =
+    onboardingVisualBeatSourceIds[onboardingVisualBeatIndex] ??
+    onboardingVisualBeatSourceIds[0];
   const showDialoguePanel =
     resolvedScene.kind !== "stage" || Boolean(onboardingVisualBeatNarration);
   const isRagScenario = scenarioCode === "RAG";
@@ -378,6 +392,10 @@ export default function StoryPrototypePage({
   }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
 
   useEffect(() => {
+    setOnboardingVisualBeatIndex(0);
+  }, [resolvedScene.id]);
+
+  useEffect(() => {
     if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
 
     const timer = window.setTimeout(() => {
@@ -435,6 +453,55 @@ export default function StoryPrototypePage({
     );
     if (nextSceneId) setSceneId(nextSceneId);
   };
+
+  const advanceOnboardingVisualBeat = () => {
+    if (onboardingVisualBeatSourceIds.length <= 1) return false;
+    if (onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1) {
+      return false;
+    }
+
+    setOnboardingVisualBeatIndex((currentIndex) =>
+      Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+    );
+    return true;
+  };
+
+  useEffect(() => {
+    if (
+      onboardingVisualBeatSourceIds.length <= 1 ||
+      onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setOnboardingVisualBeatIndex((currentIndex) =>
+        Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+      );
+    }, ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [onboardingVisualBeatIndex, onboardingVisualBeatSourceIds.length]);
+
+  useEffect(() => {
+    if (
+      entryMode !== "onboarding" ||
+      scenarioCode !== "PET" ||
+      resolvedScene.id !== "onboarding-s001"
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("onboarding-s002");
+    }, ONBOARDING_OPENING_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [entryMode, scenarioCode, resolvedScene.id]);
 
   useEffect(() => {
     if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s191") {
@@ -631,6 +698,8 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (advanceOnboardingVisualBeat()) return;
+
     if (resolvedScene.nextSceneId) {
       goNext();
       return;
@@ -728,6 +797,8 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (advanceOnboardingVisualBeat()) return;
+
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
       scene: resolvedScene,
@@ -805,7 +876,10 @@ export default function StoryPrototypePage({
       onDiscoveryComplete={advanceStory}
     />
   ) : entryMode === "onboarding" ? (
-    <OnboardingStoryVisual scene={resolvedScene} />
+    <OnboardingStoryVisual
+      scene={resolvedScene}
+      visualSourceId={onboardingVisualBeatSourceId}
+    />
   ) : undefined;
 
   useEffect(() => {
@@ -838,7 +912,15 @@ export default function StoryPrototypePage({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [canAdvanceDialogue, isTransitioningRagCappy, resolvedScene, savingCompletion, scenarioCode]);
+  }, [
+    canAdvanceDialogue,
+    isTransitioningRagCappy,
+    onboardingVisualBeatIndex,
+    onboardingVisualBeatSourceIds.length,
+    resolvedScene,
+    savingCompletion,
+    scenarioCode,
+  ]);
 
   const renderRegistrationStep = () => {
     if (registrationStep === "nickname") {
@@ -1119,7 +1201,13 @@ export default function StoryPrototypePage({
       scene: resolvedScene,
     });
     const dialogueBody = onboardingVisualBeatNarration ? (
-      <p className="story-dialogue-text">{onboardingVisualBeatNarration}</p>
+      <StoryDialogue
+        scene={{
+          ...resolvedScene,
+          speaker: "내레이션",
+          body: onboardingVisualBeatNarration,
+        }}
+      />
     ) : (
       <StoryDialogue
         scene={resolvedScene}
@@ -1168,6 +1256,7 @@ export default function StoryPrototypePage({
       const dialogueProps = {
         characterName: storySpeakerDialogue.characterName,
         characterImageSrc: storySpeakerDialogue.characterImageSrc,
+        portraitClassName: storySpeakerDialogue.portraitClassName,
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,
@@ -1192,7 +1281,11 @@ export default function StoryPrototypePage({
     }
 
     return (
-      <StoryDialoguePanel>
+      <StoryDialoguePanel
+        canAdvance={canAdvanceDialogue}
+        advanceDisabled={!resolvedScene.nextSceneId && savingCompletion}
+        onAdvance={handleStandardAdvance}
+      >
         {registrationStep
           ? renderRegistrationStep()
           : showPlaceholder

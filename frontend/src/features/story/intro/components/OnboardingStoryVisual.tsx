@@ -1,19 +1,28 @@
 import petShelterBackgroundSrc from '@/assets/images/story/pet/animal_shelter_background.webp'
 import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
+import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
+import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
+import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
-import cappyRunSrc from '@/assets/sprites/characters/cappy/cappy-run-1.webp'
 import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
+import cappyDeliveryRunFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_run_2.webp'
+import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_run_3.webp'
+import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
+import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
+import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
 import {
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualLayout,
   type OnboardingResident,
   type OnboardingVisualScenario,
@@ -25,37 +34,69 @@ const SCENARIO_BACKGROUNDS: Partial<Record<OnboardingVisualScenario, string>> = 
   rag: ragCommunityBackgroundSrc,
 }
 
+const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
+  townOpening: townOverviewBackgroundSrc,
+  townEntry: townEntryBackgroundSrc,
+  townRegistration: townEntryBackgroundSrc,
+  townMissionMap: townEntryBackgroundSrc,
+}
+
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   nami: namiDifficultySrc,
   wonni: wonniIdleSrc,
   hoho: hohoIdleSrc,
 }
 
-export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) {
-  const layout = getOnboardingVisualLayout(scene)
-  const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
-  const scenarioBackground = SCENARIO_BACKGROUNDS[layout.scenario]
-  const residentSrc = RESIDENT_SOURCES[layout.resident]
+const CAPPY_DELIVERY_RUN_FRAMES = [
+  cappyDeliveryRunFrame1Src,
+  cappyDeliveryRunFrame2Src,
+  cappyDeliveryRunFrame3Src,
+  cappyDeliveryRunFrame4Src,
+  cappyDeliveryRunFrame5Src,
+  cappyDeliveryRunFrame6Src,
+]
 
-  return (
-    <div className={`onboarding-story-visual place-${layout.place} scenario-${layout.scenario} tone-${layout.tone}`}>
+type OnboardingStoryVisualProps = {
+  scene: StoryScene
+  visualSourceId?: string
+}
+
+export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
+  const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
+  const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
+  const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
+  const activeLayout = getOnboardingVisualLayout(activeScene)
+  const visualCutSourceIds = visualBeatSourceIds.length > 0 ? visualBeatSourceIds : [scene.sourceId ?? scene.id]
+
+  const renderVisualCut = (sourceId: string) => {
+    const visualScene = { ...scene, sourceId }
+    const layout = getOnboardingVisualLayout(visualScene)
+    const isCappyPickupBeat = sourceId === 'S015'
+    const isCappyRunningAlertBeat = sourceId === 'S013'
+    const cappySrc =
+      layout.cappy === 'run'
+        ? cappyDeliveryRunFrame1Src
+        : layout.cappy === 'alert'
+          ? cappyDeliveryRunFrame3Src
+          : cappyIdleSrc
+    const scenarioBackground =
+      SCENARIO_BACKGROUNDS[layout.scenario] ??
+      (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
+    const residentSrc = RESIDENT_SOURCES[layout.resident]
+    const isActive = (activeVisualSourceId ?? scene.sourceId ?? scene.id) === sourceId
+
+    return (
+      <div
+        key={sourceId}
+        className={`onboarding-visual-cut scenario-${layout.scenario}${isActive ? ' is-active' : ''} place-${layout.place} tone-${layout.tone}`}
+      >
       {scenarioBackground ? (
         <div
           className="onboarding-scenario-background"
           style={{ backgroundImage: `url(${scenarioBackground})` }}
           aria-hidden="true"
         />
-      ) : (
-        <>
-          <div className="onboarding-town-sky" aria-hidden="true" />
-          <div className="onboarding-town-ground" aria-hidden="true" />
-          <div className="onboarding-town-buildings" aria-hidden="true">
-            <div className="onboarding-building animal-shelter">동물보호소</div>
-            <div className="onboarding-building post-office">우체국</div>
-            <div className="onboarding-building town-office">마을사무소</div>
-          </div>
-        </>
-      )}
+      ) : null}
 
       {layout.place === 'animal-shelter' ? (
         <div className="onboarding-bot onboarding-bot-animal">
@@ -92,23 +133,23 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
       ) : null}
 
       {layout.cappy !== 'none' ? (
-        <div className={`onboarding-cappy cappy-${layout.cappy}`}>
-          <img src={cappySrc} alt="" draggable="false" />
+        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}`}>
+          {isCappyRunningAlertBeat ? (
+            <div className="onboarding-cappy-run-loop" aria-hidden="true">
+              {CAPPY_DELIVERY_RUN_FRAMES.map((frameSrc, index) => (
+                <img
+                  key={frameSrc}
+                  className={`onboarding-cappy-run-frame run-frame-${index + 1}`}
+                  src={frameSrc}
+                  alt=""
+                  draggable="false"
+                />
+              ))}
+            </div>
+          ) : (
+            <img src={cappySrc} alt="" draggable="false" />
+          )}
           {layout.cappy === 'alert' ? <span className="onboarding-alert-mark">!!</span> : null}
-        </div>
-      ) : null}
-
-      {layout.showLetters ? (
-        <div className="onboarding-letters" aria-hidden="true">
-          <span className="onboarding-letter letter-1" />
-          <span className="onboarding-letter letter-2" />
-          <span className="onboarding-letter letter-3" />
-        </div>
-      ) : null}
-
-      {layout.place === 'registration' ? (
-        <div className="onboarding-registration-desk" aria-hidden="true">
-          입구 등록대
         </div>
       ) : null}
 
@@ -120,6 +161,13 @@ export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) 
           {bubble.text}
         </div>
       ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`onboarding-story-visual place-${activeLayout.place} scenario-${activeLayout.scenario} tone-${activeLayout.tone}`}>
+      {visualCutSourceIds.map(renderVisualCut)}
     </div>
   )
 }
