@@ -23,14 +23,34 @@ function cssBlocks(source: string, selector: string) {
 
 describe('MNIST learning story visual contract', () => {
   it('keeps mode guide layout stable and available without hover', () => {
+    const guideTabsBlock = cssBlock(css, '.mnist-mode-guide-tabs')
+    const guideTabsButtonBlock = cssBlock(css, '.mnist-mode-guide-tabs button')
     const guideBubbleBlock = cssBlock(css, '.mnist-mode-guide-bubble')
 
     expect(modeSelectSource).toContain('mnist-mode-guide-tabs')
     expect(modeSelectSource).toContain('설명 보기')
-    expect(modeSelectSource).toContain('손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐요')
-    expect(modeSelectSource).toContain('AI를 다시 학습시키고, 더 잘 읽는지 확인해요')
+    expect(modeSelectSource).toContain('손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐.')
+    expect(modeSelectSource).toContain('AI를 다시 학습시키고, 더 잘 읽는지 확인해.')
+    expect(guideTabsBlock).toContain('display: grid')
+    expect(guideTabsBlock).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(guideTabsBlock).toContain('gap: clamp(14px, 2vw, 24px)')
+    expect(guideTabsBlock).toContain('width: 100%')
+    expect(guideTabsButtonBlock).toContain('width: 100%')
     expect(guideBubbleBlock).toContain('height:')
+    expect(guideBubbleBlock).toContain('box-sizing: border-box')
     expect(guideBubbleBlock).toContain('overflow: hidden')
+  })
+
+  it('keeps mode card labels away from the dashed card border', () => {
+    const cardBlocks = cssBlocks(css, '.mnist-mode-card')
+    const cardFrontBlock = cssBlock(css, '.mnist-mode-card-front')
+    const cardFrontBeforeBlock = cssBlock(css, '.mnist-mode-card-front::before')
+    const cardTitleBlock = cssBlock(css, '.mnist-mode-card-title')
+
+    expect(cardBlocks).toContain('min-height: clamp(210px, 24dvh, 250px)')
+    expect(cardFrontBlock).toContain('padding: clamp(22px, 2.5vw, 34px)')
+    expect(cardFrontBeforeBlock).toContain('inset: clamp(14px, 1.5vw, 20px)')
+    expect(cardTitleBlock).toContain('padding-inline: clamp(10px, 1vw, 16px)')
   })
 
   it('maps the normal MNIST learning stages to story surface classes', () => {

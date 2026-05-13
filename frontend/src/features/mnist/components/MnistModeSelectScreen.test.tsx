@@ -46,5 +46,8 @@ describe('MnistModeSelectScreen', () => {
     expect(html).toContain('학습시키기 설명')
     expect(html).not.toContain('AI 배달 실력')
     expect(html).not.toContain('AI를 길러보자')
+    expect(html).not.toContain('확인해요')
+    expect(html).not.toContain('고쳐요')
+    expect(html).not.toContain('시작해요')
   })
 })

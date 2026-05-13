@@ -63,12 +63,12 @@ export default function MnistModeSelectScreen({
     ? "기록을 확인하는 중이야."
     : hasAccuracyRecord
       ? `손글씨 카드 ${collectedCardCount}장으로 AI를 다시 학습시키고, 최고 기록 ${formatAccuracy(trainingState?.bestAccuracy)}을 넘어보자!`
-      : "모은 손글씨 카드로 AI를 다시 학습시키고, 더 잘 읽는지 확인해요.";
+      : "모은 손글씨 카드로 AI를 다시 학습시키고, 더 잘 읽는지 확인해.";
 
   const guideMessage = {
-    intro: "우체국 AI를 고치거나 학습시켜 손글씨 숫자를 더 잘 읽게 해요.",
+    intro: "우체국 AI를 고치거나 학습시켜 손글씨 숫자를 더 잘 읽게 해.",
     collect:
-      "손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐요. 기존 카드는 비우고 처음부터 시작해요.",
+      "손글씨 카드를 다시 모아 AI가 헷갈리는 숫자를 고쳐. 기존 카드는 비우고 처음부터 시작해.",
     challenge: challengeLocked ? challengeLockReason : challengeReadyMessage,
     game: gameLocked
       ? "AI 학습시키기를 한 번 끝내면 산성비 게임에 도전할 수 있어."
