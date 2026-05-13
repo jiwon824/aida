@@ -78,11 +78,14 @@ export default function RagStoryVisual({
   const cappyTransitionTarget = getRagCappyTransitionTargetPlacement(viewport)
 
   const isIntroOpeningScene = scene.id === 'rag-s191'
+  const isOfficeAiBookFocusScene = scene.id === 'rag-s197'
 
   return (
     <div
       className={`rag-story-visual rag-story-visual-${phase}${
         isIntroOpeningScene ? ' rag-story-visual-intro-opening' : ''
+      }${
+        isOfficeAiBookFocusScene ? ' rag-story-visual-office-ai-book-focus' : ''
       }`}
     >
       <div

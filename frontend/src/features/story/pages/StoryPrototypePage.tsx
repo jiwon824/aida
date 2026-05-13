@@ -144,6 +144,7 @@ const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
 };
 
 const RAG_INTRO_OPENING_AUTO_ADVANCE_MS = 5000;
+const RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS = 3000;
 
 function normalizeScenarioCode(
   value: string | undefined,
@@ -445,6 +446,20 @@ export default function StoryPrototypePage({
     const timer = window.setTimeout(() => {
       setSceneId("rag-s192");
     }, RAG_INTRO_OPENING_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isRagScenario, ragPhase, resolvedScene.id]);
+
+  useEffect(() => {
+    if (!isRagScenario || ragPhase !== "intro" || resolvedScene.id !== "rag-s197") {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setSceneId("rag-s198");
+    }, RAG_OFFICE_AI_BOOK_AUTO_ADVANCE_MS);
 
     return () => {
       window.clearTimeout(timer);
@@ -1244,6 +1259,10 @@ export default function StoryPrototypePage({
                 className={`story-scene-advance${
                   isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s191"
                     ? " rag-story-opening-advance"
+                    : ""
+                }${
+                  isRagScenario && ragPhase === "intro" && resolvedScene.id === "rag-s197"
+                    ? " rag-story-book-focus-advance"
                     : ""
                 }`}
                 type="button"
