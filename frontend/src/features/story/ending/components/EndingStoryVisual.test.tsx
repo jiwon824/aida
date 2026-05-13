@@ -52,7 +52,11 @@ describe('EndingStoryVisual', () => {
 
   it('marks the Nami close-up transition separately', () => {
     const html = renderToStaticMarkup(
-      <EndingStoryVisual scene={getEndingStoryScene('ending-s261')} transitionEffect="nami-zoom" />,
+      <EndingStoryVisual
+        scene={getEndingStoryScene('ending-s261')}
+        transitionEffect="nami-zoom"
+        onAdvance={() => {}}
+      />,
     )
 
     expect(html).toContain('is-transition-animated')
