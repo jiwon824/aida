@@ -361,6 +361,8 @@ export default function EndingStoryPage() {
       if (!shouldAdvanceStoryFromKeyboard({ code: event.code, targetTagName: target })) return
 
       event.preventDefault()
+      if (event.repeat) return
+
       advanceStory()
     }
 
