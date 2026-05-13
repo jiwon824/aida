@@ -41,7 +41,7 @@ describe('StoryPrototypePage MNIST preview routing', () => {
   it('automatically reveals the first onboarding narration after the opening town beat', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
-    expect(source).toContain('const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 900')
+    expect(source).toContain('const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 600')
     expect(source).toContain('entryMode !== "onboarding"')
     expect(source).toContain('scenarioCode !== "PET"')
     expect(source).toContain('resolvedScene.id !== "onboarding-s001"')
