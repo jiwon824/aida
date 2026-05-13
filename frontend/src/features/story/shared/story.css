@@ -620,6 +620,10 @@
   gap: 10px;
 }
 
+.story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions {
+  right: calc(clamp(20px, 4vw, 52px) + 150px);
+}
+
 .story-text-action {
   padding: 4px 0;
   color: #6b3f1d;
