@@ -78,10 +78,20 @@ describe('OnboardingStoryVisual', () => {
   it('can render a later montage cut while keeping the first narration scene active', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} visualSourceId="S008" />)
 
-    expect(html).toContain('scenario-rag')
+    expect(html).toContain('onboarding-visual-cut scenario-rag is-active')
     expect(html).toContain('community_center_bg')
     expect(html).toContain('resident-hoho')
-    expect(html).not.toContain('scenario-pet')
+  })
+
+  it('renders visual beat examples as stacked crossfade layers', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} visualSourceId="S007" />)
+
+    expect(html).toContain('onboarding-visual-cut scenario-pet')
+    expect(html).toContain('onboarding-visual-cut scenario-mnist is-active')
+    expect(html).toContain('onboarding-visual-cut scenario-rag')
+    expect(html).toContain('animal_shelter_background')
+    expect(html).toContain('story-mnist-post-office-background')
+    expect(html).toContain('community_center_bg')
   })
 
   it('renders Cappy, the player, and letter props for the entry sequence', () => {

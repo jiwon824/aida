@@ -17,6 +17,7 @@ import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
 import {
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualLayout,
   type OnboardingResident,
   type OnboardingVisualScenario,
@@ -47,16 +48,27 @@ type OnboardingStoryVisualProps = {
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
-  const visualScene = visualSourceId ? { ...scene, sourceId: visualSourceId } : scene
-  const layout = getOnboardingVisualLayout(visualScene)
-  const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
-  const scenarioBackground =
-    SCENARIO_BACKGROUNDS[layout.scenario] ??
-    (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
-  const residentSrc = RESIDENT_SOURCES[layout.resident]
+  const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
+  const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
+  const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
+  const activeLayout = getOnboardingVisualLayout(activeScene)
+  const visualCutSourceIds = visualBeatSourceIds.length > 0 ? visualBeatSourceIds : [scene.sourceId ?? scene.id]
 
-  return (
-    <div className={`onboarding-story-visual place-${layout.place} scenario-${layout.scenario} tone-${layout.tone}`}>
+  const renderVisualCut = (sourceId: string) => {
+    const visualScene = { ...scene, sourceId }
+    const layout = getOnboardingVisualLayout(visualScene)
+    const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
+    const scenarioBackground =
+      SCENARIO_BACKGROUNDS[layout.scenario] ??
+      (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
+    const residentSrc = RESIDENT_SOURCES[layout.resident]
+    const isActive = (activeVisualSourceId ?? scene.sourceId ?? scene.id) === sourceId
+
+    return (
+      <div
+        key={sourceId}
+        className={`onboarding-visual-cut scenario-${layout.scenario}${isActive ? ' is-active' : ''} place-${layout.place} tone-${layout.tone}`}
+      >
       {scenarioBackground ? (
         <div
           className="onboarding-scenario-background"
@@ -122,6 +134,13 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
           {bubble.text}
         </div>
       ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`onboarding-story-visual place-${activeLayout.place} scenario-${activeLayout.scenario} tone-${activeLayout.tone}`}>
+      {visualCutSourceIds.map(renderVisualCut)}
     </div>
   )
 }

@@ -16,6 +16,19 @@
   filter: grayscale(0.78) saturate(0.48);
 }
 
+.onboarding-visual-cut {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.onboarding-visual-cut.is-active {
+  z-index: 1;
+  opacity: 1;
+}
+
 .onboarding-scenario-background {
   position: absolute;
   inset: 0;
@@ -23,15 +36,18 @@
   background-size: cover;
 }
 
-.onboarding-story-visual.scenario-pet .onboarding-scenario-background {
+.onboarding-story-visual.scenario-pet .onboarding-scenario-background,
+.onboarding-visual-cut.scenario-pet .onboarding-scenario-background {
   background-position: center 58%;
 }
 
-.onboarding-story-visual.scenario-mnist .onboarding-scenario-background {
+.onboarding-story-visual.scenario-mnist .onboarding-scenario-background,
+.onboarding-visual-cut.scenario-mnist .onboarding-scenario-background {
   background-position: center 52%;
 }
 
-.onboarding-story-visual.scenario-rag .onboarding-scenario-background {
+.onboarding-story-visual.scenario-rag .onboarding-scenario-background,
+.onboarding-visual-cut.scenario-rag .onboarding-scenario-background {
   background-position: center 54%;
 }
 
@@ -69,14 +85,29 @@
   left: 55%;
 }
 
+.onboarding-visual-cut.scenario-pet .onboarding-bot-animal {
+  left: 63%;
+  width: clamp(138px, 15vw, 210px);
+}
+
 .onboarding-story-visual.scenario-pet .onboarding-bot-animal {
   left: 63%;
   width: clamp(138px, 15vw, 210px);
 }
 
+.onboarding-visual-cut.scenario-mnist .onboarding-bot-post {
+  left: 50%;
+  width: 9%;
+}
+
 .onboarding-story-visual.scenario-mnist .onboarding-bot-post {
   left: 50%;
   width: 9%;
+}
+
+.onboarding-visual-cut.scenario-rag .onboarding-bot-office {
+  left: 35%;
+  width: 10%;
 }
 
 .onboarding-story-visual.scenario-rag .onboarding-bot-office {
@@ -92,6 +123,11 @@
   left: 28%;
 }
 
+.onboarding-visual-cut.scenario-pet .resident-nami {
+  left: 25%;
+  width: clamp(132px, 13vw, 190px);
+}
+
 .onboarding-story-visual.scenario-pet .resident-nami {
   left: 25%;
   width: clamp(132px, 13vw, 190px);
@@ -99,6 +135,12 @@
 
 .onboarding-resident.resident-wonni {
   right: 24%;
+}
+
+.onboarding-visual-cut.scenario-mnist .resident-wonni {
+  left: 25%;
+  right: auto;
+  width: 9%;
 }
 
 .onboarding-story-visual.scenario-mnist .resident-wonni {
@@ -109,6 +151,12 @@
 
 .onboarding-resident.resident-hoho {
   right: 24%;
+}
+
+.onboarding-visual-cut.scenario-rag .resident-hoho {
+  left: 20%;
+  right: auto;
+  width: 13.5%;
 }
 
 .onboarding-story-visual.scenario-rag .resident-hoho {

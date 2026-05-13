@@ -37,4 +37,13 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('left: 35%')
     expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('width: 10%')
   })
+
+  it('crossfades onboarding visual beat layers without extending the beat interval', () => {
+    const layerBlock = cssBlock('.onboarding-visual-cut')
+    const activeLayerBlock = cssBlock('.onboarding-visual-cut.is-active')
+
+    expect(layerBlock).toContain('opacity: 0')
+    expect(layerBlock).toContain('transition: opacity 280ms ease')
+    expect(activeLayerBlock).toContain('opacity: 1')
+  })
 })
