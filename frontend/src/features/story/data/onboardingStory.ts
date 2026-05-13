@@ -1,4 +1,5 @@
 import type { StoryScene } from '../types'
+import { shouldSkipOnboardingVisualBeatInPlayback } from '../intro/onboardingVisualLayout'
 
 export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
 
@@ -1127,7 +1128,7 @@ export function getOnboardingStoryScene(sceneId: string) {
 }
 
 function shouldSkipOnboardingScene(scene: StoryScene) {
-  return scene.kind === 'stage'
+  return scene.kind === 'stage' || shouldSkipOnboardingVisualBeatInPlayback(scene)
 }
 
 export function getNextOnboardingStorySceneId(sceneId: string) {

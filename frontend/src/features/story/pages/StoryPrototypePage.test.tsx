@@ -48,4 +48,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('setSceneId("onboarding-s002")')
     expect(source).toContain('ONBOARDING_OPENING_AUTO_ADVANCE_MS')
   })
+
+  it('plays the strange AI examples as visual cuts under one onboarding narration', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('getOnboardingVisualBeatSourceIds')
+    expect(source).toContain('ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS')
+    expect(source).toContain('const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex]')
+    expect(source).toContain('setOnboardingVisualBeatIndex((currentIndex) =>')
+    expect(source).toContain('visualSourceId={onboardingVisualBeatSourceId}')
+  })
 })

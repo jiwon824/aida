@@ -25,7 +25,9 @@ export type OnboardingVisualLayout = {
   speechBubbles: OnboardingSpeechBubble[]
 }
 
-const VISUAL_BEAT_SOURCE_IDS = new Set(['S006', 'S007', 'S008'])
+export const ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS = 1400
+const STRANGE_AI_VISUAL_BEAT_SOURCE_IDS = ['S006', 'S007', 'S008'] as const
+const VISUAL_BEAT_SOURCE_IDS = new Set(STRANGE_AI_VISUAL_BEAT_SOURCE_IDS)
 export const ONBOARDING_STRANGE_AI_NARRATION =
   '그런데 어느 날부터… AI 친구들의 말이 자꾸 이상해지기 시작했어.'
 
@@ -153,4 +155,15 @@ export function getOnboardingVisualBeatNarration(scene: StoryScene) {
   return shouldRenderOnboardingSceneAsVisualBeat(scene)
     ? ONBOARDING_STRANGE_AI_NARRATION
     : null
+}
+
+export function getOnboardingVisualBeatSourceIds(scene: StoryScene) {
+  return (scene.sourceId ?? scene.id) === 'S006'
+    ? [...STRANGE_AI_VISUAL_BEAT_SOURCE_IDS]
+    : []
+}
+
+export function shouldSkipOnboardingVisualBeatInPlayback(scene: StoryScene) {
+  const sourceId = scene.sourceId ?? scene.id
+  return sourceId === 'S007' || sourceId === 'S008'
 }

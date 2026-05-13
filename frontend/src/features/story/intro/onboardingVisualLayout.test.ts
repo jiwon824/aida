@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { ONBOARDING_STORY_SCENES } from '../data/onboardingStory'
 import {
+  ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
   getOnboardingVisualLayout,
   shouldRenderOnboardingSceneAsVisualBeat,
@@ -57,6 +59,12 @@ describe('onboardingVisualLayout', () => {
     expect(getOnboardingVisualBeatNarration(scene('S007'))).toBe(narration)
     expect(getOnboardingVisualBeatNarration(scene('S008'))).toBe(narration)
     expect(getOnboardingVisualBeatNarration(scene('S012'))).toBeNull()
+  })
+
+  it('groups the three strange AI examples under the first narration beat', () => {
+    expect(getOnboardingVisualBeatSourceIds(scene('S006'))).toEqual(['S006', 'S007', 'S008'])
+    expect(getOnboardingVisualBeatSourceIds(scene('S007'))).toEqual([])
+    expect(ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS).toBe(1400)
   })
 
   it('keeps the player visible after Cappy first appears', () => {

@@ -42,6 +42,8 @@ import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
 import {
+  ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from "../intro/onboardingVisualLayout";
@@ -253,6 +255,7 @@ export default function StoryPrototypePage({
   const [ragCappyTransition, setRagCappyTransition] =
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
+  const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -276,6 +279,16 @@ export default function StoryPrototypePage({
     entryMode === "onboarding"
       ? getOnboardingVisualBeatNarration(resolvedScene)
       : null;
+  const onboardingVisualBeatSourceIds = useMemo(
+    () =>
+      entryMode === "onboarding"
+        ? getOnboardingVisualBeatSourceIds(resolvedScene)
+        : [],
+    [entryMode, resolvedScene],
+  );
+  const onboardingVisualBeatSourceId =
+    onboardingVisualBeatSourceIds[onboardingVisualBeatIndex] ??
+    onboardingVisualBeatSourceIds[0];
   const showDialoguePanel =
     resolvedScene.kind !== "stage" || Boolean(onboardingVisualBeatNarration);
   const isRagScenario = scenarioCode === "RAG";
@@ -379,6 +392,10 @@ export default function StoryPrototypePage({
   }, [mnistPreviewSceneId, ragPhase, requestedScenarioCode, scenarioCode]);
 
   useEffect(() => {
+    setOnboardingVisualBeatIndex(0);
+  }, [resolvedScene.id]);
+
+  useEffect(() => {
     if (!isTransitioningRagCappy || !ragCappyTransition.targetSceneId) return undefined;
 
     const timer = window.setTimeout(() => {
@@ -436,6 +453,37 @@ export default function StoryPrototypePage({
     );
     if (nextSceneId) setSceneId(nextSceneId);
   };
+
+  const advanceOnboardingVisualBeat = () => {
+    if (onboardingVisualBeatSourceIds.length <= 1) return false;
+    if (onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1) {
+      return false;
+    }
+
+    setOnboardingVisualBeatIndex((currentIndex) =>
+      Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+    );
+    return true;
+  };
+
+  useEffect(() => {
+    if (
+      onboardingVisualBeatSourceIds.length <= 1 ||
+      onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setOnboardingVisualBeatIndex((currentIndex) =>
+        Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+      );
+    }, ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [onboardingVisualBeatIndex, onboardingVisualBeatSourceIds.length]);
 
   useEffect(() => {
     if (
@@ -650,6 +698,8 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (advanceOnboardingVisualBeat()) return;
+
     if (resolvedScene.nextSceneId) {
       goNext();
       return;
@@ -747,6 +797,8 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (advanceOnboardingVisualBeat()) return;
+
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
       scene: resolvedScene,
@@ -824,7 +876,10 @@ export default function StoryPrototypePage({
       onDiscoveryComplete={advanceStory}
     />
   ) : entryMode === "onboarding" ? (
-    <OnboardingStoryVisual scene={resolvedScene} />
+    <OnboardingStoryVisual
+      scene={resolvedScene}
+      visualSourceId={onboardingVisualBeatSourceId}
+    />
   ) : undefined;
 
   useEffect(() => {

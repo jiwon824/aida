@@ -75,6 +75,15 @@ describe('OnboardingStoryVisual', () => {
     expect(ragHtml).toContain('resident-hoho')
   })
 
+  it('can render a later montage cut while keeping the first narration scene active', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S006')} visualSourceId="S008" />)
+
+    expect(html).toContain('scenario-rag')
+    expect(html).toContain('community_center_bg')
+    expect(html).toContain('resident-hoho')
+    expect(html).not.toContain('scenario-pet')
+  })
+
   it('renders Cappy, the player, and letter props for the entry sequence', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S012')} />)
 

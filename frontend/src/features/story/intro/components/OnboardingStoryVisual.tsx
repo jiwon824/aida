@@ -41,12 +41,18 @@ const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   hoho: hohoIdleSrc,
 }
 
-export default function OnboardingStoryVisual({ scene }: { scene: StoryScene }) {
-  const layout = getOnboardingVisualLayout(scene)
+type OnboardingStoryVisualProps = {
+  scene: StoryScene
+  visualSourceId?: string
+}
+
+export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
+  const visualScene = visualSourceId ? { ...scene, sourceId: visualSourceId } : scene
+  const layout = getOnboardingVisualLayout(visualScene)
   const cappySrc = layout.cappy === 'run' ? cappyRunSrc : cappyIdleSrc
   const scenarioBackground =
     SCENARIO_BACKGROUNDS[layout.scenario] ??
-    (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[scene.backgroundKey ?? ''])
+    (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
   const residentSrc = RESIDENT_SOURCES[layout.resident]
 
   return (
