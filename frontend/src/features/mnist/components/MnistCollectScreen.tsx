@@ -24,6 +24,7 @@ type MnistCollectScreenProps = {
   gallerySamples: MnistSample[]
   isRound2: boolean
   mode: MnistMode
+  useRound2Design?: boolean
   trainRuns?: MnistTrainRun[]
   bestAccuracy?: number | null
   onCollect: (sample: MnistSample) => Promise<void> | void
@@ -56,6 +57,7 @@ export default function MnistCollectScreen({
   gallerySamples,
   isRound2,
   mode,
+  useRound2Design = false,
   trainRuns = [],
   bestAccuracy,
   onCollect,
@@ -73,6 +75,7 @@ export default function MnistCollectScreen({
   const [editingSample, setEditingSample] = useState<MnistSample | null>(null)
 
   const isChallenge = mode === 'challenge'
+  const showsChallengeChrome = isChallenge && !useRound2Design
 
   const triggerRun = useCallback(() => {
     setIsRunning(true)
@@ -282,29 +285,29 @@ export default function MnistCollectScreen({
       <section className="mnist-panel mnist-collect-side">
         <div className="mnist-panel-head">
           <div>
-            <h2>{isChallenge ? '도전 데이터 모으기' : isRound2 ? '추가 손글씨 모으기' : '손글씨 모으기'}</h2>
+            <h2>{showsChallengeChrome ? '도전 데이터 모으기' : isRound2 ? '추가 손글씨 모으기' : '손글씨 모으기'}</h2>
           </div>
           <span className="mnist-badge">
-            {isChallenge ? `${totalCollected}장` : `${totalCollected} / ${totalTarget}`}
+            {showsChallengeChrome ? `${totalCollected}장` : `${totalCollected} / ${totalTarget}`}
           </span>
         </div>
 
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${isChallenge ? Math.min(100, totalCollected * 10) : (totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${showsChallengeChrome ? Math.min(100, totalCollected * 10) : (totalCollected / totalTarget) * 100}%` }}
           />
         </div>
 
         <div className="mnist-note-card">
           <p>
-            {isChallenge
+            {showsChallengeChrome
               ? '도전 모드에서는 숫자별 제한 없이 손글씨를 계속 모을 수 있어요. 한 숫자만 너무 많이 넣으면 AI가 치우쳐 배울 수 있어요.'
               : `각 숫자를 ${MNIST_SAMPLES_PER_DIGIT}장씩 모아 AI가 내 손글씨를 배울 수 있게 해보세요. 이미 다 모은 숫자도 눌러서 다시 확인할 수 있어요.`}
           </p>
         </div>
 
-        {isChallenge && (
+        {showsChallengeChrome && (
           <div className="mnist-challenge-loop-card">
             <div>
               <span>학습 횟수</span>
@@ -333,7 +336,7 @@ export default function MnistCollectScreen({
             const count = digitCounts[digit] ?? 0
             const isFull = !isChallenge && count >= MNIST_SAMPLES_PER_DIGIT
             const isSelected = selectedDigit === digit
-            const fillPct = isChallenge ? 100 : Math.min(100, (count / MNIST_SAMPLES_PER_DIGIT) * 100)
+            const fillPct = showsChallengeChrome ? 100 : Math.min(100, (count / MNIST_SAMPLES_PER_DIGIT) * 100)
 
             return (
               <button
@@ -351,7 +354,7 @@ export default function MnistCollectScreen({
               >
                 <span className="mnist-numpad-digit">{digit}</span>
                 <span className="mnist-numpad-count">
-                  {isChallenge ? `${count}장` : `${count}/${MNIST_SAMPLES_PER_DIGIT}`}
+                   {showsChallengeChrome ? `${count}장` : `${count}/${MNIST_SAMPLES_PER_DIGIT}`}
                 </span>
                 <div className="mnist-numpad-fill" style={{ width: `${fillPct}%` }} />
               </button>
@@ -361,7 +364,7 @@ export default function MnistCollectScreen({
 
         {allComplete && (
           <button type="button" className="btn-confirm mnist-next-button" onClick={onComplete}>
-            {isChallenge ? '학습하러 가기' : '수집 완료! 다음 단계로'}
+             {showsChallengeChrome ? '학습하러 가기' : '수집 완료! 다음 단계로'}
           </button>
         )}
         {IS_DEV && !allComplete && (
