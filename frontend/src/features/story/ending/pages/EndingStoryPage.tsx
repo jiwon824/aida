@@ -13,11 +13,11 @@ import {
   getEndingStoryScene,
   getEndingDebugStepFromSceneId,
   getEndingStorySceneIdFromDebugStep,
+  getEndingStoryTransitionEffect,
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
-  getPreviousEndingStorySceneId,
 } from '../endingStory'
-import EndingStoryVisual from '../components/EndingStoryVisual'
+import EndingStoryVisual, { EndingStoryBackgroundPreloader } from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
 import { shouldAdvanceStoryFromKeyboard } from '../../utils/storyAdvanceInput'
@@ -246,18 +246,48 @@ export default function EndingStoryPage() {
   const [sceneId, setSceneId] = useState(
     () => getEndingStorySceneIdFromDebugStep(debugStep) ?? getInitialEndingStoryScene().id,
   )
+  const [previousSceneId, setPreviousSceneId] = useState<string | null>(null)
   const [storyProfile] = useState<StoryProfileDraft>(() => loadStoryProfileDraft())
   const [isEndingHomeTransitioning, setIsEndingHomeTransitioning] = useState(false)
+  const sceneTransitionTimerRef = useRef<number | null>(null)
   const endingHomeTransitionTimerRef = useRef<number | null>(null)
   const scene = getEndingStoryScene(sceneId)
+  const previousScene = previousSceneId ? getEndingStoryScene(previousSceneId) : null
   const resolvedScene = useMemo(
     () => applyEndingProfile(scene, storyProfile),
     [scene, storyProfile],
+  )
+  const previousResolvedScene = useMemo(
+    () => (previousScene ? applyEndingProfile(previousScene, storyProfile) : null),
+    [previousScene, storyProfile],
   )
   const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene)
   const canAdvance = resolvedScene.kind !== 'stage'
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
+
+  const transitionEffect = previousSceneId
+    ? getEndingStoryTransitionEffect(previousSceneId, sceneId)
+    : null
+
+  const moveToEndingScene = useCallback((nextEndingSceneId: string) => {
+    if (sceneTransitionTimerRef.current !== null) {
+      window.clearTimeout(sceneTransitionTimerRef.current)
+    }
+
+    const nextTransitionEffect = getEndingStoryTransitionEffect(sceneId, nextEndingSceneId)
+    setPreviousSceneId(nextTransitionEffect ? sceneId : null)
+    setSceneId(nextEndingSceneId)
+
+    if (nextTransitionEffect) {
+      sceneTransitionTimerRef.current = window.setTimeout(() => {
+        setPreviousSceneId(null)
+        sceneTransitionTimerRef.current = null
+      }, nextTransitionEffect === 'nami-zoom' ? 760 : 680)
+    } else {
+      sceneTransitionTimerRef.current = null
+    }
+  }, [sceneId])
 
   const advanceStory = useCallback(() => {
     if (isEndingHomeTransitioning) return
@@ -271,7 +301,7 @@ export default function EndingStoryPage() {
           setSearchParams(nextParams)
         }
       }
-      setSceneId(nextSceneId)
+      moveToEndingScene(nextSceneId)
       return
     }
 
@@ -290,35 +320,21 @@ export default function EndingStoryPage() {
     navigate,
     nextSceneId,
     resolvedScene.sourceId,
+    moveToEndingScene,
     searchParams,
     setSearchParams,
   ])
 
   useEffect(() => {
     return () => {
+      if (sceneTransitionTimerRef.current !== null) {
+        window.clearTimeout(sceneTransitionTimerRef.current)
+      }
       if (endingHomeTransitionTimerRef.current !== null) {
         window.clearTimeout(endingHomeTransitionTimerRef.current)
       }
     }
   }, [])
-
-  const goBack = () => {
-    const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
-    if (previousSceneId) {
-      if (debugStep) {
-        const previousDebugStep = getEndingDebugStepFromSceneId(previousSceneId)
-        if (previousDebugStep) {
-          const nextParams = new URLSearchParams(searchParams)
-          nextParams.set('debugStep', previousDebugStep)
-          setSearchParams(nextParams)
-        }
-      }
-      setSceneId(previousSceneId)
-      return
-    }
-
-    navigate('/story/rag?phase=ending', { replace: true })
-  }
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -326,6 +342,8 @@ export default function EndingStoryPage() {
       if (!shouldAdvanceStoryFromKeyboard({ code: event.code, targetTagName: target })) return
 
       event.preventDefault()
+      if (event.repeat) return
+
       advanceStory()
     }
 
@@ -338,8 +356,8 @@ export default function EndingStoryPage() {
 
   useEffect(() => {
     const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
-    if (debugSceneId) setSceneId(debugSceneId)
-  }, [debugStep])
+    if (debugSceneId && debugSceneId !== sceneId) moveToEndingScene(debugSceneId)
+  }, [debugStep, moveToEndingScene, sceneId])
 
   const dialogueBody = <StoryDialogue scene={resolvedScene} showSpeaker={!speakerDialogue} />
 
@@ -377,24 +395,48 @@ export default function EndingStoryPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {'< 이전'}
-        </button>
+        <EndingStoryBackgroundPreloader />
+        {resolvedScene.sourceId === 'S260' ? (
+          <button
+            className="ending-story-next-action"
+            type="button"
+            onClick={advanceStory}
+          >
+            다음 &gt;
+          </button>
+        ) : null}
         <StorySceneFrame
           scene={resolvedScene}
           visual={
-            <EndingStoryVisual
-              scene={resolvedScene}
-              isHomeTransitioning={isEndingHomeTransitioning}
-              onAdvance={advanceStory}
-            />
+            <div className="ending-story-transition-stack">
+              {previousResolvedScene ? (
+                <div
+                  className={`ending-story-transition-layer is-exiting${
+                    transitionEffect === 'nami-zoom' ? ' is-nami-zoom-transition' : ''
+                  }`}
+                  aria-hidden="true"
+                >
+                  <EndingStoryVisual scene={previousResolvedScene} />
+                </div>
+              ) : null}
+              <div key={resolvedScene.id} className="ending-story-transition-layer is-entering">
+                <EndingStoryVisual
+                  scene={resolvedScene}
+                  isHomeTransitioning={isEndingHomeTransitioning}
+                  transitionEffect={transitionEffect}
+                  onAdvance={advanceStory}
+                />
+              </div>
+            </div>
           }
         >
           {dialoguePanel}
           {resolvedScene.kind === 'stage' ? (
             <button
               aria-label="다음 장면으로 진행"
-              className="story-scene-advance"
+              className={`story-scene-advance${
+                resolvedScene.sourceId === 'S260' ? ' ending-story-overview-advance' : ''
+              }`}
               type="button"
               onClick={advanceStory}
             >

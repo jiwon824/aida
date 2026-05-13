@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ENDING_STORY_SCENES,
+  getEndingStoryTransitionEffect,
   getEndingStoryScene,
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
   getPreviousEndingStorySceneId,
+  shouldAnimateEndingStoryTransition,
 } from './endingStory'
 
 describe('endingStory', () => {
@@ -32,5 +34,21 @@ describe('endingStory', () => {
 
   it('throws for unknown ending scenes', () => {
     expect(() => getEndingStoryScene('missing')).toThrow('Unknown ending story scene')
+  })
+
+  it('limits ending transition animation to selected recap cuts', () => {
+    expect(getEndingStoryTransitionEffect('ending-s260', 'ending-s261')).toBe('nami-zoom')
+    expect(getEndingStoryTransitionEffect('ending-s262', 'ending-s263')).toBe('recap')
+    expect(getEndingStoryTransitionEffect('ending-s265', 'ending-s266')).toBe('recap')
+    expect(getEndingStoryTransitionEffect('ending-s268', 'ending-s269')).toBe('recap')
+    expect(getEndingStoryTransitionEffect('ending-s263', 'ending-s264')).toBeNull()
+
+    expect(shouldAnimateEndingStoryTransition('ending-s260', 'ending-s261')).toBe(true)
+    expect(shouldAnimateEndingStoryTransition('ending-s262', 'ending-s263')).toBe(true)
+    expect(shouldAnimateEndingStoryTransition('ending-s265', 'ending-s266')).toBe(true)
+    expect(shouldAnimateEndingStoryTransition('ending-s268', 'ending-s269')).toBe(true)
+
+    expect(shouldAnimateEndingStoryTransition('ending-s263', 'ending-s264')).toBe(false)
+    expect(shouldAnimateEndingStoryTransition('ending-s276', 'ending-s277')).toBe(false)
   })
 })
