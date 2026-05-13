@@ -314,17 +314,13 @@ export default function StoryPrototypePage({
       ? 'onboarding'
       : isMnistScenario
         ? 'MNIST'
-        : isRagScenario
-          ? 'RAG'
-          : null;
+        : null;
   const skipTargetLabel =
     entryMode === "onboarding"
       ? "동물 유치원으로 건너뛰기"
       : isMnistScenario
         ? "마을사무소로 건너뛰기"
-        : isRagScenario
-          ? "엔딩으로 건너뛰기"
-          : null;
+        : null;
 
   const loadScenario = useCallback(() => {
     if (requestedScenarioCode) {
@@ -1244,6 +1240,15 @@ export default function StoryPrototypePage({
             }
             label={skipTargetLabel}
           />
+        ) : null}
+        {isRagScenario ? (
+          <button
+            className="story-skip-action"
+            type="button"
+            onClick={() => navigate("/rag")}
+          >
+            스토리 건너뛰기
+          </button>
         ) : null}
         {loadingScenario ? (
           <section className="story-scene-frame dialogue">

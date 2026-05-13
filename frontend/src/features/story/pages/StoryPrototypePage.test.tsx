@@ -26,4 +26,12 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('isDirectRagExperienceEntryScene')
     expect(source).toContain("scenarioCode !== 'RAG'")
   })
+
+  it('renders a dedicated rag skip action without using the shared skip destination', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('{isRagScenario ? (')
+    expect(source).toContain('스토리 건너뛰기')
+    expect(source).toContain('onClick={() => navigate("/rag")}')
+  })
 })
