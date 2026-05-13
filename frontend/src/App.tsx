@@ -10,6 +10,7 @@ import MnistPage from "@/features/mnist/pages/MnistPage";
 import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
+import { BgmProvider, useBgm } from "@/features/audio/BgmProvider";
 import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
 import PetTrain1Entry from "@/features/story/pet/pages/train/PetTrain1Entry";
 import PetTrain2Entry from "@/features/story/pet/pages/train/PetTrain2Entry";
@@ -20,10 +21,15 @@ import EndingStoryPage from "@/features/story/ending/pages/EndingStoryPage";
 import StoryPrototypePage from "@/features/story/pages/StoryPrototypePage";
 import { AuthProvider } from "@/hooks/AuthProvider";
 
+function PetStoryBgm() {
+  useBgm("pet");
+  return null;
+}
+
 function PetStorySessionLayout() {
   return (
     <PetStorySessionProvider>
-      <audio src="/assets/audio/pet_bgm.mp3" autoPlay loop />
+      <PetStoryBgm />
       <Outlet />
     </PetStorySessionProvider>
   );
@@ -33,8 +39,9 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route element={<Layout />}>
+        <BgmProvider>
+          <Routes>
+            <Route element={<Layout />}>
             {/* 인증 불필요 */}
             <Route path="/" element={<LandingPage />} />
             <Route
@@ -83,8 +90,9 @@ function App() {
               <Route path="/pet" element={<PetPage />} />
               <Route path="/rag" element={<RagPage />} />
             </Route>
-          </Route>
-        </Routes>
+            </Route>
+          </Routes>
+        </BgmProvider>
       </AuthProvider>
     </BrowserRouter>
   );
