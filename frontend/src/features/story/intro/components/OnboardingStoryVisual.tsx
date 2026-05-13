@@ -7,8 +7,15 @@ import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
+import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
+import playerIdleFrame2Src from '@/assets/sprites/characters/player/player_idle_2.webp'
+import playerIdleFrame3Src from '@/assets/sprites/characters/player/player_idle_3.webp'
+import playerIdleFrame4Src from '@/assets/sprites/characters/player/player_idle_4.webp'
 import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_idle_1.webp'
+import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
+import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
+import cappyDeliveryIdleFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_idle_4.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
 import cappyDeliveryRunFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_run_2.webp'
 import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_run_3.webp'
@@ -19,6 +26,7 @@ import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
+import { useEffect, useState } from 'react'
 
 import type { StoryScene } from '../../types'
 import {
@@ -56,23 +64,51 @@ const CAPPY_DELIVERY_RUN_FRAMES = [
   cappyDeliveryRunFrame6Src,
 ]
 
+const CAPPY_DELIVERY_IDLE_FRAMES = [
+  cappyDeliveryIdleFrame1Src,
+  cappyDeliveryIdleFrame2Src,
+  cappyDeliveryIdleFrame3Src,
+  cappyDeliveryIdleFrame4Src,
+]
+
+const PLAYER_IDLE_FRAMES = [
+  playerIdleFrame1Src,
+  playerIdleFrame2Src,
+  playerIdleFrame3Src,
+  playerIdleFrame4Src,
+]
+
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
+  const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
+  const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
   const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
   const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
   const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
   const activeLayout = getOnboardingVisualLayout(activeScene)
   const visualCutSourceIds = visualBeatSourceIds.length > 0 ? visualBeatSourceIds : [scene.sourceId ?? scene.id]
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCappyIdleFrameIndex((previousIndex) => (previousIndex + 1) % CAPPY_DELIVERY_IDLE_FRAMES.length)
+      setPlayerIdleFrameIndex((previousIndex) => (previousIndex + 1) % PLAYER_IDLE_FRAMES.length)
+    }, 300)
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [])
+
   const renderVisualCut = (sourceId: string) => {
     const visualScene = { ...scene, sourceId }
     const layout = getOnboardingVisualLayout(visualScene)
     const isCappyPickupBeat = sourceId === 'S015'
     const isCappyRunningAlertBeat = sourceId === 'S013'
+    const isCappyWelcomeBeat = sourceId === 'S016' || sourceId === 'S017'
     const cappySrc =
       layout.cappy === 'run'
         ? cappyDeliveryRunFrame1Src
@@ -121,8 +157,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.showPlayer ? (
-        <div className="onboarding-player">
-          <img src={playerIdleSrc} alt="" draggable="false" />
+        <div className="onboarding-player onboarding-player-animated">
+          <img src={PLAYER_IDLE_FRAMES[playerIdleFrameIndex]} alt="" draggable="false" />
         </div>
       ) : null}
 
@@ -133,7 +169,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.cappy !== 'none' ? (
-        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}`}>
+        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}${isCappyWelcomeBeat ? ' cappy-welcome' : ''}`}>
           {isCappyRunningAlertBeat ? (
             <div className="onboarding-cappy-run-loop" aria-hidden="true">
               {CAPPY_DELIVERY_RUN_FRAMES.map((frameSrc, index) => (
@@ -146,10 +182,16 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
                 />
               ))}
             </div>
+          ) : isCappyWelcomeBeat ? (
+            <img
+              src={CAPPY_DELIVERY_IDLE_FRAMES[cappyIdleFrameIndex]}
+              alt=""
+              draggable="false"
+            />
           ) : (
             <img src={cappySrc} alt="" draggable="false" />
           )}
-          {layout.cappy === 'alert' ? <span className="onboarding-alert-mark">!!</span> : null}
+          {layout.cappy === 'alert' && !isCappyWelcomeBeat ? <span className="onboarding-alert-mark">!!</span> : null}
         </div>
       ) : null}
 

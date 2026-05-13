@@ -178,6 +178,10 @@
   transform-origin: center bottom;
 }
 
+.onboarding-player-animated img {
+  animation: onboarding-player-stage-bob 1600ms ease-in-out infinite;
+}
+
 .onboarding-guide-child {
   right: 28%;
   width: clamp(88px, 7.5vw, 116px);
@@ -202,6 +206,11 @@
 
 .onboarding-cappy.cappy-pickup {
   animation: onboarding-cappy-pickup-motion 820ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-welcome {
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
+  animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite;
 }
 
 .onboarding-cappy.cappy-run-looping {
@@ -612,6 +621,28 @@
 
   50% {
     transform: translateX(6px) translateY(2px);
+  }
+}
+
+@keyframes onboarding-cappy-welcome-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes onboarding-player-stage-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
   }
 }
 

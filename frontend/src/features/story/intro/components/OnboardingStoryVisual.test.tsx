@@ -100,6 +100,7 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('onboarding-cappy')
     expect(html).toContain('cappy_delivery_run_1')
     expect(html).toContain('onboarding-player')
+    expect(html).toContain('onboarding-player-animated')
     expect(html).toContain('player_idle_1')
     expect(html).not.toContain('wonni-letter-pile')
     expect(html).not.toContain('onboarding-letter letter-1')
@@ -122,6 +123,14 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('cappy-run-looping')
     expect(html).toContain('onboarding-cappy-run-frame run-frame-6')
     expect(html).toContain('cappy_delivery_run_3')
+  })
+
+  it('animates Cappy with delivery idle frames during the welcome lines', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S016')} />)
+
+    expect(html).toContain('cappy-welcome')
+    expect(html).toContain('cappy_delivery_idle_1')
+    expect(html).not.toContain('onboarding-alert-mark')
   })
 
   it('renders the guide child in the visual area after Ai appears', () => {
