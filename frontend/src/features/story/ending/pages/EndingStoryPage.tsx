@@ -16,7 +16,6 @@ import {
   getEndingStoryTransitionEffect,
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
-  getPreviousEndingStorySceneId,
 } from '../endingStory'
 import EndingStoryVisual from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
@@ -337,24 +336,6 @@ export default function EndingStoryPage() {
     }
   }, [])
 
-  const goBack = () => {
-    const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
-    if (previousSceneId) {
-      if (debugStep) {
-        const previousDebugStep = getEndingDebugStepFromSceneId(previousSceneId)
-        if (previousDebugStep) {
-          const nextParams = new URLSearchParams(searchParams)
-          nextParams.set('debugStep', previousDebugStep)
-          setSearchParams(nextParams)
-        }
-      }
-      moveToEndingScene(previousSceneId)
-      return
-    }
-
-    navigate('/story/rag?phase=ending', { replace: true })
-  }
-
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof HTMLElement ? event.target.tagName : null
@@ -414,12 +395,9 @@ export default function EndingStoryPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {'< 이전'}
-        </button>
         {resolvedScene.sourceId === 'S260' ? (
           <button
-            className="story-back-action ending-story-next-action"
+            className="ending-story-next-action"
             type="button"
             onClick={advanceStory}
           >

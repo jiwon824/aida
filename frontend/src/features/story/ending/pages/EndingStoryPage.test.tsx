@@ -12,7 +12,8 @@ describe('EndingStoryPage', () => {
       </MemoryRouter>,
     )
 
-    expect(html).toContain('story-back-action')
+    expect(html).not.toContain('story-back-action')
+    expect(html).toContain('ending-story-next-action')
     expect(html).toContain('story-scene-advance')
     expect(html).toContain('story-scene-advance-label')
     expect(html).not.toContain('story-actions')

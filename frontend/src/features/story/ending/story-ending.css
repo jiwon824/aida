@@ -926,11 +926,32 @@
 }
 
 .ending-story-next-action {
+  position: absolute;
   top: auto;
   left: auto;
   right: clamp(18px, 3vmin, 30px);
   bottom: clamp(18px, 3vmin, 30px);
   z-index: 4;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 250, 239, 0.68);
+  color: #6b3f1d;
+  font-family: inherit;
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.2;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.ending-story-next-action:hover {
+  color: #9a5a24;
+  background: rgba(255, 250, 239, 0.86);
+}
+
+.ending-story-next-action:focus-visible {
+  outline: 3px solid rgba(255, 250, 239, 0.86);
+  outline-offset: 3px;
 }
 
 .ending-story-overview-advance:hover .story-scene-advance-label,
