@@ -4911,6 +4911,209 @@ body {
   color: #6e4a26;
 }
 
+/* ── 정확도 배지 (헤더 우측) ── */
+.pet-reflection-scene-accuracy-badge {
+  position: absolute;
+  left: 26px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(30px);
+}
+
+.pet-acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pet-acc-chip.round1 {
+  background: rgba(240, 226, 195, 0.95);
+  border: 1.5px solid rgba(160, 110, 50, 0.45);
+  color: #5a3a1d;
+}
+
+.pet-acc-chip.round2 {
+  background: rgba(210, 232, 185, 0.95);
+  border: 1.5px solid rgba(100, 150, 50, 0.45);
+  color: #2e5e10;
+}
+
+.pet-acc-chip strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pet-acc-arrow {
+  font-size: 14px;
+  color: rgba(42, 23, 9, 0.5);
+}
+
+.pet-acc-delta {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pet-acc-delta.up {
+  background: rgba(180, 220, 140, 0.9);
+  color: #2e5e10;
+}
+
+.pet-acc-delta.down {
+  background: rgba(240, 190, 185, 0.9);
+  color: #8b2020;
+}
+
+/* ── 정확도 배지 왜? 접기 버튼 ── */
+.pet-acc-detail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pet-acc-detail-toggle {
+  list-style: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(160, 110, 50, 0.38);
+  background: rgba(255, 248, 225, 0.92);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  color: #6e4a26;
+  user-select: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.pet-acc-detail-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.pet-acc-detail[open] .pet-acc-detail-toggle {
+  background: rgba(230, 212, 170, 0.95);
+  border-color: rgba(160, 110, 50, 0.55);
+}
+
+.pet-acc-detail-body {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: 320px;
+  background: rgba(255, 252, 238, 0.98);
+  border: 1.5px solid rgba(160, 110, 50, 0.28);
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 13px;
+  color: #5a3a1d;
+  line-height: 1.55;
+  box-shadow: 0 4px 14px rgba(91, 64, 39, 0.13);
+  z-index: 200;
+  white-space: normal;
+}
+
+/* ── 학습 데이터 가로 스크롤 스트립 (카드 바깥, 대화창 위) ── */
+.pet-reflection-learn-strip {
+  width: min(100%, 1004px);
+  margin: 0 auto;
+  padding: 10px 16px 12px;
+  background: rgba(255, 248, 232, 0.96);
+  border: 2px solid rgba(113, 79, 43, 0.22);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-reflection-learn-strip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pet-reflection-learn-strip-label {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: #5a3a1d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pet-reflection-learn-strip-desc {
+  font-size: 12px;
+  color: #8b6032;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pet-reflection-learn-strip-count {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  color: #456f20;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pet-reflection-learn-strip-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(113, 79, 43, 0.3) transparent;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar-thumb {
+  background: rgba(113, 79, 43, 0.3);
+  border-radius: 999px;
+}
+
+.pet-reflection-learn-strip-tile {
+  flex-shrink: 0;
+  margin: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(114, 77, 39, 0.25);
+  background: #efe2c8;
+}
+
+.pet-reflection-learn-strip-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
 .pet-reflection-scene-zone {
   min-width: 0;
   height: 100%;
@@ -5331,4 +5534,232 @@ body {
   z-index: 1;
   filter: drop-shadow(0 10px 12px rgba(91, 64, 39, 0.18));
 }
+
+/* ─────────────────────────────────────────────
+   정확도 배지 + 학습 데이터 오버레이 패널
+───────────────────────────────────────────── */
+
+/* 카드에 relative 포지션 보장 (오버레이 기준) */
+.pet-reflection-scene-card {
+  position: relative;
+}
+
+/* 배지 래퍼 */
+.pet-reflection-scene-accuracy-badge {
+  position: absolute;
+  top: 30px;
+  left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+  max-width: calc(50% - 30px); /* 우측 토글 버튼과 겹침 방지 */
+}
+
+/* 정확도 칩 */
+.pet-acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(160, 110, 50, 0.32);
+  background: rgba(255, 248, 225, 0.95);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  color: #5a3a1d;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pet-acc-chip strong {
+  font-size: 14px;
+  color: #2a5e0a;
+}
+
+.pet-acc-chip.round2 strong {
+  color: #1a65c8;
+}
+
+.pet-acc-arrow {
+  font-size: 13px;
+  color: #8a6040;
+}
+
+.pet-acc-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pet-acc-delta.up {
+  background: rgba(185, 240, 175, 0.9);
+  color: #1e5a10;
+}
+
+.pet-acc-delta.down {
+  background: rgba(240, 190, 185, 0.9);
+  color: #8b2020;
+}
+
+/* 📸 학습 데이터 버튼 — 명확히 클릭 가능한 버튼 스타일 */
+.pet-acc-why-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(130, 88, 30, 0.45);
+  background: rgba(255, 238, 180, 0.95);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 11px;
+  color: #5c3a0a;
+  cursor: pointer;
+  line-height: 1.2;
+  box-shadow: 0 1px 3px rgba(100, 65, 10, 0.18), inset 0 1px 0 rgba(255,255,255,0.6);
+  transition: background 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.pet-acc-why-btn:hover {
+  background: rgba(255, 220, 120, 0.97);
+  box-shadow: 0 2px 6px rgba(100, 65, 10, 0.25), inset 0 1px 0 rgba(255,255,255,0.6);
+  transform: translateY(-1px);
+}
+
+.pet-acc-why-btn:active,
+.pet-acc-why-btn.open {
+  background: rgba(240, 200, 80, 0.97);
+  box-shadow: 0 1px 2px rgba(100, 65, 10, 0.18);
+  transform: translateY(0);
+}
+
+.pet-acc-why-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.pet-acc-why-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ────────── 오버레이 (카드 전체 덮는 배경) ────────── */
+@keyframes petWhyOverlayIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes petWhyPanelIn {
+  0%  { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pet-acc-why-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 22px 18px 0;
+  border-radius: inherit;
+  animation: petWhyOverlayIn 220ms ease forwards;
+  cursor: pointer;
+}
+
+/* ────────── 패널 (흰 카드) ────────── */
+.pet-acc-why-panel {
+  width: 100%;
+  max-width: 100%;
+  background: rgba(255, 252, 238, 0.98);
+  border-radius: 14px;
+  border: 1.5px solid rgba(160, 110, 50, 0.28);
+  box-shadow: 0 8px 28px rgba(30, 18, 5, 0.28);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: default; /* 패널 안 클릭은 닫지 않음 */
+  animation: petWhyPanelIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 패널 헤더 (설명 + 닫기) */
+.pet-acc-why-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pet-acc-why-desc {
+  margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: #5a3a1d;
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* 닫기 버튼 */
+.pet-acc-why-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(160, 110, 50, 0.3);
+  background: rgba(255, 245, 210, 0.95);
+  color: #6e4a26;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease;
+}
+
+.pet-acc-why-close:hover {
+  background: rgba(240, 200, 130, 0.95);
+}
+
+/* 이미지 그리드 (스크롤 없음) */
+.pet-acc-why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 이미지 타일 */
+.pet-acc-why-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0;
+  border: 1.5px solid rgba(160, 110, 50, 0.2);
+}
+
+.pet-acc-why-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+
+
+
+
+
+
 
