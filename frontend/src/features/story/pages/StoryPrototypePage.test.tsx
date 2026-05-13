@@ -59,6 +59,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('visualSourceId={onboardingVisualBeatSourceId}')
   })
 
+  it('keeps a fixed narration speaker label during onboarding visual cuts', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('story-dialogue-speaker')
+    expect(source).toContain('내레이션')
+    expect(source).toContain('{onboardingVisualBeatNarration}')
+  })
+
   it('wires the generic dialogue panel to the standard advance handler', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 

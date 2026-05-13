@@ -1201,7 +1201,10 @@ export default function StoryPrototypePage({
       scene: resolvedScene,
     });
     const dialogueBody = onboardingVisualBeatNarration ? (
-      <p className="story-dialogue-text">{onboardingVisualBeatNarration}</p>
+      <>
+        <strong className="story-dialogue-speaker">내레이션</strong>
+        <p className="story-dialogue-text">{onboardingVisualBeatNarration}</p>
+      </>
     ) : (
       <StoryDialogue
         scene={resolvedScene}
