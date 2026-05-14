@@ -1,4 +1,5 @@
 import { getMnistSceneSpeakerPortrait } from '../mnist/utils/mnistSpeakerPortrait'
+import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_ai_failure_1.webp'
 import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
@@ -71,6 +72,15 @@ function isOnboardingRegistrationGuideDialogue(scene: StoryScene, character: Sto
   return sourceNumber !== null && sourceNumber >= 18 && sourceNumber <= 49
 }
 
+function isOnboardingBrokenRegistrationGuideDialogue(scene: StoryScene, character: StoryCharacter) {
+  if (!isOnboardingRegistrationGuideDialogue(scene, character)) {
+    return false
+  }
+
+  const sourceNumber = getOnboardingSourceNumber(scene)
+  return sourceNumber !== null && sourceNumber >= 26 && sourceNumber <= 49
+}
+
 function getOnboardingPlayerPortraitClass(
   scene: StoryScene,
   character: StoryCharacter,
@@ -92,6 +102,10 @@ function getStorySpeakerPortraitClass(
   character: StoryCharacter,
   position: StorySpeakerDialoguePosition,
 ) {
+  if (isOnboardingBrokenRegistrationGuideDialogue(scene, character)) {
+    return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure'
+  }
+
   if (isOnboardingRegistrationGuideDialogue(scene, character)) {
     return 'onboarding-entry-ai-portrait'
   }
@@ -112,6 +126,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
   const cappyRunningOverride = isOnboardingCappyRunningDialogue(scene, speakingCharacter)
   const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
   const onboardingRegistrationGuideOverride = isOnboardingRegistrationGuideDialogue(scene, speakingCharacter)
+  const onboardingBrokenRegistrationGuideOverride = isOnboardingBrokenRegistrationGuideDialogue(scene, speakingCharacter)
 
   return {
     characterName: speakingCharacter.name,
@@ -120,6 +135,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
       (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
+      (onboardingBrokenRegistrationGuideOverride ? townEntryAiFailureFrame1Src : undefined) ??
       (onboardingRegistrationGuideOverride ? townEntryAiSrc : undefined) ??
       resolveStoryCharacterPortrait({
         portraitKey: speakingCharacter.portraitKey,

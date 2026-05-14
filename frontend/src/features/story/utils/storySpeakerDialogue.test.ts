@@ -135,6 +135,33 @@ describe('getStorySpeakerDialogueConfig', () => {
     })
   })
 
+  it('uses the first broken town entry AI portrait once the unsupported claim starts', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s026',
+      sourceId: 'S026',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'unsupported claim',
+      speaker: '\uC785\uAD6C AI',
+      body: 'body',
+      characters: [
+        {
+          id: '\uC785\uAD6C AI',
+          name: '\uC785\uAD6C AI',
+          position: 'right',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uC785\uAD6C AI',
+      characterImageSrc: expect.stringContaining('town_entry_ai_failure_1'),
+      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure',
+      position: 'right',
+    })
+  })
+
   it('uses the player confused asset for the onboarding rebuttal line', () => {
     const scene: StoryScene = {
       id: 'onboarding-s022',

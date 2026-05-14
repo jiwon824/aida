@@ -59,6 +59,8 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-bot-registration-guide-enter')).toContain('animation: onboarding-registration-bot-pop-in 520ms')
     expect(cssBlock('.onboarding-bot-registration-guide-idle')).toContain('animation: onboarding-registration-bot-idle 1650ms ease-in-out infinite')
     expect(cssBlock('.onboarding-bot-registration-guide-idle img')).toContain('animation: onboarding-registration-bot-screen-breathe 1100ms ease-in-out infinite')
+    expect(cssBlock('.onboarding-bot-registration-guide-failure')).toContain('animation: onboarding-registration-bot-failure-jitter 520ms steps(2, end) infinite')
+    expect(cssBlock('.onboarding-bot-registration-guide-failure img')).toContain('animation: onboarding-registration-bot-failure-flicker 420ms steps(2, end) infinite')
     expect(cssBlock('.onboarding-player-portrait-mirror img')).toContain('transform: scaleX(-1)')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('left: 39%')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('width: clamp(150px, 14vw, 212px)')
@@ -85,6 +87,10 @@ describe('onboarding visual contract', () => {
     expect(onboardingCss).toContain('rotate(-1.2deg)')
     expect(onboardingCss).toContain('@keyframes onboarding-registration-bot-screen-breathe')
     expect(onboardingCss).toContain('brightness(1.08)')
+    expect(onboardingCss).toContain('@keyframes onboarding-registration-bot-failure-jitter')
+    expect(onboardingCss).toContain('rotate(-1.4deg)')
+    expect(onboardingCss).toContain('@keyframes onboarding-registration-bot-failure-flicker')
+    expect(onboardingCss).toContain('brightness(1.16) saturate(1.12)')
   })
 
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {
