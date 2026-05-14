@@ -30,8 +30,15 @@ export function SfxProvider({ children }: { children: ReactNode }) {
   return <SfxContext.Provider value={value}>{children}</SfxContext.Provider>
 }
 
+const SFX_CONTROLS_NOOP: SfxContextValue = {
+  sfxMuted: true,
+  sfxVolume: 0,
+  setSfxMuted: () => {},
+  setSfxVolume: () => {},
+  toggleSfxMuted: () => {},
+}
+
 export function useSfxControls() {
-  const ctx = useContext(SfxContext)
-  if (!ctx) throw new Error('useSfxControls must be used within SfxProvider.')
-  return ctx
+  // Provider 없는 환경(테스트 등)에서는 무음 기본값 반환
+  return useContext(SfxContext) ?? SFX_CONTROLS_NOOP
 }
