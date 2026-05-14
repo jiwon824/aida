@@ -405,11 +405,6 @@
   max-height: clamp(170px, 32dvh, 300px);
 }
 
-.story-character-portrait.onboarding-entry-ai-portrait-failure img {
-  animation: story-entry-ai-portrait-failure 520ms steps(2, end) infinite;
-  transform-origin: center bottom;
-}
-
 .story-character-portrait span {
   display: grid;
   place-items: center;
@@ -698,19 +693,6 @@
 .story-text-action:disabled {
   opacity: 0.55;
   cursor: wait;
-}
-
-@keyframes story-entry-ai-portrait-failure {
-  0%,
-  100% {
-    filter: brightness(1);
-    transform: translateX(0) rotate(0deg);
-  }
-
-  50% {
-    filter: brightness(1.12);
-    transform: translateX(3px) rotate(-1deg);
-  }
 }
 
 @media (max-width: 920px) {
