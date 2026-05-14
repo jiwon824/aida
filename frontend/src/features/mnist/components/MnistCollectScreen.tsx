@@ -21,6 +21,7 @@ const IS_DEV = import.meta.env.DEV
 const IMBALANCE_MIN_TOTAL = 10
 const IMBALANCE_MIN_DIGIT_COUNT = 5
 const IMBALANCE_RATIO = 0.4
+const COLLECTION_PROGRESS_MILESTONES = [30, 50, 100, 200, 500, 1000]
 const BOT_SUCCESS_DURATION_MS = 1400
 const BOT_BUBBLE_VISIBLE_MS = 4500
 const BOT_BUBBLE_CYCLE_MS = 5000
@@ -74,6 +75,13 @@ function readCanvasAsSample(canvas: HTMLCanvasElement) {
   }
 
   return grayscale
+}
+
+function getNextCollectionGoal(collectedCount: number) {
+  return (
+    COLLECTION_PROGRESS_MILESTONES.find((milestone) => collectedCount < milestone)
+    ?? Math.ceil((collectedCount + 1) / 100) * 100
+  )
 }
 
 export default function MnistCollectScreen({
@@ -217,6 +225,7 @@ export default function MnistCollectScreen({
       ? bestTrainRun?.accuracy
       : Math.max(bestAccuracy, bestTrainRun?.accuracy ?? bestAccuracy)
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
+  const nextCollectionGoal = getNextCollectionGoal(totalCollected)
   const allComplete = useFixedTarget
     ? digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
     : totalCollected > 0
@@ -364,7 +373,7 @@ export default function MnistCollectScreen({
   )
 
   if (kioskLayout) {
-    const progressPct = totalTarget > 0 ? Math.min(100, (totalCollected / totalTarget) * 100) : 0
+    const progressPct = nextCollectionGoal > 0 ? Math.min(100, (totalCollected / nextCollectionGoal) * 100) : 0
 
     return (
       <>
@@ -379,7 +388,7 @@ export default function MnistCollectScreen({
           <div className="mnist-collect-kiosk-left">
             <div className="mnist-collect-kiosk-left-top">
               <header className="mnist-collect-kiosk-header" aria-live="polite">
-                <span className="mnist-collect-kiosk-tag-label">현재 수집할 숫자</span>
+                <span className="mnist-collect-kiosk-tag-label">숫자 이름표</span>
                 <strong className="mnist-collect-kiosk-tag-digit">{selectedDigit}</strong>
               </header>
 
@@ -485,7 +494,7 @@ export default function MnistCollectScreen({
                   >
                     <span className="mnist-collect-kiosk-numpad-digit">{digit}</span>
                     <span className="mnist-collect-kiosk-numpad-count">
-                      {count}/{MNIST_SAMPLES_PER_DIGIT}
+                      {count}장
                     </span>
                   </button>
                 )
@@ -495,7 +504,7 @@ export default function MnistCollectScreen({
             <div className="mnist-collect-kiosk-footer">
               <div className="mnist-collect-kiosk-progress">
                 <div className="mnist-collect-kiosk-progress-head">
-                  <span>수집 현황 {totalCollected}/{totalTarget}</span>
+                  <span>수집한 카드 {totalCollected}장</span>
                 </div>
                 <div className="mnist-collect-kiosk-progress-bar">
                   <div
@@ -593,7 +602,7 @@ export default function MnistCollectScreen({
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${showsChallengeChrome ? Math.min(100, totalCollected * 10) : (totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${showsChallengeChrome ? Math.min(100, (totalCollected / nextCollectionGoal) * 100) : (totalCollected / totalTarget) * 100}%` }}
           />
         </div>
 

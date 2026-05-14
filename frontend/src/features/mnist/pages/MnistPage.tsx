@@ -248,9 +248,7 @@ function renderMnistStoryTrainingGuideReaction(
         : "is-idle";
     const spriteFrames = isPredicting
       ? postOfficeBotScanFrames
-      : showFail
-        ? postOfficeBotFailFrames
-        : [postOfficeBotPixelIdle1Src];
+      : [postOfficeBotPixelIdle1Src];
 
     return (
       <div className="mnist-story-guide-reaction" aria-hidden="true">
@@ -306,7 +304,7 @@ const MNIST_STORY_PRELUDE_DIALOGUES = [
 const MNIST_STORY_UPGRADE_PRELUDE_DIALOGUES = [
   "아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.",
   "업그레이드하기를 누르면 손글씨 카드를 더 모아서 AI를 한 번 더 학습시킬 수 있어.",
-  "지금은 여기서 멈추고 MNIST 숫자 학습소 홈으로 나갈 수도 있어.",
+  "지금은 여기서 멈추고 숫자 우체국으로 돌아갈 수도 있어.",
 ];
 
 const MNIST_BASELINE_EXPLANATION_DIALOGUES = [
@@ -596,7 +594,7 @@ function MnistStoryUpgradePreludeScreen({
                 disabled={!isDialogueComplete}
                 onClick={onHome}
               >
-                홈으로 나가기
+                숫자 우체국으로 돌아가기
               </button>
             </>
           )}
@@ -1958,7 +1956,7 @@ function MnistLearningPage() {
       )}
       <div className="label-header">
         <div className="lh-left" />
-        <div className="lh-mid">MNIST 숫자 학습소</div>
+        <div className="lh-mid">숫자 우체국</div>
         <div className="lh-right" />
       </div>
 

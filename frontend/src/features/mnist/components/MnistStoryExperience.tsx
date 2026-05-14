@@ -10,6 +10,7 @@ import {
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
+  hasNextMnistStoryExperienceTest,
   isMnistStoryDigitCompletionSample,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
@@ -53,6 +54,7 @@ const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
+const EXTRA_TEST_LABEL = '테스트 더 해보기'
 const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
 const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
 const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
@@ -156,6 +158,7 @@ export default function MnistStoryExperience({
   const showCollectionReaction = collectionReactionSlot !== undefined && collectionReactionSlot !== null
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
+  const showExtraTestAction = hasNextMnistStoryExperienceTest(state)
   const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
   const showStarReward = starReward !== null
   const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
@@ -506,6 +509,16 @@ export default function MnistStoryExperience({
     clearCanvas()
   }
 
+  const continueExtraTest = () => {
+    if (isPredicting || isSaving || isCompletingDigit || !showExtraTestAction) {
+      return
+    }
+
+    setSubmittedDrawingUrl(null)
+    setState(advanceMnistStoryExperienceState(state, { continueExtraTest: true }))
+    clearCanvas()
+  }
+
   return (
     <section
       className={[
@@ -639,14 +652,14 @@ export default function MnistStoryExperience({
         <aside className="mnist-story-guide">
           {guideReactionSlot}
           {totalProgress !== null ? (
-            <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
+            <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${totalProgress.collected}장`}>
               <div className="mnist-story-total-progress-header">
                 <span>손글씨 숫자 카드</span>
                 <div className="mnist-story-progress-meta">
                   <strong
                     className="mnist-story-progress-count"
                   >
-                    {totalProgress.collected}/{totalProgress.total}
+                    {totalProgress.collected}장
                   </strong>
                   <div className="mnist-story-star-meter" aria-label={`별 보상 ${earnedStarCount}/3`}>
                     {[0, 1, 2].map((index) => {
@@ -680,11 +693,11 @@ export default function MnistStoryExperience({
                   role="progressbar"
                   aria-valuenow={totalProgress.collected}
                   aria-valuemin={0}
-                  aria-valuemax={totalProgress.total}
+                  aria-valuemax={totalProgress.goal}
                 >
                   <div
                     className="mnist-story-total-progress-fill"
-                    style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
+                    style={{ width: `${Math.min(100, (totalProgress.collected / totalProgress.goal) * 100)}%` }}
                   />
                 </div>
               </div>
@@ -698,7 +711,7 @@ export default function MnistStoryExperience({
             </div>
           ) : null}
           {!isPredicting ? (
-            <>
+            <div className="mnist-story-actions">
               <button
                 className="mnist-story-action"
                 type="button"
@@ -712,7 +725,12 @@ export default function MnistStoryExperience({
                   {CLEAR_LABEL}
                 </button>
               ) : null}
-            </>
+              {showExtraTestAction ? (
+                <button className="mnist-story-clear" type="button" onClick={continueExtraTest}>
+                  {EXTRA_TEST_LABEL}
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </aside>
       ) : null}

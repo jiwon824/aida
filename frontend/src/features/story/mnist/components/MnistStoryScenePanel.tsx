@@ -7,14 +7,12 @@ import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
 import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
-import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
-import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
-import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import aiIdlePortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
+import postOfficeBotPortraitSrc from '@/assets/sprites/characters/portraits/postoffice_bot.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
-import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle-1.webp'
+import wonniIdlePortraitSrc from '@/assets/sprites/characters/portraits/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
@@ -41,9 +39,9 @@ type MnistStoryScenePanelProps = {
 }
 
 const COACHING_SPEAKER_PORTRAITS: Record<MnistStoryExperienceCoachingSpeaker, string> = {
-  아이: aiIdleSrc,
-  워니: wonniIdleSrc,
-  '우체국 AI': postofficeBotSrc,
+  아이: aiIdlePortraitSrc,
+  워니: wonniIdlePortraitSrc,
+  '우체국 AI': postOfficeBotPortraitSrc,
 }
 
 const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['speaker'], string> = {
@@ -213,17 +211,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             characterReaction !== null && isFocusedTestReaction ? (
               isPredicting || characterReaction.speaker === '우체국 AI' ? (
                 (() => {
-                  const showFail =
-                    !isPredicting &&
-                    experienceState.step === 'test-result' &&
-                    experienceState.predictedDigit !== null &&
-                    experienceState.predictedDigit !== experienceState.targetDigit
-                  const spriteState = isPredicting ? 'is-scanning' : showFail ? 'is-fail' : 'is-idle'
+                  const spriteState = isPredicting ? 'is-scanning' : 'is-idle'
                   const spriteFrames = isPredicting
                     ? [postOfficeBotPixelScan1Src, postOfficeBotPixelScan2Src, postOfficeBotPixelScan3Src, postOfficeBotPixelScan4Src]
-                    : showFail
-                      ? [postOfficeBotPixelFail1Src, postOfficeBotPixelFail2Src, postOfficeBotPixelFail3Src, postOfficeBotPixelFail4Src]
-                      : [postOfficeBotPixelIdle1Src]
+                    : [postOfficeBotPixelIdle1Src]
                   return (
                 <div className="mnist-story-guide-reaction" aria-hidden="true">
                   <div className="mnist-story-postoffice-ai">

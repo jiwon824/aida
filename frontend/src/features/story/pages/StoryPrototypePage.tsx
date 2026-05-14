@@ -15,7 +15,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 
-import { ApiError, signup } from "@/api/auth";
+import { ApiError, checkNicknameAvailability, signup } from "@/api/auth";
 import {
   completeLearningScenario,
   fetchLearningScenarioProgress,
@@ -47,9 +47,11 @@ import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
 import {
+  ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS,
   ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
   getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
+  getOnboardingVisualBeatStepCount,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from "../intro/onboardingVisualLayout";
 import type { StoryScene } from "../types";
@@ -110,7 +112,11 @@ type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode;
 };
 
-function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode }) {
+function StoryScenarioBgm({
+  scenarioCode,
+}: {
+  scenarioCode: LearningScenarioCode;
+}) {
   const bgmKey = getStoryBgmKey(scenarioCode);
 
   if (!bgmKey) return null;
@@ -147,7 +153,6 @@ const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
-
 
 const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   active: false,
@@ -269,6 +274,7 @@ export default function StoryPrototypePage({
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
+  const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -286,7 +292,10 @@ export default function StoryPrototypePage({
     shouldRenderOnboardingSceneAsVisualBeat(resolvedScene);
   const onboardingVisualBeatNarration =
     entryMode === "onboarding"
-      ? getOnboardingVisualBeatNarration(resolvedScene)
+      ? getOnboardingVisualBeatNarration(
+          resolvedScene,
+          onboardingVisualBeatIndex,
+        )
       : null;
   const onboardingVisualBeatSourceIds = useMemo(
     () =>
@@ -296,8 +305,16 @@ export default function StoryPrototypePage({
     [entryMode, resolvedScene],
   );
   const onboardingVisualBeatSourceId =
-    onboardingVisualBeatSourceIds[onboardingVisualBeatIndex] ??
-    onboardingVisualBeatSourceIds[0];
+    onboardingVisualBeatSourceIds[
+      Math.min(
+        onboardingVisualBeatIndex,
+        Math.max(0, onboardingVisualBeatSourceIds.length - 1),
+      )
+    ] ?? onboardingVisualBeatSourceIds[0];
+  const onboardingVisualBeatStepCount =
+    entryMode === "onboarding"
+      ? getOnboardingVisualBeatStepCount(resolvedScene)
+      : onboardingVisualBeatSourceIds.length;
   const showDialoguePanel =
     resolvedScene.kind !== "stage" || Boolean(onboardingVisualBeatNarration);
   const isRagScenario = scenarioCode === "RAG";
@@ -402,6 +419,7 @@ export default function StoryPrototypePage({
 
   useEffect(() => {
     setOnboardingVisualBeatIndex(0);
+    setPlayOnboardingColorLoss(false);
   }, [resolvedScene.id]);
 
   useEffect(() => {
@@ -429,7 +447,6 @@ export default function StoryPrototypePage({
     saveStoryProfileDraft(nextDraft);
   }, [user?.nickname]);
 
-
   const goNext = () => {
     const nextSceneId = getNextSceneIdForScenario(
       scenarioCode,
@@ -439,35 +456,56 @@ export default function StoryPrototypePage({
   };
 
   const advanceOnboardingVisualBeat = () => {
-    if (onboardingVisualBeatSourceIds.length <= 1) return false;
-    if (onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1) {
+    if (onboardingVisualBeatStepCount <= 1) return false;
+    if (onboardingVisualBeatIndex >= onboardingVisualBeatStepCount - 1) {
       return false;
     }
 
     setOnboardingVisualBeatIndex((currentIndex) =>
-      Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+      Math.min(currentIndex + 1, onboardingVisualBeatStepCount - 1),
     );
     return true;
   };
 
+  const advanceOnboardingColorLossWarning = () => {
+    if (entryMode !== "onboarding") return false;
+    if (resolvedScene.backgroundKey !== "townColorLoss") return false;
+
+    setPlayOnboardingColorLoss(true);
+    return true;
+  };
+
+  useEffect(() => {
+    if (!playOnboardingColorLoss) return undefined;
+    if (resolvedScene.backgroundKey !== "townColorLoss") return undefined;
+
+    const timer = window.setTimeout(() => {
+      goNext();
+    }, ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [playOnboardingColorLoss, resolvedScene.backgroundKey, resolvedScene.id]);
+
   useEffect(() => {
     if (
-      onboardingVisualBeatSourceIds.length <= 1 ||
-      onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1
+      onboardingVisualBeatStepCount <= 1 ||
+      onboardingVisualBeatIndex >= onboardingVisualBeatStepCount - 1
     ) {
       return undefined;
     }
 
     const timer = window.setTimeout(() => {
       setOnboardingVisualBeatIndex((currentIndex) =>
-        Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+        Math.min(currentIndex + 1, onboardingVisualBeatStepCount - 1),
       );
     }, ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [onboardingVisualBeatIndex, onboardingVisualBeatSourceIds.length]);
+  }, [onboardingVisualBeatIndex, onboardingVisualBeatStepCount]);
 
   useEffect(() => {
     if (
@@ -583,8 +621,7 @@ export default function StoryPrototypePage({
     setRegistrationForm((previous) => ({ ...previous, [name]: value }));
   };
 
-
-  const continueNicknameStep = (event: FormEvent<HTMLFormElement>) => {
+  const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
 
@@ -593,6 +630,25 @@ export default function StoryPrototypePage({
     );
     if (nicknameMessage) {
       setRegistrationError(nicknameMessage);
+      return;
+    }
+
+    try {
+      const response = await checkNicknameAvailability(
+        registrationForm.nickname.trim(),
+      );
+      if (!response.available) {
+        setRegistrationError("이미 사용 중인 닉네임입니다.");
+        return;
+      }
+    } catch (error) {
+      setRegistrationError(
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : "닉네임을 확인할 수 없습니다.",
+      );
       return;
     }
 
@@ -626,7 +682,6 @@ export default function StoryPrototypePage({
 
     goNext();
   };
-
 
   const continuePreferenceStep = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -683,6 +738,7 @@ export default function StoryPrototypePage({
     }
 
     if (advanceOnboardingVisualBeat()) return;
+    if (advanceOnboardingColorLossWarning()) return;
 
     if (resolvedScene.nextSceneId) {
       goNext();
@@ -777,6 +833,7 @@ export default function StoryPrototypePage({
     }
 
     if (advanceOnboardingVisualBeat()) return;
+    if (advanceOnboardingColorLossWarning()) return;
 
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
@@ -858,6 +915,7 @@ export default function StoryPrototypePage({
     <OnboardingStoryVisual
       scene={resolvedScene}
       visualSourceId={onboardingVisualBeatSourceId}
+      playColorLoss={playOnboardingColorLoss}
     />
   ) : undefined;
 
@@ -895,7 +953,7 @@ export default function StoryPrototypePage({
     canAdvanceDialogue,
     isTransitioningRagCappy,
     onboardingVisualBeatIndex,
-    onboardingVisualBeatSourceIds.length,
+    onboardingVisualBeatStepCount,
     resolvedScene,
     savingCompletion,
     scenarioCode,
@@ -928,11 +986,14 @@ export default function StoryPrototypePage({
                 placeholder="2자 이상 10자 이하로 입력해주세요"
               />
             </label>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -997,11 +1058,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1061,11 +1125,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1122,7 +1189,7 @@ export default function StoryPrototypePage({
       />
     );
 
-    const dialogueExtras = (
+    const renderDialogueExtras = (includeAdvanceAction: boolean) => (
       <>
         {lastFeedback && resolvedScene.kind === "result" ? (
           <AiMissionFeedback tone="hint" label="선택 결과">
@@ -1134,6 +1201,17 @@ export default function StoryPrototypePage({
             choices={resolvedScene.choices}
             onSelect={selectChoice}
           />
+        ) : showAdvanceAction && includeAdvanceAction ? (
+          <div className="story-actions">
+            <button
+              className="story-text-action"
+              type="button"
+              onClick={handleStandardAdvance}
+              disabled={!resolvedScene.nextSceneId && savingCompletion}
+            >
+              {advanceLabel}
+            </button>
+          </div>
         ) : null}
         {registrationError && !registrationStep ? (
           <p className="story-registration-error">{registrationError}</p>
@@ -1163,7 +1241,7 @@ export default function StoryPrototypePage({
         return (
           <StoryCharacterDialogueLeft {...dialogueProps}>
             {dialogueBody}
-            {dialogueExtras}
+            {renderDialogueExtras(false)}
           </StoryCharacterDialogueLeft>
         );
       }
@@ -1171,7 +1249,7 @@ export default function StoryPrototypePage({
       return (
         <StoryCharacterDialogueRight {...dialogueProps}>
           {dialogueBody}
-          {dialogueExtras}
+          {renderDialogueExtras(false)}
         </StoryCharacterDialogueRight>
       );
     }
@@ -1222,7 +1300,9 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      {loadingScenario ? null : <StoryScenarioBgm scenarioCode={scenarioCode} />}
+      {loadingScenario ? null : (
+        <StoryScenarioBgm scenarioCode={scenarioCode} />
+      )}
       <StoryMiniGameShell>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton

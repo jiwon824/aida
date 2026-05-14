@@ -4668,8 +4668,9 @@
 }
 
 .mnist-collect-kiosk-tag-digit {
+  font-family: "PretendardBold", "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(30px, 3.2vw, 42px);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   color: #2a2119;
 }

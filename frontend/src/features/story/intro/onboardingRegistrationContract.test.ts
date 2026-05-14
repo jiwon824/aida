@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const pageSource = readFileSync('src/features/story/pages/StoryPrototypePage.tsx', 'utf8')
-const onboardingCss = readFileSync('src/features/story/intro/story-intro.css', 'utf8')
+const onboardingCss = [
+  readFileSync('src/features/story/intro/story-intro.css', 'utf8'),
+  readFileSync('src/features/story/shared/story.css', 'utf8'),
+].join('\n')
 const onboardingStorySource = readFileSync('src/features/story/data/onboardingStory.ts', 'utf8')
 
 function cssBlock(selector: string) {
@@ -70,6 +73,9 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-nickname-registration-badge')).toContain('border-bottom: 3px solid #d6b56f')
     expect(cssBlock('.onboarding-nickname-registration-input:focus')).toContain('border-color: #ffd36a')
     expect(cssBlock('.onboarding-nickname-registration-input')).toContain('font-weight: 500')
+    expect(cssBlock('.story-registration-error')).toContain('min-height: 22px')
+    expect(cssBlock('.story-registration-error.is-empty')).toContain('visibility: hidden')
+    expect(pageSource).toContain('registrationError ? "" : "is-empty"')
   })
 
   it('uses the MNIST-style block depth for the nickname card and primary action', () => {

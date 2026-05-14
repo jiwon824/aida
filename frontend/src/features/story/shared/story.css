@@ -302,16 +302,17 @@
 
 .story-dialogue-speaker {
   width: fit-content;
+  min-width: 112px;
   padding: 8px 24px;
-  border: 3px solid #a97035;
-  border-radius: 9px;
-  background: linear-gradient(180deg, #fff4cf 0%, #edbd76 100%);
-  color: #5a3216;
-  font-size: clamp(20px, 1.9vw, 26px);
-  line-height: 1;
+  border: 3px solid #B89A6B;
+  border-radius: 18px;
+  background: #F1E3C7;
+  color: #5A3418;
+  font-size: 32px;
+  line-height: 0.92;
   text-align: center;
   white-space: nowrap;
-  box-shadow: 0 4px 0 #8f5a25, 0 7px 0 rgba(74, 42, 10, 0.16);
+  transform: translateY(-2px);
 }
 
 .story-dialogue-text {
@@ -365,7 +366,7 @@
 
 .story-character-dialogue .story-dialogue-speaker {
   position: absolute;
-  top: clamp(-47px, calc(-3.2dvh - 25px), -50px);
+  top: clamp(-39px, calc(-3.2dvh - 17px), -42px);
   left: 0;
   min-width: clamp(86px, 8vw, 122px);
   max-width: min(520px, calc(100% - 240px));
@@ -378,8 +379,10 @@
 
 .story-character-portrait {
   position: absolute;
-  top: clamp(-138px, calc(-7dvh - 70px), -112px);
-  bottom: auto;
+  top: auto;
+  bottom: 30px;
+  width: clamp(132px, 18vw, 230px);
+  height: clamp(180px, 34dvh, 320px);
   display: grid;
   place-items: end center;
   pointer-events: none;
@@ -390,14 +393,21 @@
 }
 
 .story-character-dialogue.right .story-character-portrait {
-  right: clamp(-8px, 2vw, 24px);
+  right: calc(clamp(-8px, 2vw, 24px) - 5px);
 }
 
 .story-character-portrait img {
   display: block;
-  max-width: min(230px, 100%);
-  max-height: clamp(180px, 34dvh, 320px);
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
   image-rendering: pixelated;
+}
+
+.story-character-portrait.onboarding-entry-ai-portrait img {
+  max-width: min(190px, 100%);
+  max-height: clamp(170px, 32dvh, 300px);
 }
 
 .story-character-portrait span {
@@ -498,9 +508,14 @@
 
 .story-registration-error {
   margin: 0;
+  min-height: 22px;
   color: #9f3524;
   font-size: clamp(12px, 1.2vw, 15px);
   line-height: 1.45;
+}
+
+.story-registration-error.is-empty {
+  visibility: hidden;
 }
 
 .story-registration-actions {
@@ -654,7 +669,7 @@
 }
 
 .story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions {
-  right: calc(clamp(20px, 4vw, 52px) + 150px);
+  right: calc(clamp(20px, 4vw, 52px) + 160px);
 }
 
 .story-text-action {
@@ -712,8 +727,10 @@
   }
 
   .story-character-portrait {
-    top: clamp(-108px, calc(-7dvh - 54px), -86px);
-    bottom: auto;
+    top: auto;
+    bottom: 30px;
+    width: clamp(96px, 25vw, 132px);
+    height: 178px;
   }
 
   .story-character-dialogue.left .story-character-portrait,
@@ -723,7 +740,7 @@
   }
 
   .story-character-portrait img {
-    max-height: 178px;
+    max-height: 100%;
   }
 
   .story-character-portrait span {

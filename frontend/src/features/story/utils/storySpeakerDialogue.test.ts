@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 import type { StoryScene } from '../types'
 import { getStorySpeakerDialogueConfig } from './storySpeakerDialogue'
 
+const CAPPY_NAME = '카피'
+const ENTRY_AI_NAME = '입구 AI'
+const PLAYER_NAME = '플레이어'
+
 describe('getStorySpeakerDialogueConfig', () => {
   it('returns the speaking left-positioned character as a character dialogue config', () => {
     const scene: StoryScene = {
@@ -61,12 +65,12 @@ describe('getStorySpeakerDialogueConfig', () => {
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'cappy arrival',
-      speaker: '\uCE74\uD53C',
+      speaker: CAPPY_NAME,
       body: 'body',
       characters: [
         {
           id: 'cappy',
-          name: '\uCE74\uD53C',
+          name: CAPPY_NAME,
           position: 'left',
           speaking: true,
         },
@@ -74,7 +78,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     }
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
-      characterName: '\uCE74\uD53C',
+      characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
       position: 'left',
     })
@@ -88,12 +92,12 @@ describe('getStorySpeakerDialogueConfig', () => {
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'cappy welcome',
-      speaker: '\uCE74\uD53C',
+      speaker: CAPPY_NAME,
       body: 'body',
       characters: [
         {
-          id: '\uCE74\uD53C',
-          name: '\uCE74\uD53C',
+          id: CAPPY_NAME,
+          name: CAPPY_NAME,
           position: 'left',
           speaking: true,
         },
@@ -101,11 +105,65 @@ describe('getStorySpeakerDialogueConfig', () => {
     }
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
-      characterName: '\uCE74\uD53C',
+      characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_run_1'),
       position: 'left',
     })
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
+  })
+
+  it('uses the town entry AI portrait for onboarding registration guide dialogue', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s019',
+      sourceId: 'S019',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'registration guide',
+      speaker: ENTRY_AI_NAME,
+      body: 'body',
+      characters: [
+        {
+          id: ENTRY_AI_NAME,
+          name: ENTRY_AI_NAME,
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: ENTRY_AI_NAME,
+      characterImageSrc: expect.stringContaining('town_entry_ai'),
+      portraitClassName: 'onboarding-entry-ai-portrait',
+      position: 'left',
+    })
+  })
+
+  it('uses the first broken town entry AI portrait once the unsupported claim starts', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s026',
+      sourceId: 'S026',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'unsupported claim',
+      speaker: ENTRY_AI_NAME,
+      body: 'body',
+      characters: [
+        {
+          id: ENTRY_AI_NAME,
+          name: ENTRY_AI_NAME,
+          position: 'right',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: ENTRY_AI_NAME,
+      characterImageSrc: expect.stringContaining('town_entry_ai_failure_1'),
+      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure',
+      position: 'right',
+    })
   })
 
   it('uses the player confused asset for the onboarding rebuttal line', () => {
@@ -115,12 +173,12 @@ describe('getStorySpeakerDialogueConfig', () => {
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'player confused',
-      speaker: '\uD50C\uB808\uC774\uC5B4',
+      speaker: PLAYER_NAME,
       body: 'body',
       characters: [
         {
-          id: '\uD50C\uB808\uC774\uC5B4',
-          name: '\uD50C\uB808\uC774\uC5B4',
+          id: PLAYER_NAME,
+          name: PLAYER_NAME,
           position: 'left',
           speaking: true,
         },
@@ -128,7 +186,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     }
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
-      characterName: '\uD50C\uB808\uC774\uC5B4',
+      characterName: PLAYER_NAME,
       characterImageSrc: expect.stringContaining('player_curious_1'),
       portraitClassName: 'onboarding-player-portrait',
       position: 'left',
@@ -142,12 +200,12 @@ describe('getStorySpeakerDialogueConfig', () => {
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'player left',
-      speaker: '\uD50C\uB808\uC774\uC5B4',
+      speaker: PLAYER_NAME,
       body: 'body',
       characters: [
         {
-          id: '\uD50C\uB808\uC774\uC5B4',
-          name: '\uD50C\uB808\uC774\uC5B4',
+          id: PLAYER_NAME,
+          name: PLAYER_NAME,
           position: 'left',
           speaking: true,
         },
@@ -168,12 +226,12 @@ describe('getStorySpeakerDialogueConfig', () => {
       chapter: 'Ch.01',
       kind: 'dialogue',
       title: 'player outside onboarding',
-      speaker: '\uD50C\uB808\uC774\uC5B4',
+      speaker: PLAYER_NAME,
       body: 'body',
       characters: [
         {
-          id: '\uD50C\uB808\uC774\uC5B4',
-          name: '\uD50C\uB808\uC774\uC5B4',
+          id: PLAYER_NAME,
+          name: PLAYER_NAME,
           position: 'left',
           speaking: true,
         },

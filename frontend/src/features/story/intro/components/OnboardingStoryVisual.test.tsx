@@ -20,13 +20,27 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('town_overview')
   })
 
-  it('uses the dark town and entry backgrounds for the matching onboarding beats', () => {
-    const darkTownHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S009')} />)
+  it('keeps the strange AI intro on the overview background and darkens the color-loss warning', () => {
+    const strangeAiIntroHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S004')} />)
+    const colorLossWarningHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} />)
     const entryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
 
-    expect(darkTownHtml).toContain('town_dark')
+    expect(strangeAiIntroHtml).toContain('town_overview')
+    expect(strangeAiIntroHtml).not.toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('onboarding-color-loss-background')
+    expect(colorLossWarningHtml).not.toContain('onboarding-color-loss-background is-playing')
+    expect(colorLossWarningHtml).toContain('town_overview')
+    expect(colorLossWarningHtml).toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('bg-village-2')
+    expect(colorLossWarningHtml).toContain('town_dark')
     expect(entryHtml).toContain('town_entry')
     expect(entryHtml).not.toContain('onboarding-town-buildings')
+  })
+
+  it('starts the color-loss background animation only when requested', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} playColorLoss />)
+
+    expect(html).toContain('onboarding-color-loss-background is-playing')
   })
 
   it('keeps registration at the entry and switches child scenes to the town square background', () => {
@@ -35,7 +49,7 @@ describe('OnboardingStoryVisual', () => {
 
     expect(registrationHtml).toContain('town_entry')
     expect(missionMapHtml).toContain('town_square_fountain')
-    expect(missionMapHtml).not.toContain('town_entry')
+    expect(missionMapHtml).not.toContain('town_entry.webp')
     expect(registrationHtml).not.toContain('onboarding-registration-desk')
   })
 
@@ -62,17 +76,24 @@ describe('OnboardingStoryVisual', () => {
 
     expect(petHtml).toContain('scenario-pet')
     expect(petHtml).toContain('animal_shelter_background')
-    expect(petHtml).toContain('animal_shelter_bot_pixel')
+    expect(petHtml).toContain('animal_shelter_bot_pixel_break_down')
     expect(petHtml).toContain('resident-nami')
+    expect(petHtml).toContain('nami-help')
+    expect(petHtml).toContain('namis-dog')
+    expect(petHtml).toContain('onboarding-resident-held-pet')
 
     expect(mnistHtml).toContain('scenario-mnist')
     expect(mnistHtml).toContain('story-mnist-post-office-background')
-    expect(mnistHtml).toContain('postoffice_bot_pixel')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_1')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_4')
+    expect(mnistHtml).toContain('wonni-confused-walk')
     expect(mnistHtml).toContain('resident-wonni')
 
     expect(ragHtml).toContain('scenario-rag')
     expect(ragHtml).toContain('community_center_bg')
-    expect(ragHtml).toContain('community_center_bot')
+    expect(ragHtml).toContain('community_center_bot_failure_1')
+    expect(ragHtml).toContain('community_center_bot_failure_6')
+    expect(ragHtml).toContain('hoho_startle')
     expect(ragHtml).toContain('resident-hoho')
   })
 
@@ -154,27 +175,54 @@ describe('OnboardingStoryVisual', () => {
 
   it('animates the entrance AI only on its first visible registration beat', () => {
     const firstVisibleAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S019')} />)
-    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
 
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide')
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-enter')
+    expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-idle')
+    expect(firstVisibleAiHtml).toContain('town_entry_ai')
+    expect(firstVisibleAiHtml).not.toContain('town_entry_ai_failure')
+    expect(firstVisibleAiHtml).not.toContain('community_center_bot')
     expect(laterAiHtml).toContain('onboarding-bot-registration-guide')
     expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-enter')
+    expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-idle')
+    expect(laterAiHtml).toContain('onboarding-bot-registration-guide-failure')
+    expect(laterAiHtml).toContain('town_entry_ai_failure_1')
   })
 
   it('keeps the same Cappy and player treatment through later registration lines', () => {
-    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
     const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
 
     expect(aiLineHtml).toContain('cappy-welcome')
     expect(aiLineHtml).toContain('onboarding-player-cappy-welcome')
     expect(aiLineHtml).toContain('onboarding-bot-registration-guide')
+    expect(aiLineHtml).toContain('town_entry_ai_failure_1')
     expect(aiLineHtml).toContain('cappy_delivery_idle_1')
     expect(beforeAiHtml).toContain('cappy-welcome')
     expect(beforeAiHtml).toContain('cappy-delivery-exit')
     expect(beforeAiHtml).toContain('onboarding-player-cappy-welcome')
     expect(beforeAiHtml).toContain('onboarding-bot-registration-guide')
+    expect(beforeAiHtml).toContain('town_entry_ai_failure_1')
     expect(beforeAiHtml).toContain('running_cappy_back')
+  })
+
+  it('keeps the registration guide normal before the unsupported claim line', () => {
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S025')} />)
+
+    expect(aiLineHtml).toContain('town_entry_ai')
+    expect(aiLineHtml).toContain('onboarding-bot-registration-guide-idle')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure')
+    expect(aiLineHtml).not.toContain('onboarding-bot-registration-guide-failure')
+  })
+
+  it('pins the unsupported claim line to the first broken AI frame', () => {
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
+
+    expect(aiLineHtml).toContain('town_entry_ai_failure_1')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_2')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_3')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_4')
   })
 
   it('switches Cappy to run frames before he exits into the village', () => {
@@ -205,9 +253,8 @@ describe('OnboardingStoryVisual', () => {
     expect(aiHtml).toContain('onboarding-guide-child-facing-player')
     expect(aiHtml).toContain('onboarding-player-guide-facing')
     expect(aiHtml).toContain('ai-idle-1.padded')
-    expect(aiHtml).toContain('characters/ai/ai-idle')
     expect(aiHtml).not.toContain('guide-child-point-left')
-    expect(aiHtml).not.toContain('story/rag/ai-idle')
+    expect(aiHtml).not.toContain('town_entry_ai')
     expect(aiHtml).not.toContain('onboarding-bot-registration-guide')
     expect(aiHtml).not.toContain('community_center_bot')
     expect(aiHtml).not.toContain('onboarding-cappy')
@@ -227,12 +274,12 @@ describe('OnboardingStoryVisual', () => {
   })
 
   it('walks the guide child in only on the first child appearance', () => {
-    const skippedStageHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
-    const firstVisibleAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+    const firstVisibleAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
+    const laterAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
     const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S053')} />)
 
-    expect(skippedStageHtml).not.toContain('onboarding-guide-child-walk-in')
     expect(firstVisibleAppearanceHtml).toContain('onboarding-guide-child-walk-in')
+    expect(laterAppearanceHtml).not.toContain('onboarding-guide-child-walk-in')
     expect(laterAiHtml).not.toContain('onboarding-guide-child-walk-in')
   })
 })

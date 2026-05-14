@@ -189,7 +189,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "title": "내레이션_이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
       "speaker": "내레이션",
       "body": "이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
-      "backgroundKey": "townOpening",
+      "backgroundKey": "townColorLoss",
       "characters": [
         {
           "id": "내레이션",
