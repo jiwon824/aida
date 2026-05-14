@@ -164,7 +164,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isCappyDeliveryHurryBeat = isCappyDeliveryHurrySource(sourceId)
     const isCappyDeliveryExitBeat = isCappyDeliveryExitSource(sourceId)
     const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat
-    const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
+    const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId) && layout.cappy !== 'none'
+    const isGuideChildBeat = layout.showGuideChild
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId) || !shouldShowRegistrationGuideBot(sourceId)
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
@@ -221,13 +222,13 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.showPlayer ? (
-        <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}`}>
+        <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}${isGuideChildBeat ? ' onboarding-player-guide-facing' : ''}`}>
           <img src={playerFrames[playerIdleFrameIndex % playerFrames.length]} alt="" draggable="false" />
         </div>
       ) : null}
 
       {layout.showGuideChild ? (
-        <div className="onboarding-guide-child">
+        <div className="onboarding-guide-child onboarding-guide-child-facing-player">
           <img src={guideChildIdleSrc} alt="" draggable="false" />
         </div>
       ) : null}

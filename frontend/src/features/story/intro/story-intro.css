@@ -214,10 +214,18 @@
   z-index: 4;
 }
 
+.onboarding-player-guide-facing {
+  transform: none;
+}
+
 .onboarding-guide-child {
   right: 28%;
   width: clamp(88px, 7.5vw, 116px);
   animation: onboarding-character-idle-bob 1600ms ease-in-out infinite;
+}
+
+.onboarding-guide-child-facing-player img {
+  transform: scaleX(-1);
 }
 
 .onboarding-cappy.cappy-run {

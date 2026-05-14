@@ -202,10 +202,13 @@ describe('OnboardingStoryVisual', () => {
 
     expect(beforeAiHtml).not.toContain('onboarding-guide-child')
     expect(aiHtml).toContain('onboarding-guide-child')
+    expect(aiHtml).toContain('onboarding-guide-child-facing-player')
+    expect(aiHtml).toContain('onboarding-player-guide-facing')
     expect(aiHtml).toContain('ai-idle-1')
     expect(aiHtml).not.toContain('onboarding-bot-registration-guide')
     expect(aiHtml).not.toContain('community_center_bot')
     expect(aiHtml).not.toContain('onboarding-cappy')
+    expect(aiHtml).not.toContain('onboarding-player-cappy-welcome')
     expect(aiHtml).not.toContain('cappy_delivery_idle_1')
   })
 })
