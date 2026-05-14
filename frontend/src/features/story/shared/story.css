@@ -400,6 +400,11 @@
   image-rendering: pixelated;
 }
 
+.story-character-portrait.onboarding-entry-ai-portrait img {
+  max-width: min(190px, 100%);
+  max-height: clamp(170px, 32dvh, 300px);
+}
+
 .story-character-portrait span {
   display: grid;
   place-items: center;

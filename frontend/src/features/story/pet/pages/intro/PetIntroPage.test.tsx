@@ -71,4 +71,5 @@ describe('PetIntroPage', () => {
     expect(completeCss).toContain('left: calc(13% - 50px);')
     expect(completeCss).toContain('bottom: 45%;')
   })
+
 })

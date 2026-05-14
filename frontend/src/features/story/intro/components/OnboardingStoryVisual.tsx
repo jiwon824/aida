@@ -3,9 +3,15 @@ import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_cente
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
+import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
+import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_ai_failure_1.webp'
+import townEntryAiFailureFrame2Src from '@/assets/images/story/intro/town_entry_ai_failure_2.webp'
+import townEntryAiFailureFrame3Src from '@/assets/images/story/intro/town_entry_ai_failure_3.webp'
+import townEntryAiFailureFrame4Src from '@/assets/images/story/intro/town_entry_ai_failure_4.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
+import aiIdlePaddedSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
@@ -27,7 +33,6 @@ import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery
 import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
 import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
 import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
-import guideChildIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
@@ -92,6 +97,13 @@ const PLAYER_CONFUSED_FRAMES = [
   playerCuriousFrame4Src,
 ]
 
+const TOWN_ENTRY_AI_FAILURE_FRAMES = [
+  townEntryAiFailureFrame1Src,
+  townEntryAiFailureFrame2Src,
+  townEntryAiFailureFrame3Src,
+  townEntryAiFailureFrame4Src,
+]
+
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
@@ -124,6 +136,15 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
   return sourceId === 'S019'
 }
 
+function isRegistrationGuideFailureSource(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber !== null && sourceNumber >= 26 && sourceNumber <= 49
+}
+
+function shouldPinRegistrationGuideFailureFirstFrame(sourceId: string) {
+  return sourceId === 'S026'
+}
+
 function shouldShowRegistrationGuideBot(sourceId: string) {
   const sourceNumber = parseOnboardingSourceNumber(sourceId)
   return sourceNumber === null || sourceNumber < 50
@@ -142,12 +163,13 @@ function isGuideChildPointingSource(sourceId: string) {
 }
 
 function isGuideChildEntranceSource(sourceId: string) {
-  return sourceId === 'S051'
+  return sourceId === 'S050'
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
+  const [registrationGuideFrameIndex, setRegistrationGuideFrameIndex] = useState(0)
   const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
   const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
   const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
@@ -158,6 +180,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const timer = window.setInterval(() => {
       setCappyIdleFrameIndex((previousIndex) => (previousIndex + 1) % CAPPY_DELIVERY_IDLE_FRAMES.length)
       setPlayerIdleFrameIndex((previousIndex) => (previousIndex + 1) % PLAYER_IDLE_FRAMES.length)
+      setRegistrationGuideFrameIndex((previousIndex) => (previousIndex + 1) % TOWN_ENTRY_AI_FAILURE_FRAMES.length)
     }, 300)
 
     return () => {
@@ -180,6 +203,12 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId) || !shouldShowRegistrationGuideBot(sourceId)
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
+    const isRegistrationGuideFailureBeat = isRegistrationGuideFailureSource(sourceId)
+    const registrationGuideSrc = isRegistrationGuideFailureBeat
+      ? TOWN_ENTRY_AI_FAILURE_FRAMES[
+          shouldPinRegistrationGuideFailureFirstFrame(sourceId) ? 0 : registrationGuideFrameIndex
+        ]
+      : townEntryAiSrc
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
       layout.cappy === 'run'
@@ -220,9 +249,11 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         <div
           className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}${
             animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
+          }${isRegistrationGuideBeat && !isRegistrationGuideFailureBeat ? ' onboarding-bot-registration-guide-idle' : ''}${
+            isRegistrationGuideFailureBeat ? ' onboarding-bot-registration-guide-failure' : ''
           }`}
         >
-          <img src={communityCenterBotSrc} alt="" draggable="false" />
+          <img src={isRegistrationGuideBeat ? registrationGuideSrc : communityCenterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
@@ -242,7 +273,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         <div className={`onboarding-guide-child onboarding-guide-child-facing-player${isGuideChildEntranceBeat ? ' onboarding-guide-child-walk-in' : ''}`}>
           <img
             className={`onboarding-guide-child-image${isGuideChildPointingBeat ? ' onboarding-guide-child-pointing-image' : ''}`}
-            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : guideChildIdleFrame1Src}
+            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : aiIdlePaddedSrc}
             alt=""
             draggable="false"
           />

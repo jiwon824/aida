@@ -1,4 +1,6 @@
 import { getMnistSceneSpeakerPortrait } from '../mnist/utils/mnistSpeakerPortrait'
+import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_ai_failure_1.webp'
+import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
 import playerCuriousPortraitSrc from '@/assets/sprites/characters/player/player_curious_1.webp'
@@ -14,12 +16,15 @@ type StorySpeakerDialogueConfig = {
   position: StorySpeakerDialoguePosition
 }
 
+const CAPPY_CHARACTER_NAME = '카피'
+const PLAYER_CHARACTER_NAME = '플레이어'
+
 function isCharacterDialoguePosition(position: StoryCharacter['position']): position is StorySpeakerDialoguePosition {
   return position === 'left' || position === 'right'
 }
 
 function isOnboardingCappyDeliveryDialogue(scene: StoryScene, character: StoryCharacter) {
-  if (character.id !== 'cappy' && character.id !== '\uCE74\uD53C' && character.name !== '\uCE74\uD53C') {
+  if (!isCappyCharacter(character)) {
     return false
   }
 
@@ -29,7 +34,7 @@ function isOnboardingCappyDeliveryDialogue(scene: StoryScene, character: StoryCh
 }
 
 function isOnboardingCappyRunningDialogue(scene: StoryScene, character: StoryCharacter) {
-  if (character.id !== 'cappy' && character.id !== '\uCE74\uD53C' && character.name !== '\uCE74\uD53C') {
+  if (!isCappyCharacter(character)) {
     return false
   }
 
@@ -37,7 +42,7 @@ function isOnboardingCappyRunningDialogue(scene: StoryScene, character: StoryCha
 }
 
 function isOnboardingPlayerConfusedDialogue(scene: StoryScene, character: StoryCharacter) {
-  if (character.id !== '\uD50C\uB808\uC774\uC5B4' && character.name !== '\uD50C\uB808\uC774\uC5B4') {
+  if (character.id !== PLAYER_CHARACTER_NAME && character.name !== PLAYER_CHARACTER_NAME) {
     return false
   }
 
@@ -48,8 +53,35 @@ function isOnboardingScene(scene: StoryScene) {
   return scene.id.startsWith('onboarding-')
 }
 
+function getOnboardingSourceNumber(scene: StoryScene) {
+  const sourceNumber = Number((scene.sourceId ?? '').replace(/^S/, ''))
+  return Number.isNaN(sourceNumber) ? null : sourceNumber
+}
+
+function isCappyCharacter(character: StoryCharacter) {
+  return character.id === 'cappy' || character.id === CAPPY_CHARACTER_NAME || character.name === CAPPY_CHARACTER_NAME
+}
+
 function isPlayerCharacter(character: StoryCharacter) {
-  return character.id === '\uD50C\uB808\uC774\uC5B4' || character.name === '\uD50C\uB808\uC774\uC5B4'
+  return character.id === PLAYER_CHARACTER_NAME || character.name === PLAYER_CHARACTER_NAME
+}
+
+function isOnboardingRegistrationGuideDialogue(scene: StoryScene, character: StoryCharacter) {
+  if (!isOnboardingScene(scene) || isCappyCharacter(character) || isPlayerCharacter(character)) {
+    return false
+  }
+
+  const sourceNumber = getOnboardingSourceNumber(scene)
+  return sourceNumber !== null && sourceNumber >= 18 && sourceNumber <= 49
+}
+
+function isOnboardingBrokenRegistrationGuideDialogue(scene: StoryScene, character: StoryCharacter) {
+  if (!isOnboardingRegistrationGuideDialogue(scene, character)) {
+    return false
+  }
+
+  const sourceNumber = getOnboardingSourceNumber(scene)
+  return sourceNumber !== null && sourceNumber >= 26 && sourceNumber <= 49
 }
 
 function getOnboardingPlayerPortraitClass(
@@ -68,6 +100,22 @@ function getOnboardingPlayerPortraitClass(
   return shouldMirror ? 'onboarding-player-portrait-mirror' : 'onboarding-player-portrait'
 }
 
+function getStorySpeakerPortraitClass(
+  scene: StoryScene,
+  character: StoryCharacter,
+  position: StorySpeakerDialoguePosition,
+) {
+  if (isOnboardingBrokenRegistrationGuideDialogue(scene, character)) {
+    return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure'
+  }
+
+  if (isOnboardingRegistrationGuideDialogue(scene, character)) {
+    return 'onboarding-entry-ai-portrait'
+  }
+
+  return getOnboardingPlayerPortraitClass(scene, character, position)
+}
+
 export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
   if (scene.kind !== 'dialogue') return null
 
@@ -80,6 +128,8 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
   const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
   const cappyRunningOverride = isOnboardingCappyRunningDialogue(scene, speakingCharacter)
   const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
+  const onboardingRegistrationGuideOverride = isOnboardingRegistrationGuideDialogue(scene, speakingCharacter)
+  const onboardingBrokenRegistrationGuideOverride = isOnboardingBrokenRegistrationGuideDialogue(scene, speakingCharacter)
 
   return {
     characterName: speakingCharacter.name,
@@ -88,11 +138,13 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
       (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
+      (onboardingBrokenRegistrationGuideOverride ? townEntryAiFailureFrame1Src : undefined) ??
+      (onboardingRegistrationGuideOverride ? townEntryAiSrc : undefined) ??
       resolveStoryCharacterPortrait({
         portraitKey: speakingCharacter.portraitKey,
         characterName: speakingCharacter.name,
       }),
     position: speakingCharacter.position,
-    portraitClassName: getOnboardingPlayerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
+    portraitClassName: getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
   }
 }
