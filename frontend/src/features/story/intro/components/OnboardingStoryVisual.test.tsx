@@ -29,20 +29,21 @@ describe('OnboardingStoryVisual', () => {
     expect(entryHtml).not.toContain('onboarding-town-buildings')
   })
 
-  it('reuses the town entry background for registration and mission-map beats', () => {
+  it('keeps registration at the entry and switches child scenes to the town square background', () => {
     const registrationHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
     const missionMapHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
 
     expect(registrationHtml).toContain('town_entry')
-    expect(missionMapHtml).toContain('town_entry')
+    expect(missionMapHtml).toContain('town_square_fountain')
+    expect(missionMapHtml).not.toContain('town_entry')
     expect(registrationHtml).not.toContain('onboarding-registration-desk')
   })
 
-  it('keeps using the town entry background after the guide child appears', () => {
+  it('keeps using the town square background after the guide child appears', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
 
     expect(html).toContain('onboarding-guide-child')
-    expect(html).toContain('town_entry')
+    expect(html).toContain('town_square_fountain')
     expect(html).not.toContain('town_overview')
   })
 

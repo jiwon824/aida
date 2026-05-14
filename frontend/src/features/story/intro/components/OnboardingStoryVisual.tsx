@@ -4,6 +4,7 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
+import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
@@ -51,7 +52,7 @@ const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
   townOpening: townOverviewBackgroundSrc,
   townEntry: townEntryBackgroundSrc,
   townRegistration: townEntryBackgroundSrc,
-  townMissionMap: townEntryBackgroundSrc,
+  townMissionMap: townSquareFountainBackgroundSrc,
 }
 
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
