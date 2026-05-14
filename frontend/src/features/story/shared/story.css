@@ -411,6 +411,80 @@
   max-height: clamp(170px, 32dvh, 300px);
 }
 
+.story-character-portrait.onboarding-entry-ai-portrait-idle {
+  width: 247px;
+  height: auto;
+  max-width: 247px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(-50% + 5px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(50% + 5px));
+}
+
+.story-character-portrait.onboarding-ai-dialogue-portrait {
+  width: 240px;
+  height: auto;
+  max-width: 240px;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-ai-dialogue-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-ai-dialogue-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.story-character-portrait.onboarding-cappy-delivery-portrait {
+  width: 241px;
+  height: auto;
+  max-width: 241px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-cappy-delivery-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-cappy-delivery-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.story-character-portrait.onboarding-player-curious-portrait {
+  width: 195px;
+  height: auto;
+  max-width: 195px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-player-curious-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-curious-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.story-character-portrait.onboarding-player-default-portrait {
+  width: 200px;
+  height: auto;
+  max-width: 200px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-player-default-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-default-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
 .story-character-portrait-initial {
   display: grid;
   place-items: center;

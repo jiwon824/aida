@@ -7,6 +7,8 @@ const CAPPY_NAME = '카피'
 const ENTRY_AI_NAME = '입구 AI'
 const PLAYER_NAME = '플레이어'
 
+const GUIDE_AI_NAME = '\uC544\uC774'
+
 describe('getStorySpeakerDialogueConfig', () => {
   it('returns the speaking left-positioned character as a character dialogue config', () => {
     const scene: StoryScene = {
@@ -80,9 +82,10 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
+      portraitBottomOffset: '-60px',
+      portraitClassName: 'onboarding-cappy-delivery-portrait',
       position: 'left',
     })
-    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('uses the running delivery frame for the Cappy late line', () => {
@@ -107,9 +110,10 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_run_1'),
+      portraitBottomOffset: '-60px',
+      portraitClassName: 'onboarding-cappy-delivery-portrait',
       position: 'left',
     })
-    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('uses the town entry AI portrait for onboarding registration guide dialogue', () => {
@@ -134,7 +138,8 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: ENTRY_AI_NAME,
       characterImageSrc: expect.stringContaining('town_entry_ai'),
-      portraitClassName: 'onboarding-entry-ai-portrait',
+      portraitBottomOffset: '-130px',
+      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle',
       position: 'left',
     })
   })
@@ -161,7 +166,8 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: ENTRY_AI_NAME,
       characterImageSrc: expect.stringContaining('town_entry_ai_failure_1'),
-      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure',
+      portraitBottomOffset: '-130px',
+      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle onboarding-entry-ai-portrait-failure',
       position: 'right',
     })
   })
@@ -188,7 +194,8 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: PLAYER_NAME,
       characterImageSrc: expect.stringContaining('player_curious_1'),
-      portraitClassName: 'onboarding-player-portrait',
+      portraitBottomOffset: '-90px',
+      portraitClassName: 'onboarding-player-portrait onboarding-player-curious-portrait',
       position: 'left',
     })
   })
@@ -213,8 +220,38 @@ describe('getStorySpeakerDialogueConfig', () => {
     }
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
-      characterImageSrc: expect.stringContaining('player_portrait'),
-      portraitClassName: 'onboarding-player-portrait-mirror',
+      characterImageSrc: expect.stringContaining('player_idle_1'),
+      portraitBottomOffset: '-85px',
+      portraitClassName: 'onboarding-player-portrait onboarding-player-default-portrait onboarding-player-portrait-mirror',
+      position: 'left',
+    })
+  })
+
+  it('uses the pet AI portrait placement for onboarding guide AI dialogue', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s056',
+      sourceId: 'S056',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'guide ai',
+      speaker: GUIDE_AI_NAME,
+      body: 'body',
+      characters: [
+        {
+          id: GUIDE_AI_NAME,
+          name: GUIDE_AI_NAME,
+          position: 'left',
+          speaking: true,
+          portraitKey: 'aiIdle',
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: GUIDE_AI_NAME,
+      characterImageSrc: expect.stringContaining('ai-idle'),
+      portraitBottomOffset: '-80px',
+      portraitClassName: 'onboarding-ai-dialogue-portrait',
       position: 'left',
     })
   })
