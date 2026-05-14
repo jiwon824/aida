@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import { markGlobalClickPlayed } from "@/features/audio/sfxClickDedup";
 import { useSfxControls } from "@/features/audio/SfxProvider";
 
 export const SFX_PATHS = {
@@ -38,6 +39,7 @@ export const SFX_PATHS = {
   pop_wrong: "/assets/audio/sfx_pop_wrong.mp3",
   twinkle: "/assets/audio/sfx_twinkle.mp3",
   switch: "/assets/audio/sfx_switch_loud.mp3",
+  hover: "/assets/audio/sfx_hover.mp3",
 } as const;
 
 export type SFXType = keyof typeof SFX_PATHS;
@@ -72,6 +74,9 @@ export function useSFX() {
     options: SFXPlaybackOptions = {},
   ) => {
     if (sfxMutedRef.current) return null;
+
+    // 글로벌 핸들러와 중복 재생 방지
+    if (type === 'click') markGlobalClickPlayed();
 
     try {
       const src = SFX_PATHS[type];
