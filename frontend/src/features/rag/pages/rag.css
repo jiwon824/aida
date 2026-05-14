@@ -4619,13 +4619,6 @@
   overflow: hidden;
 }
 
-.rag-c5-empty-panel::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: rgba(0, 0, 0, 0.5);
-}
-
 .rag-c5-bot {
   position: absolute;
   left: 65px;

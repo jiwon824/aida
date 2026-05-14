@@ -453,10 +453,14 @@ function createDbPreviewCards(
   candidateCards: RagInputCard[],
 ) {
   if (candidateCards.length > 0) {
-    return candidateCards.slice(0, 4).map((card, index) => ({
-      name: card.ownerName || card.title || `후보 ${index + 1}`,
-      target: candidateCards.length === 1 || card.ownerName === residentProfile.nickname || index === 2,
-    }))
+    return candidateCards.slice(0, 4).map((card, index) => {
+      const target = candidateCards.length === 1 || card.ownerName === residentProfile.nickname || index === 2
+
+      return {
+        name: target ? residentProfile.nickname : card.ownerName || card.title || `후보 ${index + 1}`,
+        target,
+      }
+    })
   }
 
   return [
