@@ -8,7 +8,6 @@ import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_sq
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
-import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
 import playerIdleFrame2Src from '@/assets/sprites/characters/player/player_idle_2.webp'
 import playerIdleFrame3Src from '@/assets/sprites/characters/player/player_idle_3.webp'
@@ -28,6 +27,8 @@ import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery
 import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
 import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
 import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
+import guideChildIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
+import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
 import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
@@ -123,12 +124,25 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
   return sourceId === 'S019'
 }
 
+function shouldShowRegistrationGuideBot(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber === null || sourceNumber < 50
+}
+
 function isCappyDeliveryHurrySource(sourceId: string) {
   return sourceId === 'S047'
 }
 
 function isCappyDeliveryExitSource(sourceId: string) {
   return sourceId === 'S049'
+}
+
+function isGuideChildPointingSource(sourceId: string) {
+  return sourceId === 'S060'
+}
+
+function isGuideChildEntranceSource(sourceId: string) {
+  return sourceId === 'S051'
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
@@ -159,9 +173,12 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isCappyDeliveryHurryBeat = isCappyDeliveryHurrySource(sourceId)
     const isCappyDeliveryExitBeat = isCappyDeliveryExitSource(sourceId)
     const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat
-    const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
+    const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId) && layout.cappy !== 'none'
+    const isGuideChildBeat = layout.showGuideChild
+    const isGuideChildPointingBeat = isGuideChildPointingSource(sourceId)
+    const isGuideChildEntranceBeat = isGuideChildEntranceSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
-    const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId)
+    const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId) || !shouldShowRegistrationGuideBot(sourceId)
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
@@ -216,14 +233,19 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.showPlayer ? (
-        <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}`}>
+        <div className={`onboarding-player onboarding-player-animated${isCappyWelcomeBeat ? ' onboarding-player-cappy-welcome' : ''}${isGuideChildBeat ? ' onboarding-player-guide-facing' : ''}`}>
           <img src={playerFrames[playerIdleFrameIndex % playerFrames.length]} alt="" draggable="false" />
         </div>
       ) : null}
 
       {layout.showGuideChild ? (
-        <div className="onboarding-guide-child">
-          <img src={guideChildIdleSrc} alt="" draggable="false" />
+        <div className={`onboarding-guide-child onboarding-guide-child-facing-player${isGuideChildEntranceBeat ? ' onboarding-guide-child-walk-in' : ''}`}>
+          <img
+            className={`onboarding-guide-child-image${isGuideChildPointingBeat ? ' onboarding-guide-child-pointing-image' : ''}`}
+            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : guideChildIdleFrame1Src}
+            alt=""
+            draggable="false"
+          />
         </div>
       ) : null}
 
