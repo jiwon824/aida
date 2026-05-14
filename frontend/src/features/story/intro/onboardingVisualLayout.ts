@@ -116,6 +116,7 @@ function getTone(scene: StoryScene): OnboardingVisualTone {
 function getCappyPose(scene: StoryScene): OnboardingCappyPose {
   const sourceNumber = getSourceNumber(scene)
   if (sourceNumber === null || sourceNumber < 12) return 'none'
+  if (sourceNumber >= 50) return 'none'
   if (sourceNumber === 12) return 'run'
   if (sourceNumber >= 13 && sourceNumber <= 17) return 'alert'
   return 'idle'
