@@ -8,7 +8,6 @@ import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_
 import townEntryAiFailureFrame2Src from '@/assets/images/story/intro/town_entry_ai_failure_2.webp'
 import townEntryAiFailureFrame3Src from '@/assets/images/story/intro/town_entry_ai_failure_3.webp'
 import townEntryAiFailureFrame4Src from '@/assets/images/story/intro/town_entry_ai_failure_4.webp'
-import townEntryAiFailureFrame5Src from '@/assets/images/story/intro/town_entry_ai_failure_5.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
@@ -102,7 +101,6 @@ const TOWN_ENTRY_AI_FAILURE_FRAMES = [
   townEntryAiFailureFrame2Src,
   townEntryAiFailureFrame3Src,
   townEntryAiFailureFrame4Src,
-  townEntryAiFailureFrame5Src,
 ]
 
 type OnboardingStoryVisualProps = {
