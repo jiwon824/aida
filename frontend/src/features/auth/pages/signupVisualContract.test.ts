@@ -34,6 +34,8 @@ describe('signup visual contract', () => {
     const backLinkBlock = cssBlock('.signup-right .btn-cancel')
     const characterPanelBlock = cssBlock('.signup-character-panel')
     const characterGridBlock = cssBlock('.signup-character-panel .profile-character-grid')
+    const errorBlock = cssBlock('.login-error')
+    const emptyErrorBlock = cssBlock('.login-error.is-empty')
 
     expect(signupSource).toContain('modal-9slice signup-layout')
     expect(pixelCss).toContain('.modal-9slice')
@@ -49,5 +51,8 @@ describe('signup visual contract', () => {
     expect(backLinkBlock).toContain('background: #fffdf6')
     expect(characterPanelBlock).toContain('border: 0')
     expect(characterGridBlock).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(errorBlock).toContain('min-height: 42px')
+    expect(emptyErrorBlock).toContain('visibility: hidden')
+    expect(signupSource).toContain("login-error ${error ? '' : 'is-empty'}")
   })
 })

@@ -272,7 +272,9 @@ export default function SignupPage() {
         </label>
 
 
-        {error && <p className="login-error">{error}</p>}
+        <p className={`login-error ${error ? '' : 'is-empty'}`} aria-live="polite">
+          {error}
+        </p>
         {signupStep === 'form' ? (
           <button
             className="btn-confirm login-submit signup-submit"

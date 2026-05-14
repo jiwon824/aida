@@ -986,11 +986,14 @@ export default function StoryPrototypePage({
                 placeholder="2자 이상 10자 이하로 입력해주세요"
               />
             </label>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1055,11 +1058,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1119,11 +1125,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button

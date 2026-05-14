@@ -508,9 +508,14 @@
 
 .story-registration-error {
   margin: 0;
+  min-height: 22px;
   color: #9f3524;
   font-size: clamp(12px, 1.2vw, 15px);
   line-height: 1.45;
+}
+
+.story-registration-error.is-empty {
+  visibility: hidden;
 }
 
 .story-registration-actions {
