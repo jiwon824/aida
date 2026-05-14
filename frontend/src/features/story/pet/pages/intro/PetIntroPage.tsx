@@ -8,6 +8,7 @@ import StoryDialoguePanel from "@/features/story/shared/components/StoryDialogue
 import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
@@ -64,7 +65,7 @@ export default function PetIntroPage() {
       : namiDifficultySrc;
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
-    if (scene.speaker === "아이") return aiIdleSrc;
+    if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultyPortraitSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
     return undefined;

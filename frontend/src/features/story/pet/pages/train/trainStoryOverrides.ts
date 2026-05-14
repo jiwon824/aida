@@ -1,12 +1,12 @@
-﻿import playerCurious1Src from '@/assets/sprites/characters/player/player_curious_1.webp'
-import playerCurious2Src from '@/assets/sprites/characters/player/player_curious_2.webp'
-import playerCurious3Src from '@/assets/sprites/characters/player/player_curious_3.webp'
-import playerCurious4Src from '@/assets/sprites/characters/player/player_curious_4.webp'
-import playerClap1Src from '@/assets/sprites/characters/player/player_clap_1.webp'
-import playerClap2Src from '@/assets/sprites/characters/player/player_clap_2.webp'
-import playerClap3Src from '@/assets/sprites/characters/player/player_clap_3.webp'
-import playerClap4Src from '@/assets/sprites/characters/player/player_clap_4.webp'
-import shelterBotPortraitSrc from '@/assets/images/story/pet/botwihtpet1.webp'
+import playerCurious1Src from '@/assets/sprites/characters/portraits/player_curious_1.webp'
+import playerCurious2Src from '@/assets/sprites/characters/portraits/player_curious_2.webp'
+import playerCurious3Src from '@/assets/sprites/characters/portraits/player_curious_3.webp'
+import playerCurious4Src from '@/assets/sprites/characters/portraits/player_curious_4.webp'
+import playerClap1Src from '@/assets/sprites/characters/portraits/player_clap_1.webp'
+import playerClap2Src from '@/assets/sprites/characters/portraits/player_clap_2.webp'
+import playerClap3Src from '@/assets/sprites/characters/portraits/player_clap_3.webp'
+import playerClap4Src from '@/assets/sprites/characters/portraits/player_clap_4.webp'
+import shelterBotPortraitSrc from '@/assets/sprites/characters/portraits/botwihtpet1.webp'
 
 export type ReflectionDialogueLine = { speaker: 'bot' | 'squirrel'; text: string }
 
