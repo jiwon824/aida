@@ -7,6 +7,7 @@ import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/characters/portraits/cappy_delivery_run_1.webp'
 import playerCuriousPortraitSrc from '@/assets/sprites/characters/portraits/player_curious_1.webp'
+import playerIdlePortraitSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import type { StoryCharacter, StoryScene } from '../types'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
@@ -22,6 +23,8 @@ type StorySpeakerDialogueConfig = {
 
 const CAPPY_CHARACTER_NAME = '카피'
 const PLAYER_CHARACTER_NAME = '플레이어'
+
+const GUIDE_AI_CHARACTER_NAME = '\uC544\uC774'
 
 function isCharacterDialoguePosition(position: StoryCharacter['position']): position is StorySpeakerDialoguePosition {
   return position === 'left' || position === 'right'
@@ -70,8 +73,12 @@ function isPlayerCharacter(character: StoryCharacter) {
   return character.id === PLAYER_CHARACTER_NAME || character.name === PLAYER_CHARACTER_NAME
 }
 
+function isGuideAiCharacter(character: StoryCharacter) {
+  return character.id === GUIDE_AI_CHARACTER_NAME || character.name === GUIDE_AI_CHARACTER_NAME
+}
+
 function isOnboardingRegistrationGuideDialogue(scene: StoryScene, character: StoryCharacter) {
-  if (!isOnboardingScene(scene) || isCappyCharacter(character) || isPlayerCharacter(character)) {
+  if (!isOnboardingScene(scene) || isCappyCharacter(character) || isPlayerCharacter(character) || isGuideAiCharacter(character)) {
     return false
   }
 
@@ -101,7 +108,15 @@ function getOnboardingPlayerPortraitClass(
   const shouldFaceRight = position === 'left'
   const shouldMirror = imageFacesRight !== shouldFaceRight
 
-  return shouldMirror ? 'onboarding-player-portrait-mirror' : 'onboarding-player-portrait'
+  if (imageFacesRight) {
+    return shouldMirror
+      ? 'onboarding-player-portrait onboarding-player-curious-portrait onboarding-player-portrait-mirror'
+      : 'onboarding-player-portrait onboarding-player-curious-portrait'
+  }
+
+  return shouldMirror
+    ? 'onboarding-player-portrait onboarding-player-default-portrait onboarding-player-portrait-mirror'
+    : 'onboarding-player-portrait onboarding-player-default-portrait'
 }
 
 function getStorySpeakerPortraitClass(
@@ -113,8 +128,12 @@ function getStorySpeakerPortraitClass(
     return 'onboarding-cappy-delivery-portrait'
   }
 
+  if (isOnboardingScene(scene) && isGuideAiCharacter(character)) {
+    return 'onboarding-ai-dialogue-portrait'
+  }
+
   if (isOnboardingBrokenRegistrationGuideDialogue(scene, character)) {
-    return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure'
+    return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle onboarding-entry-ai-portrait-failure'
   }
 
   if (isOnboardingRegistrationGuideDialogue(scene, character)) {
@@ -136,6 +155,9 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
   const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
   const cappyRunningOverride = isOnboardingCappyRunningDialogue(scene, speakingCharacter)
   const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
+  const onboardingGuideAiOverride = isOnboardingScene(scene) && isGuideAiCharacter(speakingCharacter)
+  const onboardingPlayerIdleOverride =
+    isOnboardingScene(scene) && isPlayerCharacter(speakingCharacter) && !playerConfusedOverride
   const onboardingRegistrationGuideOverride = isOnboardingRegistrationGuideDialogue(scene, speakingCharacter)
   const onboardingBrokenRegistrationGuideOverride = isOnboardingBrokenRegistrationGuideDialogue(scene, speakingCharacter)
 
@@ -144,6 +166,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     characterImageSrc:
       mnistOverride?.imageSrc ??
       (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
+      (onboardingPlayerIdleOverride ? playerIdlePortraitSrc : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
       (onboardingBrokenRegistrationGuideOverride ? townEntryAiFailureFrame1Src : undefined) ??
@@ -158,7 +181,10 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
       getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
     portraitBottomOffset:
       mnistOverride?.portraitBottomOffset ??
-      (cappyDeliveryOverride ? '-70px' : undefined) ??
-      (onboardingRegistrationGuideOverride && !onboardingBrokenRegistrationGuideOverride ? '-130px' : undefined),
+      (cappyDeliveryOverride ? '-60px' : undefined) ??
+      (onboardingGuideAiOverride ? '-80px' : undefined) ??
+      (playerConfusedOverride ? '-90px' : undefined) ??
+      (isOnboardingScene(scene) && isPlayerCharacter(speakingCharacter) ? '-85px' : undefined) ??
+      (onboardingRegistrationGuideOverride ? '-130px' : undefined),
   }
 }
