@@ -344,6 +344,17 @@ export function isInvalidCardRewardReturnState(state: RagMissionState): boolean 
     && state.scanPhase === 'done'
 }
 
+export function getRagDoneDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  if (params.get('fromStory') === '1') return '/story/rag/complete'
+  return '/story'
+}
+
+export function getRagStoryOpeningCompleteDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  return '/story/ending'
+}
+
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -351,7 +362,6 @@ export default function RagPage() {
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
-  const fromStory = searchParams.get('fromStory') === '1'
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
 
   const askCandidateSearch = useCallback(async () => {
@@ -519,7 +529,7 @@ export default function RagPage() {
   }, [debugState])
 
   const goNextAfterComplete = () => {
-    navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
+    navigate(getRagDoneDestination(searchParams), { replace: true })
   }
 
   const startCardSelectIntro = useCallback(() => {
@@ -588,7 +598,7 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 11) {
-      navigate('/story/ending', { replace: true })
+      navigate(getRagStoryOpeningCompleteDestination(searchParams), { replace: true })
       return
     }
 
