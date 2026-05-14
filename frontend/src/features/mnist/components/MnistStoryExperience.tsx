@@ -714,7 +714,7 @@ export default function MnistStoryExperience({
             </div>
           ) : null}
           {!isPredicting ? (
-            <>
+            <div className="mnist-story-actions">
               <button
                 className="mnist-story-action"
                 type="button"
@@ -733,7 +733,7 @@ export default function MnistStoryExperience({
                   {EXTRA_TEST_LABEL}
                 </button>
               ) : null}
-            </>
+            </div>
           ) : null}
           {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
           {showDevSkip && state.step === 'collect-cards' ? (
