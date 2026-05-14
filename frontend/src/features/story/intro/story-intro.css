@@ -86,9 +86,9 @@
 }
 
 .onboarding-bot-registration-guide {
-  left: 28%;
-  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(12px, 2.2vmin, 28px));
-  width: clamp(102px, 8.8vw, 140px);
+  left: 25%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) - clamp(4px, 0.8vmin, 12px));
+  width: clamp(116px, 9.6vw, 154px);
   z-index: 2;
   transform-origin: center bottom;
 }
@@ -244,7 +244,7 @@
 .onboarding-guide-child-facing-player {
   right: 18%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) - clamp(10px, 1.6vmin, 24px));
-  width: clamp(156px, 16vw, 212px);
+  width: clamp(108px, 11vw, 148px);
 }
 
 .onboarding-guide-child-walk-in {

@@ -3,6 +3,7 @@ import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_cente
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
+import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
@@ -27,7 +28,6 @@ import cappyDeliveryRunFrame3Src from '@/assets/sprites/story/rag/cappy_delivery
 import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery_run_4.webp'
 import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
 import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
-import guideChildIdleFrame1Src from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
@@ -222,7 +222,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
             animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
           }`}
         >
-          <img src={communityCenterBotSrc} alt="" draggable="false" />
+          <img src={isRegistrationGuideBeat ? townEntryAiSrc : communityCenterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
@@ -242,7 +242,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         <div className={`onboarding-guide-child onboarding-guide-child-facing-player${isGuideChildEntranceBeat ? ' onboarding-guide-child-walk-in' : ''}`}>
           <img
             className={`onboarding-guide-child-image${isGuideChildPointingBeat ? ' onboarding-guide-child-pointing-image' : ''}`}
-            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : guideChildIdleFrame1Src}
+            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : townEntryAiSrc}
             alt=""
             draggable="false"
           />
