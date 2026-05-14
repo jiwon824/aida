@@ -1,8 +1,8 @@
 import { Children, cloneElement, isValidElement } from 'react'
 
-import officeAiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
-import tempUserSrc from '@/assets/sprites/characters/temp_user.webp'
+import officeAiSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj1.webp'
+import hohoIdleSrc from '@/assets/sprites/characters/portraits/hoho-idle-1.webp'
+import tempUserSrc from '@/assets/sprites/characters/portraits/temp_user.webp'
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,

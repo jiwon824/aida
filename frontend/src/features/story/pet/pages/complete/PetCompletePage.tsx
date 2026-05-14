@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario, fetchLearningScenarioProgress } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -10,8 +10,10 @@ import {
   StoryCharacterDialogueRight,
 } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.webp";
+import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
@@ -19,7 +21,7 @@ import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSmilePortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_smile_portrait.webp";
 import namiIdlePortraitSrc from "@/assets/sprites/characters/portraits/nami-idle-portrait.webp";
-import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
+import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotObj2Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj2.webp";
 import shelterBotObj3Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj3.webp";
@@ -87,15 +89,15 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
 
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "아이"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
-    if (scene.speaker === "아이") return aiIdleSrc;
+    if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미") {
       if (["S116", "S120"].includes(sceneId)) return namiIdlePortraitSrc;
-      return namiSadSrc;
+      return namiSadPortraitSrc;
     }
     if (scene.speaker === "플레이어") return playerPortraitSrc;
     if (scene.speaker === KINDERGARTEN_AI_SPEAKER) {
       if (["S107", "S109", "S111", "S113", "S115"].includes(sceneId)) return shelterBotSmilePortraitSrc;
-      return shelterBotBreakdownSrc;
+      return shelterBotBreakdownPortraitSrc;
     }
     return undefined;
   }, [scene.speaker, sceneId]);

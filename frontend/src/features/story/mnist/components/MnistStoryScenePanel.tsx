@@ -13,8 +13,10 @@ import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
+import aiIdlePortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
+import postOfficeBotPortraitSrc from '@/assets/sprites/characters/portraits/postoffice_bot.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
-import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle-1.webp'
+import wonniIdlePortraitSrc from '@/assets/sprites/characters/portraits/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
 import { createLocalStorageMnistStorage } from '@/features/mnist/storage/localStorageMnistStorage'
@@ -41,9 +43,9 @@ type MnistStoryScenePanelProps = {
 }
 
 const COACHING_SPEAKER_PORTRAITS: Record<MnistStoryExperienceCoachingSpeaker, string> = {
-  아이: aiIdleSrc,
-  워니: wonniIdleSrc,
-  '우체국 AI': postofficeBotSrc,
+  아이: aiIdlePortraitSrc,
+  워니: wonniIdlePortraitSrc,
+  '우체국 AI': postOfficeBotPortraitSrc,
 }
 
 const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['speaker'], string> = {

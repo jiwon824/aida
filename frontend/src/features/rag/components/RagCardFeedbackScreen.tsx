@@ -20,7 +20,8 @@ import rag5BotFindBookSrc from '@/assets/images/story/rag/rag-5/bot_find_book.we
 import rag5TwinkleSrc from '@/assets/images/story/rag/rag-5/twinkle.webp'
 import ragB5BotQuestionSrc from '@/assets/sprites/characters/bot/rag/bot_question.webp'
 import ragC5BotEmptySrc from '@/assets/sprites/characters/bot/rag/bot_empty.webp'
-import ragA3AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj1.webp'
+import ragA3AiSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj1.webp'
+import ragA4AiPortraitSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj3.webp'
 import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
@@ -114,7 +115,7 @@ export default function RagCardFeedbackScreen({
         <RagCharacterDialoguePanel
           speaker={currentDialog.speaker}
           action={isLastDialog ? renderAction() : null}
-          characterImageSrc={scanPhase === 'scanning-card' || selectedCard === 'rumor' || selectedCard === 'empty' ? ragA3AiSrc : isCardScanPanel ? ragA4AiSrc : undefined}
+          characterImageSrc={scanPhase === 'scanning-card' || selectedCard === 'rumor' || selectedCard === 'empty' ? ragA3AiSrc : isCardScanPanel ? ragA4AiPortraitSrc : undefined}
           portraitClassName={isCardScanPanel ? 'rag-a3-dialogue-ai' : undefined}
           typewriterText={isCardScanPanel
             ? scanPhase === 'scanning-card'

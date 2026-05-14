@@ -1,10 +1,10 @@
-import postOfficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
-import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
-import cappyIdleSrc from "@/assets/sprites/characters/cappy/cappy-idle.webp";
-import hohoIdleSrc from "@/assets/sprites/characters/hoho/hoho-idle.webp";
-import namiIdleSrc from "@/assets/sprites/characters/nami/nami-idle.webp";
+import postOfficeBotSrc from "@/assets/sprites/characters/portraits/postoffice_bot.webp";
+import aiIdleSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
+import cappyIdleSrc from "@/assets/sprites/characters/portraits/cappy-idle.webp";
+import hohoIdleSrc from "@/assets/sprites/characters/portraits/hoho-idle.webp";
+import namiIdleSrc from "@/assets/sprites/characters/portraits/nami-idle.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
-import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
+import wonniIdleSrc from "@/assets/sprites/characters/portraits/wonni-idle.webp";
 
 type ResolveStoryCharacterPortraitParams = {
   portraitKey?: string;
