@@ -259,16 +259,15 @@
 }
 
 .onboarding-cappy.cappy-delivery-hurry {
-  animation: onboarding-cappy-run-hurry 620ms ease-in-out infinite;
+  animation: onboarding-cappy-run-in-place-depth 620ms ease-in-out infinite;
 }
 
 .onboarding-cappy.cappy-delivery-exit {
   animation: onboarding-cappy-exit-to-village 1250ms ease-in both;
 }
 
-.onboarding-cappy.cappy-delivery-hurry .onboarding-cappy-run-loop,
-.onboarding-cappy.cappy-delivery-exit .onboarding-cappy-run-loop {
-  transform: scaleX(-1);
+.onboarding-cappy.cappy-delivery-exit .onboarding-cappy-exit-back {
+  animation: onboarding-cappy-back-run-step 360ms steps(1, end) infinite;
   transform-origin: center bottom;
 }
 
@@ -679,20 +678,43 @@
   }
 }
 
+@keyframes onboarding-cappy-run-in-place-depth {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-5px) scale(0.94);
+  }
+}
+
 @keyframes onboarding-cappy-exit-to-village {
   0% {
     opacity: 1;
     transform: translateX(0) translateY(0) scale(1);
   }
 
-  58% {
+  78% {
     opacity: 1;
-    transform: translateX(19vw) translateY(-5.5vw) scale(0.82);
+    transform: translateX(8vw) translateY(-9vw) scale(0.72);
   }
 
   100% {
     opacity: 0;
-    transform: translateX(34vw) translateY(-10vw) scale(0.48);
+    transform: translateX(12vw) translateY(-15vw) scale(0.36);
+  }
+}
+
+@keyframes onboarding-cappy-back-run-step {
+  0%,
+  49.99% {
+    transform: scaleX(-1) rotate(-2deg) translateX(-2px);
+  }
+
+  50%,
+  100% {
+    transform: scaleX(1) rotate(2deg) translateX(2px);
   }
 }
 

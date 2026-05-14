@@ -4,6 +4,7 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
+import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import guideChildIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
@@ -156,7 +157,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isCappyRunningAlertBeat = sourceId === 'S013'
     const isCappyDeliveryHurryBeat = isCappyDeliveryHurrySource(sourceId)
     const isCappyDeliveryExitBeat = isCappyDeliveryExitSource(sourceId)
-    const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat || isCappyDeliveryExitBeat
+    const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat
     const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId)
@@ -227,7 +228,14 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
 
       {layout.cappy !== 'none' ? (
         <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}${isCappyDeliveryHurryBeat ? ' cappy-delivery-hurry' : ''}${isCappyDeliveryExitBeat ? ' cappy-delivery-exit' : ''}${isCappyWelcomeBeat ? ' cappy-welcome' : ''}`}>
-          {shouldRenderCappyRunFrames ? (
+          {isCappyDeliveryExitBeat ? (
+            <img
+              className="onboarding-cappy-exit-back"
+              src={runningCappyBackSrc}
+              alt=""
+              draggable="false"
+            />
+          ) : shouldRenderCappyRunFrames ? (
             <div className="onboarding-cappy-run-loop" aria-hidden="true">
               {CAPPY_DELIVERY_RUN_FRAMES.map((frameSrc, index) => (
                 <img
