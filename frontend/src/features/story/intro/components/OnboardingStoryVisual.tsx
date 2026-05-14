@@ -137,7 +137,7 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
 
 function isRegistrationGuideFailureSource(sourceId: string) {
   const sourceNumber = parseOnboardingSourceNumber(sourceId)
-  return sourceNumber !== null && sourceNumber >= 21 && sourceNumber <= 49
+  return sourceNumber !== null && sourceNumber >= 26 && sourceNumber <= 49
 }
 
 function shouldShowRegistrationGuideBot(sourceId: string) {

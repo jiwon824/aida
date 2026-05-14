@@ -154,7 +154,7 @@ describe('OnboardingStoryVisual', () => {
 
   it('animates the entrance AI only on its first visible registration beat', () => {
     const firstVisibleAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S019')} />)
-    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
 
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide')
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-enter')
@@ -167,7 +167,7 @@ describe('OnboardingStoryVisual', () => {
   })
 
   it('keeps the same Cappy and player treatment through later registration lines', () => {
-    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
     const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
 
     expect(aiLineHtml).toContain('cappy-welcome')
@@ -181,6 +181,13 @@ describe('OnboardingStoryVisual', () => {
     expect(beforeAiHtml).toContain('onboarding-bot-registration-guide')
     expect(beforeAiHtml).toContain('town_entry_ai_failure_1')
     expect(beforeAiHtml).toContain('running_cappy_back')
+  })
+
+  it('keeps the registration guide normal before the unsupported claim line', () => {
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S025')} />)
+
+    expect(aiLineHtml).toContain('town_entry_ai')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure')
   })
 
   it('switches Cappy to run frames before he exits into the village', () => {
