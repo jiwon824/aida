@@ -87,10 +87,14 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .app-navbar-user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 44px;
   padding: 8px 16px 10px;
   font-family: inherit;
@@ -103,34 +107,7 @@ body {
     0 5px 0 #8b5a24,
     0 12px 24px rgba(64, 77, 43, 0.16),
     inset 0 0 0 2px rgb(255 255 255 / 42%);
-  cursor: pointer;
   image-rendering: pixelated;
-}
-
-.app-navbar-user:hover,
-.app-navbar-user[aria-expanded='true'] {
-  transform: translateY(2px);
-  background: #ffe58f;
-  box-shadow:
-    0 3px 0 #8b5a24,
-    0 10px 20px rgba(64, 77, 43, 0.18),
-    inset 0 0 0 2px rgb(255 255 255 / 54%);
-}
-
-.app-navbar-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 10;
-  min-width: 128px;
-  padding: 4px;
-  background: rgb(255 248 232 / 94%);
-  border: 3px solid #5b3b1e;
-  border-radius: 8px;
-  box-shadow:
-    0 5px 0 #8b5a24,
-    0 14px 26px rgba(64, 77, 43, 0.16),
-    inset 0 0 0 2px rgb(255 255 255 / 42%);
 }
 
 .bgm-control {
@@ -235,25 +212,37 @@ body {
 }
 
 .app-navbar-logout {
-  width: 100%;
-  padding: 9px 12px;
-  font-size: 16px;
+  min-height: 44px;
+  padding: 8px 16px 10px;
   font-family: inherit;
-  color: #2f2924;
-  background: rgb(255 248 232 / 94%);
-  border: 0;
-  border-radius: 6px;
+  font-size: 16px;
+  color: #b32a25;
+  background: #ffe1dc;
+  border: 3px solid #b32a25;
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 #7a1c18,
+    0 12px 24px rgba(120, 30, 25, 0.18),
+    inset 0 0 0 2px rgb(255 255 255 / 42%);
   cursor: pointer;
-  text-shadow: none;
-  box-shadow: none;
+  image-rendering: pixelated;
 }
 
 .app-navbar-logout:hover {
-  background: #fffdf4;
+  transform: translateY(2px);
+  background: #ffcfc6;
+  box-shadow:
+    0 3px 0 #7a1c18,
+    0 10px 20px rgba(120, 30, 25, 0.22),
+    inset 0 0 0 2px rgb(255 255 255 / 54%);
 }
 
 .app-navbar-logout:active {
-  background: rgb(240 222 185 / 94%);
+  transform: translateY(4px);
+  background: #ffbfb4;
+  box-shadow:
+    0 1px 0 #7a1c18,
+    inset 0 0 0 2px rgb(255 255 255 / 54%);
 }
 
 .app-main {

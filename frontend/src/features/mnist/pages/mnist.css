@@ -5115,8 +5115,7 @@
 }
 
 .mnist-train-challenge-back,
-.mnist-train-challenge-start,
-.mnist-train-challenge-dev {
+.mnist-train-challenge-start {
   flex: 1;
   min-width: 180px;
   max-width: 300px;
@@ -5175,24 +5174,6 @@
   opacity: 0.55;
   filter: grayscale(0.2);
   cursor: not-allowed;
-}
-
-.mnist-train-challenge-dev {
-  color: #ffffff;
-  background: #3a8ccf;
-  border: 3px solid #124d7d;
-  box-shadow: 0 4px 0 #083c5e;
-  text-shadow: 1px 1px 0 #124d7d;
-}
-
-.mnist-train-challenge-dev:hover {
-  transform: translateY(1px);
-  box-shadow: 0 3px 0 #083c5e;
-}
-
-.mnist-train-challenge-dev:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #083c5e;
 }
 
 .mnist-train-challenge-error {

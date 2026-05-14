@@ -21,7 +21,7 @@
 }
 
 #root:has(.select-layout) .app-navbar-actions {
-  gap: 0;
+  gap: 14px;
 }
 
 #root:has(.select-layout) .app-navbar-user {
@@ -38,15 +38,6 @@
   font-size: 14px;
 }
 
-#root:has(.select-layout) .app-navbar-user:hover,
-#root:has(.select-layout) .app-navbar-user[aria-expanded='true'] {
-  background: #ffe58f;
-  box-shadow:
-    0 3px 0 #8b5a24,
-    0 10px 20px rgba(64, 77, 43, 0.18),
-    inset 0 0 0 2px rgb(255 255 255 / 54%);
-}
-
 #root:has(.select-layout) .app-navbar-menu {
   top: calc(100% + 8px);
   min-width: 142px;
@@ -61,11 +52,10 @@
 }
 
 #root:has(.select-layout) .app-navbar-logout {
-  min-height: 42px;
-  padding: 9px 14px;
-  border-radius: 6px;
-  background: rgb(255 248 232 / 94%);
-  box-shadow: none;
+  min-width: 100px;
+  min-height: 48px;
+  padding: 9px 18px 11px;
+  border-radius: 8px;
   font-size: 13px;
 }
 
