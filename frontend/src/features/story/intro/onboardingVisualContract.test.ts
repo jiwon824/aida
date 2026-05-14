@@ -135,10 +135,15 @@ describe('onboarding visual contract', () => {
   it('crossfades onboarding visual beat layers without extending the beat interval', () => {
     const layerBlock = cssBlock('.onboarding-visual-cut')
     const activeLayerBlock = cssBlock('.onboarding-visual-cut.is-active')
+    const scenarioOverlayBlock = cssBlock(
+      '.onboarding-visual-cut.scenario-pet .onboarding-scenario-background::after,\n.onboarding-visual-cut.scenario-mnist .onboarding-scenario-background::after,\n.onboarding-visual-cut.scenario-rag .onboarding-scenario-background::after',
+    )
 
     expect(layerBlock).toContain('opacity: 0')
     expect(layerBlock).toContain('transition: opacity 280ms ease')
     expect(activeLayerBlock).toContain('opacity: 1')
+    expect(scenarioOverlayBlock).toContain('background: rgba(255, 248, 235, 0.3)')
+    expect(scenarioOverlayBlock).toContain('pointer-events: none')
   })
 
 })

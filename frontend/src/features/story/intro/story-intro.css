@@ -51,6 +51,16 @@
   background-position: center 54%;
 }
 
+.onboarding-visual-cut.scenario-pet .onboarding-scenario-background::after,
+.onboarding-visual-cut.scenario-mnist .onboarding-scenario-background::after,
+.onboarding-visual-cut.scenario-rag .onboarding-scenario-background::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 248, 235, 0.3);
+  content: "";
+  pointer-events: none;
+}
+
 .onboarding-bot,
 .onboarding-cappy,
 .onboarding-resident,
