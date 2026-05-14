@@ -227,7 +227,7 @@
   bottom: 0;
   display: grid;
   gap: 10px;
-  height: clamp(144px, 20dvh, 176px);
+  height: clamp(176px, 24dvh, 198px);
   padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
   border-top: 5px solid #8b6332;
   background: rgba(255, 250, 239, 0.96);
@@ -307,13 +307,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.58);
   color: #8f4f16;
-  font-size: clamp(13px, 1.3vw, 16px);
+  font-size: clamp(16px, 1.3vw, 19px);
 }
 
 .story-dialogue-text {
   margin: 0;
   color: #4a2a0a;
-  font-size: clamp(17px, 1.9vw, 23px);
+  font-size: clamp(20px, 1.9vw, 26px);
   line-height: 1.38;
   word-break: keep-all;
   overflow-wrap: anywhere;

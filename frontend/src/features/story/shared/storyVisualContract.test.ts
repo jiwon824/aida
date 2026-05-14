@@ -67,11 +67,15 @@ describe('story visual contract', () => {
     expect(anchoredTextActionBlock).toContain('text-align: right')
   })
 
-  it('keeps dialogue panel height stable for one-line and two-line dialogue', () => {
+  it('keeps dialogue panel height stable with the larger shared dialogue size', () => {
     const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+    const speakerBlock = cssBlock('.story-dialogue-speaker')
+    const textBlock = cssBlock('.story-dialogue-text')
 
-    expect(dialoguePanelBlock).toContain('height: clamp(144px, 20dvh, 176px)')
+    expect(dialoguePanelBlock).toContain('height: clamp(176px, 24dvh, 198px)')
     expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
+    expect(speakerBlock).toContain('font-size: clamp(16px, 1.3vw, 19px)')
+    expect(textBlock).toContain('font-size: clamp(20px, 1.9vw, 26px)')
   })
 
   it('gives registration forms enough panel space to keep actions visible', () => {
