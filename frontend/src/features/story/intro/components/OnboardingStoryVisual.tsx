@@ -46,8 +46,8 @@ import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-le
 import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
 import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
 import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
-import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
-import petWhiteDogSrc from '@/assets/sprites/story/pet/white_dog.webp'
+import namiHelpSrc from '@/assets/sprites/characters/nami/nami-help.webp'
+import namiDogSrc from '@/assets/sprites/characters/nami/namis-dog.webp'
 import wonniConfusedWalkFrame1Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp'
 import wonniConfusedWalkFrame2Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp'
 import { useEffect, useState } from 'react'
@@ -75,7 +75,7 @@ const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
 }
 
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
-  nami: namiDifficultySrc,
+  nami: namiHelpSrc,
 }
 
 const RESIDENT_FRAME_SOURCES: Partial<Record<OnboardingResident, string[]>> = {
@@ -338,7 +338,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
           {layout.resident === 'nami' ? (
             <img
               className="onboarding-resident-held-pet"
-              src={petWhiteDogSrc}
+              src={namiDogSrc}
               alt=""
               draggable="false"
             />
