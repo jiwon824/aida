@@ -109,6 +109,10 @@ function getStorySpeakerPortraitClass(
   character: StoryCharacter,
   position: StorySpeakerDialoguePosition,
 ) {
+  if (isOnboardingCappyDeliveryDialogue(scene, character)) {
+    return 'onboarding-cappy-delivery-portrait'
+  }
+
   if (isOnboardingBrokenRegistrationGuideDialogue(scene, character)) {
     return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-failure'
   }
@@ -152,6 +156,8 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     portraitClassName:
       mnistOverride?.portraitClassName ??
       getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
-    portraitBottomOffset: mnistOverride?.portraitBottomOffset,
+    portraitBottomOffset:
+      mnistOverride?.portraitBottomOffset ??
+      (cappyDeliveryOverride ? '-70px' : undefined),
   }
 }

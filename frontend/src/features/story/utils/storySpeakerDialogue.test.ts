@@ -80,9 +80,10 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
+      portraitBottomOffset: '-70px',
+      portraitClassName: 'onboarding-cappy-delivery-portrait',
       position: 'left',
     })
-    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('uses the running delivery frame for the Cappy late line', () => {
@@ -107,9 +108,10 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: CAPPY_NAME,
       characterImageSrc: expect.stringContaining('cappy_delivery_run_1'),
+      portraitBottomOffset: '-70px',
+      portraitClassName: 'onboarding-cappy-delivery-portrait',
       position: 'left',
     })
-    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('uses the town entry AI portrait for onboarding registration guide dialogue', () => {
