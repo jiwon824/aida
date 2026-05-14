@@ -120,8 +120,8 @@ describe('story visual contract', () => {
   it('keeps the speaker label aligned consistently for left and right characters', () => {
     const rightSpeakerBlock = cssBlock('.story-character-dialogue.right .story-dialogue-speaker')
 
-    expect(rightSpeakerBlock).toContain('left: auto')
-    expect(rightSpeakerBlock).toContain('right: 0')
+    expect(rightSpeakerBlock).toContain('left: 0')
+    expect(rightSpeakerBlock).toContain('right: auto')
     expect(rightSpeakerBlock).not.toContain('right: var(--story-character-dialogue-content-start)')
     expect(rightSpeakerBlock).not.toContain('justify-self: end')
   })

@@ -372,8 +372,8 @@
 }
 
 .story-character-dialogue.right .story-dialogue-speaker {
-  left: auto;
-  right: 0;
+  left: 0;
+  right: auto;
 }
 
 .story-character-portrait {
