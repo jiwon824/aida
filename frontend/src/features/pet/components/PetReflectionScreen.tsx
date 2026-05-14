@@ -9,6 +9,7 @@ import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
 import shelterBotImage from '@/assets/images/story/pet/botwihtpet3.webp'
 import shelterBotRound2Image from '@/assets/images/story/pet/botwihtpet1.webp'
 import petLearnSemiTitleImage from '@/assets/images/story/pet/pet-learn-semi-title.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 export interface PetReflectionResult {
   item: DatasetItem
@@ -81,6 +82,7 @@ export default function PetReflectionScreen({
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
   const [leftFrameIndex, setLeftFrameIndex] = useState(0)
+  const { playSFX, stopSFX } = useSFX()
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
@@ -167,6 +169,7 @@ export default function PetReflectionScreen({
   }
 
   const handleNext = () => {
+    playSFX('click')
     if (dialogStep < maxDialogStep) {
       setDialogStep((prev) => (prev < maxDialogStep ? prev + 1 : prev))
       return
@@ -249,7 +252,13 @@ export default function PetReflectionScreen({
               <button
                 type="button"
                 className={`pet-acc-why-btn${whyOpen ? ' open' : ''}`}
-                onClick={() => setWhyOpen((prev) => !prev)}
+                onClick={() => {
+                  if (!whyOpen) {
+                    playSFX("paper_turn");
+                    setTimeout(() => stopSFX("paper_turn"), 400);
+                  }
+                  setWhyOpen((prev) => !prev);
+                }}
                 aria-expanded={whyOpen}
                 aria-haspopup="dialog"
               >
@@ -262,7 +271,10 @@ export default function PetReflectionScreen({
             <button
               type="button"
               className="pet-reflection-scene-toggle"
-              onClick={() => setView((prev) => (prev === 'current' ? 'comparison' : 'current'))}
+              onClick={() => {
+                playSFX("switch", false, 1.0);
+                setView((prev) => (prev === 'current' ? 'comparison' : 'current'));
+              }}
               aria-label={view === 'current' ? '1차 결과 보기' : '2차 결과 보기'}
             >
               <img

@@ -23,6 +23,7 @@ import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/compon
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import {
   BRANCH_END_NEXT,
   CHOICE_START,
@@ -47,6 +48,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
   const navigate = useNavigate();
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>(initialSceneId);
   const [isBotLearningFadeout, setIsBotLearningFadeout] = useState(false);
+  const { playSFX } = useSFX();
 
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
   const isChoiceScene = currentSceneId === QUIZ_SCENE_ID;
@@ -108,7 +110,24 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     };
   }, [isBotLearningScene]);
 
+  useEffect(() => {
+    if (currentSceneId === "S079") {
+      playSFX("robot_repair", false, 0.8);
+    } else if (currentSceneId === "S080" || currentSceneId === "S084") {
+      playSFX("robot");
+    } else if (currentSceneId === "S085") {
+      playSFX("robot_blink", false, 0.7);
+    } else if (currentSceneId === "S086") {
+      playSFX("disappointing");
+    }
+  }, [currentSceneId, playSFX]);
+
   const handleSelectChoice = (choice: Choice) => {
+    if (choice === 2) {
+      playSFX("twinkle");
+    } else {
+      playSFX("pop_wrong");
+    }
     setCurrentSceneId(CHOICE_START[choice]);
   };
 

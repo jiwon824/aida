@@ -46,6 +46,7 @@ import {
   usePetStorySession,
   usePetStorySessionDispatch,
 } from '../state/petStorySessionStore'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const IMAGE_LOAD_CONCURRENCY = 3
 
@@ -419,6 +420,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   }, [busy, handleRound1Pick, handleRound2Pick, phase, storySession.currentStep])
 
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     if (currentStep !== 'reflect-1' && currentStep !== 'reflect-2') {
@@ -438,8 +440,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     reflectReadyTimerRef.current = window.setTimeout(() => {
       setPendingReflectStep((prev) => (prev === currentStep ? null : prev))
       reflectReadyTimerRef.current = null
+      playSFX('success')
     }, holdMs)
-  }, [currentStep])
+  }, [currentStep, playSFX])
 
   useEffect(() => {
     return () => {
