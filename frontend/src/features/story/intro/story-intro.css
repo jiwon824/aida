@@ -179,8 +179,8 @@
 .onboarding-player {
   left: 56%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(16px, 2.8vmin, 34px));
-  width: clamp(86px, 7.2vw, 116px);
-  height: clamp(112px, 9.6vw, 150px);
+  width: clamp(132px, 11.6vw, 176px);
+  height: clamp(166px, 14.8vw, 226px);
   z-index: 3;
   transform: scaleX(-1);
   transform-origin: center bottom;
@@ -198,10 +198,10 @@
 }
 
 .onboarding-player-cappy-welcome {
-  left: 55%;
+  left: 57%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(20px, 3.2vmin, 40px));
-  width: clamp(92px, 7.6vw, 122px);
-  height: clamp(118px, 10vw, 156px);
+  width: clamp(132px, 11.6vw, 176px);
+  height: clamp(166px, 14.8vw, 226px);
   z-index: 4;
 }
 
@@ -213,17 +213,17 @@
 
 .onboarding-cappy.cappy-run {
   right: auto;
-  left: 43%;
-  width: clamp(118px, 9.8vw, 152px);
+  left: 39%;
+  width: clamp(150px, 14vw, 212px);
   z-index: 2;
   animation: onboarding-cappy-run-in 900ms ease-out both;
 }
 
 .onboarding-cappy.cappy-alert {
   right: auto;
-  left: 44%;
+  left: 40%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
-  width: clamp(112px, 9.2vw, 144px);
+  width: clamp(150px, 14vw, 212px);
   z-index: 2;
 }
 
@@ -233,9 +233,9 @@
 
 .onboarding-cappy.cappy-welcome {
   right: auto;
-  left: 45%;
+  left: 40%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
-  width: clamp(112px, 9.2vw, 144px);
+  width: clamp(150px, 14vw, 212px);
   z-index: 3;
   animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite;
 }
