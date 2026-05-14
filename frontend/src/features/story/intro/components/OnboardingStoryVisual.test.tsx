@@ -232,12 +232,12 @@ describe('OnboardingStoryVisual', () => {
   })
 
   it('walks the guide child in only on the first child appearance', () => {
-    const skippedStageHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
-    const firstVisibleAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+    const firstVisibleAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
+    const laterAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
     const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S053')} />)
 
-    expect(skippedStageHtml).not.toContain('onboarding-guide-child-walk-in')
     expect(firstVisibleAppearanceHtml).toContain('onboarding-guide-child-walk-in')
+    expect(laterAppearanceHtml).not.toContain('onboarding-guide-child-walk-in')
     expect(laterAiHtml).not.toContain('onboarding-guide-child-walk-in')
   })
 })

@@ -158,7 +158,7 @@ function isGuideChildPointingSource(sourceId: string) {
 }
 
 function isGuideChildEntranceSource(sourceId: string) {
-  return sourceId === 'S051'
+  return sourceId === 'S050'
 }
 
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
