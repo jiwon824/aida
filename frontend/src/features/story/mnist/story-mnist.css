@@ -27,6 +27,23 @@
   height: max(100cqh, calc(100cqw * 941 / 1672));
 }
 
+.mnist-stage-wrapper-intro-opening .mnist-stage {
+  transform-origin: 31% 0%;
+  animation: mnist-story-office-sign-zoom-out 3000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes mnist-story-office-sign-zoom-out {
+  0%,
+  33% {
+    transform: translate(-32%, -50%) scale(2);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 .story-mnist-background {
   position: absolute;
   inset: 0;

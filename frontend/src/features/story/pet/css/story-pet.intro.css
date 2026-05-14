@@ -620,3 +620,31 @@
     gap: 6px;
   }
 }
+
+/* Keep player/ai anchored during S066 Nami walk so only Nami moves. */
+.pet-intro-scene .pet-intro-actor.actor-player {
+  left: 210px;
+  top: 260px;
+  bottom: auto;
+  transform: none !important;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-ai {
+  left: 270px;
+  top: 292px;
+  transform: none !important;
+}
+
+/* Keep train-ready player/ai anchored to intro coordinates across scene switch. */
+.pet-train-round1-scene .pet-intro-actor.train-round1-player {
+  left: 210px !important;
+  top: 260px !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+.pet-train-round1-scene .pet-intro-actor.train-round1-ai {
+  left: 270px !important;
+  top: 292px !important;
+  transform: none !important;
+}
