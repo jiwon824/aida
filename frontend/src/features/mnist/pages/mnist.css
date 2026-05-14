@@ -366,8 +366,8 @@
 }
 
 .mnist-layout-game .mnist-game-back-button {
-  top: 52px;
-  left: 75px;
+  top: 16px;
+  left: 18px;
   z-index: 10;
   min-height: 42px;
   display: inline-flex;

@@ -40,7 +40,6 @@ type MnistStoryExperienceProps = {
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
   scriptFinalTestPredictions?: boolean
-  showDevSkip?: boolean
 }
 
 type StarReward = {
