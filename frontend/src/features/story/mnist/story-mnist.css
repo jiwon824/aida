@@ -97,11 +97,11 @@
   max-height: none;
 }
 
-.story-character-dialogue.left .mnist-dialogue-ai-portrait {
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-ai-portrait {
   transform: translateX(calc(-50% - 25px));
 }
 
-.story-character-dialogue.right .mnist-dialogue-ai-portrait {
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-ai-portrait {
   transform: translateX(calc(50% - 25px));
 }
 
