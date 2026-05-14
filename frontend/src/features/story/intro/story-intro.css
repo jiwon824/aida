@@ -123,8 +123,7 @@
   top: 28%;
   bottom: auto;
   left: 60%;
-  width: clamp(138px, 15vw, 210px);
-  transform: scale(1.52);
+  width: clamp(210px, 22.8vw, 319px);
   transform-origin: 50% 100%;
 }
 
@@ -132,8 +131,7 @@
   top: 28%;
   bottom: auto;
   left: 60%;
-  width: clamp(138px, 15vw, 210px);
-  transform: scale(1.52);
+  width: clamp(210px, 22.8vw, 319px);
   transform-origin: 50% 100%;
 }
 
@@ -251,8 +249,7 @@
   top: 24.5%;
   bottom: auto;
   left: 50%;
-  width: clamp(132px, 13vw, 190px);
-  transform: scale(1.18);
+  width: clamp(156px, 15.34vw, 224px);
   transform-origin: 50% 100%;
 }
 
@@ -260,8 +257,7 @@
   top: 24.5%;
   bottom: auto;
   left: 50%;
-  width: clamp(132px, 13vw, 190px);
-  transform: scale(1.18);
+  width: clamp(156px, 15.34vw, 224px);
   transform-origin: 50% 100%;
 }
 
@@ -531,7 +527,11 @@
 
 .onboarding-speech-bubble {
   position: absolute;
-  max-width: min(34vw, 380px);
+  bottom: calc(100% + clamp(6px, 1vmin, 12px));
+  left: 50%;
+  z-index: 8;
+  width: max-content;
+  max-width: min(30vw, 360px);
   padding: 10px 16px;
   border: 3px solid rgba(46, 35, 24, 0.86);
   border-radius: 999px;
@@ -542,19 +542,56 @@
   text-align: center;
   background: rgba(248, 250, 255, 0.95);
   box-shadow: 0 5px 0 rgba(55, 35, 20, 0.14);
+  transform: translateX(-50%);
 }
 
 .onboarding-speech-bubble.anchor-animal-ai,
 .onboarding-speech-bubble.anchor-post-ai,
 .onboarding-speech-bubble.anchor-office-ai {
-  left: 43%;
-  top: 22%;
+  bottom: calc(100% + clamp(4px, 0.8vmin, 10px));
 }
 
 .onboarding-speech-bubble.anchor-resident {
-  right: 13%;
-  top: 36%;
+  bottom: calc(100% + clamp(8px, 1.2vmin, 14px));
   background: rgba(255, 239, 247, 0.96);
+}
+
+.onboarding-speech-bubble.anchor-resident::after,
+.onboarding-speech-bubble.anchor-animal-ai::after,
+.onboarding-speech-bubble.anchor-post-ai::after,
+.onboarding-speech-bubble.anchor-office-ai::after {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 16px;
+  height: 16px;
+  border-right: 3px solid rgba(46, 35, 24, 0.86);
+  border-bottom: 3px solid rgba(46, 35, 24, 0.86);
+  background: inherit;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.onboarding-visual-cut.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai,
+.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai {
+  left: 72%;
+  transform: translateX(-28%);
+}
+
+.onboarding-visual-cut.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident,
+.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident {
+  left: 6%;
+  transform: translateX(-12%);
+}
+
+.onboarding-visual-cut.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai::after,
+.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai::after {
+  left: 28%;
+}
+
+.onboarding-visual-cut.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident::after,
+.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident::after {
+  left: 12%;
 }
 
 .onboarding-nickname-registration-scene {

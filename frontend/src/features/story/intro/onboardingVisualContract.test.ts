@@ -96,11 +96,10 @@ describe('onboarding visual contract', () => {
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {
     expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('top: 28%')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('left: 60%')
-    expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('width: clamp(138px, 15vw, 210px)')
-    expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('transform: scale(1.52)')
+    expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('width: clamp(210px, 22.8vw, 319px)')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('top: 24.5%')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('left: 50%')
-    expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('transform: scale(1.18)')
+    expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('width: clamp(156px, 15.34vw, 224px)')
 
     expect(cssBlock('.onboarding-story-visual.scenario-mnist .onboarding-bot-post')).toContain('top: 35%')
     expect(cssBlock('.onboarding-story-visual.scenario-mnist .onboarding-bot-post')).toContain('left: 50%')
@@ -118,6 +117,10 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-bot-office-failure .onboarding-bot-failure-stack-frame.frame-6')).toContain('animation: onboarding-six-frame-6 960ms steps(1, end) infinite')
     expect(cssBlock('.resident-wonni .onboarding-resident-startled-stack-frame.frame-2')).toContain('animation: onboarding-two-frame-2 400ms steps(1, end) infinite')
     expect(cssBlock('.resident-hoho .onboarding-resident-startled-stack-frame.frame-3')).toContain('animation: onboarding-three-frame-3 800ms steps(1, end) infinite')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('bottom: calc(100% + clamp(6px, 1vmin, 12px))')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('transform: translateX(-50%)')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai')).toContain('left: 72%')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident')).toContain('left: 6%')
   })
 
   it('crossfades onboarding visual beat layers without extending the beat interval', () => {

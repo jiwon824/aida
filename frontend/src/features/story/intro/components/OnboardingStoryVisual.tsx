@@ -56,6 +56,7 @@ import {
   getOnboardingVisualBeatSourceIds,
   getOnboardingVisualLayout,
   type OnboardingResident,
+  type OnboardingSpeechBubbleAnchor,
   type OnboardingVisualScenario,
 } from '../onboardingVisualLayout'
 
@@ -268,6 +269,19 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const residentSrc = RESIDENT_SOURCES[layout.resident]
     const residentFrames = RESIDENT_FRAME_SOURCES[layout.resident]
     const isActive = (activeVisualSourceId ?? scene.sourceId ?? scene.id) === sourceId
+    const renderSpeechBubble = (anchor: OnboardingSpeechBubbleAnchor) => {
+      const bubble = layout.speechBubbles.find((item) => item.anchor === anchor)
+      if (!bubble) return null
+
+      return (
+        <div
+          key={bubble.id}
+          className={`onboarding-speech-bubble anchor-${bubble.anchor}`}
+        >
+          {bubble.text}
+        </div>
+      )
+    }
 
     return (
       <div
@@ -285,11 +299,13 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       {layout.place === 'animal-shelter' ? (
         <div className="onboarding-bot onboarding-bot-animal onboarding-bot-broken">
           <img src={animalShelterBotSrc} alt="" draggable="false" />
+          {renderSpeechBubble('animal-ai')}
         </div>
       ) : null}
       {layout.place === 'post-office' ? (
         <div className="onboarding-bot onboarding-bot-post onboarding-bot-broken">
           {renderFrameStack(POST_OFFICE_BOT_FAILURE_FRAMES, 'onboarding-bot-failure-stack')}
+          {renderSpeechBubble('post-ai')}
         </div>
       ) : null}
       {layout.place === 'registration' && !hideRegistrationGuideBot ? (
@@ -306,16 +322,19 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       {layout.place === 'town-office' ? (
         <div className="onboarding-bot onboarding-bot-office onboarding-bot-broken onboarding-bot-office-failure">
           {renderFrameStack(COMMUNITY_CENTER_BOT_FAILURE_FRAMES, 'onboarding-bot-failure-stack')}
+          {renderSpeechBubble('office-ai')}
         </div>
       ) : null}
 
       {residentFrames ? (
         <div className={`onboarding-resident resident-${layout.resident} resident-startled`}>
           {renderFrameStack(residentFrames, 'onboarding-resident-startled-stack')}
+          {renderSpeechBubble('resident')}
         </div>
       ) : residentSrc ? (
         <div className={`onboarding-resident resident-${layout.resident}`}>
           <img src={residentSrc} alt="" draggable="false" />
+          {renderSpeechBubble('resident')}
         </div>
       ) : null}
 
@@ -370,14 +389,6 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         </div>
       ) : null}
 
-      {layout.speechBubbles.map((bubble) => (
-        <div
-          key={bubble.id}
-          className={`onboarding-speech-bubble anchor-${bubble.anchor}`}
-        >
-          {bubble.text}
-        </div>
-      ))}
       </div>
     )
   }
