@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
@@ -66,7 +66,7 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     [],
   )
 
-  const getPoint = (clientX: number, clientY: number) => {
+  const getPoint = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current
     if (!canvas) return null
     const rect = canvas.getBoundingClientRect()
@@ -74,14 +74,13 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       x: ((clientX - rect.left) / rect.width) * CANVAS_SIZE,
       y: ((clientY - rect.top) / rect.height) * CANVAS_SIZE,
     }
-  }
+  }, [])
 
-  const startStroke = (clientX: number, clientY: number) => {
+  const startStroke = useCallback((clientX: number, clientY: number) => {
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
 
-    // 첫 획에서 placeholder 텍스트 지우기
     if (!hasDrawnRef.current) {
       context.save()
       context.fillStyle = '#ffffff'
@@ -96,9 +95,9 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.lineTo(point.x, point.y)
     context.stroke()
     playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
-  }
+  }, [getPoint, playSFX])
 
-  const continueStroke = (clientX: number, clientY: number) => {
+  const continueStroke = useCallback((clientX: number, clientY: number) => {
     if (!isDrawingRef.current) return
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
@@ -106,11 +105,39 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
 
     context.lineTo(point.x, point.y)
     context.stroke()
-  }
+  }, [getPoint])
 
-  const endStroke = () => {
+  const endStroke = useCallback(() => {
     isDrawingRef.current = false
-  }
+  }, [])
+
+  // touchstart/touchmove는 preventDefault가 필요해서 passive: false로 직접 등록
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const handleTouchStart = (event: TouchEvent) => {
+      event.preventDefault()
+      const touch = event.touches[0]
+      if (touch) startStroke(touch.clientX, touch.clientY)
+    }
+
+    const handleTouchMove = (event: TouchEvent) => {
+      event.preventDefault()
+      const touch = event.touches[0]
+      if (touch) continueStroke(touch.clientX, touch.clientY)
+    }
+
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
+    canvas.addEventListener('touchend', endStroke)
+
+    return () => {
+      canvas.removeEventListener('touchstart', handleTouchStart)
+      canvas.removeEventListener('touchmove', handleTouchMove)
+      canvas.removeEventListener('touchend', endStroke)
+    }
+  }, [startStroke, continueStroke, endStroke])
 
   return (
     <canvas
@@ -122,17 +149,6 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
       onMouseUp={endStroke}
       onMouseLeave={endStroke}
-      onTouchStart={(event) => {
-        event.preventDefault()
-        const touch = event.touches[0]
-        if (touch) startStroke(touch.clientX, touch.clientY)
-      }}
-      onTouchMove={(event) => {
-        event.preventDefault()
-        const touch = event.touches[0]
-        if (touch) continueStroke(touch.clientX, touch.clientY)
-      }}
-      onTouchEnd={endStroke}
     />
   )
 })
