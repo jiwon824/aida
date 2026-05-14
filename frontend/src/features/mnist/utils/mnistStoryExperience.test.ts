@@ -16,6 +16,7 @@ import {
   getMnistStoryExperienceVerdict,
   getNextMnistStoryExperienceStep,
   getMnistStoryDigitCompletionPreviewState,
+  hasNextMnistStoryExperienceTest,
   isMnistStoryDigitCompletionSample,
 } from "./mnistStoryExperience";
 
@@ -222,11 +223,11 @@ describe("mnistStoryExperience", () => {
     );
   });
 
-  it("tracks total collection progress as collected out of thirty cards", () => {
+  it("tracks total collection progress toward the next card goal", () => {
     const initial = createInitialMnistStoryExperienceState();
     expect(getMnistStoryExperienceTotalProgress(initial)).toEqual({
       collected: 0,
-      total: 30,
+      goal: 30,
     });
 
     const afterThree = advanceMnistStoryExperienceState(
@@ -236,7 +237,7 @@ describe("mnistStoryExperience", () => {
     );
     expect(getMnistStoryExperienceTotalProgress(afterThree)).toEqual({
       collected: 3,
-      total: 30,
+      goal: 30,
     });
   });
 
@@ -250,7 +251,7 @@ describe("mnistStoryExperience", () => {
     expect(state.step).toBe("ready-to-train");
     expect(getMnistStoryExperienceTotalProgress(state)).toEqual({
       collected: 30,
-      total: 30,
+      goal: 50,
     });
   });
 
@@ -546,7 +547,7 @@ describe("mnistStoryExperience", () => {
     expect(createMnistStoryExperienceTestDigits(() => 0.99)).toEqual([3, 9, 8]);
   });
 
-  it("runs the digit 3 test followed by two extra test digits", () => {
+  it("completes after one final test by default and leaves extra tests optional", () => {
     let state = createInitialMnistStoryExperienceState();
 
     for (let count = 0; count < 30; count += 1) {
@@ -556,10 +557,17 @@ describe("mnistStoryExperience", () => {
     expect(state.testDigits).toHaveLength(3);
     expect(state.testDigits[0]).toBe(3);
 
-    const firstResult = advanceMnistStoryExperienceState({
+    const completeAfterFirstResult = advanceMnistStoryExperienceState({
       ...state,
       step: "test-result",
     });
+    expect(completeAfterFirstResult.step).toBe("complete");
+    expect(hasNextMnistStoryExperienceTest({ ...state, step: "test-result" })).toBe(true);
+
+    const firstResult = advanceMnistStoryExperienceState({
+      ...state,
+      step: "test-result",
+    }, { continueExtraTest: true });
     expect(firstResult.step).toBe("test-draw");
     expect(firstResult.targetDigit).toBe(state.testDigits[1]);
     expect(firstResult.testIndex).toBe(1);
@@ -567,15 +575,16 @@ describe("mnistStoryExperience", () => {
     const secondResult = advanceMnistStoryExperienceState({
       ...firstResult,
       step: "test-result",
-    });
+    }, { continueExtraTest: true });
     expect(secondResult.step).toBe("test-draw");
     expect(secondResult.targetDigit).toBe(state.testDigits[2]);
     expect(secondResult.testIndex).toBe(2);
+    expect(hasNextMnistStoryExperienceTest({ ...secondResult, step: "test-result" })).toBe(false);
 
     const complete = advanceMnistStoryExperienceState({
       ...secondResult,
       step: "test-result",
-    });
+    }, { continueExtraTest: true });
     expect(complete.step).toBe("complete");
   });
 

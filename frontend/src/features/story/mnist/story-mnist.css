@@ -348,8 +348,8 @@
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: clamp(42px, 6vw, 92px);
-  width: min(720px, 58vw);
+  gap: clamp(32px, 4.6vw, 72px);
+  width: min(620px, 48vw);
   transform: translate(-50%, -48%);
   pointer-events: none;
 }
