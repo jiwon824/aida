@@ -196,15 +196,16 @@ describe('OnboardingStoryVisual', () => {
     expect(html).not.toContain('player_idle_1')
   })
 
-  it('renders the guide child in the visual area after Ai appears', () => {
+  it('renders only the guide child in the visual area after Ai appears', () => {
     const beforeAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
     const aiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
 
     expect(beforeAiHtml).not.toContain('onboarding-guide-child')
     expect(aiHtml).toContain('onboarding-guide-child')
     expect(aiHtml).toContain('ai-idle-1')
-    expect(aiHtml).toContain('cappy-welcome')
-    expect(aiHtml).toContain('onboarding-player-cappy-welcome')
-    expect(aiHtml).toContain('cappy_delivery_idle_1')
+    expect(aiHtml).not.toContain('onboarding-bot-registration-guide')
+    expect(aiHtml).not.toContain('community_center_bot')
+    expect(aiHtml).not.toContain('onboarding-cappy')
+    expect(aiHtml).not.toContain('cappy_delivery_idle_1')
   })
 })

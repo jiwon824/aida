@@ -123,6 +123,11 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
   return sourceId === 'S019'
 }
 
+function shouldShowRegistrationGuideBot(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber === null || sourceNumber < 50
+}
+
 function isCappyDeliveryHurrySource(sourceId: string) {
   return sourceId === 'S047'
 }
@@ -161,7 +166,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat
     const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
-    const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId)
+    const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId) || !shouldShowRegistrationGuideBot(sourceId)
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
