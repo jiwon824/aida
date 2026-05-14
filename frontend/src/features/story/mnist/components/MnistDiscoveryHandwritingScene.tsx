@@ -12,6 +12,7 @@ import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import { predictMnist } from '@/features/mnist/utils/mnistModel'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import './../../../mnist/components/MnistStoryExperience.css'
 
 export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test' | 'result'
@@ -93,6 +94,7 @@ export default function MnistDiscoveryHandwritingScene({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [predictedDigit, setPredictedDigit] = useState<number | null>(externalPredictedDigit)
+  const { playSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
   const hasResult = predictedDigit !== null
@@ -160,6 +162,7 @@ export default function MnistDiscoveryHandwritingScene({
     setHasDrawing(false)
     setIsAnalyzing(false)
     setPredictedDigit(null)
+    playSFX('click', false, 0.35)
   }
 
   const canUseActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
@@ -193,11 +196,13 @@ export default function MnistDiscoveryHandwritingScene({
 
   const handlePrimaryAction = async () => {
     if (phase === 'pad-intro') {
+      playSFX('click', false, 0.5)
       onComplete()
       return
     }
 
     if (hasResult || phase === 'result') {
+      playSFX('click', false, 0.5)
       onComplete(predictedDigit ?? undefined, canvasRef.current?.toDataURL() ?? undefined)
       return
     }
@@ -206,6 +211,7 @@ export default function MnistDiscoveryHandwritingScene({
     if (!canvas || !hasDrawing || isAnalyzing) return
 
     setIsAnalyzing(true)
+    playSFX('robot_blink', false, 0.7)
     try {
       const [nextPredictedDigit] = await Promise.all([
         predictDigit(canvas),
@@ -217,7 +223,9 @@ export default function MnistDiscoveryHandwritingScene({
       }
       // baseline 단계에서 미학습 모델이 우연히 3을 맞히면 "AI가 멍청하다" 내러티브가
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
-      setPredictedDigit(forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit)
+      const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
+      setPredictedDigit(resultDigit)
+      playSFX(resultDigit === targetDigit ? 'success' : 'pop_wrong', false, 0.7)
     } catch {
       setIsAnalyzing(false)
       return

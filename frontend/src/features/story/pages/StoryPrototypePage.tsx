@@ -27,6 +27,7 @@ import {
   getStoryBgmKey,
   type StoryScenarioBgmKey,
 } from "@/features/audio/storyBgm";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
   getAuthNicknameValidationMessage,
@@ -288,6 +289,7 @@ export default function StoryPrototypePage({
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
   const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
+  const { playSFX } = useSFX();
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -745,6 +747,8 @@ export default function StoryPrototypePage({
   });
 
   const handleStandardAdvance = () => {
+    playSFX("click", false, 0.5);
+
     if (shouldMoveDirectlyToRagExperience) {
       moveToRagExperience();
       return;

@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+
 export type MnistMiniChoiceId = 'diverse' | 'same-three' | 'pretty-only'
 
 export const MNIST_MINI_CHOICE_COMPLETE_DELAY_MS = 420
@@ -81,10 +83,12 @@ export function scheduleMnistMiniChoiceComplete(
 
 export default function MnistMiniChoiceScene({ onComplete }: MnistMiniChoiceSceneProps) {
   const [selectedId, setSelectedId] = useState<MnistMiniChoiceId | null>(null)
+  const { playSFX } = useSFX()
 
   const handleSelect = (id: MnistMiniChoiceId) => {
     if (selectedId) return
     setSelectedId(id)
+    playSFX(id === 'diverse' ? 'success' : 'pop_wrong', false, 0.7)
     scheduleMnistMiniChoiceComplete(id, onComplete)
   }
 

@@ -23,6 +23,7 @@ import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import './MnistStoryExperience.css'
 
@@ -146,6 +147,7 @@ export default function MnistStoryExperience({
   const [collectionRewardKey, setCollectionRewardKey] = useState(0)
   const [starReward, setStarReward] = useState<StarReward | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
+  const { playSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -347,10 +349,13 @@ export default function MnistStoryExperience({
     isDrawingRef.current = false
   }
 
-  const clearCanvas = () => {
+  const clearCanvas = (withSfx = false) => {
     endStroke()
     prepareCanvas()
     setHasDrawing(false)
+    if (withSfx) {
+      playSFX('click', false, 0.35)
+    }
   }
 
   const triggerCollectionReward = () => {
@@ -359,6 +364,7 @@ export default function MnistStoryExperience({
     }
 
     setCollectionRewardKey((key) => key + 1)
+    playSFX('paper_attach', false, 0.8)
     collectionRewardTimerRef.current = setTimeout(() => {
       collectionRewardTimerRef.current = null
       setCollectionRewardKey(0)
@@ -376,6 +382,7 @@ export default function MnistStoryExperience({
       key: nextTotalCollected,
       stars: Math.min(3, nextTotalCollected / 10),
     })
+    playSFX('twinkle', false, 0.8)
     starRewardTimerRef.current = setTimeout(() => {
       starRewardTimerRef.current = null
       setStarReward(null)
@@ -467,6 +474,7 @@ export default function MnistStoryExperience({
         const completionState = getMnistStoryDigitCompletionPreviewState(state)
         setIsCompletingDigit(true)
         setState(completionState)
+        playSFX('success', false, 0.7)
         clearCanvas()
         digitCompletionTimerRef.current = setTimeout(() => {
           digitCompletionTimerRef.current = null
@@ -495,6 +503,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
+      playSFX('robot_blink', false, 0.7)
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
@@ -508,11 +517,17 @@ export default function MnistStoryExperience({
           ? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
+        playSFX(resultDigit === state.targetDigit ? 'success' : 'pop_wrong', false, 0.7)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         setIsPredicting(false)
       }
     } else {
+      if (state.step === 'ready-to-train') {
+        playSFX('robot_repair', false, 0.8)
+      } else if (state.step === 'test-result') {
+        playSFX('click', false, 0.5)
+      }
       if (state.step === 'test-result') {
         setSubmittedDrawingUrl(null)
       }
@@ -539,6 +554,7 @@ export default function MnistStoryExperience({
     }
 
     setSubmittedDrawingUrl(null)
+    playSFX('click', false, 0.5)
     setState(advanceMnistStoryExperienceState(state, { continueExtraTest: true }))
     clearCanvas()
   }
@@ -746,7 +762,7 @@ export default function MnistStoryExperience({
                 {content.actionLabel}
               </button>
               {requiresDrawing(state.step) ? (
-                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
+                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={() => clearCanvas(true)}>
                   {CLEAR_LABEL}
                 </button>
               ) : null}

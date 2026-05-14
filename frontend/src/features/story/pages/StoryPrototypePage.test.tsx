@@ -77,6 +77,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('onAdvance={handleStandardAdvance}')
   })
 
+  it('matches Pet intro dialogue SFX when the standard dialogue advances', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('useSFX')
+    expect(source).toContain('const { playSFX } = useSFX()')
+    expect(source).toContain('playSFX("click", false, 0.5)')
+  })
+
   it('does not render a duplicate inline advance action inside character dialogue panels', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
