@@ -5830,11 +5830,11 @@
 }
 
 .rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.left .story-character-portrait.rag-story-opening-ai-portrait {
-  transform: translateX(calc(-50% - 15px));
+  transform: translateX(calc(-50% - 20px));
 }
 
 .rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.right .story-character-portrait.rag-story-opening-ai-portrait {
-  transform: translateX(calc(50% - 15px));
+  transform: translateX(calc(50% - 20px));
 }
 
 .rag-story-keyword-red {
