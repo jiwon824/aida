@@ -129,6 +129,11 @@ function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: StoryScenarioBgmKey }) {
   return null;
 }
 
+function StoryOnboardingBgm() {
+  useBgm("intro2");
+  return null;
+}
+
 type StoryRegistrationForm = {
   nickname: string;
   password: string;
@@ -1301,7 +1306,9 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      {loadingScenario ? null : (
+      {loadingScenario ? null : entryMode === "onboarding" ? (
+        <StoryOnboardingBgm />
+      ) : (
         <StoryScenarioBgm scenarioCode={scenarioCode} />
       )}
       <StoryMiniGameShell>

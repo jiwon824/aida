@@ -37,6 +37,20 @@ function RagBgm() {
   return null;
 }
 
+function IntroBgm() {
+  useBgm("intro2");
+  return null;
+}
+
+function LandingPageWithBgm() {
+  return (
+    <>
+      <IntroBgm />
+      <LandingPage />
+    </>
+  );
+}
+
 function MnistPageWithBgm() {
   return (
     <>
@@ -111,7 +125,7 @@ function App() {
           <Routes>
             <Route element={<Layout />}>
             {/* 인증 불필요 */}
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<LandingPageWithBgm />} />
             <Route
               path="/story/onboarding"
               element={<StoryPrototypePage entryMode="onboarding" />}

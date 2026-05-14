@@ -1,7 +1,7 @@
 import type { BgmKey } from './bgm'
 
 export type StoryBgmScenarioCode = 'PET' | 'MNIST' | 'RAG'
-export type StoryScenarioBgmKey = Exclude<BgmKey, 'pet'>
+export type StoryScenarioBgmKey = Extract<BgmKey, 'mnist' | 'rag'>
 
 export function getStoryBgmKey(scenarioCode: StoryBgmScenarioCode): StoryScenarioBgmKey | null {
   if (scenarioCode === 'MNIST') return 'mnist'
