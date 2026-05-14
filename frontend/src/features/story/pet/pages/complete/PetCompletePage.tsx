@@ -13,6 +13,9 @@ import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.webp";
+import namiHelpSrc from "@/assets/sprites/characters/nami/nami-help.webp";
+import namiIdleSrc from "@/assets/sprites/characters/nami/nami-idle.webp";
+import namiTalkSrc from "@/assets/sprites/characters/nami/nami_talk.webp";
 import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
@@ -39,7 +42,6 @@ import {
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
 
-const ZOOM_OUT_DURATION_MS = 900;
 const KINDERGARTEN_AI_SPEAKER = "유치원 AI";
 
 export const PET_COMPLETE_QUIZ_SCENE_ID: SceneId = "S123B";
@@ -68,7 +70,6 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     const initialIndex = SCENE_ORDER.indexOf(initialSceneId);
     return initialIndex >= 0 ? initialIndex : 0;
   });
-  const [isZoomingOut, setIsZoomingOut] = useState(false);
   const [botFrameIndex, setBotFrameIndex] = useState(0);
   const [quizStep, setQuizStep] = useState<PetCompleteQuizStep>("intro");
   const sceneId = SCENE_ORDER[index] as SceneId;
@@ -82,10 +83,18 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   const isDogBadgeHeldScene = ["S110", "S111"].includes(sceneId);
   const isCat2BadgeHeldScene = ["S114", "S115", "S116"].includes(sceneId);
   const isMoodupScene = ["S110", "S111", "S112", "S113", "S114", "S115", "S116"].includes(sceneId);
+  const isNamiFlippedScene = ["S117", "S118", "S119", "S120", "S121", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
+  const isNamiNormalizedScene = ["S117", "S118", "S119", "S120", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
+  const isNamiS123ToS123AScene = ["S123", "S123A"].includes(sceneId);
   const namiSceneSrc = useMemo(() => {
+    if (sceneId === "S110") return namiHelpSrc;
+    if (sceneId === "S116") return namiHelpSmileSrc;
+    if (["S117", "S118", "S119"].includes(sceneId)) return namiIdleSrc;
+    if (sceneId === "S120" || sceneId === "S122") return namiIdleSrc;
+    if (sceneId === "S123" || sceneId === "S123A" || sceneId === "S123B" || sceneId === "S126") return namiTalkSrc;
     if (isMoodupScene) return namiHelpSmileSrc;
     return namiSadSrc;
-  }, [isMoodupScene]);
+  }, [isMoodupScene, sceneId]);
 
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "아이"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
@@ -164,25 +173,26 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       fetchLearningScenarioProgress,
     );
 
+    if (destination === "/mnist" || destination.startsWith("/story/mnist")) {
+      // Ensure browser-back from MNIST lands on PET intro instead of PET train2.
+      navigate("/story/pet/intro", { replace: true });
+      navigate(destination);
+      return;
+    }
+
     navigate(destination, { replace: true });
   };
 
   const goNext = () => {
-    if (isZoomingOut) return;
-
     if (!isLastScene) {
       setIndex((prev) => prev + 1);
       return;
     }
 
-    setIsZoomingOut(true);
-    window.setTimeout(() => {
-      void finishPetStory();
-    }, ZOOM_OUT_DURATION_MS);
+    void finishPetStory();
   };
 
   const handleQuizAdvance = () => {
-    if (isZoomingOut) return;
     const nextStep = getNextPetCompleteQuizStep(quizStep);
     if (nextStep) {
       setQuizStep(nextStep);
@@ -210,7 +220,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
           }
           label="우체국으로 건너뛰기"
         />
-        <section className={`story-scene-frame dialogue pet-train2-complete-scene${isZoomingOut ? " is-zooming-out" : ""}`}>
+        <section className="story-scene-frame dialogue pet-train2-complete-scene">
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
               <img className="pet-intro-background-image" src={shelterBackground} alt="" />
@@ -224,7 +234,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                     <img src={aiIdleSrc} alt="아이" />
                   </div>
                   <div className="pet-intro-actor actor-nami train-round1-nami pet-discovery-nami-s066-position nami-actor-wrapper" aria-label="나미 위치">
-                    <img src={namiSceneSrc} alt="나미" className="pet-discovery-nami-image is-sad" />
+                    <img
+                      src={namiSceneSrc}
+                      alt="나미"
+                      className={`pet-discovery-nami-image is-sad${isNamiNormalizedScene ? " is-complete-s120-idle-normalized" : ""}${isNamiS123ToS123AScene ? " is-complete-s123plus-normalized" : ""}`}
+                      style={isNamiFlippedScene && !isNamiNormalizedScene ? { transform: "scaleX(-1)" } : undefined}
+                    />
                   </div>
                   <div
                     className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge${isCatBadgeHeldScene ? "" : " is-cat-lowered"}`}
@@ -289,9 +304,9 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
               </div>
             ) : scene.speaker === null ? (
               <StoryDialoguePanel
-                canAdvance={!isZoomingOut}
+                canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isZoomingOut}
+                advanceDisabled={false}
                 advanceLabel={isLastScene ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
@@ -302,9 +317,9 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                 characterImageSrc={speakerPortrait}
                 portraitClassName={speakerPortraitClassName}
                 portraitBottomOffset={speakerPortraitBottomOffset}
-                canAdvance={!isZoomingOut}
+                canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isZoomingOut}
+                advanceDisabled={false}
                 advanceLabel={isLastScene ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
@@ -315,9 +330,9 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                 characterImageSrc={speakerPortrait}
                 portraitClassName={speakerPortraitClassName}
                 portraitBottomOffset={speakerPortraitBottomOffset}
-                canAdvance={!isZoomingOut}
+                canAdvance
                 onAdvance={goNext}
-                advanceDisabled={isZoomingOut}
+                advanceDisabled={false}
                 advanceLabel={isLastScene ? "완료" : "다음"}
               >
                 <p className="story-dialogue-text">{scene.subtitle}</p>
