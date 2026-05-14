@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { ApiError, signup } from '@/api/auth'
+import { ApiError, checkNicknameAvailability, signup } from '@/api/auth'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import {
@@ -68,6 +68,47 @@ export default function SignupPage() {
     setForm((previous) => ({ ...previous, [name]: value }))
   }
 
+  const ensureNicknameAvailable = async () => {
+    try {
+      const response = await checkNicknameAvailability(form.nickname.trim())
+      if (!response.available) {
+        setError('이미 사용 중인 닉네임입니다.')
+        return false
+      }
+
+      return true
+    } catch (error) {
+      setError(
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : '닉네임을 확인할 수 없습니다.',
+      )
+      return false
+    }
+  }
+
+  const handleContinueToCharacter = async () => {
+    setError('')
+
+    const nicknameMessage = getAuthNicknameValidationMessage(form.nickname)
+    if (nicknameMessage) {
+      setError(nicknameMessage)
+      return
+    }
+
+    setIsLoading(true)
+
+    try {
+      if (await ensureNicknameAvailable()) {
+        setSignupStep('character')
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
@@ -102,6 +143,10 @@ export default function SignupPage() {
     setIsLoading(true)
 
     try {
+      if (!(await ensureNicknameAvailable())) {
+        return
+      }
+
       await signup({
         nickname: form.nickname.trim(),
         password: form.password,
@@ -233,7 +278,7 @@ export default function SignupPage() {
             className="btn-confirm login-submit signup-submit"
             type="button"
             disabled={isLoading}
-            onClick={() => setSignupStep('character')}
+            onClick={() => void handleContinueToCharacter()}
           >
             <span className="ui-icon ui-arrow-right" aria-hidden="true" />
             캐릭터 선택

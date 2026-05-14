@@ -15,7 +15,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 
-import { ApiError, signup } from "@/api/auth";
+import { ApiError, checkNicknameAvailability, signup } from "@/api/auth";
 import {
   completeLearningScenario,
   fetchLearningScenarioProgress,
@@ -620,7 +620,7 @@ export default function StoryPrototypePage({
   };
 
 
-  const continueNicknameStep = (event: FormEvent<HTMLFormElement>) => {
+  const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
 
@@ -629,6 +629,25 @@ export default function StoryPrototypePage({
     );
     if (nicknameMessage) {
       setRegistrationError(nicknameMessage);
+      return;
+    }
+
+    try {
+      const response = await checkNicknameAvailability(
+        registrationForm.nickname.trim(),
+      );
+      if (!response.available) {
+        setRegistrationError("이미 사용 중인 닉네임입니다.");
+        return;
+      }
+    } catch (error) {
+      setRegistrationError(
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : "닉네임을 확인할 수 없습니다.",
+      );
       return;
     }
 
