@@ -236,24 +236,10 @@ function renderMnistStoryTrainingGuideReaction(
   if (!reaction || !isFocusedTestReaction) return null;
 
   if (isPredicting || reaction.speaker === "우체국 AI") {
-    const showFail =
-      !isPredicting &&
-      state.step === "test-result" &&
-      state.predictedDigit !== null &&
-      state.predictedDigit !== state.targetDigit;
-    const showSuccess =
-      !isPredicting &&
-      state.step === "test-result" &&
-      state.predictedDigit !== null &&
-      state.predictedDigit === state.targetDigit;
-    const spriteState = isPredicting ? "is-scanning" : showFail ? "is-fail" : showSuccess ? "is-success" : "is-idle";
+    const spriteState = isPredicting ? "is-scanning" : "is-idle";
     const spriteFrames = isPredicting
       ? postOfficeBotScanFrames
-      : showFail
-        ? postOfficeBotFailFrames
-        : showSuccess
-          ? postOfficeBotSuccessFrames
-          : [postOfficeBotPixelIdle1Src];
+      : [postOfficeBotPixelIdle1Src];
 
     return (
       <div className="mnist-story-guide-reaction" aria-hidden="true">

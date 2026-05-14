@@ -7,14 +7,6 @@ import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
 import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
-import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
-import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
-import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
-import postOfficeBotPixelSuccess1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_1.webp'
-import postOfficeBotPixelSuccess2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_2.webp'
-import postOfficeBotPixelSuccess3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_3.webp'
-import postOfficeBotPixelSuccess4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import aiIdlePortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
@@ -241,24 +233,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             characterReaction !== null && isFocusedTestReaction ? (
               isPredicting || characterReaction.speaker === '우체국 AI' ? (
                 (() => {
-                  const showFail =
-                    !isPredicting &&
-                    experienceState.step === 'test-result' &&
-                    experienceState.predictedDigit !== null &&
-                    experienceState.predictedDigit !== experienceState.targetDigit
-                  const showSuccess =
-                    !isPredicting &&
-                    experienceState.step === 'test-result' &&
-                    experienceState.predictedDigit !== null &&
-                    experienceState.predictedDigit === experienceState.targetDigit
-                  const spriteState = isPredicting ? 'is-scanning' : showFail ? 'is-fail' : showSuccess ? 'is-success' : 'is-idle'
+                  const spriteState = isPredicting ? 'is-scanning' : 'is-idle'
                   const spriteFrames = isPredicting
                     ? [postOfficeBotPixelScan1Src, postOfficeBotPixelScan2Src, postOfficeBotPixelScan3Src, postOfficeBotPixelScan4Src]
-                    : showFail
-                      ? [postOfficeBotPixelFail1Src, postOfficeBotPixelFail2Src, postOfficeBotPixelFail3Src, postOfficeBotPixelFail4Src]
-                      : showSuccess
-                        ? [postOfficeBotPixelSuccess1Src, postOfficeBotPixelSuccess2Src, postOfficeBotPixelSuccess3Src, postOfficeBotPixelSuccess4Src]
-                        : [postOfficeBotPixelIdle1Src]
+                    : [postOfficeBotPixelIdle1Src]
                   return (
                 <div className="mnist-story-guide-reaction" aria-hidden="true">
                   <div className="mnist-story-postoffice-ai">

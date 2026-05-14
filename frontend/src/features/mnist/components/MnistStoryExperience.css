@@ -928,6 +928,9 @@
 .mnist-story-actions {
   display: grid;
   gap: 12px;
+}
+
+.mnist-story-experience.focused-test .mnist-story-actions {
   transform: translateY(-18px);
 }
 

@@ -103,9 +103,6 @@ describe('MnistSceneBackground', () => {
     expect(css).toMatch(
       /\.mnist-story-postoffice-sprite\.is-idle \.mnist-story-postoffice-sprite-frame\s*{[^}]*opacity:\s*1;/s,
     )
-    expect(css).toMatch(
-      /\.mnist-story-postoffice-sprite\.is-success \.mnist-story-postoffice-sprite-frame\s*{[^}]*mnist-baseline-success-frame-a/s,
-    )
   })
 
   it('keeps the analyzing speech bubble synchronized with the scanning robot entrance', () => {
