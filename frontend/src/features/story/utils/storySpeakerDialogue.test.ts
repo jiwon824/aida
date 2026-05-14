@@ -130,8 +130,57 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: '\uD50C\uB808\uC774\uC5B4',
       characterImageSrc: expect.stringContaining('player_curious_1'),
+      portraitClassName: 'onboarding-player-portrait',
       position: 'left',
     })
+  })
+
+  it('mirrors the default onboarding player portrait when the player speaks on the left', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s050',
+      sourceId: 'S050',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player left',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterImageSrc: expect.stringContaining('player_portrait'),
+      portraitClassName: 'onboarding-player-portrait-mirror',
+      position: 'left',
+    })
+  })
+
+  it('keeps onboarding player portrait direction scoped away from non-onboarding scenes', () => {
+    const scene: StoryScene = {
+      id: 'rag-s-player',
+      sourceId: 'S050',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player outside onboarding',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('falls back to the generic dialogue panel when the speaking character is centered', () => {

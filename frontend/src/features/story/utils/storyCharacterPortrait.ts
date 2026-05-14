@@ -3,7 +3,7 @@ import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import cappyIdleSrc from "@/assets/sprites/characters/cappy/cappy-idle.webp";
 import hohoIdleSrc from "@/assets/sprites/characters/hoho/hoho-idle.webp";
 import namiIdleSrc from "@/assets/sprites/characters/nami/nami-idle.webp";
-import tempUserSrc from "@/assets/sprites/characters/temp_user.webp";
+import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 
 type ResolveStoryCharacterPortraitParams = {
@@ -18,7 +18,7 @@ const STORY_CHARACTER_PORTRAITS_BY_KEY: Partial<Record<string, string>> = {
   namiIdle: namiIdleSrc,
   wonniIdle: wonniIdleSrc,
   postOfficeBot: postOfficeBotSrc,
-  tempUser: tempUserSrc,
+  playerPortrait: playerPortraitSrc,
 };
 
 const STORY_CHARACTER_PORTRAITS_BY_NAME: Partial<Record<string, string>> = {
@@ -28,7 +28,7 @@ const STORY_CHARACTER_PORTRAITS_BY_NAME: Partial<Record<string, string>> = {
   "\uC6CC\uB2C8": wonniIdleSrc,
   "\uD638\uD638": hohoIdleSrc,
   "\uC6B0\uCCB4\uAD6D AI": postOfficeBotSrc,
-  "\uD50C\uB808\uC774\uC5B4": tempUserSrc,
+  "\uD50C\uB808\uC774\uC5B4": playerPortraitSrc,
 };
 
 export function resolveStoryCharacterPortrait({

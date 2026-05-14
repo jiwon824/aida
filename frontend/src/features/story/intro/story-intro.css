@@ -97,6 +97,10 @@
   animation: onboarding-registration-bot-pop-in 520ms cubic-bezier(0.2, 1.25, 0.34, 1) both;
 }
 
+.onboarding-player-portrait-mirror img {
+  transform: scaleX(-1);
+}
+
 .onboarding-visual-cut.scenario-pet .onboarding-bot-animal {
   left: 63%;
   width: clamp(138px, 15vw, 210px);

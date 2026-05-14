@@ -35,6 +35,30 @@ function isOnboardingPlayerConfusedDialogue(scene: StoryScene, character: StoryC
   return scene.sourceId === 'S022'
 }
 
+function isOnboardingScene(scene: StoryScene) {
+  return scene.id.startsWith('onboarding-')
+}
+
+function isPlayerCharacter(character: StoryCharacter) {
+  return character.id === '\uD50C\uB808\uC774\uC5B4' || character.name === '\uD50C\uB808\uC774\uC5B4'
+}
+
+function getOnboardingPlayerPortraitClass(
+  scene: StoryScene,
+  character: StoryCharacter,
+  position: StorySpeakerDialoguePosition,
+) {
+  if (!isOnboardingScene(scene) || !isPlayerCharacter(character)) {
+    return undefined
+  }
+
+  const imageFacesRight = isOnboardingPlayerConfusedDialogue(scene, character)
+  const shouldFaceRight = position === 'left'
+  const shouldMirror = imageFacesRight !== shouldFaceRight
+
+  return shouldMirror ? 'onboarding-player-portrait-mirror' : 'onboarding-player-portrait'
+}
+
 export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
   if (scene.kind !== 'dialogue') return null
 
@@ -58,5 +82,6 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
         characterName: speakingCharacter.name,
       }),
     position: speakingCharacter.position,
+    portraitClassName: getOnboardingPlayerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
   }
 }

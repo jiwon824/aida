@@ -37,6 +37,7 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-bot-registration-guide')).toContain('z-index: 2')
     expect(cssBlock('.onboarding-bot-registration-guide')).not.toContain('animation:')
     expect(cssBlock('.onboarding-bot-registration-guide-enter')).toContain('animation: onboarding-registration-bot-pop-in 520ms')
+    expect(cssBlock('.onboarding-player-portrait-mirror img')).toContain('transform: scaleX(-1)')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('left: 39%')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('width: clamp(150px, 14vw, 212px)')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('z-index: 2')
