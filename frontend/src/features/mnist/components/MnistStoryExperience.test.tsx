@@ -240,6 +240,28 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad-example')
   })
 
+  it('can hide the gray template digit on final test draw steps for free writing', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        showFinalTestTemplateDigit={false}
+        initialState={{
+          step: 'test-draw',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience test-draw focused-test')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).not.toContain('mnist-story-pad-example')
+  })
+
   it('hides the example digit on the third collection card for each digit', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

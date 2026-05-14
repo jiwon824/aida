@@ -1706,7 +1706,7 @@ function MnistLearningPage() {
               isStoryTrainingPredicting,
               storyTrainingState,
             )}
-            scriptFinalTestPredictions
+            showFinalTestTemplateDigit={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
               if (nextState.step === "test-draw") {

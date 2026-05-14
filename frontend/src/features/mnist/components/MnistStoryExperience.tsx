@@ -40,6 +40,7 @@ type MnistStoryExperienceProps = {
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
   scriptFinalTestPredictions?: boolean
+  showFinalTestTemplateDigit?: boolean
 }
 
 type StarReward = {
@@ -134,6 +135,7 @@ export default function MnistStoryExperience({
   onTrainSamples,
   predictDigit = predictStoryDigit,
   scriptFinalTestPredictions = false,
+  showFinalTestTemplateDigit = true,
 }: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
@@ -183,6 +185,7 @@ export default function MnistStoryExperience({
   const showPadExample = !(
     isPredicting ||
     state.step === 'test-result' ||
+    (!showFinalTestTemplateDigit && showFocusedTest) ||
     (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
   const augmentDigit = useMemo(() => {
