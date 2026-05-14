@@ -156,8 +156,14 @@ export default function MnistStoryExperience({
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
+  const storyCollectionTarget = state.requiredCount * 10
+  const shouldShowStoryProgressComplete =
+    displayVariant === 'story' &&
+    totalProgress &&
+    (state.step === 'collect-cards' || state.step === 'ready-to-train') &&
+    totalProgress.collected >= storyCollectionTarget
   const displayProgress =
-    displayVariant === 'story' && state.step === 'ready-to-train' && totalProgress
+    shouldShowStoryProgressComplete
       ? { ...totalProgress, goal: totalProgress.collected }
       : totalProgress
   const displayProgressPercent = displayProgress

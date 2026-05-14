@@ -357,6 +357,30 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('30장')
   })
 
+  it('keeps total progress gauge complete on the final story collection preview', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        displayVariant="story"
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 9,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience collect-cards')
+    expect(html).toContain('story-display')
+    expect(html).toContain('aria-valuenow="30"')
+    expect(html).toContain('aria-valuemax="30"')
+    expect(html).toContain('width:100%')
+  })
+
   it('shows lively augmentation cards before the final tests', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience

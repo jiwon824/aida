@@ -51,6 +51,10 @@ describe('MnistPage', () => {
       source.indexOf('if (currentMode === "tutorial" && currentStage === "train-round1")'),
       source.indexOf('return (', source.indexOf('if (currentMode === "tutorial" && currentStage === "train-round1")')) + 4000,
     )
+    const storyCollectionRoute = source.slice(
+      source.indexOf('if (useStoryCollection)'),
+      source.indexOf('const handleCollect = async'),
+    )
     const nonStoryCollectRoute = source.slice(
       source.indexOf('return (', source.indexOf('const handleCollect = async')),
       source.indexOf('function renderTrainScreen'),
@@ -60,6 +64,8 @@ describe('MnistPage', () => {
     expect(fromStoryRoute).toContain('displayVariant="story"')
     expect(storyTrainingRoute).toContain('scriptFinalTestPredictions')
     expect(storyTrainingRoute).toContain('displayVariant="story"')
+    expect(storyCollectionRoute).toContain('displayVariant="story"')
+    expect(storyCollectionRoute).not.toContain('scriptFinalTestPredictions')
     expect(nonStoryCollectRoute).not.toContain('scriptFinalTestPredictions')
     expect(nonStoryCollectRoute).not.toContain('displayVariant="story"')
   })

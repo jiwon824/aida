@@ -1647,7 +1647,7 @@
   position: relative;
   flex: 1;
   display: grid;
-  place-items: center;
+  place-items: end center;
   width: min(1040px, 100%);
   min-height: min(720px, calc(100dvh - clamp(48px, 8vmin, 92px)));
   margin: 0 auto;

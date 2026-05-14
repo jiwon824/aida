@@ -1549,6 +1549,7 @@ function MnistLearningPage() {
         >
           <MnistStoryExperience
             collectedSamples={roundData.samples}
+            displayVariant="story"
             collectionReactionSlot={
               showCollectionReaction && visibleCollectionReaction ? (
                 <div

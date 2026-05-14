@@ -284,7 +284,7 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain(
       "AI는 어떤 모양이 어떤 숫자인지 점점 더 잘 배우게 돼.",
     );
-    expect(sceneBlock).toContain("place-items: center");
+    expect(sceneBlock).toContain("place-items: end center");
     expect(robotsBlock).toContain("grid-template-columns: repeat(2");
     expect(robotBlock).toContain("story-mnist-postoffice-idle-breathe");
     expect(css).toContain("mnist-baseline-success-frame-a");
