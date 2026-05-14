@@ -18,14 +18,17 @@
   --pet-complete-moodup-scale: 0.78;
 }
 
-.pet-train2-complete-player {
-  left: calc(13% - 50px);
-  bottom: 45%;
+.pet-train2-complete-scene .pet-intro-actor.actor-player.pet-train2-complete-player {
+  left: 210px;
+  top: 260px;
+  bottom: auto;
+  transform: none;
 }
 
-.pet-train2-complete-ai {
-  left: 8%;
-  top: 35%;
+.pet-train2-complete-scene .pet-intro-actor.actor-ai.pet-train2-complete-ai {
+  left: 270px;
+  top: 292px;
+  transform: none;
 }
 
 .pet-train2-complete-nami {
