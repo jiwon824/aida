@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
+import { useBgm } from '@/features/audio/BgmProvider'
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
 import {
@@ -240,6 +241,8 @@ function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): Stor
 }
 
 export default function EndingStoryPage() {
+  useBgm('intro2')
+
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null

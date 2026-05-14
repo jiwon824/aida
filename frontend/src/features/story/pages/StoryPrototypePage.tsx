@@ -129,6 +129,19 @@ function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: StoryScenarioBgmKey }) {
   return null;
 }
 
+function StoryOnboardingBgm() {
+  useBgm("intro2");
+  return null;
+}
+
+function shouldPlayOnboardingBgm(scene: StoryScene) {
+  const sourceId = scene.sourceId ?? scene.id;
+  if (!sourceId.startsWith("S")) return false;
+
+  const sourceNumber = Number(sourceId.slice(1));
+  return Number.isFinite(sourceNumber) && sourceNumber >= 12;
+}
+
 type StoryRegistrationForm = {
   nickname: string;
   password: string;
@@ -1301,7 +1314,9 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      {loadingScenario ? null : (
+      {loadingScenario ? null : entryMode === "onboarding" ? (
+        shouldPlayOnboardingBgm(resolvedScene) ? <StoryOnboardingBgm /> : null
+      ) : (
         <StoryScenarioBgm scenarioCode={scenarioCode} />
       )}
       <StoryMiniGameShell>

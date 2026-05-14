@@ -100,4 +100,12 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS')
     expect(source).toContain('playColorLoss={playOnboardingColorLoss}')
   })
+
+  it('starts onboarding bgm only after Cappy appears at the town entry', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('function shouldPlayOnboardingBgm(scene: StoryScene)')
+    expect(source).toContain('sourceNumber >= 12')
+    expect(source).toContain('shouldPlayOnboardingBgm(resolvedScene) ? <StoryOnboardingBgm /> : null')
+  })
 })

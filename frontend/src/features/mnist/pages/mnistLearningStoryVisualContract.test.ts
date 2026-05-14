@@ -247,8 +247,13 @@ describe("MNIST learning story visual contract", () => {
 
     expect(collectSource).toContain("useRound2Design");
     expect(collectSource).toContain(
-      "const showsChallengeChrome = isChallenge && !useRound2Design",
+      "const showsChallengeChrome = isChallenge && !useRound2Design && !kioskLayout",
     );
+    expect(collectSource).toContain(
+      "const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal",
+    );
+    expect(collectSource).toContain('style={{ width: `${collectionProgressPct}%` }}');
+    expect(collectSource).not.toContain("mnist-collect-kiosk-progress-bar");
     expect(collectSource).toContain("sourceMode: mode");
     expect(trainSource).toContain("useRound2Design");
     expect(trainSource).toContain(
@@ -266,6 +271,7 @@ describe("MNIST learning story visual contract", () => {
   it("explains the baseline result before moving into data collection", () => {
     const sceneBlock = cssBlock(css, ".mnist-baseline-explanation-scene");
     const robotsBlock = cssBlock(css, ".mnist-baseline-explanation-robots");
+    const labelBlock = cssBlock(css, ".mnist-baseline-explanation-label");
     const robotBlock = cssBlock(css, ".mnist-baseline-explanation-robot");
 
     expect(pageSource).toContain("showBaselineExplanation");
@@ -282,6 +288,8 @@ describe("MNIST learning story visual contract", () => {
     );
     expect(sceneBlock).toContain("place-items: center");
     expect(robotsBlock).toContain("grid-template-columns: repeat(2");
+    expect(labelBlock).toContain("align-items: center");
+    expect(labelBlock).toContain("padding: 11px 14px 7px");
     expect(robotBlock).toContain("story-mnist-postoffice-idle-breathe");
     expect(css).toContain("mnist-baseline-success-frame-a");
   });
@@ -464,5 +472,15 @@ describe("MNIST learning story visual contract", () => {
     expect(skipBlock).toContain("position: absolute");
     expect(skipBlock).toContain("top: -44px");
     expect(skipBlock).toContain("right: 0");
+  });
+
+  it("moves the global BGM control only on the MNIST game surface", () => {
+    const gameBgmBlock = cssBlock(css, ".app-main:has(.mnist-layout-game) .bgm-control");
+    const gameBackButtonBlock = cssBlock(css, ".mnist-layout-game .mnist-game-back-button");
+
+    expect(gameBgmBlock).toContain("top: 112px");
+    expect(gameBgmBlock).not.toContain("left:");
+    expect(gameBackButtonBlock).toContain("top: 16px");
+    expect(gameBackButtonBlock).toContain("left: 18px");
   });
 });

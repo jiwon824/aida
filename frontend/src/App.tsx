@@ -37,6 +37,11 @@ function RagBgm() {
   return null;
 }
 
+function IntroBgm() {
+  useBgm("intro2");
+  return null;
+}
+
 function MnistPageWithBgm() {
   return (
     <>
@@ -60,6 +65,8 @@ function PetStorySessionLayout() {
 
   if (!started) {
     return (
+      <>
+      <IntroBgm />
       <div 
         style={{ 
           position: 'fixed', inset: 0, zIndex: 9999, 
@@ -92,6 +99,7 @@ function PetStorySessionLayout() {
           <p style={{ margin: 0 }}>화면을 클릭하여 소리와 함께 시작하세요</p>
         </button>
       </div>
+      </>
     );
   }
 

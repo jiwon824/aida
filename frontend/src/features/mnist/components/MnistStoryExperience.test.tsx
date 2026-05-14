@@ -240,6 +240,28 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad-example')
   })
 
+  it('can hide the gray template digit on final test draw steps for free writing', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        showFinalTestTemplateDigit={false}
+        initialState={{
+          step: 'test-draw',
+          targetDigit: 3,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience test-draw focused-test')
+    expect(html).toContain('mnist-story-pad')
+    expect(html).not.toContain('mnist-story-pad-example')
+  })
+
   it('hides the example digit on the third collection card for each digit', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
@@ -335,6 +357,7 @@ describe('MnistStoryExperience', () => {
   it('keeps total progress gauge complete on the training-ready step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
+        displayVariant="story"
         initialState={{
           step: 'ready-to-train',
           targetDigit: 9,
@@ -349,7 +372,35 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-total-progress')
+    expect(html).toContain('mnist-story-experience ready-to-train story-display')
+    expect(html).toContain('aria-valuenow="30"')
+    expect(html).toContain('aria-valuemax="30"')
+    expect(html).toContain('width:100%')
     expect(html).toContain('30장')
+  })
+
+  it('keeps total progress gauge complete on the final story collection preview', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        displayVariant="story"
+        initialState={{
+          step: 'collect-cards',
+          targetDigit: 9,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: null,
+          testDigits: [3, 2, 7],
+          testIndex: 0,
+        }}
+      />,
+    )
+
+    expect(html).toContain('mnist-story-experience collect-cards')
+    expect(html).toContain('story-display')
+    expect(html).toContain('aria-valuenow="30"')
+    expect(html).toContain('aria-valuemax="30"')
+    expect(html).toContain('width:100%')
   })
 
   it('shows lively augmentation cards before the final tests', () => {
@@ -467,16 +518,17 @@ describe('MnistStoryExperience', () => {
     expect(source).toContain('setSubmittedDrawingUrl(null)')
   })
 
-  it('uses the model prediction directly for final test results', () => {
+  it('scripts the model prediction for final test story beats only when enabled', () => {
     const source = readFileSync(
       resolve(__dirname, './MnistStoryExperience.tsx'),
       'utf8',
     )
 
-    expect(source).toContain('advanceMnistStoryExperienceState(state, { predictedDigit })')
-    expect(source).not.toContain('adjustedDigit')
-    expect(source).not.toContain('wrongDigit')
-    expect(source).not.toContain('state.testIndex === 1')
+    expect(source).toContain('scriptFinalTestPredictions = false')
+    expect(source).toContain('scriptFinalTestPredictions')
+    expect(source).toContain('? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)')
+    expect(source).toContain(': predictedDigit')
+    expect(source).toContain('advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })')
   })
 
   it('asks the learner to start AI training after all cards are collected', () => {

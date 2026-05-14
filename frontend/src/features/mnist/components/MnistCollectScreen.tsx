@@ -226,6 +226,11 @@ export default function MnistCollectScreen({
       : Math.max(bestAccuracy, bestTrainRun?.accuracy ?? bestAccuracy)
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
   const nextCollectionGoal = getNextCollectionGoal(totalCollected)
+  const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal
+  const collectionProgressPct =
+    collectionProgressGoal > 0
+      ? Math.min(100, (totalCollected / collectionProgressGoal) * 100)
+      : 0
   const allComplete = useFixedTarget
     ? digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
     : totalCollected > 0
@@ -373,8 +378,6 @@ export default function MnistCollectScreen({
   )
 
   if (kioskLayout) {
-    const progressPct = nextCollectionGoal > 0 ? Math.min(100, (totalCollected / nextCollectionGoal) * 100) : 0
-
     return (
       <>
         <div className={['mnist-collect-kiosk', className].filter(Boolean).join(' ')}>
@@ -506,12 +509,6 @@ export default function MnistCollectScreen({
                 <div className="mnist-collect-kiosk-progress-head">
                   <span>수집한 카드 {totalCollected}장</span>
                 </div>
-                <div className="mnist-collect-kiosk-progress-bar">
-                  <div
-                    className="mnist-collect-kiosk-progress-fill"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
               </div>
               <button
                 type="button"
@@ -602,7 +599,7 @@ export default function MnistCollectScreen({
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${showsChallengeChrome ? Math.min(100, (totalCollected / nextCollectionGoal) * 100) : (totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${collectionProgressPct}%` }}
           />
         </div>
 

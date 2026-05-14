@@ -9,6 +9,7 @@ import {
   getMnistStoryExperienceCharacterReaction,
   getMnistStoryExperienceCollectionSummary,
   getMnistStoryExperienceProgressLabel,
+  getMnistStoryExperienceScriptedPrediction,
   getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
@@ -24,6 +25,8 @@ const CARD_SAVE_LABEL = "손글씨 숫자 카드 저장";
 const AI_TRAIN_LABEL = "AI 학습 시작";
 const AI_SHOW_LABEL = "AI에게 보여주기";
 const NEXT_LABEL = "다음";
+
+const FIXED_TEST_DIGITS = [3, 2, 7];
 
 describe("mnistStoryExperience", () => {
   it("starts by collecting three cards for digit 0", () => {
@@ -548,7 +551,10 @@ describe("mnistStoryExperience", () => {
   });
 
   it("completes after one final test by default and leaves extra tests optional", () => {
-    let state = createInitialMnistStoryExperienceState();
+    let state = {
+      ...createInitialMnistStoryExperienceState(),
+      testDigits: FIXED_TEST_DIGITS,
+    };
 
     for (let count = 0; count < 30; count += 1) {
       state = advanceMnistStoryExperienceState(state);
@@ -588,25 +594,37 @@ describe("mnistStoryExperience", () => {
     expect(complete.step).toBe("complete");
   });
 
-  it("stores the actual predicted digit when moving from final test draw to result", () => {
+  it("scripts final test predictions as correct, wrong, then correct", () => {
     const testing = {
       ...createInitialMnistStoryExperienceState(),
       step: "test-draw" as const,
       targetDigit: 3,
+      testDigits: FIXED_TEST_DIGITS,
     };
 
-    const result = advanceMnistStoryExperienceState(testing, {
-      predictedDigit: 5,
+    const firstResult = advanceMnistStoryExperienceState(testing, {
+      predictedDigit: getMnistStoryExperienceScriptedPrediction(testing, 5),
+    });
+    const secondTest = { ...testing, targetDigit: 2, testIndex: 1 };
+    const secondResult = advanceMnistStoryExperienceState(secondTest, {
+      predictedDigit: getMnistStoryExperienceScriptedPrediction(secondTest, 2),
+    });
+    const thirdTest = { ...testing, targetDigit: 7, testIndex: 2 };
+    const thirdResult = advanceMnistStoryExperienceState(thirdTest, {
+      predictedDigit: getMnistStoryExperienceScriptedPrediction(thirdTest, 5),
     });
 
-    expect(result.step).toBe("test-result");
-    expect(result.predictedDigit).toBe(5);
+    expect(firstResult.step).toBe("test-result");
+    expect(firstResult.predictedDigit).toBe(3);
+    expect(secondResult.predictedDigit).toBe(3);
+    expect(secondResult.predictedDigit).not.toBe(secondResult.targetDigit);
+    expect(thirdResult.predictedDigit).toBe(7);
     expect(
       getMnistStoryExperienceVerdict(
-        result.step,
-        result.targetDigit,
-        result.predictedDigit,
+        firstResult.step,
+        firstResult.targetDigit,
+        firstResult.predictedDigit,
       ),
-    ).toBe(5);
+    ).toBe(3);
   });
 });

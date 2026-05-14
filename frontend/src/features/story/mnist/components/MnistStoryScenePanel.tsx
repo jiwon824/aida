@@ -261,7 +261,9 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
               )
             ) : null
           }
+          displayVariant="story"
           initialState={previewStep ? initialExperienceState : undefined}
+          scriptFinalTestPredictions
           onCollectSample={async (sample) => {
             const savedSample = await storage.addCumulativeSample(sample)
             storage.addSample(1, savedSample)
