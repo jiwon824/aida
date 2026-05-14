@@ -204,11 +204,35 @@ describe('OnboardingStoryVisual', () => {
     expect(aiHtml).toContain('onboarding-guide-child')
     expect(aiHtml).toContain('onboarding-guide-child-facing-player')
     expect(aiHtml).toContain('onboarding-player-guide-facing')
-    expect(aiHtml).toContain('ai-idle-1')
+    expect(aiHtml).toContain('ai-idle-1.padded')
+    expect(aiHtml).toContain('characters/ai/ai-idle')
+    expect(aiHtml).not.toContain('guide-child-point-left')
+    expect(aiHtml).not.toContain('story/rag/ai-idle')
     expect(aiHtml).not.toContain('onboarding-bot-registration-guide')
     expect(aiHtml).not.toContain('community_center_bot')
     expect(aiHtml).not.toContain('onboarding-cappy')
     expect(aiHtml).not.toContain('onboarding-player-cappy-welcome')
     expect(aiHtml).not.toContain('cappy_delivery_idle_1')
+  })
+
+  it('uses the pointing child pose only for the final prompt line', () => {
+    const earlierAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S058')} />)
+    const finalPromptHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S060')} />)
+
+    expect(earlierAiHtml).toContain('ai-idle-1.padded')
+    expect(earlierAiHtml).not.toContain('guide-child-point-left')
+    expect(finalPromptHtml).toContain('guide-child-point-left')
+    expect(finalPromptHtml).toContain('onboarding-guide-child-pointing-image')
+    expect(finalPromptHtml).not.toContain('ai-idle-1.padded')
+  })
+
+  it('walks the guide child in only on the first child appearance', () => {
+    const skippedStageHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S050')} />)
+    const firstVisibleAppearanceHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S051')} />)
+    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S053')} />)
+
+    expect(skippedStageHtml).not.toContain('onboarding-guide-child-walk-in')
+    expect(firstVisibleAppearanceHtml).toContain('onboarding-guide-child-walk-in')
+    expect(laterAiHtml).not.toContain('onboarding-guide-child-walk-in')
   })
 })
