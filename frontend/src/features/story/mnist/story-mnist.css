@@ -89,6 +89,22 @@
   transform: translateX(calc(50% - 15px));
 }
 
+.story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  width: 183px;
+  min-width: 183px;
+  max-width: 183px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  transform: translateX(calc(-50% - 10px));
+}
+
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  transform: translateX(calc(50% - 10px));
+}
+
 .story-character-portrait.mnist-dialogue-ai-portrait {
   width: 240px;
   min-width: 240px;

@@ -44,6 +44,14 @@ function getWonniPortraitConfig(sceneNumber: number | null): MnistSpeakerPortrai
     };
   }
 
+  if (imageSrc === wonniIdle1Src) {
+    return {
+      imageSrc,
+      portraitClassName: "mnist-dialogue-wonni-idle-1-portrait",
+      portraitBottomOffset: "-70px",
+    };
+  }
+
   return { imageSrc };
 }
 
