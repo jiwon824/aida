@@ -122,6 +122,9 @@ export async function request<T>(
 
   const body = await parseJson<T>(res);
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    }
     throw new ApiError(res.status, body.message ?? "요청에 실패했습니다.");
   }
 
