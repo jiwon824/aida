@@ -222,7 +222,7 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("wonni-idle-1.webp");
     expect(pageSource).toContain("아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.");
     expect(pageSource).toContain("업그레이드하기");
-    expect(pageSource).toContain("홈으로 나가기");
+    expect(pageSource).toContain("숫자 우체국으로 돌아가기");
     expect(pageSource).toContain('enterPhase("challenge")');
     expect(pageSource).toContain('setCurrentMode("challenge")');
     expect(pageSource).toContain('setCurrentStage("collect-round2")');
