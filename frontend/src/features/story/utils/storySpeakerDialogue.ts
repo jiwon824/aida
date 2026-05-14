@@ -16,6 +16,9 @@ type StorySpeakerDialogueConfig = {
   position: StorySpeakerDialoguePosition
 }
 
+const CAPPY_CHARACTER_NAME = '카피'
+const PLAYER_CHARACTER_NAME = '플레이어'
+
 function isCharacterDialoguePosition(position: StoryCharacter['position']): position is StorySpeakerDialoguePosition {
   return position === 'left' || position === 'right'
 }
@@ -39,7 +42,7 @@ function isOnboardingCappyRunningDialogue(scene: StoryScene, character: StoryCha
 }
 
 function isOnboardingPlayerConfusedDialogue(scene: StoryScene, character: StoryCharacter) {
-  if (character.id !== '\uD50C\uB808\uC774\uC5B4' && character.name !== '\uD50C\uB808\uC774\uC5B4') {
+  if (character.id !== PLAYER_CHARACTER_NAME && character.name !== PLAYER_CHARACTER_NAME) {
     return false
   }
 
@@ -56,11 +59,11 @@ function getOnboardingSourceNumber(scene: StoryScene) {
 }
 
 function isCappyCharacter(character: StoryCharacter) {
-  return character.id === 'cappy' || character.id === '\uCE74\uD53C' || character.name === '\uCE74\uD53C'
+  return character.id === 'cappy' || character.id === CAPPY_CHARACTER_NAME || character.name === CAPPY_CHARACTER_NAME
 }
 
 function isPlayerCharacter(character: StoryCharacter) {
-  return character.id === '\uD50C\uB808\uC774\uC5B4' || character.name === '\uD50C\uB808\uC774\uC5B4'
+  return character.id === PLAYER_CHARACTER_NAME || character.name === PLAYER_CHARACTER_NAME
 }
 
 function isOnboardingRegistrationGuideDialogue(scene: StoryScene, character: StoryCharacter) {

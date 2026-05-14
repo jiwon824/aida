@@ -38,6 +38,7 @@ import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
 
 const ZOOM_OUT_DURATION_MS = 900;
+const KINDERGARTEN_AI_SPEAKER = "유치원 AI";
 
 export const PET_COMPLETE_QUIZ_SCENE_ID: SceneId = "S123B";
 const PET_COMPLETE_QUIZ_TOP_COPY = "그럼 오늘 배운 걸 확인해볼까?";
@@ -92,7 +93,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       return namiSadSrc;
     }
     if (scene.speaker === "플레이어") return playerPortraitSrc;
-    if (scene.speaker === "\uC720\uCE58\uC6D0 AI") {
+    if (scene.speaker === KINDERGARTEN_AI_SPEAKER) {
       if (["S107", "S109", "S111", "S113", "S115"].includes(sceneId)) return shelterBotSmilePortraitSrc;
       return shelterBotBreakdownSrc;
     }
