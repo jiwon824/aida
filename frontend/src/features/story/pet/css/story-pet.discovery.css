@@ -11,6 +11,7 @@
 
 .pet-discovery-quiz-scene .story-scene-content {
   z-index: 3;
+  pointer-events: none;
 }
 
 .pet-discovery-player {
@@ -362,27 +363,35 @@
     linear-gradient(180deg, rgba(247, 232, 198, 0.18) 0%, rgba(227, 194, 131, 0.12) 60%, rgba(208, 161, 88, 0.16) 100%);
 }
 
+.pet-discovery-quiz-stage-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
 .pet-discovery-quiz-layer {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 336px;
   transform: translate(-50%, -50%);
-  z-index: 8;
-  width: min(760px, 78vw);
+  z-index: 2;
+  width: 760px;
+  max-width: 760px;
   pointer-events: auto;
 }
 
 .pet-discovery-quiz-guide {
   position: absolute;
-  left: clamp(18px, 3vw, 40px);
-  bottom: clamp(20px, 3vw, 34px);
-  z-index: 9;
+  left: 40px;
+  bottom: 34px;
+  z-index: 3;
   pointer-events: none;
 }
 
 .pet-discovery-quiz-guide-portrait {
-  width: clamp(112px, 10vw, 148px);
-  height: clamp(112px, 10vw, 148px);
+  width: 132px;
+  height: 132px;
   border: none;
   border-radius: 22px;
   background: transparent;
@@ -429,7 +438,7 @@
   margin: 0;
   color: #4a3422;
   font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: clamp(16px, 1.45vw, 20px);
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
@@ -584,36 +593,4 @@
     font-size: 13px;
   }
 
-  .pet-discovery-quiz-guide {
-    left: 12px;
-    bottom: 14px;
-  }
-
-  .pet-discovery-quiz-guide-portrait {
-    width: 88px;
-    height: 88px;
-    border-radius: 18px;
-  }
-
-  .pet-discovery-quiz-bubble {
-    left: 50%;
-    bottom: calc(100% + 8px);
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: none;
-    padding: 12px 14px;
-  }
-
-  .pet-discovery-quiz-bubble::after {
-    left: 50%;
-    bottom: -14px;
-    transform: translateX(-50%);
-    border-top-width: 16px;
-    border-right-width: 12px;
-  }
-
-  .pet-discovery-quiz-layer {
-    top: 39%;
-    width: min(92vw, 640px);
-  }
 }

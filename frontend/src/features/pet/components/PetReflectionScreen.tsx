@@ -50,6 +50,10 @@ interface PetReflectionScreenProps {
   enableCompletionState?: boolean
   completionCtaLabel?: string
   onCompletionCta?: () => void
+  completionCtaRightGap?: number
+  completionCtaPositionMode?: 'bubble' | 'wrap'
+  completionCtaWrapRightGap?: number
+  completionCtaWrapBottomGap?: number
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -83,11 +87,21 @@ export default function PetReflectionScreen({
   enableCompletionState = false,
   completionCtaLabel = '돌아가기',
   onCompletionCta,
+  completionCtaRightGap = 100,
+  completionCtaPositionMode = 'bubble',
+  completionCtaWrapRightGap = 120,
+  completionCtaWrapBottomGap = 20,
 }: PetReflectionScreenProps) {
+  const renderZoneLabel = (keyword: string, count: number) => (
+    <span className={`label${count >= 2 ? ' has-count' : ''}`}>
+      {keyword}
+      {count >= 2 ? <> <span className="count-wrap"><span className="count">{count}</span><span className="unit">마리</span></span></> : null}
+    </span>
+  )
+
   const completionCtaWidth = 160
   const completionCtaHeight = 52
-  const completionCtaRightGap = -100
-  const completionCtaBottomGap = 8
+  const completionCtaBottomGap = 20
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
   const [leftFrameIndex, setLeftFrameIndex] = useState(0)
@@ -236,21 +250,51 @@ export default function PetReflectionScreen({
 
     const updatePosition = () => {
       if (!commentWrapRef.current || !commentBubbleRef.current) return
+      if (completionCtaPositionMode === 'wrap') {
+        const wrapWidth = commentWrapRef.current.offsetWidth
+        const wrapHeight = commentWrapRef.current.offsetHeight
+        setCompletionCtaPos({
+          left: wrapWidth - completionCtaWrapRightGap - completionCtaWidth,
+          top: wrapHeight - completionCtaWrapBottomGap - completionCtaHeight,
+        })
+        return
+      }
       const wrapRect = commentWrapRef.current.getBoundingClientRect()
       const bubbleRect = commentBubbleRef.current.getBoundingClientRect()
+      const localWidth = commentWrapRef.current.offsetWidth
+      const scale = localWidth > 0 ? wrapRect.width / localWidth : 1
+      const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1
       setCompletionCtaPos({
-        left: bubbleRect.right - wrapRect.left - completionCtaRightGap - completionCtaWidth,
-        top: bubbleRect.top - wrapRect.top + bubbleRect.height - completionCtaBottomGap - completionCtaHeight,
+        left: (
+          bubbleRect.right
+          - wrapRect.left
+          - (completionCtaRightGap * safeScale)
+          - (completionCtaWidth * safeScale)
+        ) / safeScale,
+        top: (
+          bubbleRect.top
+          - wrapRect.top
+          + bubbleRect.height
+          - (completionCtaBottomGap * safeScale)
+          - (completionCtaHeight * safeScale)
+        ) / safeScale,
       })
     }
 
     updatePosition()
     window.addEventListener('resize', updatePosition)
-    return () => window.removeEventListener('resize', updatePosition)
+    window.addEventListener('fullscreenchange', updatePosition)
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('fullscreenchange', updatePosition)
+    }
   }, [
     completionCtaBottomGap,
     completionCtaHeight,
+    completionCtaPositionMode,
     completionCtaRightGap,
+    completionCtaWrapBottomGap,
+    completionCtaWrapRightGap,
     completionCtaWidth,
     currentDialogue.text,
     isCompleteState,
@@ -337,7 +381,7 @@ export default function PetReflectionScreen({
         <section className="pet-reflection-scene-board" style={{ '--pet-ok-width': `${correctPercent}%` } as CSSProperties}>
           <article className="pet-reflection-scene-zone ok" style={{ flexBasis: `${correctPercent}%` }}>
             <p className="pet-reflection-scene-zone-title ok">
-              <span className="label">알아본 친구들 <span className="count-wrap"><span className="count">{correctCount}</span>마리</span></span>
+              {renderZoneLabel('알아본 친구들', correctCount)}
             </p>
             <div className="pet-reflection-scene-grid" aria-label="맞춘 사진">
               {correctResults.map((result, index) => {
@@ -358,7 +402,7 @@ export default function PetReflectionScreen({
 
           <article className="pet-reflection-scene-zone ng" style={{ flexBasis: `${incorrectPercent}%` }}>
             <p className="pet-reflection-scene-zone-title ng">
-              <span className="label">헷갈린 친구들 <span className="count-wrap"><span className="count">{incorrectCount}</span>마리</span></span>
+              {renderZoneLabel('헷갈린 친구들', incorrectCount)}
             </p>
             <div className="pet-reflection-scene-grid" aria-label="틀린 사진">
               {incorrectResults.map((result, index) => {

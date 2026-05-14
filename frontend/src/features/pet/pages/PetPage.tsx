@@ -821,6 +821,9 @@ export default function PetPage() {
                   fallbackItems={testData}
                   enableCompletionState
                   completionCtaLabel="돌아가기"
+                  completionCtaPositionMode="wrap"
+                  completionCtaWrapRightGap={140}
+                  completionCtaWrapBottomGap={33}
                   onCompletionCta={handleReflectTwoCompletion}
                 />
               )}

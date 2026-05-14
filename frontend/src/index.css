@@ -4698,7 +4698,7 @@ body {
 .pet-labeling-scene-guide,
 .pet-reflection-scene-comment-left {
   width: var(--pet-ai-idle-size);
-  height: auto;
+  height: var(--pet-ai-idle-size);
   object-fit: contain;
   transform: translateY(var(--pet-ai-idle-shift-y));
 }
@@ -5344,7 +5344,9 @@ body {
 }
 
 .story-pet-train1-reflect .pet-reflection-scene-comment-wrap {
-  --pet-ai-bubble-shift-y: -84px;
+  /* Keep approximately 30px visual downward shift after board scale is applied. */
+  --pet-ai-bubble-shift-y: calc(-84px + (0px / var(--pet-board-scale, 1)));
+  --pet-player-size: 228px;
 }
 
 .pet-reflection-scene-comment-right {
@@ -5359,6 +5361,108 @@ body {
 .story-pet-train1-reflect .pet-reflection-scene-comment-right {
   transform: scale(1.3);
   transform-origin: right bottom;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-comment-left {
+  width: var(--pet-player-size);
+  height: var(--pet-player-size);
+  flex: 0 0 var(--pet-player-size);
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-comment-left img,
+.story-pet-train1-reflect .pet-reflection-scene-comment-left .pet-character,
+.story-pet-train1-reflect .pet-reflection-scene-comment-left .pet-character-img {
+  width: var(--pet-player-size);
+  height: var(--pet-player-size);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone {
+  min-width: 0;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone.ng {
+  min-width: 0;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone-title {
+  min-width: 132px;
+  width: fit-content;
+  max-width: 100%;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone-title .label.has-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone-title .count-wrap .unit {
+  margin-left: 6px;
+}
+
+.story-pet-train-content .pet-labeling-scene-bubble-wrap {
+  /* --pet-ai-idle-size: 232px; */
+  /* --pet-ai-idle-slot: 236px; */
+  transform: translateY(calc(var(--pet-ai-bubble-shift-y) + 50px));
+  margin-left: 120px;
+}
+
+.story-pet-train-content .pet-labeling-scene-guide {
+  transform: translateY(var(--pet-ai-idle-shift-y)) scale(1.5);
+  transform-origin: center bottom;
+}
+
+.pet-main .pet-reflection-scene-zone {
+  min-width: 0;
+}
+
+.pet-main .pet-reflection-scene-zone.ng {
+  min-width: 0;
+}
+
+.pet-main .pet-reflection-scene-zone-title {
+  min-width: 132px;
+  width: fit-content;
+  max-width: 100%;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.pet-main .pet-reflection-scene-zone-title .label.has-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.pet-main .pet-reflection-scene-zone-title .count-wrap .unit {
+  margin-left: 6px;
+}
+
+.pet-main .pet-reflection-scene-comment-wrap {
+  --pet-ai-idle-size: 168px;
+  --pet-ai-idle-slot: 172px;
+}
+
+.story-pet-train1-reflect .pet-reflection-scene-zone,
+.pet-main .pet-reflection-scene-zone {
+  transform: translateY(20px);
+}
+
+.pet-main .pet-intro-content .pet-labeling-scene-bubble-wrap {
+  transform: translateY(calc(var(--pet-ai-bubble-shift-y) + 50px));
+  margin-left: 120px;
+}
+
+.pet-main .pet-intro-content .pet-labeling-scene-guide {
+  transform: translateY(var(--pet-ai-idle-shift-y)) scale(1.5);
+  transform-origin: center bottom;
 }
 
 .pet-reflection-scene-comment-bubble {

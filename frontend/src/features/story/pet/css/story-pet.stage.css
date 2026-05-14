@@ -59,7 +59,7 @@
 .pet-intro-background-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   object-position: center;
   display: block;
 }
@@ -84,8 +84,8 @@
 }
 
 .pet-intro-actor.actor-player {
-  left: calc(13% - 50px);
-  bottom: 45%;
+  left: 118px;
+  top: 360px;
   z-index: 2;
   background: transparent;
 }
@@ -96,8 +96,8 @@
 }
 
 .pet-intro-actor.actor-ai {
-  left: calc(18% - 50px);
-  top: 40%;
+  left: 180px;
+  top: 292px;
   z-index: 1;
   background: transparent;
 }
@@ -189,8 +189,8 @@
 }
 
 .pet-intro-actor.actor-bot {
-  left: 63%;
-  top: calc(30% + 20px);
+  left: 780px;
+  top: 260px;
   transform: scale(1.5);
   background: transparent;
 }

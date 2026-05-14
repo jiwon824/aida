@@ -269,11 +269,8 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                   </>
                 )}
               </div>
-            </PetFixedStage>
-
-            <div className="story-scene-content">
               {isQuizScene ? (
-                <>
+                <div className="pet-discovery-quiz-stage-ui">
                   <div className="pet-discovery-quiz-guide" aria-live="polite">
                     <div className="pet-discovery-quiz-guide-portrait" aria-hidden="true">
                       <img src={aiIdleSrc} alt="" />
@@ -285,8 +282,12 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                   <div className="pet-discovery-quiz-layer">
                     <PetDiscoveryChoicePanel onSelect={handleSelectChoice} />
                   </div>
-                </>
-              ) : (
+                </div>
+              ) : null}
+            </PetFixedStage>
+
+            <div className="story-scene-content">
+              {isQuizScene ? null : (
                 <PetDiscoverySceneRenderer
                   scene={scene}
                   characterName={narrator}
