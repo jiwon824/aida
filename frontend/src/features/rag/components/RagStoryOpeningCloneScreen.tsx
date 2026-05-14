@@ -313,12 +313,14 @@ function StoryCloneDialogue({
     : scene.speaker === '아이'
       ? 'rag-portrait rag-portrait-ai'
       : 'rag-portrait rag-portrait-cappy'
+  const portraitBottomOffset = portraitClassName.includes('rag-portrait-ai') ? '-80px' : undefined
 
   return (
     <StoryCharacterDialogueLeft
       characterName={scene.speaker}
       characterImageSrc={portraitSrc}
       portraitClassName={portraitClassName}
+      portraitBottomOffset={portraitBottomOffset}
       advanceLabel={scene.canAdvance && isTypingComplete ? '다음' : undefined}
       canAdvance={Boolean(scene.canAdvance && isTypingComplete)}
       onAdvance={onNext}

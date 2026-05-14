@@ -281,7 +281,7 @@
   color: #4a2a0a;
 }
 
-.story-character-portrait.rag-portrait img {
+.story-character-portrait.rag-portrait {
   width: clamp(156px, 16vw, 212px);
   height: clamp(196px, 34dvh, 296px);
   max-width: none;
@@ -290,17 +290,49 @@
   object-position: center bottom;
 }
 
-.story-character-portrait.rag-portrait-community-bot img {
+.story-character-portrait.rag-portrait-ai {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.rag-portrait-ai {
+  transform: translateX(calc(-50% - 25px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-ai {
+  transform: translateX(calc(50% - 25px));
+}
+
+.story-character-portrait.rag-portrait-player {
+  width: 325px;
+  min-width: 325px;
+  max-width: 325px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.rag-portrait-player {
+  transform: translateX(calc(-50% + 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-player {
+  transform: translateX(calc(50% + 20px));
+}
+
+.story-character-portrait.rag-portrait-community-bot {
   transform: scale(1.18) translateY(8px);
   transform-origin: center bottom;
 }
 
-.story-character-portrait.rag-portrait-cappy img {
+.story-character-portrait.rag-portrait-cappy {
   transform: scale(1.08) translateY(4px);
   transform-origin: center bottom;
 }
 
-.story-character-portrait.rag-portrait-hoho img {
+.story-character-portrait.rag-portrait-hoho {
   transform: translateY(4px);
   transform-origin: center bottom;
 }
