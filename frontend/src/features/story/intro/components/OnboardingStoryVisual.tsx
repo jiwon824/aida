@@ -121,6 +121,14 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
   return sourceId === 'S019'
 }
 
+function isCappyDeliveryHurrySource(sourceId: string) {
+  return sourceId === 'S047'
+}
+
+function isCappyDeliveryExitSource(sourceId: string) {
+  return sourceId === 'S049'
+}
+
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
@@ -146,6 +154,9 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const layout = getOnboardingVisualLayout(visualScene)
     const isCappyPickupBeat = sourceId === 'S015'
     const isCappyRunningAlertBeat = sourceId === 'S013'
+    const isCappyDeliveryHurryBeat = isCappyDeliveryHurrySource(sourceId)
+    const isCappyDeliveryExitBeat = isCappyDeliveryExitSource(sourceId)
+    const shouldRenderCappyRunFrames = isCappyRunningAlertBeat || isCappyDeliveryHurryBeat || isCappyDeliveryExitBeat
     const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId)
@@ -215,8 +226,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.cappy !== 'none' ? (
-        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}${isCappyWelcomeBeat ? ' cappy-welcome' : ''}`}>
-          {isCappyRunningAlertBeat ? (
+        <div className={`onboarding-cappy cappy-${layout.cappy}${isCappyPickupBeat ? ' cappy-pickup' : ''}${isCappyRunningAlertBeat ? ' cappy-run-looping' : ''}${isCappyDeliveryHurryBeat ? ' cappy-delivery-hurry' : ''}${isCappyDeliveryExitBeat ? ' cappy-delivery-exit' : ''}${isCappyWelcomeBeat ? ' cappy-welcome' : ''}`}>
+          {shouldRenderCappyRunFrames ? (
             <div className="onboarding-cappy-run-loop" aria-hidden="true">
               {CAPPY_DELIVERY_RUN_FRAMES.map((frameSrc, index) => (
                 <img

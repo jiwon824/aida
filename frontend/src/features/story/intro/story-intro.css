@@ -258,6 +258,20 @@
   animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite;
 }
 
+.onboarding-cappy.cappy-delivery-hurry {
+  animation: onboarding-cappy-run-hurry 620ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-delivery-exit {
+  animation: onboarding-cappy-exit-to-village 1250ms ease-in both;
+}
+
+.onboarding-cappy.cappy-delivery-hurry .onboarding-cappy-run-loop,
+.onboarding-cappy.cappy-delivery-exit .onboarding-cappy-run-loop {
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+}
+
 .onboarding-cappy.cappy-run img,
 .onboarding-cappy.cappy-alert img {
   transform: scaleX(-1);
@@ -662,6 +676,23 @@
 
   50% {
     transform: translateX(6px) translateY(2px);
+  }
+}
+
+@keyframes onboarding-cappy-exit-to-village {
+  0% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+
+  58% {
+    opacity: 1;
+    transform: translateX(19vw) translateY(-5.5vw) scale(0.82);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(34vw) translateY(-10vw) scale(0.48);
   }
 }
 

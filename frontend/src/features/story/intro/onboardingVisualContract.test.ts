@@ -51,6 +51,9 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-cappy.cappy-welcome')).toContain('animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite')
     expect(cssBlock('.onboarding-cappy.cappy-welcome img')).toContain('transform: scaleX(-1)')
     expect(cssBlock('.onboarding-cappy.cappy-run-looping')).toContain('animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite')
+    expect(cssBlock('.onboarding-cappy.cappy-delivery-hurry')).toContain('animation: onboarding-cappy-run-hurry 620ms ease-in-out infinite')
+    expect(cssBlock('.onboarding-cappy.cappy-delivery-exit')).toContain('animation: onboarding-cappy-exit-to-village 1250ms ease-in both')
+    expect(onboardingCss).toContain('translateX(34vw) translateY(-10vw) scale(0.48)')
     expect(cssBlock('@keyframes onboarding-registration-bot-pop-in')).toContain('translateX(-36px)')
   })
 

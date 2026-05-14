@@ -170,9 +170,20 @@ describe('OnboardingStoryVisual', () => {
     expect(aiLineHtml).toContain('onboarding-bot-registration-guide')
     expect(aiLineHtml).toContain('cappy_delivery_idle_1')
     expect(beforeAiHtml).toContain('cappy-welcome')
+    expect(beforeAiHtml).toContain('cappy-delivery-exit')
     expect(beforeAiHtml).toContain('onboarding-player-cappy-welcome')
     expect(beforeAiHtml).toContain('onboarding-bot-registration-guide')
-    expect(beforeAiHtml).toContain('cappy_delivery_idle_1')
+    expect(beforeAiHtml).toContain('cappy_delivery_run_1')
+  })
+
+  it('switches Cappy to run frames before he exits into the village', () => {
+    const hurryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S047')} />)
+    const exitHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
+
+    expect(hurryHtml).toContain('cappy-delivery-hurry')
+    expect(hurryHtml).toContain('onboarding-cappy-run-frame run-frame-6')
+    expect(exitHtml).toContain('cappy-delivery-exit')
+    expect(exitHtml).toContain('onboarding-cappy-run-frame run-frame-6')
   })
 
   it('uses the confused player frames for the player rebuttal line', () => {
