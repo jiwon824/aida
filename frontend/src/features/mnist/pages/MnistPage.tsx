@@ -847,6 +847,8 @@ function MnistLearningPage() {
     "locked-challenge" | "locked-game" | "restart-tutorial" | null
   >(null);
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([]);
+  const [isCumulativeLoading, setIsCumulativeLoading] = useState(false);
+  const [hasLoadedCumulativeSamples, setHasLoadedCumulativeSamples] = useState(false);
   const [trainingState, setTrainingState] =
     useState<MnistTrainingStateResponse | null>(null);
   const [isTrainingStateLoading, setIsTrainingStateLoading] = useState(false);
@@ -903,7 +905,13 @@ function MnistLearningPage() {
   } = useMnistPredict(storage, currentStage);
 
   const refreshCumulativeSamples = async () => {
-    setCumulativeSamples(await storage.getSamples());
+    setIsCumulativeLoading(true);
+    try {
+      setCumulativeSamples(await storage.getSamples());
+      setHasLoadedCumulativeSamples(true);
+    } finally {
+      setIsCumulativeLoading(false);
+    }
   };
 
   const refreshTrainingState = async () => {
@@ -956,6 +964,7 @@ function MnistLearningPage() {
       setHasDrawing(false);
       setTestCount(0);
       setCumulativeSamples([]);
+      setHasLoadedCumulativeSamples(false);
       resetPrediction();
       return;
     }
@@ -1035,6 +1044,7 @@ function MnistLearningPage() {
     setHasDrawing(false);
     setTestCount(0);
     setCumulativeSamples([]);
+    setHasLoadedCumulativeSamples(false);
     resetPrediction();
   };
 
@@ -1567,6 +1577,7 @@ function MnistLearningPage() {
         mode={currentMode}
         useRound2Design={currentMode === "challenge"}
         kioskLayout={currentMode === "challenge"}
+        isLoadingSamples={currentMode === "challenge" && isCumulativeLoading && !hasLoadedCumulativeSamples}
         trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
         bestAccuracy={
           currentMode === "challenge"

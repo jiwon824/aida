@@ -49,6 +49,7 @@ type MnistCollectScreenProps = {
   mode: MnistMode
   useRound2Design?: boolean
   kioskLayout?: boolean
+  isLoadingSamples?: boolean
   trainRuns?: MnistTrainRun[]
   bestAccuracy?: number | null
   onCollect: (sample: MnistSample) => Promise<void> | void
@@ -83,6 +84,7 @@ export default function MnistCollectScreen({
   mode,
   useRound2Design = false,
   kioskLayout = false,
+  isLoadingSamples = false,
   trainRuns = [],
   bestAccuracy,
   onCollect,
@@ -143,6 +145,18 @@ export default function MnistCollectScreen({
   }, [])
 
   const [botBubbleMessage, setBotBubbleMessage] = useState<string | null>(null)
+  const [loadingDotCount, setLoadingDotCount] = useState(1)
+
+  useEffect(() => {
+    if (!isLoadingSamples) {
+      setLoadingDotCount(1)
+      return
+    }
+    const intervalId = window.setInterval(() => {
+      setLoadingDotCount((prev) => (prev % 3) + 1)
+    }, 400)
+    return () => window.clearInterval(intervalId)
+  }, [isLoadingSamples])
 
   useEffect(() => {
     if (!kioskLayout) return
@@ -355,6 +369,13 @@ export default function MnistCollectScreen({
     return (
       <>
         <div className={['mnist-collect-kiosk', className].filter(Boolean).join(' ')}>
+          {isLoadingSamples && (
+            <div className="mnist-collect-kiosk-loading" role="status" aria-live="polite">
+              <span className="mnist-collect-kiosk-loading-text">
+                저장된 숫자 불러오는 중{'.'.repeat(loadingDotCount)}
+              </span>
+            </div>
+          )}
           <div className="mnist-collect-kiosk-left">
             <div className="mnist-collect-kiosk-left-top">
               <header className="mnist-collect-kiosk-header" aria-live="polite">
@@ -492,24 +513,14 @@ export default function MnistCollectScreen({
               </button>
             </div>
 
-            {allComplete && (
-              <button
-                type="button"
-                className="mnist-collect-kiosk-finish"
-                onClick={onComplete}
-              >
-                학습하러 가기
-              </button>
-            )}
-            {IS_DEV && !allComplete && (
-              <button
-                type="button"
-                className="mnist-collect-kiosk-finish mnist-collect-kiosk-finish-dev"
-                onClick={onComplete}
-              >
-                개발용 건너뛰기
-              </button>
-            )}
+            <button
+              type="button"
+              className="mnist-collect-kiosk-finish"
+              onClick={onComplete}
+              disabled={!allComplete}
+            >
+              학습하러 가기
+            </button>
             </div>
           </div>
         </div>
