@@ -1566,7 +1566,8 @@
   object-fit: contain;
 }
 
-.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai {
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai,
+.rag-character-dialogue-panel .story-character-portrait.rag-source-card-added-ai {
   left: -19px;
   top: auto;
   bottom: -70px;
@@ -1575,7 +1576,8 @@
   transform: none;
 }
 
-.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai img {
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai img,
+.rag-character-dialogue-panel .story-character-portrait.rag-source-card-added-ai img {
   width: 456px;
   height: 456px;
 }
@@ -2092,11 +2094,12 @@
 .rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
 .rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
 .rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait {
-  left: -74px;
+  left: -19px;
   top: auto;
-  bottom: 30px;
-  width: 450px;
-  height: 450px;
+  bottom: -70px;
+  width: 456px;
+  height: 456px;
+  transform: none;
 }
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img,
@@ -2105,8 +2108,8 @@
 .rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
 .rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
 .rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img {
-  width: 450px;
-  height: 450px;
+  width: 456px;
+  height: 456px;
 }
 
 .rag-mission-main:has(.rag-card-select-grid.is-selectable) {
@@ -5823,6 +5826,22 @@
 .rag-dialogue-layer .story-dialogue-text {
   margin: 0;
   word-break: keep-all;
+}
+
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-portrait.rag-story-opening-ai-portrait {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
+}
+
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.left .story-character-portrait.rag-story-opening-ai-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.right .story-character-portrait.rag-story-opening-ai-portrait {
+  transform: translateX(calc(50% - 15px));
 }
 
 .rag-story-keyword-red {
