@@ -140,6 +140,10 @@ function isRegistrationGuideFailureSource(sourceId: string) {
   return sourceNumber !== null && sourceNumber >= 26 && sourceNumber <= 49
 }
 
+function shouldPinRegistrationGuideFailureFirstFrame(sourceId: string) {
+  return sourceId === 'S026'
+}
+
 function shouldShowRegistrationGuideBot(sourceId: string) {
   const sourceNumber = parseOnboardingSourceNumber(sourceId)
   return sourceNumber === null || sourceNumber < 50
@@ -200,7 +204,9 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
     const isRegistrationGuideFailureBeat = isRegistrationGuideFailureSource(sourceId)
     const registrationGuideSrc = isRegistrationGuideFailureBeat
-      ? TOWN_ENTRY_AI_FAILURE_FRAMES[registrationGuideFrameIndex]
+      ? TOWN_ENTRY_AI_FAILURE_FRAMES[
+          shouldPinRegistrationGuideFailureFirstFrame(sourceId) ? 0 : registrationGuideFrameIndex
+        ]
       : townEntryAiSrc
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =

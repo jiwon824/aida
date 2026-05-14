@@ -195,6 +195,15 @@ describe('OnboardingStoryVisual', () => {
     expect(aiLineHtml).not.toContain('onboarding-bot-registration-guide-failure')
   })
 
+  it('pins the unsupported claim line to the first broken AI frame', () => {
+    const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S026')} />)
+
+    expect(aiLineHtml).toContain('town_entry_ai_failure_1')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_2')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_3')
+    expect(aiLineHtml).not.toContain('town_entry_ai_failure_4')
+  })
+
   it('switches Cappy to run frames before he exits into the village', () => {
     const hurryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S047')} />)
     const exitHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S049')} />)
