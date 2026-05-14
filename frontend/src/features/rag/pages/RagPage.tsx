@@ -32,12 +32,19 @@ function getInitialResidentProfile(): RagResidentProfile {
   return loadStoryProfileDraft()
 }
 
-const DEBUG_CANDIDATE_CARDS = [
-  createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
-  createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
-  createDebugInputCard('debug-resident-player', 'yeaji', '파란색', '샌드위치'),
-  createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
-]
+function createDebugCandidateCards(profile: RagResidentProfile) {
+  return [
+    createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
+    createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
+    createDebugInputCard(
+      'debug-resident-player',
+      profile.nickname,
+      profile.favoriteColor,
+      profile.favoriteFood,
+    ),
+    createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
+  ]
+}
 
 function createDebugInputCard(
   cardId: string,
@@ -76,12 +83,13 @@ function createDebugRagAnswerResponse(
   answerMode: GenerateRagAnswerResponse['answerMode'],
   profile: RagResidentProfile,
 ): GenerateRagAnswerResponse {
-  const selectedCard = DEBUG_CANDIDATE_CARDS[2]
+  const candidateCards = createDebugCandidateCards(profile)
+  const selectedCard = candidateCards[2]
 
   return {
     answerMode,
     answer: `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`,
-    candidateCards: DEBUG_CANDIDATE_CARDS,
+    candidateCards,
     selectedCard,
     retrievedSources: selectedCard.items.map((item) => ({
       cardId: selectedCard.cardId,
@@ -116,6 +124,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
   }
   const answer = `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`
   const evidence = createDebugEvidence(profile)
+  const candidateCards = createDebugCandidateCards(profile)
   const normalizedDebugStep = debugStep.toLowerCase()
 
   switch (normalizedDebugStep) {
@@ -165,8 +174,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'searching-db',
         candidateStatus: 'loading',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-3':
@@ -179,8 +188,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'scanning-card',
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-4':
@@ -191,8 +200,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 0,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -207,8 +216,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 1,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -221,8 +230,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 2,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
