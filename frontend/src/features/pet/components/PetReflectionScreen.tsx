@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-
+﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.webp'
@@ -48,6 +47,9 @@ interface PetReflectionScreenProps {
   fallbackItems?: DatasetItem[]
   learningData?: PetLearningDataPanel
   comparisonLearningData?: PetLearningDataPanel
+  enableCompletionState?: boolean
+  completionCtaLabel?: string
+  onCompletionCta?: () => void
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -78,10 +80,21 @@ export default function PetReflectionScreen({
   fallbackItems,
   learningData,
   comparisonLearningData,
+  enableCompletionState = false,
+  completionCtaLabel = '돌아가기',
+  onCompletionCta,
 }: PetReflectionScreenProps) {
+  const completionCtaWidth = 160
+  const completionCtaHeight = 52
+  const completionCtaRightGap = -100
+  const completionCtaBottomGap = 8
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
   const [leftFrameIndex, setLeftFrameIndex] = useState(0)
+  const [isCompleteState, setIsCompleteState] = useState(false)
+  const [completionCtaPos, setCompletionCtaPos] = useState<{ left: number; top: number } | null>(null)
+  const commentWrapRef = useRef<HTMLDivElement | null>(null)
+  const commentBubbleRef = useRef<HTMLButtonElement | null>(null)
   const { playSFX, stopSFX } = useSFX()
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
@@ -169,12 +182,22 @@ export default function PetReflectionScreen({
   }
 
   const handleNext = () => {
+    if (isCompleteState) return
     playSFX('click')
     if (dialogStep < maxDialogStep) {
       setDialogStep((prev) => (prev < maxDialogStep ? prev + 1 : prev))
       return
     }
+    if (enableCompletionState) {
+      setIsCompleteState(true)
+      return
+    }
     onContinue?.()
+  }
+
+  const handleCompletionCta = () => {
+    playSFX('click')
+    onCompletionCta?.()
   }
 
   useEffect(() => {
@@ -207,6 +230,31 @@ export default function PetReflectionScreen({
 
     return () => window.clearInterval(timer)
   }, [leftCharacterAnimationFrames])
+
+  useEffect(() => {
+    if (!isCompleteState || !commentWrapRef.current || !commentBubbleRef.current) return
+
+    const updatePosition = () => {
+      if (!commentWrapRef.current || !commentBubbleRef.current) return
+      const wrapRect = commentWrapRef.current.getBoundingClientRect()
+      const bubbleRect = commentBubbleRef.current.getBoundingClientRect()
+      setCompletionCtaPos({
+        left: bubbleRect.right - wrapRect.left - completionCtaRightGap - completionCtaWidth,
+        top: bubbleRect.top - wrapRect.top + bubbleRect.height - completionCtaBottomGap - completionCtaHeight,
+      })
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    return () => window.removeEventListener('resize', updatePosition)
+  }, [
+    completionCtaBottomGap,
+    completionCtaHeight,
+    completionCtaRightGap,
+    completionCtaWidth,
+    currentDialogue.text,
+    isCompleteState,
+  ])
 
   const [whyOpen, setWhyOpen] = useState(false)
 
@@ -373,7 +421,7 @@ export default function PetReflectionScreen({
           </div>
         )}
 
-        <div className="pet-reflection-scene-comment-wrap">
+        <div className="pet-reflection-scene-comment-wrap" ref={commentWrapRef}>
           <img
             src={displayedLeftCharacterImage}
             alt=""
@@ -385,11 +433,22 @@ export default function PetReflectionScreen({
             type="button"
             className={`pet-reflection-scene-comment-bubble${isBotTurn ? ' is-bot-bubble' : ''}`}
             onClick={handleNext}
+            ref={commentBubbleRef}
           >
             <img src={isBotTurn ? speechBubbleBotImage : speechBubbleImage} alt="" aria-hidden />
             <p>{currentDialogue.text}</p>
-            <span className="pet-reflection-scene-comment-next" aria-hidden>다음 &gt;</span>
+            {!isCompleteState && <span className="pet-reflection-scene-comment-next" aria-hidden>다음 &gt;</span>}
           </button>
+          {isCompleteState && completionCtaPos && (
+            <button
+              type="button"
+              className="pet-reflection-complete-cta"
+              style={{ left: `${completionCtaPos.left}px`, top: `${completionCtaPos.top}px` }}
+              onClick={handleCompletionCta}
+            >
+              {completionCtaLabel}
+            </button>
+          )}
           <img src={rightBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
         </div>
       </div>

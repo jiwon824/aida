@@ -656,6 +656,10 @@ export default function PetPage() {
     setStep('labeling-2')
   }, [resetSecondRound])
 
+  const handleReflectTwoCompletion = useCallback(() => {
+    navigate('/home')
+  }, [navigate])
+
   const handleDevScreenJump = useCallback((screenNo: 1 | 2 | 3) => {
     if (busy) return
 
@@ -815,6 +819,9 @@ export default function PetPage() {
                     results: firstResults,
                   }}
                   fallbackItems={testData}
+                  enableCompletionState
+                  completionCtaLabel="돌아가기"
+                  onCompletionCta={handleReflectTwoCompletion}
                 />
               )}
             </div>

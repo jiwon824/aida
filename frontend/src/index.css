@@ -5422,6 +5422,37 @@ body {
   outline-offset: 3px;
 }
 
+.pet-reflection-complete-cta {
+  position: absolute;
+  width: 160px;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b8a3e;
+  color: #fffdf3;
+  padding: 0 18px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #23421f;
+  box-shadow: 0 4px 0 #1a5e2a;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.pet-reflection-complete-cta:hover,
+.pet-reflection-complete-cta:focus-visible {
+  background: #2fa347;
+  box-shadow: 0 6px 0 #1a5e2a;
+  transform: translateY(-2px);
+}
+
+.pet-reflection-complete-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1a5e2a;
+}
+
 .pet-reflection-scene-next-wrap {
   display: flex;
   justify-content: flex-end;
