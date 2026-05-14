@@ -41,6 +41,7 @@ export type MnistStoryExperienceCoachingDialogue = {
 
 const STORY_COLLECTION_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const STORY_REQUIRED_SAMPLE_COUNT = 3;
+const STORY_COLLECTION_PROGRESS_MILESTONES = [30, 50, 100, 200, 500, 1000];
 const STORY_REQUIRED_TEST_DIGIT = 3;
 const CARD_LABEL = "카드";
 const DIGIT_FONT_CLASSES = [
@@ -305,14 +306,23 @@ export function getMnistStoryExperienceProgressLabel(
 
 export function getMnistStoryExperienceTotalProgress(
   state: MnistStoryExperienceState,
-): { collected: number; total: number } | null {
+): { collected: number; goal: number } | null {
   const total = STORY_COLLECTION_DIGITS.length * state.requiredCount;
-  if (state.step === "ready-to-train") return { collected: total, total };
+  if (state.step === "ready-to-train") {
+    return { collected: total, goal: getNextStoryCollectionGoal(total) };
+  }
   if (state.step !== "collect-cards") return null;
 
   const collected =
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
-  return { collected, total };
+  return { collected, goal: getNextStoryCollectionGoal(collected) };
+}
+
+function getNextStoryCollectionGoal(collectedCount: number) {
+  return (
+    STORY_COLLECTION_PROGRESS_MILESTONES.find((milestone) => collectedCount < milestone)
+    ?? Math.ceil((collectedCount + 1) / 100) * 100
+  );
 }
 
 export function getMnistStoryExperienceCoachingMessage(

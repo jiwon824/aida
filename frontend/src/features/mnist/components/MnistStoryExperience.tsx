@@ -655,14 +655,14 @@ export default function MnistStoryExperience({
         <aside className="mnist-story-guide">
           {guideReactionSlot}
           {totalProgress !== null ? (
-            <div className="mnist-story-total-progress" aria-label={`손글씨 숫자 카드 ${totalProgress.collected}/${totalProgress.total}`}>
+            <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${totalProgress.collected}장`}>
               <div className="mnist-story-total-progress-header">
                 <span>손글씨 숫자 카드</span>
                 <div className="mnist-story-progress-meta">
                   <strong
                     className="mnist-story-progress-count"
                   >
-                    {totalProgress.collected}/{totalProgress.total}
+                    {totalProgress.collected}장
                   </strong>
                   <div className="mnist-story-star-meter" aria-label={`별 보상 ${earnedStarCount}/3`}>
                     {[0, 1, 2].map((index) => {
@@ -696,11 +696,11 @@ export default function MnistStoryExperience({
                   role="progressbar"
                   aria-valuenow={totalProgress.collected}
                   aria-valuemin={0}
-                  aria-valuemax={totalProgress.total}
+                  aria-valuemax={totalProgress.goal}
                 >
                   <div
                     className="mnist-story-total-progress-fill"
-                    style={{ width: `${(totalProgress.collected / totalProgress.total) * 100}%` }}
+                    style={{ width: `${Math.min(100, (totalProgress.collected / totalProgress.goal) * 100)}%` }}
                   />
                 </div>
               </div>

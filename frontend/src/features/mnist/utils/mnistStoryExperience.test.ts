@@ -223,11 +223,11 @@ describe("mnistStoryExperience", () => {
     );
   });
 
-  it("tracks total collection progress as collected out of thirty cards", () => {
+  it("tracks total collection progress toward the next card goal", () => {
     const initial = createInitialMnistStoryExperienceState();
     expect(getMnistStoryExperienceTotalProgress(initial)).toEqual({
       collected: 0,
-      total: 30,
+      goal: 30,
     });
 
     const afterThree = advanceMnistStoryExperienceState(
@@ -237,7 +237,7 @@ describe("mnistStoryExperience", () => {
     );
     expect(getMnistStoryExperienceTotalProgress(afterThree)).toEqual({
       collected: 3,
-      total: 30,
+      goal: 30,
     });
   });
 
@@ -251,7 +251,7 @@ describe("mnistStoryExperience", () => {
     expect(state.step).toBe("ready-to-train");
     expect(getMnistStoryExperienceTotalProgress(state)).toEqual({
       collected: 30,
-      total: 30,
+      goal: 50,
     });
   });
 

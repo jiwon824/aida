@@ -65,7 +65,7 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad-example')
     expect(html).toContain('mnist-story-card-row')
     expect(html).toContain('손글씨 숫자 카드')
-    expect(html).toContain('0/30')
+    expect(html).toContain('0장')
     expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('여기에 크게 써요')
@@ -188,7 +188,7 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('10/30')
+    expect(html).toContain('10장')
     expect(html).toContain(CARD_SAVE_LABEL)
     expect(html).toContain('mnist-story-card-row')
     expect(html).toContain('mnist-story-card-slot filled')
@@ -257,7 +257,7 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-pad')
-    expect(html).toContain('11/30')
+    expect(html).toContain('11장')
     expect(html).not.toContain('mnist-story-pad-example')
   })
 
@@ -277,7 +277,7 @@ describe('MnistStoryExperience', () => {
       />,
     )
 
-    expect(html).toContain('12/30')
+    expect(html).toContain('12장')
     expect(html.match(/mnist-story-card-slot filled/g)).toHaveLength(3)
     expect(html).not.toContain('mnist-story-pad-example')
   })
@@ -300,7 +300,7 @@ describe('MnistStoryExperience', () => {
 
     expect(html).toContain('mnist-story-total-progress')
     expect(html).toContain('손글씨 숫자 카드')
-    expect(html).toContain('10/30')
+    expect(html).toContain('10장')
     expect(html).toContain('mnist-story-star-meter')
     expect(html.match(/mnist-story-star-slot/g)).toHaveLength(3)
     expect(html.match(/mnist-story-star-slot filled/g)).toHaveLength(1)
@@ -349,7 +349,7 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-total-progress')
-    expect(html).toContain('30/30')
+    expect(html).toContain('30장')
   })
 
   it('shows lively augmentation cards before the final tests', () => {
