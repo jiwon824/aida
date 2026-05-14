@@ -323,13 +323,37 @@
 }
 
 .story-character-portrait.rag-portrait-community-bot {
-  transform: scale(1.18) translateY(8px);
+  width: 222px;
+  min-width: 222px;
+  max-width: 222px;
+  height: auto;
+  max-height: none;
   transform-origin: center bottom;
 }
 
+.story-character-dialogue.left .story-character-portrait.rag-portrait-community-bot {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-community-bot {
+  transform: translateX(calc(50% - 20px));
+}
+
 .story-character-portrait.rag-portrait-cappy {
-  transform: scale(1.08) translateY(4px);
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
   transform-origin: center bottom;
+}
+
+.story-character-dialogue.left .story-character-portrait.rag-portrait-cappy {
+  transform: translateX(calc(-50% - 10px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-cappy {
+  transform: translateX(calc(50% - 10px));
 }
 
 .story-character-portrait.rag-portrait-hoho {

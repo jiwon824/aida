@@ -47,12 +47,14 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
     characterImageSrc: communityCenterBotSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-community-bot',
+    portraitBottomOffset: '-100px',
   },
   [CAPPY_SPEAKER]: {
     characterName: CAPPY_SPEAKER,
     characterImageSrc: cappyDeliveryPortraitSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-cappy',
+    portraitBottomOffset: '-70px',
   },
 }
 
