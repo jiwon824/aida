@@ -96,6 +96,15 @@ export async function loadMnistModel() {
   return loadingPromise
 }
 
+// 게임 진입처럼 "서버에 저장된 챌린지 가중치로만" 추론해야 할 때 사용.
+// cachedModel 의 현재 dense 가중치(스토리에서 변형됐을 수 있음)를 버리고
+// base → 서버 personal weights 순서로 강제 재적용한다.
+export async function reloadPersonalWeightsFromServer() {
+  const model = await loadMnistModel()
+  resetMnistDenseWeights(model)
+  await restorePersonalWeights(model)
+}
+
 export type MnistDenseWeights = Record<string, number[]>
 
 export function resetMnistDenseWeights(model: tf.LayersModel) {
