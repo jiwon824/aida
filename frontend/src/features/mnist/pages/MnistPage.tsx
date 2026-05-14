@@ -1297,7 +1297,6 @@ function MnistLearningPage() {
               clear: "다시 쓰기",
               retry: "한 번 더 써보기",
             }}
-            showDevSkip={false}
             showPadExample={false}
             alwaysShowActions
             forceTargetMisread={false}
@@ -1573,7 +1572,6 @@ function MnistLearningPage() {
               ) : null
             }
             completeAfterCollection
-            showDevSkip={false}
             onStateChange={setStoryCollectionState}
             onCollectSample={async (sample) => {
               const savedSample = await storage.addCumulativeSample(sample);
@@ -1706,7 +1704,6 @@ function MnistLearningPage() {
               isStoryTrainingPredicting,
               storyTrainingState,
             )}
-            showDevSkip={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
               if (nextState.step === "test-draw") {

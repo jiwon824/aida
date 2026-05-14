@@ -31,7 +31,6 @@ type MnistDiscoveryHandwritingSceneProps = {
   predictedDigit?: number | null
   drawingDataUrl?: string | null
   showAction?: boolean
-  showDevSkip?: boolean
   className?: string
   showPadExample?: boolean
   alwaysShowActions?: boolean
@@ -80,7 +79,6 @@ export default function MnistDiscoveryHandwritingScene({
   predictedDigit: externalPredictedDigit = null,
   drawingDataUrl = null,
   showAction = true,
-  showDevSkip = true,
   className = '',
   showPadExample = true,
   alwaysShowActions = false,
@@ -227,39 +225,10 @@ export default function MnistDiscoveryHandwritingScene({
     setIsAnalyzing(false)
   }
 
-  const handleDevSkip = () => {
-    onComplete(targetDigit, canvasRef.current?.toDataURL() ?? undefined)
-  }
-
   return (
     <section
       className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase} ${className}`.trim()}
     >
-      {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-      {showDevSkip && phase === 'write-test' ? (
-        <button
-          type="button"
-          className="story-mnist-discovery-dev-skip"
-          onClick={handleDevSkip}
-          style={{
-            position: 'absolute',
-            top: 12,
-            right: 12,
-            zIndex: 10,
-            padding: '6px 12px',
-            background: '#ff6b6b',
-            color: '#ffffff',
-            border: '2px solid #2f2924',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          테스트 건너뛰기 (임시)
-        </button>
-      ) : null}
-      {/* /TODO[dev] */}
       <div className="mnist-story-experience">
         <div className="mnist-story-workspace">
           <div

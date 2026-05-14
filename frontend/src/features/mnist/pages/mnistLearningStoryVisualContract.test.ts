@@ -337,7 +337,6 @@ describe("MNIST learning story visual contract", () => {
       "자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자.",
     );
     expect(pageSource).toContain("forceTargetMisread={false}");
-    expect(pageSource).toContain("showDevSkip={false}");
     expect(pageSource).toContain("showPadExample={false}");
     expect(pageSource).toContain("alwaysShowActions");
     expect(pageSource).toContain("targetDigit={3}");

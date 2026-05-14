@@ -195,28 +195,6 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   return (
     <>
       <div className="story-mnist-interaction-layer" data-story-learning-connected="true">
-        {/* TODO[dev]: 학습 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-        <button
-          type="button"
-          onClick={onComplete}
-          style={{
-            position: 'absolute',
-            top: 12,
-            right: 12,
-            zIndex: 10,
-            padding: '6px 12px',
-            background: '#ff6b6b',
-            color: '#ffffff',
-            border: '2px solid #2f2924',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          학습 건너뛰기 (임시)
-        </button>
-        {/* /TODO[dev] */}
         <MnistStoryExperience
           collectedSamples={visibleSamples}
           collectionReactionSlot={
