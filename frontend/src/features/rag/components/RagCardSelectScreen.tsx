@@ -138,6 +138,7 @@ export default function RagCardSelectScreen({
           speaker="hoho"
           characterImageSrc={!isSelectionEnabled ? hohoThink1Src : hohoThink2Src}
           portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : 'rag-card-select-hoho-think'}
+          portraitBottomOffset="-10px"
           typewriterText={dialogueText}
           typewriterSpeed={60}
           typewriterCompleteDelay={isSelectionEnabled ? undefined : 1000}

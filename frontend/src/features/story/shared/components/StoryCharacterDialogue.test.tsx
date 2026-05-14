@@ -42,6 +42,20 @@ describe('StoryCharacterDialogue', () => {
     expect(html).not.toContain('<span>카</span>')
   })
 
+  it('allows callers to adjust only the portrait vertical offset', () => {
+    const html = renderToStaticMarkup(
+      <StoryCharacterDialogueLeft
+        characterName="cappy"
+        characterImageSrc="/assets/cappy-idle.png"
+        portraitBottomOffset="72px"
+      >
+        <p>image dialogue</p>
+      </StoryCharacterDialogueLeft>,
+    )
+
+    expect(html).toContain('--story-character-portrait-bottom:72px')
+  })
+
   it('forwards the fixed advance action to the dialogue panel', () => {
     const html = renderToStaticMarkup(
       <StoryCharacterDialogueLeft characterName="카피" advanceLabel="다음">

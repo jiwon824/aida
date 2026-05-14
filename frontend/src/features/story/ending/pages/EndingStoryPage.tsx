@@ -366,6 +366,8 @@ export default function EndingStoryPage() {
       <StoryCharacterDialogueRight
         characterName={speakerDialogue.characterName}
         characterImageSrc={speakerDialogue.characterImageSrc}
+        portraitClassName={speakerDialogue.portraitClassName}
+        portraitBottomOffset={speakerDialogue.portraitBottomOffset}
         advanceLabel={advanceLabel}
         canAdvance={canAdvance}
         onAdvance={advanceStory}
@@ -376,6 +378,8 @@ export default function EndingStoryPage() {
       <StoryCharacterDialogueLeft
         characterName={speakerDialogue.characterName}
         characterImageSrc={speakerDialogue.characterImageSrc}
+        portraitClassName={speakerDialogue.portraitClassName}
+        portraitBottomOffset={speakerDialogue.portraitBottomOffset}
         advanceLabel={advanceLabel}
         canAdvance={canAdvance}
         onAdvance={advanceStory}

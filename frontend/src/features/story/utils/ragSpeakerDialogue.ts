@@ -11,6 +11,7 @@ type RagSpeakerDialogueConfig = {
   characterImageSrc: string
   position: 'left' | 'right'
   portraitClassName: string
+  portraitBottomOffset?: string
 }
 
 const PLAYER_SPEAKER = '\uD50C\uB808\uC774\uC5B4'
@@ -25,30 +26,35 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
     characterImageSrc: playerPortraitSrc,
     position: 'right',
     portraitClassName: 'rag-portrait rag-portrait-player',
+    portraitBottomOffset: '-150px',
   },
   [AI_SPEAKER]: {
     characterName: AI_SPEAKER,
     characterImageSrc: aiIdleSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-ai',
+    portraitBottomOffset: '-80px',
   },
   [HOHO_SPEAKER]: {
     characterName: HOHO_SPEAKER,
     characterImageSrc: hohoHoldingBookPortraitSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-hoho',
+    portraitBottomOffset: '-70px',
   },
   [OFFICE_AI_SPEAKER]: {
     characterName: OFFICE_AI_SPEAKER,
     characterImageSrc: communityCenterBotSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-community-bot',
+    portraitBottomOffset: '-100px',
   },
   [CAPPY_SPEAKER]: {
     characterName: CAPPY_SPEAKER,
     characterImageSrc: cappyDeliveryPortraitSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-cappy',
+    portraitBottomOffset: '-70px',
   },
 }
 

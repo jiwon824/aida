@@ -116,6 +116,39 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     if (scene.speaker === "유치원 AI") return botPortraitSrc;
     return undefined;
   }, [botPortraitSrc, namiPortraitSrc, scene.speaker]);
+  const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
+  const isBotObj1Dialogue = speakerPortrait === shelterBotObj1PortraitSrc;
+  const isBotWorriedDialogue = speakerPortrait === shelterBotWorriedPortraitSrc;
+  const isNamiDialogue =
+    speakerPortrait === namiIdle1PortraitSrc ||
+    speakerPortrait === namiSadPortraitSrc ||
+    speakerPortrait === namiHelpPortraitSrc ||
+    speakerPortrait === namiHelp2PortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const speakerPortraitClassName = isBotBreakdownDialogue
+    ? "pet-dialogue-bot-breakdown-portrait"
+    : isBotObj1Dialogue
+      ? "pet-dialogue-bot-obj1-portrait"
+      : isBotWorriedDialogue
+        ? "pet-dialogue-bot-worried-portrait"
+        : isNamiDialogue
+          ? "pet-intro-nami-dialogue-portrait"
+          : isAiDialogue
+            ? "pet-intro-ai-dialogue-portrait"
+            : isPlayerDialogue
+              ? "pet-intro-player-dialogue-portrait"
+              : undefined;
+  const speakerPortraitBottomOffset =
+    isBotBreakdownDialogue || isBotObj1Dialogue || isBotWorriedDialogue
+      ? "-110px"
+      : isNamiDialogue
+        ? "-105px"
+        : isAiDialogue
+          ? "-80px"
+          : isPlayerDialogue
+            ? "-150px"
+            : undefined;
 
   useEffect(() => {
     if (isBotLearningScene) {
@@ -258,6 +291,8 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                   scene={scene}
                   characterName={narrator}
                   characterImageSrc={speakerPortrait}
+                  portraitClassName={speakerPortraitClassName}
+                  portraitBottomOffset={speakerPortraitBottomOffset}
                   canAdvance={!isChoiceScene}
                   onAdvance={handleAdvance}
                   advanceDisabled={isChoiceScene}

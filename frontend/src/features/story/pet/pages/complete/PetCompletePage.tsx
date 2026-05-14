@@ -101,6 +101,23 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     }
     return undefined;
   }, [scene.speaker, sceneId]);
+  const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
+  const isBotSmileDialogue = speakerPortrait === shelterBotSmilePortraitSrc;
+  const isNamiDialogue = speakerPortrait === namiSadPortraitSrc || speakerPortrait === namiIdlePortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const speakerPortraitClassName = isBotBreakdownDialogue
+    ? "pet-dialogue-bot-breakdown-portrait"
+    : isBotSmileDialogue
+      ? "pet-dialogue-bot-smile-portrait"
+      : isNamiDialogue
+        ? "pet-intro-nami-dialogue-portrait"
+        : isAiDialogue
+          ? "pet-intro-ai-dialogue-portrait"
+          : isPlayerDialogue
+            ? "pet-intro-player-dialogue-portrait"
+            : undefined;
+  const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   useEffect(() => {
     setQuizStep(isQuizScene ? "intro" : "intro");
@@ -283,6 +300,8 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
               <StoryCharacterDialogueRight
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance={!isZoomingOut}
                 onAdvance={goNext}
                 advanceDisabled={isZoomingOut}
@@ -294,6 +313,8 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
               <StoryCharacterDialogueLeft
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance={!isZoomingOut}
                 onAdvance={goNext}
                 advanceDisabled={isZoomingOut}

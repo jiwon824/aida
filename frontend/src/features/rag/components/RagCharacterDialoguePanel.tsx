@@ -21,6 +21,7 @@ type RagCharacterDialoguePanelProps = {
   canAdvance?: boolean
   characterImageSrc?: string
   portraitClassName?: string
+  portraitBottomOffset?: string
   typewriterText?: string
   typewriterHighlightText?: string
   typewriterHighlightClassName?: string
@@ -82,6 +83,7 @@ export default function RagCharacterDialoguePanel({
   canAdvance,
   characterImageSrc,
   portraitClassName,
+  portraitBottomOffset,
   typewriterText,
   typewriterHighlightText,
   typewriterHighlightClassName,
@@ -100,6 +102,7 @@ export default function RagCharacterDialoguePanel({
       characterName={config.name}
       characterImageSrc={characterImageSrc ?? config.imageSrc}
       portraitClassName={portraitClassName}
+      portraitBottomOffset={portraitBottomOffset}
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
