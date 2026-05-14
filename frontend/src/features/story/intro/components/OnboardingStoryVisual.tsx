@@ -47,6 +47,7 @@ import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp
 import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
 import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
+import petWhiteDogSrc from '@/assets/sprites/story/pet/white_dog.webp'
 import wonniConfusedWalkFrame1Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp'
 import wonniConfusedWalkFrame2Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp'
 import { useEffect, useState } from 'react'
@@ -334,6 +335,14 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : residentSrc ? (
         <div className={`onboarding-resident resident-${layout.resident}`}>
           <img src={residentSrc} alt="" draggable="false" />
+          {layout.resident === 'nami' ? (
+            <img
+              className="onboarding-resident-held-pet"
+              src={petWhiteDogSrc}
+              alt=""
+              draggable="false"
+            />
+          ) : null}
           {renderSpeechBubble('resident')}
         </div>
       ) : null}

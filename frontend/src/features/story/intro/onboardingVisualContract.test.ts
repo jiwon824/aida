@@ -95,11 +95,15 @@ describe('onboarding visual contract', () => {
 
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {
     expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('top: 28%')
-    expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('left: 60%')
+    expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('left: 55%')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .onboarding-bot-animal')).toContain('width: clamp(210px, 22.8vw, 319px)')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('top: 24.5%')
-    expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('left: 50%')
+    expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('left: 43%')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('width: clamp(156px, 15.34vw, 224px)')
+    expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami > img:first-child')).toContain('transform: scaleX(-1)')
+    expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('right: 2%')
+    expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('bottom: 31%')
+    expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('width: 24%')
 
     expect(cssBlock('.onboarding-story-visual.scenario-mnist .onboarding-bot-post')).toContain('top: 35%')
     expect(cssBlock('.onboarding-story-visual.scenario-mnist .onboarding-bot-post')).toContain('left: 50%')
@@ -109,7 +113,7 @@ describe('onboarding visual contract', () => {
 
     expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho')).toContain('left: 20%')
     expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho')).toContain('bottom: 17%')
-    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('left: 35%')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('left: 47%')
     expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('bottom: 32%')
     expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office')).toContain('width: 10%')
     expect(cssBlock('.onboarding-bot-animal.onboarding-bot-broken img')).toContain('animation: onboarding-broken-bot-sprite 520ms steps(2, end) infinite')
@@ -121,7 +125,10 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-speech-bubble')).toContain('transform: translateX(-50%)')
     expect(cssBlock('.onboarding-speech-bubble')).toContain('max-width: min(34vw, 430px)')
     expect(cssBlock('.onboarding-speech-bubble')).toContain('font-size: clamp(19px, 1.75vw, 26px)')
-    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai')).toContain('left: 100%')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('border: 4px solid rgba(38, 30, 23, 0.94)')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('font-weight: 900')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('background: rgba(255, 255, 255, 0.98)')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai')).toContain('left: 54%')
     expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident')).toContain('transform: translateX(-90%)')
   })
 

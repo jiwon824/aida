@@ -64,6 +64,8 @@ describe('OnboardingStoryVisual', () => {
     expect(petHtml).toContain('animal_shelter_background')
     expect(petHtml).toContain('animal_shelter_bot_pixel_break_down')
     expect(petHtml).toContain('resident-nami')
+    expect(petHtml).toContain('white_dog')
+    expect(petHtml).toContain('onboarding-resident-held-pet')
 
     expect(mnistHtml).toContain('scenario-mnist')
     expect(mnistHtml).toContain('story-mnist-post-office-background')
