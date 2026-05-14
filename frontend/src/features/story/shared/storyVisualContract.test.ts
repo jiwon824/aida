@@ -93,7 +93,7 @@ describe('story visual contract', () => {
     expect(dialogueBodyBlock).toContain('align-content: center')
     expect(dialogueBodyBlock).toContain('justify-items: start')
     expect(characterSpeakerBlock).toContain('position: absolute')
-    expect(characterSpeakerBlock).toContain('top: clamp(-47px, calc(-3.2dvh - 15px), -37px)')
+    expect(characterSpeakerBlock).toContain('top: clamp(-47px, calc(-3.2dvh - 25px), -50px)')
     expect(characterSpeakerBlock).toContain('left: 0')
     expect(characterSpeakerBlock).not.toContain('left: var(--story-character-dialogue-content-start)')
     expect(characterSpeakerBlock).toContain('min-width: clamp(86px, 8vw, 122px)')
