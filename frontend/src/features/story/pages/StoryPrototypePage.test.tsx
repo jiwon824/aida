@@ -38,4 +38,55 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('계속 보기')
     expect(source).toContain('navigate("/rag")')
   })
+  it('automatically reveals the first onboarding narration after the opening town beat', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('const ONBOARDING_OPENING_AUTO_ADVANCE_MS = 800')
+    expect(source).toContain('entryMode !== "onboarding"')
+    expect(source).toContain('scenarioCode !== "PET"')
+    expect(source).toContain('resolvedScene.id !== "onboarding-s001"')
+    expect(source).toContain('setSceneId("onboarding-s002")')
+    expect(source).toContain('ONBOARDING_OPENING_AUTO_ADVANCE_MS')
+  })
+
+  it('plays the strange AI examples as visual cuts under one onboarding narration', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('getOnboardingVisualBeatSourceIds')
+    expect(source).toContain('ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS')
+    expect(source).toContain('const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex]')
+    expect(source).toContain('setOnboardingVisualBeatIndex((currentIndex) =>')
+    expect(source).toContain('visualSourceId={onboardingVisualBeatSourceId}')
+  })
+
+  it('keeps a fixed narration speaker label during onboarding visual cuts', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('내레이션')
+    expect(source).toContain('body: onboardingVisualBeatNarration')
+    expect(source).not.toContain('onboarding-narration-speaker')
+  })
+
+  it('wires the generic dialogue panel to the standard advance handler', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('<StoryDialoguePanel')
+    expect(source).toContain('canAdvance={canAdvanceDialogue}')
+    expect(source).toContain('advanceDisabled={!resolvedScene.nextSceneId && savingCompletion}')
+    expect(source).toContain('onAdvance={handleStandardAdvance}')
+  })
+
+  it('does not render a duplicate inline advance action inside character dialogue panels', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('renderDialogueExtras(false)')
+    expect(source).toContain('showAdvanceAction && includeAdvanceAction')
+  })
+
+  it('keeps keyboard advance synced with the current onboarding visual cut', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('onboardingVisualBeatIndex,')
+    expect(source).toContain('onboardingVisualBeatSourceIds.length,')
+  })
 })

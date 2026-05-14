@@ -5,11 +5,17 @@ import shelterBackground from "@/assets/images/story/pet/animal_shelter_backgrou
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
 import namiIdle1Src from "@/assets/sprites/characters/nami/nami-idle-1.webp";
 import namiHelpSmileSrc from "@/assets/sprites/characters/nami/nami-help-smile.webp";
 import namiHelpSrc from "@/assets/sprites/characters/nami/nami-help.webp";
 import namiHelp2Src from "@/assets/sprites/characters/nami/nami-help2.webp";
+import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.webp";
+import namiIdle1PortraitSrc from "@/assets/sprites/characters/portraits/nami-idle-1.webp";
+import namiHelpSmilePortraitSrc from "@/assets/sprites/characters/portraits/nami-help-smile.webp";
+import namiHelpPortraitSrc from "@/assets/sprites/characters/portraits/nami-help.webp";
+import namiHelp2PortraitSrc from "@/assets/sprites/characters/portraits/nami-help2.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
@@ -17,6 +23,9 @@ import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_port
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotWorriedSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_worried.webp";
+import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_break_down.webp";
+import shelterBotObj1PortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_obj1.webp";
+import shelterBotWorriedPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_worried.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import PetStoryRouteGuard from "@/features/story/pet/components/PetStoryRouteGuard";
 import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/components/PetDiscoveryChoicePanel";
@@ -77,6 +86,20 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     return namiSadSrc;
   }, [currentSceneId]);
 
+  const botPortraitSrc = useMemo(() => {
+    if (isBotObj1Scene) return shelterBotObj1PortraitSrc;
+    if (isBotWorriedScene) return shelterBotWorriedPortraitSrc;
+    return shelterBotBreakdownPortraitSrc;
+  }, [isBotObj1Scene, isBotWorriedScene]);
+
+  const namiPortraitSrc = useMemo(() => {
+    if (currentSceneId === "S079") return namiIdle1PortraitSrc;
+    if (currentSceneId === "S080") return namiHelpSmilePortraitSrc;
+    if (["S081", "S082", "S083", "S084"].includes(currentSceneId)) return namiHelpPortraitSrc;
+    if (["S085", "S086"].includes(currentSceneId)) return namiHelp2PortraitSrc;
+    return namiSadPortraitSrc;
+  }, [currentSceneId]);
+
   const namiSceneClassName = useMemo(() => {
     if (currentSceneId === "S079") return "pet-discovery-nami-image is-idle1";
     if (currentSceneId === "S080") return "pet-discovery-nami-image is-help-smile";
@@ -87,12 +110,12 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
 
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "아이"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
-    if (scene.speaker === "아이") return aiIdleSrc;
-    if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
+    if (scene.speaker === "아이") return aiIdlePortraitSrc;
+    if (scene.speaker === "나미" || scene.speaker === null) return namiPortraitSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
-    if (scene.speaker === "유치원 AI") return botSceneSrc;
+    if (scene.speaker === "유치원 AI") return botPortraitSrc;
     return undefined;
-  }, [botSceneSrc, namiSceneSrc, scene.speaker]);
+  }, [botPortraitSrc, namiPortraitSrc, scene.speaker]);
 
   useEffect(() => {
     if (isBotLearningScene) {

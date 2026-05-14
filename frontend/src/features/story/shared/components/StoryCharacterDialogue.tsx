@@ -28,12 +28,19 @@ function StoryCharacterDialogueBase({
   onAdvance,
   position,
 }: StoryCharacterDialogueBaseProps) {
+  const resolvedPanelClassName = [
+    panelClassName,
+    position === 'right' ? 'story-character-dialogue-panel-right' : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <StoryDialoguePanel
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
-      className={panelClassName}
+      className={resolvedPanelClassName || undefined}
       onAdvance={onAdvance}
     >
       <div className={`story-character-dialogue ${position}`}>

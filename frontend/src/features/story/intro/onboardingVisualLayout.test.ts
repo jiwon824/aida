@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { ONBOARDING_STORY_SCENES } from '../data/onboardingStory'
 import {
+  ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
+  getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
   getOnboardingVisualLayout,
   shouldRenderOnboardingSceneAsVisualBeat,
@@ -59,6 +61,12 @@ describe('onboardingVisualLayout', () => {
     expect(getOnboardingVisualBeatNarration(scene('S012'))).toBeNull()
   })
 
+  it('groups the three strange AI examples under the first narration beat', () => {
+    expect(getOnboardingVisualBeatSourceIds(scene('S006'))).toEqual(['S006', 'S007', 'S008'])
+    expect(getOnboardingVisualBeatSourceIds(scene('S007'))).toEqual([])
+    expect(ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS).toBe(1400)
+  })
+
   it('keeps the player visible after Cappy first appears', () => {
     const firstAppearanceLayout = getOnboardingVisualLayout(scene('S012'))
     const dialogueLayout = getOnboardingVisualLayout(scene('S013'))
@@ -87,6 +95,8 @@ describe('onboardingVisualLayout', () => {
   it('shows the guide child in the visual area once Ai enters', () => {
     expect(getOnboardingVisualLayout(scene('S049')).showGuideChild).toBe(false)
     expect(getOnboardingVisualLayout(scene('S050')).showGuideChild).toBe(true)
+    expect(getOnboardingVisualLayout(scene('S050')).cappy).toBe('none')
     expect(getOnboardingVisualLayout(scene('S051')).showGuideChild).toBe(true)
+    expect(getOnboardingVisualLayout(scene('S051')).cappy).toBe('none')
   })
 })

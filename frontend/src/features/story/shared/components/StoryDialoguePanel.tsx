@@ -15,7 +15,9 @@ export default function StoryDialoguePanel({
   canAdvance = false,
   onAdvance,
 }: StoryDialoguePanelProps) {
-  const handleClick = () => {
+  const handleClick = (event?: React.MouseEvent<HTMLDivElement>) => {
+    const target = event?.target as HTMLElement | null
+    if (target?.closest?.('button, input, textarea, select')) return
     if (canAdvance) onAdvance?.()
   }
 

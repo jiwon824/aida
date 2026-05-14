@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type AnimationEvent, type CSSProperties } from 'react'
 
-import aiCardAddedSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
+import aiCardAddedSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj3.webp'
 
 import { getRagMissionCard } from '../data/ragMissionCards'
 import type { RagSourceCardType } from '../types'
