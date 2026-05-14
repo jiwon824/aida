@@ -150,4 +150,11 @@ describe('onboarding visual contract', () => {
     expect(scenarioOverlayBlock).toContain('pointer-events: none')
   })
 
+  it('keeps the color-loss warning paused until the user advances', () => {
+    expect(cssBlock('.onboarding-color-loss-background .frame-1')).toContain('opacity: 1')
+    expect(cssBlock('.onboarding-color-loss-background .frame-1')).not.toContain('animation:')
+    expect(cssBlock('.onboarding-color-loss-background.is-playing .frame-1')).toContain('animation: onboarding-color-loss-frame-1 3600ms ease forwards')
+    expect(cssBlock('.onboarding-color-loss-background.is-playing .frame-4')).toContain('animation: onboarding-color-loss-frame-4 3600ms ease forwards')
+  })
+
 })

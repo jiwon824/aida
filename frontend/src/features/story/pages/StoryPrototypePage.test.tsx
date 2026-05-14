@@ -90,4 +90,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('onboardingVisualBeatIndex,')
     expect(source).toContain('onboardingVisualBeatStepCount,')
   })
+
+  it('plays the onboarding color-loss warning before advancing past it', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('const [playOnboardingColorLoss, setPlayOnboardingColorLoss]')
+    expect(source).toContain('advanceOnboardingColorLossWarning')
+    expect(source).toContain('resolvedScene.backgroundKey !== "townColorLoss"')
+    expect(source).toContain('ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS')
+    expect(source).toContain('playColorLoss={playOnboardingColorLoss}')
+  })
 })

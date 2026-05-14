@@ -39,21 +39,33 @@
 
 .onboarding-color-loss-background .frame-1 {
   opacity: 1;
+}
+
+.onboarding-color-loss-background.is-playing .frame-1 {
   animation: onboarding-color-loss-frame-1 3600ms ease forwards;
 }
 
 .onboarding-color-loss-background .frame-2 {
   opacity: 0;
+}
+
+.onboarding-color-loss-background.is-playing .frame-2 {
   animation: onboarding-color-loss-frame-2 3600ms ease forwards;
 }
 
 .onboarding-color-loss-background .frame-3 {
   opacity: 0;
+}
+
+.onboarding-color-loss-background.is-playing .frame-3 {
   animation: onboarding-color-loss-frame-3 3600ms ease forwards;
 }
 
 .onboarding-color-loss-background .frame-4 {
   opacity: 0;
+}
+
+.onboarding-color-loss-background.is-playing .frame-4 {
   animation: onboarding-color-loss-frame-4 3600ms ease forwards;
 }
 

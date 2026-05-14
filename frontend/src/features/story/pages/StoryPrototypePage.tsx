@@ -47,6 +47,7 @@ import MnistMiniChoiceScene from "../mnist/components/MnistMiniChoiceScene";
 import MnistWrongFeedbackScene from "../mnist/components/MnistWrongFeedbackScene";
 import OnboardingStoryVisual from "../intro/components/OnboardingStoryVisual";
 import {
+  ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS,
   ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
   getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
@@ -270,6 +271,7 @@ export default function StoryPrototypePage({
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
+  const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -414,6 +416,7 @@ export default function StoryPrototypePage({
 
   useEffect(() => {
     setOnboardingVisualBeatIndex(0);
+    setPlayOnboardingColorLoss(false);
   }, [resolvedScene.id]);
 
   useEffect(() => {
@@ -461,6 +464,27 @@ export default function StoryPrototypePage({
     );
     return true;
   };
+
+  const advanceOnboardingColorLossWarning = () => {
+    if (entryMode !== "onboarding") return false;
+    if (resolvedScene.backgroundKey !== "townColorLoss") return false;
+
+    setPlayOnboardingColorLoss(true);
+    return true;
+  };
+
+  useEffect(() => {
+    if (!playOnboardingColorLoss) return undefined;
+    if (resolvedScene.backgroundKey !== "townColorLoss") return undefined;
+
+    const timer = window.setTimeout(() => {
+      goNext();
+    }, ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [playOnboardingColorLoss, resolvedScene.backgroundKey, resolvedScene.id]);
 
   useEffect(() => {
     if (
@@ -695,6 +719,7 @@ export default function StoryPrototypePage({
     }
 
     if (advanceOnboardingVisualBeat()) return;
+    if (advanceOnboardingColorLossWarning()) return;
 
     if (resolvedScene.nextSceneId) {
       goNext();
@@ -789,6 +814,7 @@ export default function StoryPrototypePage({
     }
 
     if (advanceOnboardingVisualBeat()) return;
+    if (advanceOnboardingColorLossWarning()) return;
 
     const nextState = getNextStoryPrototypeState({
       scenarioCode,
@@ -870,6 +896,7 @@ export default function StoryPrototypePage({
     <OnboardingStoryVisual
       scene={resolvedScene}
       visualSourceId={onboardingVisualBeatSourceId}
+      playColorLoss={playOnboardingColorLoss}
     />
   ) : undefined;
 

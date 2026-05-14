@@ -28,12 +28,19 @@ describe('OnboardingStoryVisual', () => {
     expect(strangeAiIntroHtml).toContain('town_overview')
     expect(strangeAiIntroHtml).not.toContain('bg-village-3')
     expect(colorLossWarningHtml).toContain('onboarding-color-loss-background')
+    expect(colorLossWarningHtml).not.toContain('onboarding-color-loss-background is-playing')
     expect(colorLossWarningHtml).toContain('town_overview')
     expect(colorLossWarningHtml).toContain('bg-village-3')
     expect(colorLossWarningHtml).toContain('bg-village-2')
     expect(colorLossWarningHtml).toContain('town_dark')
     expect(entryHtml).toContain('town_entry')
     expect(entryHtml).not.toContain('onboarding-town-buildings')
+  })
+
+  it('starts the color-loss background animation only when requested', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} playColorLoss />)
+
+    expect(html).toContain('onboarding-color-loss-background is-playing')
   })
 
   it('keeps registration at the entry and switches child scenes to the town square background', () => {

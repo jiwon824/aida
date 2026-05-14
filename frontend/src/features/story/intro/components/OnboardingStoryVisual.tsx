@@ -164,6 +164,7 @@ function renderFrameStack(frameSources: string[], className: string) {
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
+  playColorLoss?: boolean
 }
 
 function parseOnboardingSourceNumber(sourceId: string) {
@@ -223,7 +224,11 @@ function isGuideChildEntranceSource(sourceId: string) {
   return sourceId === 'S050'
 }
 
-export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
+export default function OnboardingStoryVisual({
+  scene,
+  visualSourceId,
+  playColorLoss = false,
+}: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
   const [registrationGuideFrameIndex, setRegistrationGuideFrameIndex] = useState(0)
@@ -300,7 +305,10 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         className={`onboarding-visual-cut scenario-${layout.scenario}${isActive ? ' is-active' : ''} place-${layout.place} tone-${layout.tone}`}
       >
       {shouldRenderColorLossBackground ? (
-        <div className="onboarding-color-loss-background" aria-hidden="true">
+        <div
+          className={`onboarding-color-loss-background${playColorLoss ? ' is-playing' : ''}`}
+          aria-hidden="true"
+        >
           {TOWN_COLOR_LOSS_BACKGROUNDS.map((backgroundSrc, index) => (
             <div
               key={backgroundSrc}
