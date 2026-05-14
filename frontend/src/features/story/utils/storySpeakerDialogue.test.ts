@@ -81,7 +81,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
-  it('uses the calmer delivery portrait placement for later Cappy onboarding dialogue', () => {
+  it('uses the running delivery frame for the Cappy late line', () => {
     const scene: StoryScene = {
       id: 'onboarding-s049',
       sourceId: 'S049',
@@ -102,7 +102,7 @@ describe('getStorySpeakerDialogueConfig', () => {
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: '\uCE74\uD53C',
-      characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
+      characterImageSrc: expect.stringContaining('cappy_delivery_run_1'),
       position: 'left',
     })
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
