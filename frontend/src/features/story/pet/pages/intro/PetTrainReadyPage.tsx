@@ -25,6 +25,7 @@ import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portrait
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -49,6 +50,13 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const scene = TRAIN_ROUND1_SCENES[index];
   const isLast = index === TRAIN_ROUND1_SCENES.length - 1;
   const sceneNo = Number.parseInt(scene.id.slice(1), 10);
+  const { playSFX } = useSFX();
+
+  useEffect(() => {
+    if (scene.id === "S067" || scene.id === "S069") {
+      playSFX("robot");
+    }
+  }, [scene.id, playSFX]);
 
   const namiSceneSrc = useMemo(() => {
     if (sceneNo >= 67 && sceneNo <= 70) return namiHelpSrc;
@@ -94,6 +102,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const beginLabelingIntroTransition = () => {
     if (scene.kind !== "labeling-intro" || labelingIntroExiting) return;
 
+    playSFX("paper_attach", false, 1.0);
+
     const sourceRect = sourceStackRef.current?.getBoundingClientRect();
     const targetRect = targetStackRef.current?.getBoundingClientRect();
     if (sourceRect && targetRect) {
@@ -127,6 +137,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     if (scene.kind !== "labeling-intro") {
       return;
     }
+    playSFX("bubble_pop", false, 1.0);
     const timer = window.setTimeout(() => {
       beginLabelingIntroTransition();
     }, 2000);

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
 import labelDogImage from '@/assets/images/story/pet/label-dog.webp'
@@ -7,6 +7,7 @@ import photoFrameImage from '@/assets/images/story/pet/photo-frame.webp'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
 import pawIconImage from '@/assets/images/story/pet/animal-paws.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 interface PetLabelingScreenProps {
   stageLabel: string
@@ -29,6 +30,15 @@ export default function PetLabelingScreen({
   const displayIndex = total === 0 ? 0 : Math.min(currentIndex + 1, total)
   const [failedImagePath, setFailedImagePath] = useState<string | null>(null)
   const imageFailed = item?.path ? failedImagePath === item.path : false
+  const { playSFX } = useSFX()
+
+  const handlePick = (label: number) => {
+    playSFX('click', false, 1.0)
+    setTimeout(() => {
+      playSFX(label === 1 ? 'dog' : 'cat', false, 1.0)
+    }, 50)
+    onPick(label)
+  }
 
   return (
     <div className="pet-labeling-shell pet-labeling-scene-shell">
@@ -37,7 +47,7 @@ export default function PetLabelingScreen({
           <button
             type="button"
             className="pet-labeling-scene-choice left"
-            onClick={() => onPick(1)}
+            onClick={() => handlePick(1)}
             disabled={disabled || !item}
             aria-label="강아지로 선택"
           >
@@ -65,7 +75,7 @@ export default function PetLabelingScreen({
           <button
             type="button"
             className="pet-labeling-scene-choice right"
-            onClick={() => onPick(0)}
+            onClick={() => handlePick(0)}
             disabled={disabled || !item}
             aria-label="고양이로 선택"
           >
