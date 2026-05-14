@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: 'PretendardBold';
-  src: url('https://cdn.jsdelivr.net/npm/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
+  src: url('./assets/fonts/Pretendard-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }

@@ -116,7 +116,8 @@
 }
 
 .mnist-story-target-digit {
-  font-family: 'HakgyoansimNalgae', 'DungGeunMo', cursive;
+  font-family: 'PretendardBold', 'DungGeunMo', system-ui, sans-serif;
+  font-weight: 700;
 }
 
 .mnist-story-pad {
