@@ -302,16 +302,22 @@
 
 .story-dialogue-speaker {
   width: fit-content;
-  padding: 3px 10px;
-  border: 2px solid rgba(139, 99, 50, 0.42);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
-  color: #8f4f16;
+  padding: 8px 24px;
+  border: 3px solid #a97035;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff4cf 0%, #edbd76 100%);
+  color: #5a3216;
   font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
+  box-shadow: 0 4px 0 #8f5a25, 0 7px 0 rgba(74, 42, 10, 0.16);
 }
 
 .story-dialogue-text {
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
   margin: 0;
   color: #4a2a0a;
   font-size: clamp(20px, 1.9vw, 26px);
@@ -341,12 +347,33 @@
   background-image: url("data:image/svg+xml,%3Csvg width='450' height='525' viewBox='0 0 450 525' preserveAspectRatio='none' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M449.87 262.562C448.236 608.456 449.87 503.214 228.727 520.79C7.58396 538.366 -16.745 509.759 7.58403 262.562C31.9131 15.3652 16.5176 -8.23478 228.727 4.33404C440.936 16.9029 451.504 -83.332 449.87 262.562Z' fill='%23fdf5df' stroke='%23c8a050' stroke-width='5'/%3E%3C/svg%3E");
 }
 
+.story-character-dialogue {
+  --story-character-dialogue-content-start: clamp(132px, 18vw, 224px);
+
+  height: 100%;
+  display: grid;
+  align-items: center;
+}
+
 .story-character-dialogue.left {
-  padding-left: clamp(124px, 18vw, 224px);
+  padding-left: var(--story-character-dialogue-content-start);
 }
 
 .story-character-dialogue.right {
-  padding-right: clamp(124px, 18vw, 224px);
+  padding-right: var(--story-character-dialogue-content-start);
+}
+
+.story-character-dialogue .story-dialogue-speaker {
+  position: absolute;
+  top: clamp(-47px, calc(-3.2dvh - 25px), -50px);
+  left: 0;
+  min-width: clamp(86px, 8vw, 122px);
+  max-width: min(520px, calc(100% - 240px));
+}
+
+.story-character-dialogue.right .story-dialogue-speaker {
+  left: auto;
+  right: 0;
 }
 
 .story-character-portrait {
@@ -387,7 +414,11 @@
 }
 
 .story-character-dialogue-body {
+  position: relative;
   display: grid;
+  align-self: stretch;
+  align-content: center;
+  justify-items: start;
   gap: 12px;
   min-width: 0;
   padding-right: clamp(72px, 10vw, 132px);
@@ -680,7 +711,8 @@
   }
 
   .story-character-portrait {
-    bottom: calc(100% - 24px);
+    top: clamp(-108px, calc(-7dvh - 54px), -86px);
+    bottom: auto;
   }
 
   .story-character-dialogue.left .story-character-portrait,

@@ -38,6 +38,9 @@ describe('story visual contract', () => {
     const dialogueBodyBlock = cssBlock('.story-character-dialogue-body')
 
     expect(dialoguePanelBlock).toContain('overflow: visible')
+    expect(characterDialogueBlock).toContain('height: 100%')
+    expect(characterDialogueBlock).toContain('display: grid')
+    expect(characterDialogueBlock).toContain('align-items: center')
     expect(characterDialogueBlock).not.toContain('position: relative')
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
@@ -46,6 +49,7 @@ describe('story visual contract', () => {
     expect(portraitBlock).toContain('bottom: auto')
     expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
     expect(dialogueBodyBlock).toContain('gap: 12px')
+    expect(dialogueBodyBlock).not.toContain('padding-top')
     expect(dialogueBodyBlock).not.toContain('max-height')
     expect(dialogueBodyBlock).not.toContain('overflow')
   })
@@ -70,7 +74,10 @@ describe('story visual contract', () => {
 
   it('keeps dialogue panel height stable with the larger shared dialogue size', () => {
     const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
+    const characterDialogueBlock = cssBlock('.story-character-dialogue')
     const speakerBlock = cssBlock('.story-dialogue-speaker')
+    const characterSpeakerBlock = cssBlock('.story-character-dialogue .story-dialogue-speaker')
+    const dialogueBodyBlock = cssBlock('.story-character-dialogue-body')
     const textBlock = cssBlock('.story-dialogue-text')
 
     expect(dialoguePanelBlock).toContain('height: clamp(176px, 24dvh, 198px)')
@@ -78,7 +85,23 @@ describe('story visual contract', () => {
     expect(speakerBlock).toContain('width: fit-content')
     expect(speakerBlock).toContain('white-space: nowrap')
     expect(speakerBlock).toContain('font-size: clamp(20px, 1.9vw, 26px)')
+    expect(speakerBlock).toContain('border-radius: 9px')
+    expect(speakerBlock).toContain('background: linear-gradient(180deg, #fff4cf 0%, #edbd76 100%)')
+    expect(characterDialogueBlock).toContain('--story-character-dialogue-content-start: clamp(132px, 18vw, 224px)')
+    expect(dialogueBodyBlock).toContain('position: relative')
+    expect(dialogueBodyBlock).toContain('align-self: stretch')
+    expect(dialogueBodyBlock).toContain('align-content: center')
+    expect(dialogueBodyBlock).toContain('justify-items: start')
+    expect(characterSpeakerBlock).toContain('position: absolute')
+    expect(characterSpeakerBlock).toContain('top: clamp(-47px, calc(-3.2dvh - 15px), -37px)')
+    expect(characterSpeakerBlock).toContain('left: 0')
+    expect(characterSpeakerBlock).not.toContain('left: var(--story-character-dialogue-content-start)')
+    expect(characterSpeakerBlock).toContain('min-width: clamp(86px, 8vw, 122px)')
     expect(textBlock).toContain('font-size: clamp(20px, 1.9vw, 26px)')
+    expect(textBlock).toContain('width: fit-content')
+    expect(textBlock).toContain('max-width: 100%')
+    expect(textBlock).toContain('justify-self: start')
+    expect(textBlock).not.toMatch(/(?:^|\n)\s*height:/)
   })
 
   it('gives registration forms enough panel space to keep actions visible', () => {
@@ -97,6 +120,9 @@ describe('story visual contract', () => {
   it('keeps the speaker label aligned consistently for left and right characters', () => {
     const rightSpeakerBlock = cssBlock('.story-character-dialogue.right .story-dialogue-speaker')
 
+    expect(rightSpeakerBlock).toContain('left: auto')
+    expect(rightSpeakerBlock).toContain('right: 0')
+    expect(rightSpeakerBlock).not.toContain('right: var(--story-character-dialogue-content-start)')
     expect(rightSpeakerBlock).not.toContain('justify-self: end')
   })
 
