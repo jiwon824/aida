@@ -1134,17 +1134,6 @@ export default function StoryPrototypePage({
             choices={resolvedScene.choices}
             onSelect={selectChoice}
           />
-        ) : showAdvanceAction ? (
-          <div className="story-actions">
-            <button
-              className="story-text-action"
-              type="button"
-              onClick={handleStandardAdvance}
-              disabled={!resolvedScene.nextSceneId && savingCompletion}
-            >
-              {advanceLabel}
-            </button>
-          </div>
         ) : null}
         {registrationError && !registrationStep ? (
           <p className="story-registration-error">{registrationError}</p>
@@ -1160,16 +1149,13 @@ export default function StoryPrototypePage({
       return renderRegistrationStep();
 
     if (!registrationStep && !showPlaceholder && storySpeakerDialogue) {
-      // advanceLabel을 panel에 넘기면 children(dialogueExtras)에도 advance 버튼이
-      // 있어서 "다음" 버튼이 두 개로 보이는 문제가 발생한다. 일반 패널 경로처럼
-      // children 쪽 버튼만 사용하도록 panel 내장 버튼은 비활성화.
       const dialogueProps = {
         characterName: storySpeakerDialogue.characterName,
         characterImageSrc: storySpeakerDialogue.characterImageSrc,
         portraitClassName: storySpeakerDialogue.portraitClassName,
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
-        advanceLabel: undefined,
+        advanceLabel: showAdvanceAction ? advanceLabel : undefined,
         onAdvance: handleStandardAdvance,
       };
 
