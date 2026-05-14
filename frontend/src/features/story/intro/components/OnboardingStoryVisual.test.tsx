@@ -20,11 +20,18 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('town_overview')
   })
 
-  it('uses the dark town and entry backgrounds for the matching onboarding beats', () => {
-    const darkTownHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S009')} />)
+  it('keeps the strange AI intro on the overview background and darkens the color-loss warning', () => {
+    const strangeAiIntroHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S004')} />)
+    const colorLossWarningHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} />)
     const entryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
 
-    expect(darkTownHtml).toContain('town_dark')
+    expect(strangeAiIntroHtml).toContain('town_overview')
+    expect(strangeAiIntroHtml).not.toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('onboarding-color-loss-background')
+    expect(colorLossWarningHtml).toContain('town_overview')
+    expect(colorLossWarningHtml).toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('bg-village-2')
+    expect(colorLossWarningHtml).toContain('town_dark')
     expect(entryHtml).toContain('town_entry')
     expect(entryHtml).not.toContain('onboarding-town-buildings')
   })

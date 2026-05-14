@@ -12,10 +12,6 @@
   filter: saturate(0.72);
 }
 
-.onboarding-story-visual.tone-grey {
-  filter: grayscale(0.78) saturate(0.48);
-}
-
 .onboarding-visual-cut {
   position: absolute;
   inset: 0;
@@ -34,6 +30,31 @@
   inset: 0;
   background-position: center;
   background-size: cover;
+}
+
+.onboarding-color-loss-background {
+  position: absolute;
+  inset: 0;
+}
+
+.onboarding-color-loss-background .frame-1 {
+  opacity: 1;
+  animation: onboarding-color-loss-frame-1 3600ms ease forwards;
+}
+
+.onboarding-color-loss-background .frame-2 {
+  opacity: 0;
+  animation: onboarding-color-loss-frame-2 3600ms ease forwards;
+}
+
+.onboarding-color-loss-background .frame-3 {
+  opacity: 0;
+  animation: onboarding-color-loss-frame-3 3600ms ease forwards;
+}
+
+.onboarding-color-loss-background .frame-4 {
+  opacity: 0;
+  animation: onboarding-color-loss-frame-4 3600ms ease forwards;
 }
 
 .onboarding-story-visual.scenario-pet .onboarding-scenario-background,
@@ -966,6 +987,64 @@
     opacity: 1;
     filter: drop-shadow(0 10px 0 rgba(42, 29, 16, 0.18));
     transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes onboarding-color-loss-frame-1 {
+  0%,
+  22% {
+    opacity: 1;
+  }
+
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes onboarding-color-loss-frame-2 {
+  0%,
+  18% {
+    opacity: 0;
+  }
+
+  32%,
+  46% {
+    opacity: 1;
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes onboarding-color-loss-frame-3 {
+  0%,
+  42% {
+    opacity: 0;
+  }
+
+  56%,
+  70% {
+    opacity: 1;
+  }
+
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes onboarding-color-loss-frame-4 {
+  0%,
+  66% {
+    opacity: 0;
+  }
+
+  80%,
+  100% {
+    opacity: 1;
   }
 }
 

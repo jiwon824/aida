@@ -1,6 +1,8 @@
 import petShelterBackgroundSrc from '@/assets/images/story/pet/animal_shelter_background.webp'
 import ragCommunityBackgroundSrc from '@/assets/images/story/rag/community_center_bg_bigger.webp'
 import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnist-post-office-background.webp'
+import townFadingBackgroundSrc from '@/assets/images/story/intro/bg-village-3.webp'
+import townDarkerBackgroundSrc from '@/assets/images/story/intro/bg-village-2.webp'
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
@@ -73,6 +75,13 @@ const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
   townRegistration: townEntryBackgroundSrc,
   townMissionMap: townSquareFountainBackgroundSrc,
 }
+
+const TOWN_COLOR_LOSS_BACKGROUNDS = [
+  townOverviewBackgroundSrc,
+  townFadingBackgroundSrc,
+  townDarkerBackgroundSrc,
+  townDarkBackgroundSrc,
+]
 
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   nami: namiHelpSrc,
@@ -266,7 +275,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
           : cappyIdleSrc
     const scenarioBackground =
       SCENARIO_BACKGROUNDS[layout.scenario] ??
-      (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
+      TOWN_BACKGROUNDS[visualScene.backgroundKey ?? '']
+    const shouldRenderColorLossBackground = visualScene.backgroundKey === 'townColorLoss'
     const residentSrc = RESIDENT_SOURCES[layout.resident]
     const residentFrames = RESIDENT_FRAME_SOURCES[layout.resident]
     const isActive = (activeVisualSourceId ?? scene.sourceId ?? scene.id) === sourceId
@@ -289,7 +299,17 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         key={sourceId}
         className={`onboarding-visual-cut scenario-${layout.scenario}${isActive ? ' is-active' : ''} place-${layout.place} tone-${layout.tone}`}
       >
-      {scenarioBackground ? (
+      {shouldRenderColorLossBackground ? (
+        <div className="onboarding-color-loss-background" aria-hidden="true">
+          {TOWN_COLOR_LOSS_BACKGROUNDS.map((backgroundSrc, index) => (
+            <div
+              key={backgroundSrc}
+              className={`onboarding-scenario-background color-loss-frame frame-${index + 1}`}
+              style={{ backgroundImage: `url(${backgroundSrc})` }}
+            />
+          ))}
+        </div>
+      ) : scenarioBackground ? (
         <div
           className="onboarding-scenario-background"
           style={{ backgroundImage: `url(${scenarioBackground})` }}
