@@ -15,7 +15,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 
-import { ApiError, signup } from "@/api/auth";
+import { ApiError, checkNicknameAvailability, signup } from "@/api/auth";
 import {
   completeLearningScenario,
   fetchLearningScenarioProgress,
@@ -620,7 +620,7 @@ export default function StoryPrototypePage({
   };
 
 
-  const continueNicknameStep = (event: FormEvent<HTMLFormElement>) => {
+  const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
 
@@ -629,6 +629,25 @@ export default function StoryPrototypePage({
     );
     if (nicknameMessage) {
       setRegistrationError(nicknameMessage);
+      return;
+    }
+
+    try {
+      const response = await checkNicknameAvailability(
+        registrationForm.nickname.trim(),
+      );
+      if (!response.available) {
+        setRegistrationError("이미 사용 중인 닉네임입니다.");
+        return;
+      }
+    } catch (error) {
+      setRegistrationError(
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : "닉네임을 확인할 수 없습니다.",
+      );
       return;
     }
 
@@ -967,11 +986,14 @@ export default function StoryPrototypePage({
                 placeholder="2자 이상 10자 이하로 입력해주세요"
               />
             </label>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1036,11 +1058,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
@@ -1100,11 +1125,14 @@ export default function StoryPrototypePage({
                 />
               </label>
             </div>
-            {registrationError ? (
-              <p className="story-registration-error onboarding-nickname-registration-error">
-                {registrationError}
-              </p>
-            ) : null}
+            <p
+              className={`story-registration-error onboarding-nickname-registration-error ${
+                registrationError ? "" : "is-empty"
+              }`}
+              aria-live="polite"
+            >
+              {registrationError}
+            </p>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
               {canBypassRegistration ? (
                 <button
