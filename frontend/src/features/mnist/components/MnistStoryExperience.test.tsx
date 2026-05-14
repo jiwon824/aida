@@ -197,7 +197,7 @@ describe('MnistStoryExperience', () => {
     expect(html).not.toContain('mnist-story-target-digit mnist-story-digit-font-ongleip')
   })
 
-  it('lets the learner freely draw on final tests without an example digit', () => {
+  it('shows the gray template digit on the final test draw step so the learner can trace it', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
         initialState={{
@@ -215,7 +215,7 @@ describe('MnistStoryExperience', () => {
 
     expect(html).toContain('mnist-story-experience test-draw focused-test')
     expect(html).toContain('mnist-story-pad')
-    expect(html).not.toContain('mnist-story-pad-example')
+    expect(html).toContain('mnist-story-pad-example')
   })
 
   it('hides the example digit on the third collection card for each digit', () => {

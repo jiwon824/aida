@@ -163,8 +163,7 @@ export default function MnistStoryExperience({
   const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
   const showPadExample = !(
     isPredicting ||
-    showFocusedTest ||
-    (state.step === 'test-result' && submittedDrawingUrl !== null) ||
+    state.step === 'test-result' ||
     (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
   const augmentDigit = useMemo(() => {
