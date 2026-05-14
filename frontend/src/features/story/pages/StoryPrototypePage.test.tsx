@@ -53,6 +53,7 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('getOnboardingVisualBeatSourceIds')
+    expect(source).toContain('getOnboardingVisualBeatStepCount')
     expect(source).toContain('ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS')
     expect(source).toContain('const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex]')
     expect(source).toContain('setOnboardingVisualBeatIndex((currentIndex) =>')
@@ -87,6 +88,16 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('onboardingVisualBeatIndex,')
-    expect(source).toContain('onboardingVisualBeatSourceIds.length,')
+    expect(source).toContain('onboardingVisualBeatStepCount,')
+  })
+
+  it('plays the onboarding color-loss warning before advancing past it', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('const [playOnboardingColorLoss, setPlayOnboardingColorLoss]')
+    expect(source).toContain('advanceOnboardingColorLossWarning')
+    expect(source).toContain('resolvedScene.backgroundKey !== "townColorLoss"')
+    expect(source).toContain('ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS')
+    expect(source).toContain('playColorLoss={playOnboardingColorLoss}')
   })
 })
