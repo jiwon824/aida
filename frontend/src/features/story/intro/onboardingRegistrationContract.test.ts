@@ -14,6 +14,11 @@ function cssBlock(selector: string) {
 }
 
 describe('onboarding registration UI contract', () => {
+  it('does not render the prototype back button in story playback', () => {
+    expect(pageSource).not.toContain('story-back-action')
+    expect(pageSource).not.toContain('getPreviousSceneIdForScenario')
+  })
+
   it('renders the nickname step as a dedicated full-scene overlay instead of the lower dialogue panel', () => {
     expect(pageSource).toContain('registrationStep === "nickname"')
     expect(pageSource).toContain('onboarding-nickname-registration-scene')
