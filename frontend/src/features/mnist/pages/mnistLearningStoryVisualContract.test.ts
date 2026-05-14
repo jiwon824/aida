@@ -247,8 +247,12 @@ describe("MNIST learning story visual contract", () => {
 
     expect(collectSource).toContain("useRound2Design");
     expect(collectSource).toContain(
-      "const showsChallengeChrome = isChallenge && !useRound2Design",
+      "const showsChallengeChrome = isChallenge && !useRound2Design && !kioskLayout",
     );
+    expect(collectSource).toContain(
+      "const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal",
+    );
+    expect(collectSource).toContain('style={{ width: `${collectionProgressPct}%` }}');
     expect(collectSource).toContain("sourceMode: mode");
     expect(trainSource).toContain("useRound2Design");
     expect(trainSource).toContain(

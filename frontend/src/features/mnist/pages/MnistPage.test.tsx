@@ -57,7 +57,10 @@ describe('MnistPage', () => {
     )
 
     expect(fromStoryRoute).toContain('scriptFinalTestPredictions')
+    expect(fromStoryRoute).toContain('displayVariant="story"')
     expect(storyTrainingRoute).toContain('scriptFinalTestPredictions')
+    expect(storyTrainingRoute).toContain('displayVariant="story"')
     expect(nonStoryCollectRoute).not.toContain('scriptFinalTestPredictions')
+    expect(nonStoryCollectRoute).not.toContain('displayVariant="story"')
   })
 })

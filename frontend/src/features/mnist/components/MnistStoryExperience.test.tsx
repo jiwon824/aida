@@ -335,6 +335,7 @@ describe('MnistStoryExperience', () => {
   it('keeps total progress gauge complete on the training-ready step', () => {
     const html = renderToStaticMarkup(
       <MnistStoryExperience
+        displayVariant="story"
         initialState={{
           step: 'ready-to-train',
           targetDigit: 9,
@@ -349,6 +350,10 @@ describe('MnistStoryExperience', () => {
     )
 
     expect(html).toContain('mnist-story-total-progress')
+    expect(html).toContain('mnist-story-experience ready-to-train story-display')
+    expect(html).toContain('aria-valuenow="30"')
+    expect(html).toContain('aria-valuemax="30"')
+    expect(html).toContain('width:100%')
     expect(html).toContain('30장')
   })
 

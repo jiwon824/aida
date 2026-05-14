@@ -406,14 +406,14 @@
 
 .story-mnist-ready-cheer {
   position: absolute;
-  top: 54%;
-  left: 32%;
+  top: 53%;
+  left: 31%;
   z-index: 3;
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: clamp(32px, 4.6vw, 72px);
-  width: min(620px, 48vw);
+  gap: clamp(54px, 6.2vw, 104px);
+  width: min(760px, 54vw);
   transform: translate(-50%, -48%);
   pointer-events: none;
 }
@@ -443,17 +443,30 @@
   transform: scaleX(-1);
 }
 
-.story-mnist-ready-cheer-bubble {
+.story-mnist-ready-cheer .story-mnist-ready-cheer-bubble {
   position: absolute;
   bottom: calc(100% + clamp(8px, 1.4vmin, 16px));
   left: 50%;
-  width: min(190px, 18vw);
-  max-width: min(190px, 18vw);
+  width: min(176px, 14vw);
+  max-width: min(176px, 14vw);
   transform: translateX(-50%);
   text-align: center;
+  white-space: normal;
 }
 
-.story-mnist-ready-cheer-bubble::after {
+.story-mnist-ready-cheer-character.child .story-mnist-ready-cheer-bubble {
+  transform: translateX(-58%);
+}
+
+.story-mnist-ready-cheer-character.wonni .story-mnist-ready-cheer-bubble {
+  transform: translateX(-50%);
+}
+
+.story-mnist-ready-cheer-character.player .story-mnist-ready-cheer-bubble {
+  transform: translateX(-42%);
+}
+
+.story-mnist-ready-cheer .story-mnist-ready-cheer-bubble::after {
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
 }

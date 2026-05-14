@@ -30,6 +30,7 @@ type MnistStoryExperienceProps = {
   collectedSamples?: MnistSample[]
   collectionReactionSlot?: ReactNode
   completeAfterCollection?: boolean
+  displayVariant?: 'default' | 'story'
   guideReactionSlot?: ReactNode
   initialState?: MnistStoryExperienceState
   onCollectSample?: (sample: MnistSample) => Promise<MnistSample | void> | MnistSample | void
@@ -124,6 +125,7 @@ export default function MnistStoryExperience({
   collectedSamples = [],
   collectionReactionSlot,
   completeAfterCollection = false,
+  displayVariant = 'default',
   guideReactionSlot,
   initialState,
   onCollectSample,
@@ -154,6 +156,13 @@ export default function MnistStoryExperience({
   const onTrainSamplesRef = useRef(onTrainSamples)
   const content = getMnistStoryExperienceStepContent(state.step)
   const totalProgress = getMnistStoryExperienceTotalProgress(state)
+  const displayProgress =
+    displayVariant === 'story' && state.step === 'ready-to-train' && totalProgress
+      ? { ...totalProgress, goal: totalProgress.collected }
+      : totalProgress
+  const displayProgressPercent = displayProgress
+    ? Math.min(100, (displayProgress.collected / Math.max(1, displayProgress.goal)) * 100)
+    : 0
   const digitFontClass = getMnistStoryExperienceDigitFontClass(state)
   const showMissionCopy = Boolean(content.missionTitle || content.missionHint)
   const showTarget = requiresDrawing(state.step)
@@ -165,7 +174,7 @@ export default function MnistStoryExperience({
   const showExtraTestAction = hasNextMnistStoryExperienceTest(state)
   const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
   const showStarReward = starReward !== null
-  const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
+  const earnedStarCount = displayProgress ? Math.min(3, Math.floor(displayProgress.collected / 10)) : 0
   const showPadExample = !(
     isPredicting ||
     state.step === 'test-result' ||
@@ -534,6 +543,7 @@ export default function MnistStoryExperience({
         reservesCollectionReactionSlot ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
+        displayVariant === 'story' ? 'story-display' : '',
         showCollectionReward ? 'is-collection-reward' : '',
         showStarReward ? 'is-star-reward' : '',
       ].filter(Boolean).join(' ')}
@@ -658,15 +668,15 @@ export default function MnistStoryExperience({
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
           {guideReactionSlot}
-          {totalProgress !== null ? (
-            <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${totalProgress.collected}장`}>
+          {displayProgress !== null ? (
+            <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${displayProgress.collected}장`}>
               <div className="mnist-story-total-progress-header">
                 <span>손글씨 숫자 카드</span>
                 <div className="mnist-story-progress-meta">
                   <strong
                     className="mnist-story-progress-count"
                   >
-                    {totalProgress.collected}장
+                    {displayProgress.collected}장
                   </strong>
                   <div className="mnist-story-star-meter" aria-label={`별 보상 ${earnedStarCount}/3`}>
                     {[0, 1, 2].map((index) => {
@@ -698,13 +708,13 @@ export default function MnistStoryExperience({
                 <div
                   className="mnist-story-total-progress-track"
                   role="progressbar"
-                  aria-valuenow={totalProgress.collected}
+                  aria-valuenow={displayProgress.collected}
                   aria-valuemin={0}
-                  aria-valuemax={totalProgress.goal}
+                  aria-valuemax={displayProgress.goal}
                 >
                   <div
                     className="mnist-story-total-progress-fill"
-                    style={{ width: `${Math.min(100, (totalProgress.collected / totalProgress.goal) * 100)}%` }}
+                    style={{ width: `${displayProgressPercent}%` }}
                   />
                 </div>
               </div>
