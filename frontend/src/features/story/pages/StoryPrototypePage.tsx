@@ -130,7 +130,7 @@ function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: StoryScenarioBgmKey }) {
 }
 
 function StoryOnboardingBgm() {
-  useBgm("intro2");
+  useBgm("intro1");
   return null;
 }
 

@@ -38,17 +38,8 @@ function RagBgm() {
 }
 
 function IntroBgm() {
-  useBgm("intro2");
+  useBgm("intro1");
   return null;
-}
-
-function LandingPageWithBgm() {
-  return (
-    <>
-      <IntroBgm />
-      <LandingPage />
-    </>
-  );
 }
 
 function MnistPageWithBgm() {
@@ -74,6 +65,8 @@ function PetStorySessionLayout() {
 
   if (!started) {
     return (
+      <>
+      <IntroBgm />
       <div 
         style={{ 
           position: 'fixed', inset: 0, zIndex: 9999, 
@@ -106,6 +99,7 @@ function PetStorySessionLayout() {
           <p style={{ margin: 0 }}>화면을 클릭하여 소리와 함께 시작하세요</p>
         </button>
       </div>
+      </>
     );
   }
 
@@ -125,7 +119,7 @@ function App() {
           <Routes>
             <Route element={<Layout />}>
             {/* 인증 불필요 */}
-            <Route path="/" element={<LandingPageWithBgm />} />
+            <Route path="/" element={<LandingPage />} />
             <Route
               path="/story/onboarding"
               element={<StoryPrototypePage entryMode="onboarding" />}
