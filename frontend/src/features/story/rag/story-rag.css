@@ -299,11 +299,11 @@
 }
 
 .story-character-dialogue.left .story-character-portrait.rag-portrait-ai {
-  transform: translateX(calc(-50% - 25px));
+  transform: translateX(calc(-50% + 35px));
 }
 
 .story-character-dialogue.right .story-character-portrait.rag-portrait-ai {
-  transform: translateX(calc(50% - 25px));
+  transform: translateX(calc(50% + 35px));
 }
 
 .story-character-portrait.rag-portrait-player {

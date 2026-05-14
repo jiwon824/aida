@@ -114,11 +114,11 @@
 }
 
 .story-character-dialogue.left .story-character-portrait.mnist-dialogue-ai-portrait {
-  transform: translateX(calc(-50% - 25px));
+  transform: translateX(calc(-50% + 35px));
 }
 
 .story-character-dialogue.right .story-character-portrait.mnist-dialogue-ai-portrait {
-  transform: translateX(calc(50% - 25px));
+  transform: translateX(calc(50% + 35px));
 }
 
 .story-character-portrait.mnist-dialogue-player-portrait {

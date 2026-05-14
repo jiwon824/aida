@@ -138,14 +138,14 @@
 .pet-train-round1-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait,
 .pet-discovery-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait,
 .pet-train2-complete-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait {
-  transform: translateX(calc(-50% - 25px));
+  transform: translateX(calc(-50% + 35px));
 }
 
 .pet-intro-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
 .pet-train-round1-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
 .pet-discovery-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
 .pet-train2-complete-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait {
-  transform: translateX(calc(50% - 25px));
+  transform: translateX(calc(50% + 35px));
 }
 
 .pet-intro-scene .pet-intro-player-dialogue-portrait,
