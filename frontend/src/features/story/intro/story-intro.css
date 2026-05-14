@@ -234,7 +234,7 @@
 
 .onboarding-player-guide-facing {
   left: 42%;
-  bottom: calc(var(--onboarding-dialogue-safe-bottom) - clamp(10px, 1.6vmin, 24px));
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(14px, 2.4vmin, 32px));
   width: clamp(176px, 15vw, 238px);
   height: clamp(220px, 19vw, 306px);
   transform: none;
@@ -261,8 +261,8 @@
 
 .onboarding-guide-child-facing-player {
   right: 18%;
-  bottom: calc(var(--onboarding-dialogue-safe-bottom) - clamp(10px, 1.6vmin, 24px));
-  width: clamp(108px, 11vw, 148px);
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(14px, 2.4vmin, 32px));
+  width: clamp(176px, 15vw, 238px);
 }
 
 .onboarding-guide-child-walk-in {
