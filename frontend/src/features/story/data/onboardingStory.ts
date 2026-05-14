@@ -1,7 +1,7 @@
 import type { StoryScene } from '../types'
 import { shouldSkipOnboardingVisualBeatInPlayback } from '../intro/onboardingVisualLayout'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'preference'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -663,7 +663,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
         }
       ],
       "placeholder": true,
-      "nextSceneId": "onboarding-s036"
+      "nextSceneId": "onboarding-s037"
     },
     {
       "id": "onboarding-s036",
@@ -1158,7 +1158,6 @@ export function getPreviousOnboardingStorySceneId(sceneId: string) {
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
   if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
-  if (sceneId === 'onboarding-s036') return 'character'
   if (sceneId === 'onboarding-s038') return 'preference'
 
   return null
