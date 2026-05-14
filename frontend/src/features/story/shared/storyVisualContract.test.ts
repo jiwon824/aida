@@ -45,9 +45,13 @@ describe('story visual contract', () => {
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
     expect(portraitBlock).toContain('position: absolute')
-    expect(portraitBlock).toContain('top: clamp(-138px, calc(-7dvh - 70px), -112px)')
-    expect(portraitBlock).toContain('bottom: auto')
-    expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
+    expect(portraitBlock).toContain('top: auto')
+    expect(portraitBlock).toContain('bottom: 30px')
+    expect(portraitBlock).toContain('width: clamp(132px, 18vw, 230px)')
+    expect(portraitBlock).toContain('height: clamp(180px, 34dvh, 320px)')
+    expect(portraitBlock).toContain('place-items: end center')
+    expect(portraitImageBlock).toContain('max-height: 100%')
+    expect(portraitImageBlock).toContain('object-position: center bottom')
     expect(dialogueBodyBlock).toContain('gap: 12px')
     expect(dialogueBodyBlock).not.toContain('padding-top')
     expect(dialogueBodyBlock).not.toContain('max-height')
@@ -64,7 +68,7 @@ describe('story visual contract', () => {
     expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
     expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
     expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
-    expect(rightDialogueActionsBlock).toContain('right: calc(clamp(20px, 4vw, 52px) + 150px)')
+    expect(rightDialogueActionsBlock).toContain('right: calc(clamp(20px, 4vw, 52px) + 160px)')
     expect(textActionBlock).toContain('white-space: nowrap')
     expect(textActionBlock).not.toContain('width: 100%')
     expect(textActionBlock).not.toContain('text-align: right')
@@ -137,5 +141,11 @@ describe('story visual contract', () => {
     const rightPortraitImageBlock = cssBlock('.story-character-dialogue.right .story-character-portrait img')
 
     expect(rightPortraitImageBlock).not.toContain('scaleX(-1)')
+  })
+
+  it('offsets the right-side portrait slightly outward', () => {
+    const rightPortraitBlock = cssBlock('.story-character-dialogue.right .story-character-portrait')
+
+    expect(rightPortraitBlock).toContain('right: calc(clamp(-8px, 2vw, 24px) - 5px)')
   })
 })
