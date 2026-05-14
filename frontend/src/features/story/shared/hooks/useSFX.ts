@@ -40,6 +40,7 @@ export const SFX_PATHS = {
   twinkle: "/assets/audio/sfx_twinkle.mp3",
   switch: "/assets/audio/sfx_switch_loud.mp3",
   hover: "/assets/audio/sfx_hover.mp3",
+  keyboard_typing: "/assets/audio/sfx_keyboard_typing.mp3",
 } as const;
 
 export type SFXType = keyof typeof SFX_PATHS;

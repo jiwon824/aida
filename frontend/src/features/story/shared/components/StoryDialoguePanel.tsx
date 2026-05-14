@@ -1,5 +1,3 @@
-import { useSFX } from '../hooks/useSFX'
-
 type StoryDialoguePanelProps = {
   children: React.ReactNode
   canAdvance?: boolean
@@ -17,15 +15,10 @@ export default function StoryDialoguePanel({
   canAdvance = false,
   onAdvance,
 }: StoryDialoguePanelProps) {
-  const { playSFX } = useSFX()
-
   const handleClick = (event?: React.MouseEvent<HTMLDivElement>) => {
     const target = event?.target as HTMLElement | null
     if (target?.closest?.('button, input, textarea, select')) return
-    if (canAdvance) {
-      playSFX('click', false, 0.4)
-      onAdvance?.()
-    }
+    if (canAdvance) onAdvance?.()
   }
 
   const handleAdvanceClick = (event: React.MouseEvent<HTMLButtonElement>) => {
