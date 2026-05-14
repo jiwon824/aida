@@ -7,6 +7,7 @@ import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
 } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import RagTypewriterText from './RagTypewriterText'
 
@@ -96,6 +97,13 @@ export default function RagCharacterDialoguePanel({
   const Component = config.position === 'right'
     ? StoryCharacterDialogueRight
     : StoryCharacterDialogueLeft
+  const { playSFX } = useSFX()
+  const handleAdvance = onAdvance
+    ? () => {
+      playSFX('click', false, 0.5)
+      onAdvance()
+    }
+    : undefined
 
   return (
     <Component
@@ -106,7 +114,7 @@ export default function RagCharacterDialoguePanel({
       advanceDisabled={advanceDisabled}
       advanceLabel={advanceLabel}
       canAdvance={canAdvance}
-      onAdvance={onAdvance}
+      onAdvance={handleAdvance}
       panelClassName={`rag-character-dialogue-panel speaker-${speaker}`}
     >
       {typewriterText ? (

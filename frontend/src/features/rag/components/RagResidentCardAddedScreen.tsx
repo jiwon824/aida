@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type AnimationEvent, type CSSProperties } from 'react'
 
 import aiCardAddedSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj3.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import { getRagMissionCard } from '../data/ragMissionCards'
 import type { RagSourceCardType } from '../types'
@@ -20,6 +21,7 @@ export default function RagResidentCardAddedScreen({
   const [isSendingCard, setIsSendingCard] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const { playSFX } = useSFX()
   const sourceCard = getRagMissionCard(cardType)
   const dialogueText = `좋아요!\n${sourceCard.title}를 추가할게요!`
   const sendStyle = {
@@ -29,6 +31,7 @@ export default function RagResidentCardAddedScreen({
   const startCardSend = useCallback(() => {
     if (isSendingCard || isComplete) return
 
+    playSFX('card_slide', false, 0.7)
     if (
       typeof window !== 'undefined'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -55,6 +58,7 @@ export default function RagResidentCardAddedScreen({
 
     setIsComplete(true)
     setIsTransitioning(true)
+    playSFX('card_attach', false, 0.7)
   }
 
   return (

@@ -1,3 +1,5 @@
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+
 import RagCharacterDialoguePanel from './RagCharacterDialoguePanel'
 import RagMissionFrame from './RagMissionFrame'
 
@@ -14,6 +16,16 @@ export default function RagQuizScreen({
   onChooseAnswer,
   onGoDone,
 }: RagQuizScreenProps) {
+  const { playSFX } = useSFX()
+  const chooseAnswer = (isCorrect: boolean) => {
+    playSFX(isCorrect ? 'success' : 'pop_wrong', false, isCorrect ? 0.65 : 0.45)
+    onChooseAnswer(isCorrect)
+  }
+  const goDone = () => {
+    playSFX('click', false, 0.5)
+    onGoDone()
+  }
+
   return (
     <RagMissionFrame
       title="학습 확인"
@@ -22,7 +34,7 @@ export default function RagQuizScreen({
         <RagCharacterDialoguePanel
           speaker="hoho"
           action={quizAnswered && (
-            <button type="button" className="rag-action-button" onClick={onGoDone}>
+            <button type="button" className="rag-action-button" onClick={goDone}>
               미션 종료
             </button>
           )}
@@ -42,7 +54,7 @@ export default function RagQuizScreen({
             type="button"
             className="rag-quiz-option"
             disabled={quizAnswered}
-            onClick={() => onChooseAnswer(false)}
+            onClick={() => chooseAnswer(false)}
           >
             아무 정보나 많이 주기
           </button>
@@ -50,7 +62,7 @@ export default function RagQuizScreen({
             type="button"
             className={`rag-quiz-option ${quizAnswered ? 'correct' : ''}`}
             disabled={quizAnswered}
-            onClick={() => onChooseAnswer(true)}
+            onClick={() => chooseAnswer(true)}
           >
             정확한 자료를 주고 답하게 하기
           </button>
@@ -58,7 +70,7 @@ export default function RagQuizScreen({
             type="button"
             className="rag-quiz-option"
             disabled={quizAnswered}
-            onClick={() => onChooseAnswer(false)}
+            onClick={() => chooseAnswer(false)}
           >
             AI가 스스로 상상해서 대답하게 하기
           </button>

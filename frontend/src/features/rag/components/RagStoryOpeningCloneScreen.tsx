@@ -11,6 +11,7 @@ import hohoPortraitSrc from '@/assets/sprites/characters/portraits/hoho_holding_
 import RagStoryVisual from '@/features/story/rag/components/RagStoryVisual'
 import '@/features/story/rag/story-rag.css'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import type { StoryScene } from '@/features/story/types'
 import { getRagSpeakerDialogueConfig } from '@/features/story/utils/ragSpeakerDialogue'
 
@@ -292,9 +293,14 @@ function StoryCloneDialogue({
   onTypingComplete: () => void
   onNext: () => void
 }) {
+  const { playSFX } = useSFX()
   if (!scene.speaker || !scene.text) return null
   const speakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker)
   if (!speakerDialogue) return null
+  const advanceDialogue = () => {
+    playSFX('click', false, 0.5)
+    onNext()
+  }
 
   const isHohoRegistrationIntro = scene.speaker === '호호'
     && (
@@ -322,7 +328,7 @@ function StoryCloneDialogue({
       advanceLabel={scene.canAdvance && isTypingComplete ? '다음' : undefined}
       canAdvance={Boolean(scene.canAdvance && isTypingComplete)}
       panelClassName="rag-story-opening-dialogue"
-      onAdvance={onNext}
+      onAdvance={advanceDialogue}
     >
       {disableTypewriter ? (
         <p className="story-dialogue-text">

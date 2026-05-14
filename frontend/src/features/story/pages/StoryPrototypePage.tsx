@@ -586,6 +586,7 @@ export default function StoryPrototypePage({
       return;
     }
 
+    playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
     setRagCappyTransition({
       active: true,
       transitionSceneId: "rag-s211",
@@ -868,6 +869,7 @@ export default function StoryPrototypePage({
     }
 
     if (nextState.type === "start-rag-cappy-transition") {
+      playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
       setRagCappyTransition({
         active: true,
         transitionSceneId: nextState.transitionSceneId,
@@ -1426,7 +1428,7 @@ export default function StoryPrototypePage({
                   lastFeedback={lastFeedback}
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}
-                  onAdvance={advanceStory}
+                  onAdvance={handleStandardAdvance}
                   onSelectChoice={selectChoice}
                 />
               ) : (

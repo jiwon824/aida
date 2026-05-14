@@ -7,6 +7,7 @@ import {
   saveRagUserCard,
   type GenerateRagAnswerResponse,
 } from '@/api/rag'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
@@ -362,6 +363,8 @@ export default function RagPage() {
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
+  const lastSfxStateRef = useRef<string | null>(null)
+  const { playSFX } = useSFX()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
 
   const askCandidateSearch = useCallback(async () => {
@@ -816,6 +819,45 @@ export default function RagPage() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [advanceStoryOpeningForCurrentMode, effectiveState.step])
+
+  useEffect(() => {
+    if (effectiveState.step !== 'card-feedback') return
+
+    const sfxStateKey = [
+      effectiveState.step,
+      effectiveState.selectedCard,
+      effectiveState.scanPhase,
+      effectiveState.answerStatus,
+    ].join(':')
+
+    if (lastSfxStateRef.current === sfxStateKey) return
+    lastSfxStateRef.current = sfxStateKey
+
+    if (effectiveState.scanPhase === 'searching-db') {
+      playSFX('robot', false, 0.45)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'scanning-card') {
+      playSFX('robot_blink', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'success') {
+      playSFX('success', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'error') {
+      playSFX('pop_wrong', false, 0.45)
+    }
+  }, [
+    effectiveState.answerStatus,
+    effectiveState.scanPhase,
+    effectiveState.selectedCard,
+    effectiveState.step,
+    playSFX,
+  ])
 
   useEffect(() => {
     if (

@@ -85,6 +85,21 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('playSFX("click", false, 0.5)')
   })
 
+  it('wires RAG story dialogue through the standard advance handler for click SFX', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('<RagStoryScenePanel')
+    expect(source).toContain('onAdvance={handleStandardAdvance}')
+  })
+
+  it('plays the Cappy running SFX when the RAG Cappy transition starts', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS })')
+    expect(source).toContain('transitionSceneId: "rag-s211"')
+    expect(source).toContain('nextState.type === "start-rag-cappy-transition"')
+  })
+
   it('does not render a duplicate inline advance action inside character dialogue panels', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
