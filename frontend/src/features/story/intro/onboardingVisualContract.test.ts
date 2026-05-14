@@ -101,7 +101,7 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('left: 43%')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami')).toContain('width: clamp(156px, 15.34vw, 224px)')
     expect(cssBlock('.onboarding-story-visual.scenario-pet .resident-nami > img:first-child')).toContain('transform: scaleX(1)')
-    expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('right: -12%')
+    expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('right: 2%')
     expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('bottom: 34%')
     expect(cssBlock('.onboarding-resident .onboarding-resident-held-pet')).toContain('width: 58%')
 
