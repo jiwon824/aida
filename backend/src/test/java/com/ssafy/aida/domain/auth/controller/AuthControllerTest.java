@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
+import com.ssafy.aida.domain.auth.dto.NicknameAvailabilityResponse;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
 import com.ssafy.aida.domain.auth.session.AuthSessionManager;
@@ -73,6 +74,20 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(2))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value("토끼"))
                 .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value("/images/characters/rabbit.png"));
+    }
+
+    @Test
+    void checkNicknameAvailabilityReturnsAvailability() throws Exception {
+        given(authService.checkNicknameAvailability("tester"))
+                .willReturn(new NicknameAvailabilityResponse("tester", true));
+
+        mockMvc.perform(get("/api/auth/nickname/available")
+                        .param("nickname", "tester"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.message").value("Nickname availability checked."))
+                .andExpect(jsonPath("$.data.nickname").value("tester"))
+                .andExpect(jsonPath("$.data.available").value(true));
     }
 
     @Test

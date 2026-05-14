@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
+import com.ssafy.aida.domain.auth.dto.NicknameAvailabilityResponse;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.character.entity.Character;
 import com.ssafy.aida.domain.character.repository.CharacterRepository;
@@ -109,6 +110,34 @@ class AuthServiceTest {
                 .isInstanceOf(BusinessException.class)
                 .extracting("status")
                 .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void checkNicknameAvailabilityReturnsAvailabilityBeforeSignup() {
+        given(userRepository.existsByNickname("tester")).willReturn(false);
+
+        NicknameAvailabilityResponse response = authService.checkNicknameAvailability(" tester ");
+
+        assertThat(response.nickname()).isEqualTo("tester");
+        assertThat(response.available()).isTrue();
+    }
+
+    @Test
+    void checkNicknameAvailabilityReturnsUnavailableForDuplicateNickname() {
+        given(userRepository.existsByNickname("tester")).willReturn(true);
+
+        NicknameAvailabilityResponse response = authService.checkNicknameAvailability("tester");
+
+        assertThat(response.nickname()).isEqualTo("tester");
+        assertThat(response.available()).isFalse();
+    }
+
+    @Test
+    void checkNicknameAvailabilityRejectsInvalidNicknameLength() {
+        assertThatThrownBy(() -> authService.checkNicknameAvailability("a"))
+                .isInstanceOf(BusinessException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test

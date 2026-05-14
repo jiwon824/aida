@@ -3,6 +3,7 @@ package com.ssafy.aida.domain.auth.service;
 import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
 import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
+import com.ssafy.aida.domain.auth.dto.NicknameAvailabilityResponse;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.character.entity.Character;
 import com.ssafy.aida.domain.character.repository.CharacterRepository;
@@ -63,6 +64,19 @@ public class AuthService {
 
         user.updateLastLoginAt(LocalDateTime.now());
         return authUserResponse(user);
+    }
+
+    @Transactional(readOnly = true)
+    public NicknameAvailabilityResponse checkNicknameAvailability(String nickname) {
+        String trimmedNickname = nickname.trim();
+        if (trimmedNickname.length() < 2 || trimmedNickname.length() > 10) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, BAD_REQUEST_MESSAGE);
+        }
+
+        return new NicknameAvailabilityResponse(
+                trimmedNickname,
+                !userRepository.existsByNickname(trimmedNickname)
+        );
     }
 
     @Transactional(readOnly = true)
