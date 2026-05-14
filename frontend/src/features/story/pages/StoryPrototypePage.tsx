@@ -50,6 +50,7 @@ import {
   ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
   getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
+  getOnboardingVisualBeatStepCount,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from "../intro/onboardingVisualLayout";
 import type { StoryScene } from "../types";
@@ -286,7 +287,10 @@ export default function StoryPrototypePage({
     shouldRenderOnboardingSceneAsVisualBeat(resolvedScene);
   const onboardingVisualBeatNarration =
     entryMode === "onboarding"
-      ? getOnboardingVisualBeatNarration(resolvedScene)
+      ? getOnboardingVisualBeatNarration(
+          resolvedScene,
+          onboardingVisualBeatIndex,
+        )
       : null;
   const onboardingVisualBeatSourceIds = useMemo(
     () =>
@@ -296,8 +300,16 @@ export default function StoryPrototypePage({
     [entryMode, resolvedScene],
   );
   const onboardingVisualBeatSourceId =
-    onboardingVisualBeatSourceIds[onboardingVisualBeatIndex] ??
-    onboardingVisualBeatSourceIds[0];
+    onboardingVisualBeatSourceIds[
+      Math.min(
+        onboardingVisualBeatIndex,
+        Math.max(0, onboardingVisualBeatSourceIds.length - 1),
+      )
+    ] ?? onboardingVisualBeatSourceIds[0];
+  const onboardingVisualBeatStepCount =
+    entryMode === "onboarding"
+      ? getOnboardingVisualBeatStepCount(resolvedScene)
+      : onboardingVisualBeatSourceIds.length;
   const showDialoguePanel =
     resolvedScene.kind !== "stage" || Boolean(onboardingVisualBeatNarration);
   const isRagScenario = scenarioCode === "RAG";
@@ -439,35 +451,35 @@ export default function StoryPrototypePage({
   };
 
   const advanceOnboardingVisualBeat = () => {
-    if (onboardingVisualBeatSourceIds.length <= 1) return false;
-    if (onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1) {
+    if (onboardingVisualBeatStepCount <= 1) return false;
+    if (onboardingVisualBeatIndex >= onboardingVisualBeatStepCount - 1) {
       return false;
     }
 
     setOnboardingVisualBeatIndex((currentIndex) =>
-      Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+      Math.min(currentIndex + 1, onboardingVisualBeatStepCount - 1),
     );
     return true;
   };
 
   useEffect(() => {
     if (
-      onboardingVisualBeatSourceIds.length <= 1 ||
-      onboardingVisualBeatIndex >= onboardingVisualBeatSourceIds.length - 1
+      onboardingVisualBeatStepCount <= 1 ||
+      onboardingVisualBeatIndex >= onboardingVisualBeatStepCount - 1
     ) {
       return undefined;
     }
 
     const timer = window.setTimeout(() => {
       setOnboardingVisualBeatIndex((currentIndex) =>
-        Math.min(currentIndex + 1, onboardingVisualBeatSourceIds.length - 1),
+        Math.min(currentIndex + 1, onboardingVisualBeatStepCount - 1),
       );
     }, ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [onboardingVisualBeatIndex, onboardingVisualBeatSourceIds.length]);
+  }, [onboardingVisualBeatIndex, onboardingVisualBeatStepCount]);
 
   useEffect(() => {
     if (
@@ -895,7 +907,7 @@ export default function StoryPrototypePage({
     canAdvanceDialogue,
     isTransitioningRagCappy,
     onboardingVisualBeatIndex,
-    onboardingVisualBeatSourceIds.length,
+    onboardingVisualBeatStepCount,
     resolvedScene,
     savingCompletion,
     scenarioCode,
