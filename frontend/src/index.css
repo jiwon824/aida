@@ -121,6 +121,27 @@ body {
   font-family: 'DungGeunMo', system-ui, sans-serif;
 }
 
+.sfx-control {
+  position: absolute;
+  left: 23px;
+  top: 102px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+}
+
+.sfx-control:hover .bgm-control-panel,
+.sfx-control:focus-within .bgm-control-panel {
+  width: 232px;
+  padding: 0 10px;
+  border: 3px solid #5b3b1e;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
 .bgm-control-toggle {
   display: grid;
   place-items: center;

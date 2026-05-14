@@ -1,4 +1,6 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
+
+import { useSfxControls } from "@/features/audio/SfxProvider";
 
 export const SFX_PATHS = {
   click: "/assets/audio/sfx_click.mp3",
@@ -17,6 +19,8 @@ export const SFX_PATHS = {
   mnist_scan: "/assets/audio/sfx_mnist_scan.mp3",
   mnist_choice_cards: "/assets/audio/sfx_mnist_choice_cards.mp3",
   mnist_star_coin: "/assets/audio/sfx_mnist_star_coin.mp3",
+  mnist_game_recognition_success: "/assets/audio/sfx_mnist_game_recognition_success.mp3",
+  mnist_game_recognition_failure: "/assets/audio/sfx_mnist_game_recognition_failure.mp3",
   swoosh: "/assets/audio/sfx_swoosh.mp3",
   pop: "/assets/audio/sfx_pop.mp3",
   dog: "/assets/audio/sfx_dog.mp3",
@@ -44,8 +48,22 @@ type SFXPlaybackOptions = {
 };
 
 export function useSFX() {
-  // 중복 재생 관리를 위해 Audio 객체들을 저장해둘 수 있는 refs
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
+  const { sfxMuted, sfxVolume } = useSfxControls();
+
+  // refs로 최신 값 유지 (callback 재생성 없이 최신 상태 참조)
+  const sfxMutedRef = useRef(sfxMuted);
+  const sfxVolumeRef = useRef(sfxVolume);
+
+  useEffect(() => { sfxMutedRef.current = sfxMuted; }, [sfxMuted]);
+  useEffect(() => { sfxVolumeRef.current = sfxVolume; }, [sfxVolume]);
+
+  // 뮤트 변경 시 현재 재생 중인 오디오에 반영 (loop 사운드 대응)
+  useEffect(() => {
+    Object.values(audioRefs.current).forEach((audio) => {
+      audio.muted = sfxMuted;
+    });
+  }, [sfxMuted]);
 
   const playSFX = useCallback((
     type: SFXType,
@@ -53,23 +71,23 @@ export function useSFX() {
     volume: number = 0.5,
     options: SFXPlaybackOptions = {},
   ) => {
+    if (sfxMutedRef.current) return null;
+
     try {
       const src = SFX_PATHS[type];
       const audio = new Audio(src);
-      audio.volume = volume;
+      audio.volume = volume * sfxVolumeRef.current;
       audio.loop = loop;
       if (options.playbackRate) {
         audio.playbackRate = options.playbackRate;
       }
-      
-      // loop가 아닐 경우 재생이 끝나면 객체 정리
+
       if (!loop) {
         audio.addEventListener('ended', () => {
           delete audioRefs.current[type];
         });
       }
 
-      // 이전 루프 오디오가 있다면 정지
       if (audioRefs.current[type]) {
         audioRefs.current[type].pause();
         audioRefs.current[type].currentTime = 0;
@@ -84,12 +102,9 @@ export function useSFX() {
           delete audioRefs.current[type];
         }, options.stopAfterMs);
       }
-      
-      // 오디오가 실제로 존재하지 않을 때를 대비해 catch
-      audio.play().catch(() => {
-        // console.warn(`SFX 재생 실패 (파일이 없을 수 있음): ${type}`, e);
-      });
-      
+
+      audio.play().catch(() => {});
+
       return audio;
     } catch (e) {
       console.error("SFX 재생 에러", e);

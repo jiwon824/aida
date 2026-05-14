@@ -12,6 +12,7 @@ import PetPage from "@/features/pet/pages/PetPage";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import RagPage from "@/features/rag/pages/RagPage";
 import { BgmProvider, useBgm } from "@/features/audio/BgmProvider";
+import { SfxProvider } from "@/features/audio/SfxProvider";
 import PetIntroPage from "@/features/story/pet/pages/intro/PetIntroPage";
 import PetTrain1Entry from "@/features/story/pet/pages/train/PetTrain1Entry";
 import PetTrain2Entry from "@/features/story/pet/pages/train/PetTrain2Entry";
@@ -116,6 +117,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <BgmProvider>
+          <SfxProvider>
           <Routes>
             <Route element={<Layout />}>
             {/* 인증 불필요 */}
@@ -168,6 +170,7 @@ function App() {
             </Route>
             </Route>
           </Routes>
+          </SfxProvider>
         </BgmProvider>
       </AuthProvider>
     </BrowserRouter>
