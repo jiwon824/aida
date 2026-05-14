@@ -194,7 +194,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: PLAYER_NAME,
       characterImageSrc: expect.stringContaining('player_curious_1'),
-      portraitBottomOffset: '-85px',
+      portraitBottomOffset: '-90px',
       portraitClassName: 'onboarding-player-portrait onboarding-player-curious-portrait',
       position: 'left',
     })
@@ -221,7 +221,7 @@ describe('getStorySpeakerDialogueConfig', () => {
 
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterImageSrc: expect.stringContaining('player_idle_1'),
-      portraitBottomOffset: '-90px',
+      portraitBottomOffset: '-85px',
       portraitClassName: 'onboarding-player-portrait onboarding-player-default-portrait onboarding-player-portrait-mirror',
       position: 'left',
     })
