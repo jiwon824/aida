@@ -231,9 +231,9 @@ describe('OnboardingStoryVisual', () => {
     expect(aiHtml).toContain('onboarding-guide-child')
     expect(aiHtml).toContain('onboarding-guide-child-facing-player')
     expect(aiHtml).toContain('onboarding-player-guide-facing')
-    expect(aiHtml).toContain('town_entry_ai')
+    expect(aiHtml).toContain('ai-idle-1.padded')
     expect(aiHtml).not.toContain('guide-child-point-left')
-    expect(aiHtml).not.toContain('story/rag/ai-idle')
+    expect(aiHtml).not.toContain('town_entry_ai')
     expect(aiHtml).not.toContain('onboarding-bot-registration-guide')
     expect(aiHtml).not.toContain('community_center_bot')
     expect(aiHtml).not.toContain('onboarding-cappy')
@@ -245,11 +245,11 @@ describe('OnboardingStoryVisual', () => {
     const earlierAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S058')} />)
     const finalPromptHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S060')} />)
 
-    expect(earlierAiHtml).toContain('town_entry_ai')
+    expect(earlierAiHtml).toContain('ai-idle-1.padded')
     expect(earlierAiHtml).not.toContain('guide-child-point-left')
     expect(finalPromptHtml).toContain('guide-child-point-left')
     expect(finalPromptHtml).toContain('onboarding-guide-child-pointing-image')
-    expect(finalPromptHtml).not.toContain('town_entry_ai')
+    expect(finalPromptHtml).not.toContain('ai-idle-1.padded')
   })
 
   it('walks the guide child in only on the first child appearance', () => {

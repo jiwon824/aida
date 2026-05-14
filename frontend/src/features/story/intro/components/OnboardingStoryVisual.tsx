@@ -11,6 +11,7 @@ import townEntryAiFailureFrame4Src from '@/assets/images/story/intro/town_entry_
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
+import aiIdlePaddedSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
@@ -272,7 +273,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         <div className={`onboarding-guide-child onboarding-guide-child-facing-player${isGuideChildEntranceBeat ? ' onboarding-guide-child-walk-in' : ''}`}>
           <img
             className={`onboarding-guide-child-image${isGuideChildPointingBeat ? ' onboarding-guide-child-pointing-image' : ''}`}
-            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : townEntryAiSrc}
+            src={isGuideChildPointingBeat ? guideChildPointLeftSrc : aiIdlePaddedSrc}
             alt=""
             draggable="false"
           />
