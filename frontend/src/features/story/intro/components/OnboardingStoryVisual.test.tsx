@@ -159,10 +159,11 @@ describe('OnboardingStoryVisual', () => {
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide')
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-enter')
     expect(firstVisibleAiHtml).toContain('town_entry_ai')
+    expect(firstVisibleAiHtml).not.toContain('town_entry_ai_failure')
     expect(firstVisibleAiHtml).not.toContain('community_center_bot')
     expect(laterAiHtml).toContain('onboarding-bot-registration-guide')
     expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-enter')
-    expect(laterAiHtml).toContain('town_entry_ai')
+    expect(laterAiHtml).toContain('town_entry_ai_failure_1')
   })
 
   it('keeps the same Cappy and player treatment through later registration lines', () => {
@@ -172,13 +173,13 @@ describe('OnboardingStoryVisual', () => {
     expect(aiLineHtml).toContain('cappy-welcome')
     expect(aiLineHtml).toContain('onboarding-player-cappy-welcome')
     expect(aiLineHtml).toContain('onboarding-bot-registration-guide')
-    expect(aiLineHtml).toContain('town_entry_ai')
+    expect(aiLineHtml).toContain('town_entry_ai_failure_1')
     expect(aiLineHtml).toContain('cappy_delivery_idle_1')
     expect(beforeAiHtml).toContain('cappy-welcome')
     expect(beforeAiHtml).toContain('cappy-delivery-exit')
     expect(beforeAiHtml).toContain('onboarding-player-cappy-welcome')
     expect(beforeAiHtml).toContain('onboarding-bot-registration-guide')
-    expect(beforeAiHtml).toContain('town_entry_ai')
+    expect(beforeAiHtml).toContain('town_entry_ai_failure_1')
     expect(beforeAiHtml).toContain('running_cappy_back')
   })
 

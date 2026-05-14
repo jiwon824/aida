@@ -4,6 +4,11 @@ import mnistPostOfficeBackgroundSrc from '@/assets/images/story/mnist/story-mnis
 import townDarkBackgroundSrc from '@/assets/images/story/intro/town_dark.webp'
 import townEntryBackgroundSrc from '@/assets/images/story/intro/town_entry.webp'
 import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
+import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_ai_failure_1.webp'
+import townEntryAiFailureFrame2Src from '@/assets/images/story/intro/town_entry_ai_failure_2.webp'
+import townEntryAiFailureFrame3Src from '@/assets/images/story/intro/town_entry_ai_failure_3.webp'
+import townEntryAiFailureFrame4Src from '@/assets/images/story/intro/town_entry_ai_failure_4.webp'
+import townEntryAiFailureFrame5Src from '@/assets/images/story/intro/town_entry_ai_failure_5.webp'
 import townOverviewBackgroundSrc from '@/assets/images/story/intro/town_overview.webp'
 import townSquareFountainBackgroundSrc from '@/assets/images/story/intro/town_square_fountain.webp'
 import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.webp'
@@ -92,6 +97,14 @@ const PLAYER_CONFUSED_FRAMES = [
   playerCuriousFrame4Src,
 ]
 
+const TOWN_ENTRY_AI_FAILURE_FRAMES = [
+  townEntryAiFailureFrame1Src,
+  townEntryAiFailureFrame2Src,
+  townEntryAiFailureFrame3Src,
+  townEntryAiFailureFrame4Src,
+  townEntryAiFailureFrame5Src,
+]
+
 type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
@@ -124,6 +137,11 @@ function shouldAnimateRegistrationGuideBot(sourceId: string) {
   return sourceId === 'S019'
 }
 
+function isRegistrationGuideFailureSource(sourceId: string) {
+  const sourceNumber = parseOnboardingSourceNumber(sourceId)
+  return sourceNumber !== null && sourceNumber >= 21 && sourceNumber <= 49
+}
+
 function shouldShowRegistrationGuideBot(sourceId: string) {
   const sourceNumber = parseOnboardingSourceNumber(sourceId)
   return sourceNumber === null || sourceNumber < 50
@@ -148,6 +166,7 @@ function isGuideChildEntranceSource(sourceId: string) {
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
+  const [registrationGuideFrameIndex, setRegistrationGuideFrameIndex] = useState(0)
   const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
   const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
   const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
@@ -158,6 +177,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const timer = window.setInterval(() => {
       setCappyIdleFrameIndex((previousIndex) => (previousIndex + 1) % CAPPY_DELIVERY_IDLE_FRAMES.length)
       setPlayerIdleFrameIndex((previousIndex) => (previousIndex + 1) % PLAYER_IDLE_FRAMES.length)
+      setRegistrationGuideFrameIndex((previousIndex) => (previousIndex + 1) % TOWN_ENTRY_AI_FAILURE_FRAMES.length)
     }, 300)
 
     return () => {
@@ -180,6 +200,10 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
     const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId) || !shouldShowRegistrationGuideBot(sourceId)
     const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
+    const isRegistrationGuideFailureBeat = isRegistrationGuideFailureSource(sourceId)
+    const registrationGuideSrc = isRegistrationGuideFailureBeat
+      ? TOWN_ENTRY_AI_FAILURE_FRAMES[registrationGuideFrameIndex]
+      : townEntryAiSrc
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
       layout.cappy === 'run'
@@ -222,7 +246,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
             animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
           }`}
         >
-          <img src={isRegistrationGuideBeat ? townEntryAiSrc : communityCenterBotSrc} alt="" draggable="false" />
+          <img src={isRegistrationGuideBeat ? registrationGuideSrc : communityCenterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
 
