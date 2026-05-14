@@ -411,6 +411,21 @@
   max-height: clamp(170px, 32dvh, 300px);
 }
 
+.story-character-portrait.onboarding-entry-ai-portrait-idle {
+  width: 247px;
+  height: auto;
+  max-width: 247px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(-50% + 5px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(50% + 5px));
+}
+
 .story-character-portrait.onboarding-cappy-delivery-portrait {
   width: 251px;
   height: auto;

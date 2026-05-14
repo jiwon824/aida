@@ -118,7 +118,7 @@ function getStorySpeakerPortraitClass(
   }
 
   if (isOnboardingRegistrationGuideDialogue(scene, character)) {
-    return 'onboarding-entry-ai-portrait'
+    return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle'
   }
 
   return getOnboardingPlayerPortraitClass(scene, character, position)
@@ -158,6 +158,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
       getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
     portraitBottomOffset:
       mnistOverride?.portraitBottomOffset ??
-      (cappyDeliveryOverride ? '-70px' : undefined),
+      (cappyDeliveryOverride ? '-70px' : undefined) ??
+      (onboardingRegistrationGuideOverride && !onboardingBrokenRegistrationGuideOverride ? '-130px' : undefined),
   }
 }

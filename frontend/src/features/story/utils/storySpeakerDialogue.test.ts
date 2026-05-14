@@ -136,7 +136,8 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: ENTRY_AI_NAME,
       characterImageSrc: expect.stringContaining('town_entry_ai'),
-      portraitClassName: 'onboarding-entry-ai-portrait',
+      portraitBottomOffset: '-130px',
+      portraitClassName: 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle',
       position: 'left',
     })
   })
