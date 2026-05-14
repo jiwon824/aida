@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import type { MnistSample } from '@/features/mnist/types'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const MNIST_SIZE = 28
@@ -60,6 +61,7 @@ export default function MnistSampleEditor({ sample, onCancel, onSave }: MnistSam
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const [label, setLabel] = useState(sample.label)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -97,6 +99,7 @@ export default function MnistSampleEditor({ sample, onCancel, onSave }: MnistSam
     context.moveTo(point.x, point.y)
     context.lineTo(point.x, point.y)
     context.stroke()
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

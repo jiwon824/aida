@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -22,6 +23,7 @@ export default function MnistDrawPanel({
 }: MnistDrawPanelProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -71,6 +73,7 @@ export default function MnistDrawPanel({
     context.lineTo(point.x, point.y)
     context.stroke()
     onDrawChange(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

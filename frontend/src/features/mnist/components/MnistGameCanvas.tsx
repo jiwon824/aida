@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 const PLACEHOLDER_COLOR = '#d4c8a8'
@@ -31,6 +33,7 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const hasDrawnRef = useRef(false)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -92,6 +95,7 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.moveTo(point.x, point.y)
     context.lineTo(point.x, point.y)
     context.stroke()
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

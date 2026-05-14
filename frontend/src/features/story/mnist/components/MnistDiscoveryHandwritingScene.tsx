@@ -138,6 +138,7 @@ export default function MnistDiscoveryHandwritingScene({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

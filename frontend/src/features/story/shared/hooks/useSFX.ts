@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 
 export const SFX_PATHS = {
   click: "/assets/audio/sfx_click.mp3",
+  pencil_write: "/assets/audio/sfx_pencil_write.mp3",
   typing: "/assets/audio/sfx_typing.mp3",
   footstep: "/assets/audio/sfx_footstep.mp3",
   sweat: "/assets/audio/sfx_sweat.mp3",
@@ -15,6 +16,7 @@ export const SFX_PATHS = {
   cat: "/assets/audio/sfx_cat.mp3",
   card_slide: "/assets/audio/sfx_card_slide.mp3",
   card_attach: "/assets/audio/sfx_card_attach.mp3",
+  cartoon_jump: "/assets/audio/sfx_cartoon_jump.mp3",
   glitch: "/assets/audio/sfx_glitch.mp3",
   poof: "/assets/audio/sfx_poof.mp3",
   bubble_pop: "/assets/audio/sfx_bubble_pop.mp3",
@@ -28,16 +30,29 @@ export const SFX_PATHS = {
 
 export type SFXType = keyof typeof SFX_PATHS;
 
+type SFXPlaybackOptions = {
+  playbackRate?: number;
+  stopAfterMs?: number;
+};
+
 export function useSFX() {
   // 중복 재생 관리를 위해 Audio 객체들을 저장해둘 수 있는 refs
   const audioRefs = useRef<Record<string, HTMLAudioElement>>({});
 
-  const playSFX = useCallback((type: SFXType, loop: boolean = false, volume: number = 0.5) => {
+  const playSFX = useCallback((
+    type: SFXType,
+    loop: boolean = false,
+    volume: number = 0.5,
+    options: SFXPlaybackOptions = {},
+  ) => {
     try {
       const src = SFX_PATHS[type];
       const audio = new Audio(src);
       audio.volume = volume;
       audio.loop = loop;
+      if (options.playbackRate) {
+        audio.playbackRate = options.playbackRate;
+      }
       
       // loop가 아닐 경우 재생이 끝나면 객체 정리
       if (!loop) {
@@ -53,6 +68,14 @@ export function useSFX() {
       }
 
       audioRefs.current[type] = audio;
+      if (options.stopAfterMs !== undefined) {
+        window.setTimeout(() => {
+          if (audioRefs.current[type] !== audio) return;
+          audio.pause();
+          audio.currentTime = 0;
+          delete audioRefs.current[type];
+        }, options.stopAfterMs);
+      }
       
       // 오디오가 실제로 존재하지 않을 때를 대비해 catch
       audio.play().catch(() => {

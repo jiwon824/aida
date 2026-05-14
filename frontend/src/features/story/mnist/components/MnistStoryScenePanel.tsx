@@ -29,6 +29,7 @@ import {
   type MnistStoryExperienceStep,
 } from '@/features/mnist/utils/mnistStoryExperience'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { useAuth } from '@/hooks/useAuth'
 
 export type MnistStoryPreviewStep = Extract<MnistStoryExperienceStep, 'ready-to-train' | 'augmenting' | 'test-draw' | 'test-result'>
@@ -181,6 +182,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const [characterReaction, setCharacterReaction] = useState(
     () => getMnistStoryExperienceCharacterReaction(initialExperienceState, nickname),
   )
+  const { playSFX } = useSFX()
   const visibleCoachingPortrait = visibleCoachingDialogue
     ? COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]
     : undefined
@@ -201,7 +203,8 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
 
     hasFiredReadyConfettiRef.current = true
     fireMnistReadyConfetti()
-  }, [showReadyCheer])
+    playSFX('cartoon_jump', false, 0.8)
+  }, [showReadyCheer, playSFX])
 
   return (
     <>

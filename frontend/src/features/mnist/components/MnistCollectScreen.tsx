@@ -13,6 +13,7 @@ import {
   getMnistCollectionSamplesForGallery,
   getMnistCollectionSamplesForProgress,
 } from '@/features/mnist/utils/mnistCollection'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -107,6 +108,7 @@ export default function MnistCollectScreen({
   const [isRunning, setIsRunning] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [editingSample, setEditingSample] = useState<MnistSample | null>(null)
+  const { playSFX } = useSFX()
 
   const isChallenge = mode === 'challenge'
   const showsChallengeChrome = isChallenge && !useRound2Design && !kioskLayout
@@ -272,6 +274,7 @@ export default function MnistCollectScreen({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
