@@ -12,6 +12,7 @@ import rumorButtonSrc from '@/assets/images/story/rag/rag-5/b-button.webp'
 import emptyButtonSrc from '@/assets/images/story/rag/rag-5/c-button.webp'
 import leftButtonSrc from '@/assets/images/story/rag/rag-5/left-button.webp'
 import rightButtonSrc from '@/assets/images/story/rag/rag-5/right-button.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import { RAG_MISSION_CARDS, getRagMissionCard } from '../data/ragMissionCards'
 import type { RagResidentProfile, RagSourceCardType } from '../types'
@@ -48,6 +49,7 @@ export default function RagCardSelectScreen({
   const [focusedCard, setFocusedCard] = useState<RagSourceCardType | null>(selectedCard)
   const [viewState, setViewState] = useState<CardViewState>(selectedCard ? 'detail' : 'select')
   const [isDetailEntering, setIsDetailEntering] = useState(false)
+  const { playSFX } = useSFX()
   const activeCard = focusedCard ? getRagMissionCard(focusedCard) : null
   const showDetail = isSelectionEnabled && activeCard && viewState === 'detail'
   const detailSelectButtonImage = activeCard?.id === 'resident'
@@ -72,6 +74,11 @@ export default function RagCardSelectScreen({
       setIsDetailEntering(false)
     }
   }, [isSelectionEnabled, selectedCard])
+
+  useEffect(() => {
+    if (!isSelectionEnabled || selectedCard) return
+    playSFX('card_slide', false, 0.55)
+  }, [isSelectionEnabled, playSFX, selectedCard])
 
   useEffect(() => {
     if (viewState !== 'moving') return undefined
@@ -108,6 +115,7 @@ export default function RagCardSelectScreen({
     const current = focusedCard ?? 'resident'
     const currentIndex = CARD_ORDER.indexOf(current)
     const nextIndex = (currentIndex + direction + CARD_ORDER.length) % CARD_ORDER.length
+    playSFX('click', false, 0.45)
     setFocusedCard(CARD_ORDER[nextIndex] ?? 'resident')
   }
 
@@ -116,11 +124,13 @@ export default function RagCardSelectScreen({
 
     setFocusedCard(cardType)
     setViewState('moving')
+    playSFX('card_slide', false, 0.65)
   }
 
   const handleConfirm = () => {
     if (!focusedCard || isSubmitting) return
 
+    playSFX('card_attach', false, 0.7)
     if (focusedCard === 'resident') {
       void onSelectResidentCardAndAsk()
       return

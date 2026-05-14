@@ -4,6 +4,7 @@ import {
   predictMnist,
   reloadPersonalWeightsFromServer,
 } from '@/features/mnist/utils/mnistModel'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { useAuth } from '@/hooks/useAuth'
 
 import MnistGameCanvas, { type MnistGameCanvasHandle } from './MnistGameCanvas'
@@ -83,6 +84,7 @@ type MnistGameScreenProps = {
 
 export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
   const { user } = useAuth()
+  const { playSFX } = useSFX()
   const tutorialKey = useMemo(
     () => `${TUTORIAL_SEEN_KEY_PREFIX}:${user ? `user:${user.userId}` : 'dev-local'}`,
     [user],
@@ -283,6 +285,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
             prev.map((env) => (env.id === target.id ? { ...env, phase: 'opening' } : env)),
           )
           setScore((prev) => prev + 1)
+          playSFX('mnist_game_recognition_success', false, 0.65)
+        } else {
+          playSFX('mnist_game_recognition_failure', false, 0.55, { stopAfterMs: 900 })
         }
       }
     } catch {

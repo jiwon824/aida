@@ -27,6 +27,7 @@ import {
   getStoryBgmKey,
   type StoryScenarioBgmKey,
 } from "@/features/audio/storyBgm";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
   getAuthNicknameValidationMessage,
@@ -288,6 +289,7 @@ export default function StoryPrototypePage({
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
   const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
+  const { playSFX } = useSFX();
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -584,6 +586,7 @@ export default function StoryPrototypePage({
       return;
     }
 
+    playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
     setRagCappyTransition({
       active: true,
       transitionSceneId: "rag-s211",
@@ -745,6 +748,8 @@ export default function StoryPrototypePage({
   });
 
   const handleStandardAdvance = () => {
+    playSFX("click", false, 0.5);
+
     if (shouldMoveDirectlyToRagExperience) {
       moveToRagExperience();
       return;
@@ -758,6 +763,9 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (entryMode === "onboarding") {
+      playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 });
+    }
     void finishStory();
   };
 
@@ -864,6 +872,7 @@ export default function StoryPrototypePage({
     }
 
     if (nextState.type === "start-rag-cappy-transition") {
+      playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
       setRagCappyTransition({
         active: true,
         transitionSceneId: nextState.transitionSceneId,
@@ -1422,7 +1431,7 @@ export default function StoryPrototypePage({
                   lastFeedback={lastFeedback}
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}
-                  onAdvance={advanceStory}
+                  onAdvance={handleStandardAdvance}
                   onSelectChoice={selectChoice}
                 />
               ) : (

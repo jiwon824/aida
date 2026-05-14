@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import './MnistHandwritingPad.css'
 
 export type MnistHandwritingPadProps = {
@@ -36,6 +37,7 @@ export default function MnistHandwritingPad({
 }: MnistHandwritingPadProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { playSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
 
@@ -80,6 +82,7 @@ export default function MnistHandwritingPad({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

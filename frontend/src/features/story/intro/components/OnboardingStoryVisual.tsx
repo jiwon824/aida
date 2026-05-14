@@ -52,8 +52,9 @@ import namiHelpSrc from '@/assets/sprites/characters/nami/nami-help.webp'
 import namiDogSrc from '@/assets/sprites/characters/nami/namis-dog.webp'
 import wonniConfusedWalkFrame1Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp'
 import wonniConfusedWalkFrame2Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import type { StoryScene } from '../../types'
 import {
   getOnboardingVisualBeatSourceIds,
@@ -224,19 +225,43 @@ function isGuideChildEntranceSource(sourceId: string) {
   return sourceId === 'S050'
 }
 
+function shouldPlayCappyRunningSfx(sourceId: string) {
+  return sourceId === 'S013' || sourceId === 'S049'
+}
+
 export default function OnboardingStoryVisual({
   scene,
   visualSourceId,
   playColorLoss = false,
 }: OnboardingStoryVisualProps) {
+  const { playSFX } = useSFX()
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
   const [registrationGuideFrameIndex, setRegistrationGuideFrameIndex] = useState(0)
+  const lastCappyEntranceSfxSourceRef = useRef<string | null>(null)
+  const lastRobotEntranceSfxSourceRef = useRef<string | null>(null)
   const visualBeatSourceIds = getOnboardingVisualBeatSourceIds(scene)
   const activeVisualSourceId = visualSourceId ?? visualBeatSourceIds[0]
   const activeScene = activeVisualSourceId ? { ...scene, sourceId: activeVisualSourceId } : scene
   const activeLayout = getOnboardingVisualLayout(activeScene)
+  const activeSourceId = activeVisualSourceId ?? scene.sourceId ?? scene.id
   const visualCutSourceIds = visualBeatSourceIds.length > 0 ? visualBeatSourceIds : [scene.sourceId ?? scene.id]
+
+  useEffect(() => {
+    if (!shouldPlayCappyRunningSfx(activeSourceId)) return
+    if (lastCappyEntranceSfxSourceRef.current === activeSourceId) return
+
+    lastCappyEntranceSfxSourceRef.current = activeSourceId
+    playSFX('cappy_running', false, 0.65, { stopAfterMs: 1250 })
+  }, [activeSourceId, playSFX])
+
+  useEffect(() => {
+    if (activeSourceId !== 'S019') return
+    if (lastRobotEntranceSfxSourceRef.current === activeSourceId) return
+
+    lastRobotEntranceSfxSourceRef.current = activeSourceId
+    playSFX('robot', false, 0.55)
+  }, [activeSourceId, playSFX])
 
   useEffect(() => {
     const timer = window.setInterval(() => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useBgm } from '@/features/audio/BgmProvider'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
 import {
@@ -244,6 +245,7 @@ export default function EndingStoryPage() {
   useBgm('intro2')
 
   const navigate = useNavigate()
+  const { playSFX } = useSFX()
   const [searchParams, setSearchParams] = useSearchParams()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
   const [sceneId, setSceneId] = useState(
@@ -327,6 +329,10 @@ export default function EndingStoryPage() {
     searchParams,
     setSearchParams,
   ])
+  const advanceStoryWithClick = useCallback(() => {
+    playSFX('click', false, 0.5)
+    advanceStory()
+  }, [advanceStory, playSFX])
 
   useEffect(() => {
     return () => {
@@ -347,7 +353,7 @@ export default function EndingStoryPage() {
       event.preventDefault()
       if (event.repeat) return
 
-      advanceStory()
+      advanceStoryWithClick()
     }
 
     window.addEventListener('keydown', handleKeyDown)
@@ -355,7 +361,7 @@ export default function EndingStoryPage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [advanceStory])
+  }, [advanceStoryWithClick])
 
   useEffect(() => {
     const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
@@ -373,7 +379,7 @@ export default function EndingStoryPage() {
         portraitBottomOffset={speakerDialogue.portraitBottomOffset}
         advanceLabel={advanceLabel}
         canAdvance={canAdvance}
-        onAdvance={advanceStory}
+        onAdvance={advanceStoryWithClick}
       >
         {dialogueBody}
       </StoryCharacterDialogueRight>
@@ -385,7 +391,7 @@ export default function EndingStoryPage() {
         portraitBottomOffset={speakerDialogue.portraitBottomOffset}
         advanceLabel={advanceLabel}
         canAdvance={canAdvance}
-        onAdvance={advanceStory}
+        onAdvance={advanceStoryWithClick}
       >
         {dialogueBody}
       </StoryCharacterDialogueLeft>
@@ -393,7 +399,7 @@ export default function EndingStoryPage() {
       <StoryDialoguePanel
         advanceLabel={advanceLabel}
         canAdvance={canAdvance}
-        onAdvance={advanceStory}
+        onAdvance={advanceStoryWithClick}
       >
         {dialogueBody}
       </StoryDialoguePanel>
@@ -407,7 +413,7 @@ export default function EndingStoryPage() {
           <button
             className="ending-story-next-action"
             type="button"
-            onClick={advanceStory}
+            onClick={advanceStoryWithClick}
           >
             다음 &gt;
           </button>
@@ -431,7 +437,7 @@ export default function EndingStoryPage() {
                   scene={resolvedScene}
                   isHomeTransitioning={isEndingHomeTransitioning}
                   transitionEffect={transitionEffect}
-                  onAdvance={advanceStory}
+                  onAdvance={advanceStoryWithClick}
                 />
               </div>
             </div>
@@ -445,7 +451,7 @@ export default function EndingStoryPage() {
                 resolvedScene.sourceId === 'S260' ? ' ending-story-overview-advance' : ''
               }`}
               type="button"
-              onClick={advanceStory}
+              onClick={advanceStoryWithClick}
             >
               <span className="story-scene-advance-label">{advanceLabel}</span>
             </button>

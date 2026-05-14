@@ -23,6 +23,7 @@ import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import './MnistStoryExperience.css'
 
@@ -146,10 +147,12 @@ export default function MnistStoryExperience({
   const [collectionRewardKey, setCollectionRewardKey] = useState(0)
   const [starReward, setStarReward] = useState<StarReward | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
+  const { playSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const starRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const playedInitialTestCardSfxRef = useRef(false)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
   const onStateChangeRef = useRef(onStateChange)
@@ -284,6 +287,13 @@ export default function MnistStoryExperience({
   }, [isPredicting])
 
   useEffect(() => {
+    if (state.step !== 'test-draw' || state.testIndex !== 0) return
+    if (playedInitialTestCardSfxRef.current) return
+    playedInitialTestCardSfxRef.current = true
+    playSFX('pop', false, 0.45)
+  }, [playSFX, state.step, state.testIndex])
+
+  useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
 
@@ -329,6 +339,7 @@ export default function MnistStoryExperience({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -347,10 +358,13 @@ export default function MnistStoryExperience({
     isDrawingRef.current = false
   }
 
-  const clearCanvas = () => {
+  const clearCanvas = (withSfx = false) => {
     endStroke()
     prepareCanvas()
     setHasDrawing(false)
+    if (withSfx) {
+      playSFX('click', false, 0.35)
+    }
   }
 
   const triggerCollectionReward = () => {
@@ -359,6 +373,7 @@ export default function MnistStoryExperience({
     }
 
     setCollectionRewardKey((key) => key + 1)
+    playSFX('paper_attach', false, 0.8)
     collectionRewardTimerRef.current = setTimeout(() => {
       collectionRewardTimerRef.current = null
       setCollectionRewardKey(0)
@@ -376,6 +391,7 @@ export default function MnistStoryExperience({
       key: nextTotalCollected,
       stars: Math.min(3, nextTotalCollected / 10),
     })
+    playSFX('mnist_star_coin', false, 0.8)
     starRewardTimerRef.current = setTimeout(() => {
       starRewardTimerRef.current = null
       setStarReward(null)
@@ -389,6 +405,7 @@ export default function MnistStoryExperience({
 
     const trainAndAdvance = async () => {
       await waitForNextPaint()
+      playSFX('augment_magic', false, 0.75)
       // Give the browser enough idle time to composite and display
       // the augmenting stage before heavy TF.js work begins.
       await wait(300)
@@ -420,7 +437,7 @@ export default function MnistStoryExperience({
     return () => {
       cancelled = true
     }
-  }, [state.step])
+  }, [playSFX, state.step])
 
   const advance = async () => {
     if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
@@ -467,6 +484,7 @@ export default function MnistStoryExperience({
         const completionState = getMnistStoryDigitCompletionPreviewState(state)
         setIsCompletingDigit(true)
         setState(completionState)
+        playSFX('pop', false, 0.45)
         clearCanvas()
         digitCompletionTimerRef.current = setTimeout(() => {
           digitCompletionTimerRef.current = null
@@ -495,6 +513,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
+      playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
@@ -508,11 +527,18 @@ export default function MnistStoryExperience({
           ? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
+        const isCorrectPrediction = resultDigit === state.targetDigit
+        playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         setIsPredicting(false)
       }
     } else {
+      if (state.step === 'ready-to-train') {
+        playSFX('robot_repair', false, 0.8)
+      } else if (state.step === 'test-result') {
+        playSFX('click', false, 0.5)
+      }
       if (state.step === 'test-result') {
         setSubmittedDrawingUrl(null)
       }
@@ -539,6 +565,7 @@ export default function MnistStoryExperience({
     }
 
     setSubmittedDrawingUrl(null)
+    playSFX('click', false, 0.5)
     setState(advanceMnistStoryExperienceState(state, { continueExtraTest: true }))
     clearCanvas()
   }
@@ -746,7 +773,7 @@ export default function MnistStoryExperience({
                 {content.actionLabel}
               </button>
               {requiresDrawing(state.step) ? (
-                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
+                <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={() => clearCanvas(true)}>
                   {CLEAR_LABEL}
                 </button>
               ) : null}
