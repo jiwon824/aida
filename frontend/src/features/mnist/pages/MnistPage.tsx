@@ -241,12 +241,19 @@ function renderMnistStoryTrainingGuideReaction(
       state.step === "test-result" &&
       state.predictedDigit !== null &&
       state.predictedDigit !== state.targetDigit;
-    const spriteState = isPredicting ? "is-scanning" : showFail ? "is-fail" : "is-idle";
+    const showSuccess =
+      !isPredicting &&
+      state.step === "test-result" &&
+      state.predictedDigit !== null &&
+      state.predictedDigit === state.targetDigit;
+    const spriteState = isPredicting ? "is-scanning" : showFail ? "is-fail" : showSuccess ? "is-success" : "is-idle";
     const spriteFrames = isPredicting
       ? postOfficeBotScanFrames
       : showFail
         ? postOfficeBotFailFrames
-        : [postOfficeBotPixelIdle1Src];
+        : showSuccess
+          ? postOfficeBotSuccessFrames
+          : [postOfficeBotPixelIdle1Src];
 
     return (
       <div className="mnist-story-guide-reaction" aria-hidden="true">

@@ -150,8 +150,8 @@ describe('MnistStoryScenePanel', () => {
 
     expect(html).toContain('mnist-story-experience test-result focused-test')
     expect(html).toContain('mnist-story-postoffice-ai')
-    expect(html).toContain('mnist-story-postoffice-sprite is-idle')
-    expect(html).toContain('postoffice_bot_pixel_idle_1.webp')
+    expect(html).toContain('mnist-story-postoffice-sprite is-success')
+    expect(html).toContain('postoffice_bot_pixel_success_1.webp')
     expect(html).toContain('mnist-story-postoffice-bubble')
     expect(html).toContain('이건 3입니다')
     expect(html).not.toContain('postoffice_bot.webp')

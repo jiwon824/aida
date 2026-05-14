@@ -193,6 +193,9 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("mnist-story-guide-reaction");
     expect(pageSource).toContain("mnist-story-postoffice-ai");
     expect(pageSource).toContain("mnist-story-postoffice-bubble");
+    expect(pageSource).toContain("const showSuccess =");
+    expect(pageSource).toContain('showSuccess ? "is-success"');
+    expect(pageSource).toContain("postOfficeBotSuccessFrames");
     expect(pageSource).toContain("아무 숫자나 자유롭게 써봐!");
     expect(pageSource).toContain(
       "AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.",
