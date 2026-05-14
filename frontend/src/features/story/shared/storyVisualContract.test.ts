@@ -42,7 +42,8 @@ describe('story visual contract', () => {
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
     expect(portraitBlock).toContain('position: absolute')
-    expect(portraitBlock).toContain('bottom: 20px')
+    expect(portraitBlock).toContain('top: clamp(-138px, calc(-7dvh - 70px), -112px)')
+    expect(portraitBlock).toContain('bottom: auto')
     expect(portraitImageBlock).toContain('max-height: clamp(180px, 34dvh, 320px)')
     expect(dialogueBodyBlock).toContain('gap: 12px')
     expect(dialogueBodyBlock).not.toContain('max-height')
@@ -74,7 +75,9 @@ describe('story visual contract', () => {
 
     expect(dialoguePanelBlock).toContain('height: clamp(176px, 24dvh, 198px)')
     expect(dialoguePanelBlock).not.toContain('min-height: clamp(96px, 15dvh, 132px)')
-    expect(speakerBlock).toContain('font-size: clamp(16px, 1.3vw, 19px)')
+    expect(speakerBlock).toContain('width: fit-content')
+    expect(speakerBlock).toContain('white-space: nowrap')
+    expect(speakerBlock).toContain('font-size: clamp(20px, 1.9vw, 26px)')
     expect(textBlock).toContain('font-size: clamp(20px, 1.9vw, 26px)')
   })
 

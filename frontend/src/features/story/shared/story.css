@@ -307,7 +307,8 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.58);
   color: #8f4f16;
-  font-size: clamp(16px, 1.3vw, 19px);
+  font-size: clamp(20px, 1.9vw, 26px);
+  white-space: nowrap;
 }
 
 .story-dialogue-text {
@@ -350,7 +351,8 @@
 
 .story-character-portrait {
   position: absolute;
-  bottom: 20px;
+  top: clamp(-138px, calc(-7dvh - 70px), -112px);
+  bottom: auto;
   display: grid;
   place-items: end center;
   pointer-events: none;
