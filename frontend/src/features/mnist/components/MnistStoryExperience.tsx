@@ -8,6 +8,7 @@ import {
   getMnistStoryDigitCompletionPreviewState,
   getMnistStoryExperienceDigitFontClass,
   getMnistStoryExperienceRewardSlotLabel,
+  getMnistStoryExperienceScriptedPrediction,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
   hasNextMnistStoryExperienceTest,
@@ -37,6 +38,8 @@ type MnistStoryExperienceProps = {
   onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  scriptFinalTestPredictions?: boolean
+  showDevSkip?: boolean
 }
 
 type StarReward = {
@@ -129,6 +132,7 @@ export default function MnistStoryExperience({
   onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
+  scriptFinalTestPredictions = false,
 }: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
@@ -483,8 +487,11 @@ export default function MnistStoryExperience({
           wait(MIN_ANALYSIS_DURATION_MS),
         ])
         if (predictedDigit === null) return
+        const resultDigit = scriptFinalTestPredictions
+          ? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)
+          : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
-        nextState = advanceMnistStoryExperienceState(state, { predictedDigit })
+        nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         setIsPredicting(false)
       }

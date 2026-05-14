@@ -808,6 +808,7 @@ function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
     <main className="mnist-story-page">
       <MnistStoryExperience
         collectedSamples={collectedSamples}
+        scriptFinalTestPredictions
         onCollectSample={async (sample) => {
           const savedSample = await storage.addCumulativeSample(sample);
           storage.addSample(1, savedSample);
@@ -1702,6 +1703,8 @@ function MnistLearningPage() {
               isStoryTrainingPredicting,
               storyTrainingState,
             )}
+            scriptFinalTestPredictions
+            showDevSkip={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
               if (nextState.step === "test-draw") {

@@ -276,6 +276,16 @@ export function getMnistStoryExperienceVerdict(
   return null;
 }
 
+export function getMnistStoryExperienceScriptedPrediction(
+  state: MnistStoryExperienceState,
+  predictedDigit: number,
+) {
+  if (state.step !== "test-draw") return predictedDigit;
+  if (state.testIndex === 1) return (state.targetDigit + 1) % 10;
+  if (state.testIndex === 0 || state.testIndex === 2) return state.targetDigit;
+  return predictedDigit;
+}
+
 export function getMnistStoryExperienceRewardSlotLabel(
   filled: boolean,
   _index: number,

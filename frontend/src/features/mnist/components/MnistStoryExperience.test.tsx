@@ -467,16 +467,17 @@ describe('MnistStoryExperience', () => {
     expect(source).toContain('setSubmittedDrawingUrl(null)')
   })
 
-  it('uses the model prediction directly for final test results', () => {
+  it('scripts the model prediction for final test story beats only when enabled', () => {
     const source = readFileSync(
       resolve(__dirname, './MnistStoryExperience.tsx'),
       'utf8',
     )
 
-    expect(source).toContain('advanceMnistStoryExperienceState(state, { predictedDigit })')
-    expect(source).not.toContain('adjustedDigit')
-    expect(source).not.toContain('wrongDigit')
-    expect(source).not.toContain('state.testIndex === 1')
+    expect(source).toContain('scriptFinalTestPredictions = false')
+    expect(source).toContain('scriptFinalTestPredictions')
+    expect(source).toContain('? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)')
+    expect(source).toContain(': predictedDigit')
+    expect(source).toContain('advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })')
   })
 
   it('asks the learner to start AI training after all cards are collected', () => {
