@@ -5,6 +5,7 @@ export const SFX_PATHS = {
   pencil_write: "/assets/audio/sfx_pencil_write.mp3",
   typing: "/assets/audio/sfx_typing.mp3",
   footstep: "/assets/audio/sfx_footstep.mp3",
+  village_footsteps: "/assets/audio/sfx_village_footsteps.mp3",
   cappy_running: "/assets/audio/sfx_cappy_running.mp3",
   sweat: "/assets/audio/sfx_sweat.mp3",
   robot: "/assets/audio/sfx_robot.mp3",

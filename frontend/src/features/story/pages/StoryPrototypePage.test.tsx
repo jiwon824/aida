@@ -85,6 +85,15 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('playSFX("click", false, 0.5)')
   })
 
+  it('plays village footsteps before leaving onboarding for the first place', () => {
+    const pageSource = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+    const sfxSource = readFileSync(__dirname + '/../shared/hooks/useSFX.ts', 'utf8')
+
+    expect(pageSource).toContain('if (entryMode === "onboarding")')
+    expect(pageSource).toContain('playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 })')
+    expect(sfxSource).toContain('village_footsteps: "/assets/audio/sfx_village_footsteps.mp3"')
+  })
+
   it('wires RAG story dialogue through the standard advance handler for click SFX', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 

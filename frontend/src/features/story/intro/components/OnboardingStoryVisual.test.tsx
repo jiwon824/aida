@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -11,6 +13,21 @@ function scene(sourceId: string) {
 }
 
 describe('OnboardingStoryVisual', () => {
+  it('plays the Cappy running SFX when Cappy asks who arrived', () => {
+    const source = readFileSync(__dirname + '/OnboardingStoryVisual.tsx', 'utf8')
+
+    expect(source).toContain("sourceId === 'S013' || sourceId === 'S049'")
+    expect(source).toContain("playSFX('cappy_running', false, 0.65, { stopAfterMs: 1250 })")
+  })
+
+  it('plays the shared robot SFX when the registration guide bot enters', () => {
+    const source = readFileSync(__dirname + '/OnboardingStoryVisual.tsx', 'utf8')
+
+    expect(source).toContain("import { useSFX } from '@/features/story/shared/hooks/useSFX'")
+    expect(source).toContain("activeSourceId !== 'S019'")
+    expect(source).toContain("playSFX('robot', false, 0.55)")
+  })
+
   it('renders the opening town state for the first onboarding scene', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S001')} />)
 

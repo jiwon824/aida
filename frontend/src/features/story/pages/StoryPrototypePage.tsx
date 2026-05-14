@@ -763,6 +763,9 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (entryMode === "onboarding") {
+      playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 });
+    }
     void finishStory();
   };
 
