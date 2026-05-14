@@ -119,8 +119,10 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.resident-hoho .onboarding-resident-startled-stack-frame.frame-3')).toContain('animation: onboarding-three-frame-3 800ms steps(1, end) infinite')
     expect(cssBlock('.onboarding-speech-bubble')).toContain('bottom: calc(100% + clamp(6px, 1vmin, 12px))')
     expect(cssBlock('.onboarding-speech-bubble')).toContain('transform: translateX(-50%)')
-    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai')).toContain('left: 72%')
-    expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident')).toContain('left: 6%')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('max-width: min(34vw, 430px)')
+    expect(cssBlock('.onboarding-speech-bubble')).toContain('font-size: clamp(19px, 1.75vw, 26px)')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai')).toContain('left: 100%')
+    expect(cssBlock('.onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident')).toContain('transform: translateX(-90%)')
   })
 
   it('crossfades onboarding visual beat layers without extending the beat interval', () => {

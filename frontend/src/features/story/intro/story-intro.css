@@ -531,12 +531,12 @@
   left: 50%;
   z-index: 8;
   width: max-content;
-  max-width: min(30vw, 360px);
-  padding: 10px 16px;
+  max-width: min(34vw, 430px);
+  padding: 12px 18px;
   border: 3px solid rgba(46, 35, 24, 0.86);
   border-radius: 999px;
   color: #2d2418;
-  font-size: clamp(15px, 1.45vw, 21px);
+  font-size: clamp(19px, 1.75vw, 26px);
   font-weight: 800;
   line-height: 1.3;
   text-align: center;
@@ -574,24 +574,24 @@
 
 .onboarding-visual-cut.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai,
 .onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai {
-  left: 72%;
-  transform: translateX(-28%);
+  left: 100%;
+  transform: translateX(0);
 }
 
 .onboarding-visual-cut.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident,
 .onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident {
-  left: 6%;
-  transform: translateX(-12%);
+  left: 50%;
+  transform: translateX(-90%);
 }
 
 .onboarding-visual-cut.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai::after,
 .onboarding-story-visual.scenario-rag .onboarding-bot-office .onboarding-speech-bubble.anchor-office-ai::after {
-  left: 28%;
+  left: 12%;
 }
 
 .onboarding-visual-cut.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident::after,
 .onboarding-story-visual.scenario-rag .resident-hoho .onboarding-speech-bubble.anchor-resident::after {
-  left: 12%;
+  left: 86%;
 }
 
 .onboarding-nickname-registration-scene {
