@@ -132,7 +132,7 @@ export function getMnistStoryDigitCompletionPreviewState(
 
 export function advanceMnistStoryExperienceState(
   state: MnistStoryExperienceState,
-  options: { predictedDigit?: number } = {},
+  options: { predictedDigit?: number; continueExtraTest?: boolean } = {},
 ): MnistStoryExperienceState {
   if (state.step === "collect-cards") {
     const nextCollectedCount = state.collectedCount + 1;
@@ -195,7 +195,7 @@ export function advanceMnistStoryExperienceState(
     const nextTestIndex = state.testIndex + 1;
     const nextTestDigit = state.testDigits[nextTestIndex];
 
-    if (nextTestDigit !== undefined) {
+    if (options.continueExtraTest && nextTestDigit !== undefined) {
       return {
         ...state,
         step: "test-draw",
@@ -215,6 +215,12 @@ export function advanceMnistStoryExperienceState(
     ...state,
     step: getNextMnistStoryExperienceStep(state.step),
   };
+}
+
+export function hasNextMnistStoryExperienceTest(
+  state: MnistStoryExperienceState,
+) {
+  return state.step === "test-result" && state.testDigits[state.testIndex + 1] !== undefined;
 }
 
 export function getMnistStoryExperienceStepContent(

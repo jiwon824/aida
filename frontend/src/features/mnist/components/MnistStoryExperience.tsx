@@ -10,6 +10,7 @@ import {
   getMnistStoryExperienceRewardSlotLabel,
   getMnistStoryExperienceStepContent,
   getMnistStoryExperienceTotalProgress,
+  hasNextMnistStoryExperienceTest,
   isMnistStoryDigitCompletionSample,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
@@ -54,6 +55,7 @@ const HANDWRITING_CANVAS_LABEL = '손글씨 숫자 쓰기'
 const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
+const EXTRA_TEST_LABEL = '테스트 더 해보기'
 const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
 const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
 const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
@@ -158,6 +160,7 @@ export default function MnistStoryExperience({
   const showCollectionReaction = collectionReactionSlot !== undefined && collectionReactionSlot !== null
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
+  const showExtraTestAction = hasNextMnistStoryExperienceTest(state)
   const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
   const showStarReward = starReward !== null
   const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
@@ -509,6 +512,16 @@ export default function MnistStoryExperience({
     clearCanvas()
   }
 
+  const continueExtraTest = () => {
+    if (isPredicting || isSaving || isCompletingDigit || !showExtraTestAction) {
+      return
+    }
+
+    setSubmittedDrawingUrl(null)
+    setState(advanceMnistStoryExperienceState(state, { continueExtraTest: true }))
+    clearCanvas()
+  }
+
   return (
     <section
       className={[
@@ -713,6 +726,11 @@ export default function MnistStoryExperience({
               {requiresDrawing(state.step) ? (
                 <button className="mnist-story-clear" type="button" disabled={isCompletingDigit} onClick={clearCanvas}>
                   {CLEAR_LABEL}
+                </button>
+              ) : null}
+              {showExtraTestAction ? (
+                <button className="mnist-story-clear" type="button" onClick={continueExtraTest}>
+                  {EXTRA_TEST_LABEL}
                 </button>
               ) : null}
             </>

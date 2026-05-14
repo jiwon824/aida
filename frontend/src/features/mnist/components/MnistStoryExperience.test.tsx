@@ -9,6 +9,7 @@ import type { MnistSample } from '../types'
 const CARD_SAVE_LABEL = '손글씨 숫자 카드 저장'
 const AI_TRAIN_LABEL = 'AI 학습 시작'
 const NEXT_LABEL = '다음'
+const EXTRA_TEST_LABEL = '테스트 더 해보기'
 const MISSION_LABEL = '미션'
 
 const sample: MnistSample = {
@@ -122,11 +123,32 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-pad')
     expect(html).not.toContain('mnist-story-pad-example')
     expect(html).toContain(NEXT_LABEL)
+    expect(html).toContain(EXTRA_TEST_LABEL)
     expect(html).not.toContain('mnist-story-verdict')
     expect(html).not.toContain('AI가 본 숫자')
     expect(html).not.toContain('mnist-story-mission')
     expect(html).not.toContain('3을 5로 헷갈렸어요')
     expect(html).not.toContain('숫자 카드 모으기')
+  })
+
+  it('hides the extra final test action when no more optional tests remain', () => {
+    const html = renderToStaticMarkup(
+      <MnistStoryExperience
+        initialState={{
+          step: 'test-result',
+          targetDigit: 7,
+          collectedCount: 3,
+          requiredCount: 3,
+          currentDigitIndex: 9,
+          predictedDigit: 7,
+          testDigits: [3, 2, 7],
+          testIndex: 2,
+        }}
+      />,
+    )
+
+    expect(html).toContain(NEXT_LABEL)
+    expect(html).not.toContain(EXTRA_TEST_LABEL)
   })
 
   it('renders final test drawing without an in-canvas coachmark', () => {
