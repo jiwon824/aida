@@ -134,12 +134,12 @@ describe('OnboardingStoryVisual', () => {
     expect(html).not.toContain('onboarding-alert-mark')
   })
 
-  it('keeps Cappy, the player, and the entrance AI separated for the registration guide line', () => {
+  it('keeps Cappy and the player separated for the first registration guide line', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S018')} />)
 
     expect(html).toContain('cappy-welcome')
     expect(html).toContain('onboarding-player-cappy-welcome')
-    expect(html).toContain('onboarding-bot-registration-guide')
+    expect(html).not.toContain('onboarding-bot-registration-guide')
     expect(html).toContain('cappy_delivery_idle_1')
   })
 
@@ -149,6 +149,16 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('cappy-welcome')
     expect(html).toContain('onboarding-player-cappy-welcome')
     expect(html).toContain('cappy_delivery_idle_1')
+  })
+
+  it('animates the entrance AI only on its first visible registration beat', () => {
+    const firstVisibleAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S019')} />)
+    const laterAiHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S021')} />)
+
+    expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide')
+    expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-enter')
+    expect(laterAiHtml).toContain('onboarding-bot-registration-guide')
+    expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-enter')
   })
 
   it('keeps the same Cappy and player treatment through later registration lines', () => {

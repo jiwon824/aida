@@ -113,6 +113,14 @@ function isPlayerConfusedSource(sourceId: string) {
   return sourceId === 'S022'
 }
 
+function shouldHideRegistrationGuideBot(sourceId: string) {
+  return sourceId === 'S018'
+}
+
+function shouldAnimateRegistrationGuideBot(sourceId: string) {
+  return sourceId === 'S019'
+}
+
 export default function OnboardingStoryVisual({ scene, visualSourceId }: OnboardingStoryVisualProps) {
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
   const [playerIdleFrameIndex, setPlayerIdleFrameIndex] = useState(0)
@@ -140,6 +148,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
     const isCappyRunningAlertBeat = sourceId === 'S013'
     const isCappyWelcomeBeat = isCappyWelcomeSource(sourceId)
     const isRegistrationGuideBeat = isRegistrationGuideSource(sourceId)
+    const hideRegistrationGuideBot = shouldHideRegistrationGuideBot(sourceId)
+    const animateRegistrationGuideBot = shouldAnimateRegistrationGuideBot(sourceId)
     const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
     const cappySrc =
       layout.cappy === 'run'
@@ -176,8 +186,12 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
           <img src={postOfficeBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
-      {layout.place === 'town-office' || layout.place === 'registration' ? (
-        <div className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}`}>
+      {(layout.place === 'town-office' || layout.place === 'registration') && !hideRegistrationGuideBot ? (
+        <div
+          className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}${
+            animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
+          }`}
+        >
           <img src={communityCenterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}

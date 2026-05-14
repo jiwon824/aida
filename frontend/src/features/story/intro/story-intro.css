@@ -86,10 +86,15 @@
 }
 
 .onboarding-bot-registration-guide {
-  left: 66%;
+  left: 28%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(12px, 2.2vmin, 28px));
   width: clamp(102px, 8.8vw, 140px);
   z-index: 2;
+  transform-origin: center bottom;
+}
+
+.onboarding-bot-registration-guide-enter {
+  animation: onboarding-registration-bot-pop-in 520ms cubic-bezier(0.2, 1.25, 0.34, 1) both;
 }
 
 .onboarding-visual-cut.scenario-pet .onboarding-bot-animal {
@@ -675,6 +680,23 @@
 
   50% {
     transform: translateY(-3px);
+  }
+}
+
+@keyframes onboarding-registration-bot-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px) translateY(8px) scale(0.72);
+  }
+
+  72% {
+    opacity: 1;
+    transform: translateX(0) translateY(-3px) scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
   }
 }
 

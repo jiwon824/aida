@@ -33,8 +33,10 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-player-cappy-welcome')).toContain('width: clamp(132px, 11.6vw, 176px)')
     expect(cssBlock('.onboarding-player-cappy-welcome')).toContain('height: clamp(166px, 14.8vw, 226px)')
     expect(cssBlock('.onboarding-player-cappy-welcome')).toContain('z-index: 4')
-    expect(cssBlock('.onboarding-bot-registration-guide')).toContain('left: 66%')
+    expect(cssBlock('.onboarding-bot-registration-guide')).toContain('left: 28%')
     expect(cssBlock('.onboarding-bot-registration-guide')).toContain('z-index: 2')
+    expect(cssBlock('.onboarding-bot-registration-guide')).not.toContain('animation:')
+    expect(cssBlock('.onboarding-bot-registration-guide-enter')).toContain('animation: onboarding-registration-bot-pop-in 520ms')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('left: 39%')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('width: clamp(150px, 14vw, 212px)')
     expect(cssBlock('.onboarding-cappy.cappy-run')).toContain('z-index: 2')
@@ -48,6 +50,7 @@ describe('onboarding visual contract', () => {
     expect(cssBlock('.onboarding-cappy.cappy-welcome')).toContain('animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite')
     expect(cssBlock('.onboarding-cappy.cappy-welcome img')).toContain('transform: scaleX(-1)')
     expect(cssBlock('.onboarding-cappy.cappy-run-looping')).toContain('animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite')
+    expect(cssBlock('@keyframes onboarding-registration-bot-pop-in')).toContain('translateX(-36px)')
   })
 
   it('matches scenario beat placement to the PET, MNIST, and RAG story layouts', () => {
