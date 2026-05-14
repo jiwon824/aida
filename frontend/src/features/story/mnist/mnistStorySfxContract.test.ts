@@ -16,21 +16,23 @@ describe('MNIST story SFX contract', () => {
     expect(source).toContain("import { useSFX } from '@/features/story/shared/hooks/useSFX'")
     expect(source).toContain(pencilWriteCall)
     expect(source).toContain("playSFX('paper_attach'")
+    expect(source).toContain("playSFX('augment_magic', false, 0.75)")
     expect(source).toContain("playSFX('pop', false, 0.45")
-    expect(source).toContain("playSFX('twinkle'")
+    expect(source).toContain("playSFX('mnist_star_coin', false, 0.8)")
     expect(source).toContain("playSFX('robot_repair'")
-    expect(source).toContain("playSFX('robot_blink'")
-    expect(source).toContain("playSFX(resultDigit === state.targetDigit ? 'success' : 'pop_wrong'")
+    expect(source).toContain("playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })")
+    expect(source).toContain("playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)")
   })
 
   it('uses shared Pet SFX for discovery handwriting and mini choices', () => {
     const discoverySource = readSource('components/MnistDiscoveryHandwritingScene.tsx')
     const choiceSource = readSource('components/MnistMiniChoiceScene.tsx')
 
-    expect(discoverySource).toContain("playSFX('robot_blink'")
+    expect(discoverySource).toContain("playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })")
     expect(discoverySource).toContain(pencilWriteCall)
-    expect(discoverySource).toContain("playSFX(resultDigit === targetDigit ? 'success' : 'pop_wrong'")
+    expect(discoverySource).toContain("playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)")
     expect(discoverySource).toContain("playSFX('click', false, 0.5")
+    expect(choiceSource).toContain("playSFX('mnist_choice_cards', false, 0.75, { stopAfterMs: 900 })")
     expect(choiceSource).toContain("playSFX(id === 'diverse' ? 'success' : 'pop_wrong'")
   })
 
@@ -50,6 +52,12 @@ describe('MNIST story SFX contract', () => {
 
     expect(sfxHookSource).toContain('cartoon_jump: "/assets/audio/sfx_cartoon_jump.mp3"')
     expect(sfxHookSource).toContain('pencil_write: "/assets/audio/sfx_pencil_write.mp3"')
+    expect(sfxHookSource).toContain('augment_magic: "/assets/audio/sfx_magic_augment.mp3"')
+    expect(sfxHookSource).toContain('mnist_correct: "/assets/audio/sfx_mnist_correct.mp3"')
+    expect(sfxHookSource).toContain('mnist_incorrect: "/assets/audio/sfx_mnist_incorrect.mp3"')
+    expect(sfxHookSource).toContain('mnist_scan: "/assets/audio/sfx_mnist_scan.mp3"')
+    expect(sfxHookSource).toContain('mnist_choice_cards: "/assets/audio/sfx_mnist_choice_cards.mp3"')
+    expect(sfxHookSource).toContain('mnist_star_coin: "/assets/audio/sfx_mnist_star_coin.mp3"')
     expect(scenePanelSource).toContain("playSFX('cartoon_jump', false, 0.8)")
   })
 

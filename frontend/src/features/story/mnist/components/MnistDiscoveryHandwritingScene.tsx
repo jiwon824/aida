@@ -212,7 +212,7 @@ export default function MnistDiscoveryHandwritingScene({
     if (!canvas || !hasDrawing || isAnalyzing) return
 
     setIsAnalyzing(true)
-    playSFX('robot_blink', false, 0.7)
+    playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
     try {
       const [nextPredictedDigit] = await Promise.all([
         predictDigit(canvas),
@@ -226,7 +226,8 @@ export default function MnistDiscoveryHandwritingScene({
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
-      playSFX(resultDigit === targetDigit ? 'success' : 'pop_wrong', false, 0.7)
+      const isCorrectPrediction = resultDigit === targetDigit
+      playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
     } catch {
       setIsAnalyzing(false)
       return

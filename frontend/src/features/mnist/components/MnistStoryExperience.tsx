@@ -152,6 +152,7 @@ export default function MnistStoryExperience({
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const starRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const playedInitialTestCardSfxRef = useRef(false)
   const isDrawingRef = useRef(false)
   const localCollectedSamplesRef = useRef(localCollectedSamples)
   const onStateChangeRef = useRef(onStateChange)
@@ -286,6 +287,13 @@ export default function MnistStoryExperience({
   }, [isPredicting])
 
   useEffect(() => {
+    if (state.step !== 'test-draw' || state.testIndex !== 0) return
+    if (playedInitialTestCardSfxRef.current) return
+    playedInitialTestCardSfxRef.current = true
+    playSFX('pop', false, 0.45)
+  }, [playSFX, state.step, state.testIndex])
+
+  useEffect(() => {
     onTrainSamplesRef.current = onTrainSamples
   }, [onTrainSamples])
 
@@ -383,7 +391,7 @@ export default function MnistStoryExperience({
       key: nextTotalCollected,
       stars: Math.min(3, nextTotalCollected / 10),
     })
-    playSFX('twinkle', false, 0.8)
+    playSFX('mnist_star_coin', false, 0.8)
     starRewardTimerRef.current = setTimeout(() => {
       starRewardTimerRef.current = null
       setStarReward(null)
@@ -397,6 +405,7 @@ export default function MnistStoryExperience({
 
     const trainAndAdvance = async () => {
       await waitForNextPaint()
+      playSFX('augment_magic', false, 0.75)
       // Give the browser enough idle time to composite and display
       // the augmenting stage before heavy TF.js work begins.
       await wait(300)
@@ -428,7 +437,7 @@ export default function MnistStoryExperience({
     return () => {
       cancelled = true
     }
-  }, [state.step])
+  }, [playSFX, state.step])
 
   const advance = async () => {
     if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
@@ -504,7 +513,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
-      playSFX('robot_blink', false, 0.7)
+      playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
@@ -518,7 +527,8 @@ export default function MnistStoryExperience({
           ? getMnistStoryExperienceScriptedPrediction(state, predictedDigit)
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
-        playSFX(resultDigit === state.targetDigit ? 'success' : 'pop_wrong', false, 0.7)
+        const isCorrectPrediction = resultDigit === state.targetDigit
+        playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         setIsPredicting(false)
