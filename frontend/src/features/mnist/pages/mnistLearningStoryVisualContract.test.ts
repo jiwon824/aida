@@ -80,7 +80,7 @@ describe("MNIST learning story visual contract", () => {
 
   it("maps the normal MNIST learning stages to story surface classes", () => {
     expect(pageSource).toContain(
-      "mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? 'prelude' : currentStage}",
+      'mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? "prelude" : currentStage}',
     );
     expect(pageSource).toContain("mnist-story-collect-board");
     expect(pageSource).toContain("mnist-story-train-screen");
@@ -178,7 +178,7 @@ describe("MNIST learning story visual contract", () => {
 
     expect(pageSource).toContain("renderMnistStoryTrainingGuideReaction");
     expect(pageSource).toContain(
-      "const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] = useState(false)",
+      "const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] =",
     );
     expect(pageSource).toContain(
       "const storyTrainingReaction = getMnistStoryExperienceCharacterReaction(",
@@ -193,7 +193,8 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("mnist-story-guide-reaction");
     expect(pageSource).toContain("mnist-story-postoffice-ai");
     expect(pageSource).toContain("mnist-story-postoffice-bubble");
-    expect(pageSource).toContain('const spriteState = isPredicting ? "is-scanning" : "is-idle";');
+    expect(pageSource).toContain("const spriteState = isPredicting");
+    expect(pageSource).toContain('"is-scanning"');
     expect(pageSource).toContain("[postOfficeBotPixelIdle1Src]");
     expect(pageSource).toContain("아무 숫자나 자유롭게 써봐!");
     expect(pageSource).toContain(
@@ -339,7 +340,6 @@ describe("MNIST learning story visual contract", () => {
       "자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자.",
     );
     expect(pageSource).toContain("forceTargetMisread={false}");
-    expect(pageSource).toContain("showDevSkip={false}");
     expect(pageSource).toContain("showPadExample={false}");
     expect(pageSource).toContain("alwaysShowActions");
     expect(pageSource).toContain("targetDigit={3}");

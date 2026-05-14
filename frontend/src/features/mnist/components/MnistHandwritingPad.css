@@ -57,6 +57,7 @@
 .mnist-handwriting-guide-digit {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   color: rgb(40 30 24 / 14%);

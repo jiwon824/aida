@@ -37,7 +37,6 @@ type MnistStoryExperienceProps = {
   onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
-  showDevSkip?: boolean
 }
 
 type StarReward = {
@@ -130,7 +129,6 @@ export default function MnistStoryExperience({
   onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
-  showDevSkip = true,
 }: MnistStoryExperienceProps) {
   const [state, setState] = useState(initialState ?? createInitialMnistStoryExperienceState)
   const [hasDrawing, setHasDrawing] = useState(false)
@@ -166,8 +164,7 @@ export default function MnistStoryExperience({
   const earnedStarCount = totalProgress ? Math.min(3, Math.floor(totalProgress.collected / 10)) : 0
   const showPadExample = !(
     isPredicting ||
-    showFocusedTest ||
-    (state.step === 'test-result' && submittedDrawingUrl !== null) ||
+    state.step === 'test-result' ||
     (isCardCollectionStep(state.step) && state.collectedCount >= state.requiredCount - 1)
   )
   const augmentDigit = useMemo(() => {
@@ -735,36 +732,6 @@ export default function MnistStoryExperience({
               ) : null}
             </div>
           ) : null}
-          {/* TODO[dev]: 수집 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-          {showDevSkip && state.step === 'collect-cards' ? (
-            <button
-              type="button"
-              onClick={() => {
-                setState((prev) => ({
-                  ...prev,
-                  step: 'ready-to-train',
-                  collectedCount: prev.requiredCount,
-                  currentDigitIndex: 9,
-                  targetDigit: 9,
-                }))
-                clearCanvas()
-              }}
-              style={{
-                marginTop: 4,
-                padding: '6px 12px',
-                background: '#ff6b6b',
-                color: '#ffffff',
-                border: '2px solid #2f2924',
-                borderRadius: 6,
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              수집 스킵 (임시)
-            </button>
-          ) : null}
-          {/* /TODO[dev] */}
         </aside>
       ) : null}
 

@@ -135,7 +135,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "",
     body: "화면에 나오는 숫자를 보고 손글씨로 써주세요.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s190",
+    nextSceneId: "mnist-s190-thanks",
   },
 
   // ===== 문제 발견 (S133~S140) =====
@@ -831,22 +831,10 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "워니",
     body: "AI가 좋아졌지만, 아직 완벽하진 않네.",
     characters: [CHARACTER.wonni],
-    nextSceneId: "mnist-s190",
+    nextSceneId: "mnist-s190-thanks",
   },
 
   // ===== 보상 + 교훈 (S190) =====
-  {
-    id: "mnist-s190",
-    sourceId: "S190",
-    chapter: CHAPTER,
-    section: SECTION.reward,
-    kind: "dialogue",
-    title: "우체국 광장 색이 돌아옴",
-    speaker: "내레이션",
-    body: "우체국 광장 색이 돌아옴 ✨",
-    characters: [CHARACTER.narration],
-    nextSceneId: "mnist-s190-thanks",
-  },
   {
     id: "mnist-s190-thanks",
     sourceId: "S190",
@@ -905,18 +893,6 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "맞아. 그리고 중요한 주소는 사람이 한 번 더 확인해야 해.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s190-map",
-  },
-  {
-    id: "mnist-s190-map",
-    sourceId: "S190",
-    chapter: CHAPTER,
-    section: SECTION.reward,
-    kind: "dialogue",
-    title: "지도_우체국 광장 색 돌아옴",
-    speaker: "내레이션",
-    body: "지도 — 우체국 광장 색 돌아옴",
-    characters: [CHARACTER.narration],
     nextSceneId: "mnist-s190-next",
   },
   {

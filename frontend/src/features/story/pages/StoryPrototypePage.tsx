@@ -112,7 +112,11 @@ type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode;
 };
 
-function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode }) {
+function StoryScenarioBgm({
+  scenarioCode,
+}: {
+  scenarioCode: LearningScenarioCode;
+}) {
   const bgmKey = getStoryBgmKey(scenarioCode);
 
   if (!bgmKey) return null;
@@ -149,7 +153,6 @@ const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
-
 
 const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   active: false,
@@ -444,7 +447,6 @@ export default function StoryPrototypePage({
     saveStoryProfileDraft(nextDraft);
   }, [user?.nickname]);
 
-
   const goNext = () => {
     const nextSceneId = getNextSceneIdForScenario(
       scenarioCode,
@@ -619,7 +621,6 @@ export default function StoryPrototypePage({
     setRegistrationForm((previous) => ({ ...previous, [name]: value }));
   };
 
-
   const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
@@ -681,7 +682,6 @@ export default function StoryPrototypePage({
 
     goNext();
   };
-
 
   const continuePreferenceStep = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1300,7 +1300,9 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      {loadingScenario ? null : <StoryScenarioBgm scenarioCode={scenarioCode} />}
+      {loadingScenario ? null : (
+        <StoryScenarioBgm scenarioCode={scenarioCode} />
+      )}
       <StoryMiniGameShell>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
