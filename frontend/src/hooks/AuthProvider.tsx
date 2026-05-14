@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as authApi from '@/api/auth'
 import type { AuthUser } from '@/api/auth'
 import {
@@ -13,6 +14,7 @@ import { AuthContext } from '@/hooks/authContext'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const canUseDevAuth =
     typeof window !== 'undefined' && isLocalDevAuthHost(window.location.hostname)
+  const navigate = useNavigate()
   const refreshSessionRequestRef = useRef<Promise<boolean> | null>(null)
   const refreshSessionGenerationRef = useRef(0)
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -23,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return createDevAuthUser()
   })
   const [loading, setLoading] = useState(false)
+  const userRef = useRef(user)
 
   const isDevAuthEnabled = () => canUseDevAuth && localStorage.getItem(DEV_AUTH_STORAGE_KEY) === '1'
 
@@ -31,6 +34,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshSessionRequestRef.current = null
     setLoading(false)
   }
+
+  useEffect(() => {
+    userRef.current = user
+  }, [user])
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      if (isDevAuthEnabled()) return
+      if (!userRef.current) return
+
+      invalidateRefreshSession()
+      setUser(null)
+      const from = `${window.location.pathname}${window.location.search}`
+      navigate('/login', { replace: true, state: { from: { pathname: from } } })
+    }
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate])
 
   const refreshSession = async () => {
     if (isDevAuthEnabled()) {
