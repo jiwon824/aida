@@ -85,6 +85,22 @@
   left: 55%;
 }
 
+.onboarding-bot-registration-guide {
+  left: 28%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(12px, 2.2vmin, 28px));
+  width: clamp(102px, 8.8vw, 140px);
+  z-index: 2;
+  transform-origin: center bottom;
+}
+
+.onboarding-bot-registration-guide-enter {
+  animation: onboarding-registration-bot-pop-in 520ms cubic-bezier(0.2, 1.25, 0.34, 1) both;
+}
+
+.onboarding-player-portrait-mirror img {
+  transform: scaleX(-1);
+}
+
 .onboarding-visual-cut.scenario-pet .onboarding-bot-animal {
   left: 63%;
   width: clamp(138px, 15vw, 210px);
@@ -172,10 +188,30 @@
 .onboarding-player {
   left: 56%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(16px, 2.8vmin, 34px));
-  width: clamp(86px, 7.2vw, 116px);
+  width: clamp(132px, 11.6vw, 176px);
+  height: clamp(166px, 14.8vw, 226px);
   z-index: 3;
   transform: scaleX(-1);
   transform-origin: center bottom;
+}
+
+.onboarding-player img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.onboarding-player-animated img {
+  animation: onboarding-player-stage-bob 1600ms ease-in-out infinite;
+}
+
+.onboarding-player-cappy-welcome {
+  left: 57%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(20px, 3.2vmin, 40px));
+  width: clamp(132px, 11.6vw, 176px);
+  height: clamp(166px, 14.8vw, 226px);
+  z-index: 4;
 }
 
 .onboarding-guide-child {
@@ -186,17 +222,17 @@
 
 .onboarding-cappy.cappy-run {
   right: auto;
-  left: 43%;
-  width: clamp(118px, 9.8vw, 152px);
+  left: 39%;
+  width: clamp(150px, 14vw, 212px);
   z-index: 2;
   animation: onboarding-cappy-run-in 900ms ease-out both;
 }
 
 .onboarding-cappy.cappy-alert {
   right: auto;
-  left: 44%;
+  left: 40%;
   bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
-  width: clamp(112px, 9.2vw, 144px);
+  width: clamp(150px, 14vw, 212px);
   z-index: 2;
 }
 
@@ -204,8 +240,35 @@
   animation: onboarding-cappy-pickup-motion 820ms ease-in-out infinite;
 }
 
+.onboarding-cappy.cappy-welcome {
+  right: auto;
+  left: 40%;
+  bottom: calc(var(--onboarding-dialogue-safe-bottom) + clamp(8px, 1.6vmin, 18px));
+  width: clamp(150px, 14vw, 212px);
+  z-index: 3;
+  animation: onboarding-cappy-welcome-bob 1600ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-welcome img {
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+}
+
 .onboarding-cappy.cappy-run-looping {
   animation: onboarding-cappy-run-hurry 680ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-delivery-hurry {
+  animation: onboarding-cappy-run-in-place-depth 620ms ease-in-out infinite;
+}
+
+.onboarding-cappy.cappy-delivery-exit {
+  animation: onboarding-cappy-exit-to-village 1250ms ease-in both;
+}
+
+.onboarding-cappy.cappy-delivery-exit .onboarding-cappy-exit-back {
+  animation: onboarding-cappy-back-run-step 360ms steps(1, end) infinite;
+  transform-origin: center bottom;
 }
 
 .onboarding-cappy.cappy-run img,
@@ -612,6 +675,85 @@
 
   50% {
     transform: translateX(6px) translateY(2px);
+  }
+}
+
+@keyframes onboarding-cappy-run-in-place-depth {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-5px) scale(0.94);
+  }
+}
+
+@keyframes onboarding-cappy-exit-to-village {
+  0% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+
+  78% {
+    opacity: 1;
+    transform: translateX(8vw) translateY(-9vw) scale(0.72);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(12vw) translateY(-15vw) scale(0.36);
+  }
+}
+
+@keyframes onboarding-cappy-back-run-step {
+  0%,
+  49.99% {
+    transform: scaleX(-1) rotate(-2deg) translateX(-2px);
+  }
+
+  50%,
+  100% {
+    transform: scaleX(1) rotate(2deg) translateX(2px);
+  }
+}
+
+@keyframes onboarding-cappy-welcome-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes onboarding-player-stage-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes onboarding-registration-bot-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px) translateY(8px) scale(0.72);
+  }
+
+  72% {
+    opacity: 1;
+    transform: translateX(0) translateY(-3px) scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
   }
 }
 
