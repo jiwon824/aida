@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: 'PretendardBold';
-  src: url('https://cdn.jsdelivr.net/npm/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
+  src: url('./assets/fonts/Pretendard-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -131,6 +131,107 @@ body {
     0 5px 0 #8b5a24,
     0 14px 26px rgba(64, 77, 43, 0.16),
     inset 0 0 0 2px rgb(255 255 255 / 42%);
+}
+
+.bgm-control {
+  position: absolute;
+  left: 23px;
+  top: 52px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+}
+
+.bgm-control-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 3px solid #5b3b1e;
+  border-radius: 4px;
+  background: #fff4c8;
+  color: #3b220d;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #8b5a24,
+    inset 0 0 0 2px rgb(255 255 255 / 52%);
+}
+
+.bgm-control-toggle:hover,
+.bgm-control-toggle:focus-visible {
+  transform: translateY(1px);
+  background: #ffe18a;
+  box-shadow:
+    0 3px 0 #8b5a24,
+    inset 0 0 0 2px rgb(255 255 255 / 60%);
+}
+
+.bgm-control-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 0;
+  height: 42px;
+  padding: 0;
+  overflow: hidden;
+  border: 0 solid transparent;
+  border-radius: 4px;
+  background: rgba(255, 244, 200, 0.96);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    width 180ms ease,
+    padding 180ms ease,
+    border-width 180ms ease,
+    opacity 150ms ease,
+    transform 180ms ease;
+  box-shadow: 0 4px 0 rgba(91, 59, 30, 0.32);
+  pointer-events: none;
+}
+
+.bgm-control:hover .bgm-control-panel,
+.bgm-control:focus-within .bgm-control-panel {
+  width: 232px;
+  padding: 0 10px;
+  border: 3px solid #5b3b1e;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.bgm-control-slider-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #3b220d;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.bgm-control-slider {
+  width: 126px;
+  accent-color: #6aae2f;
+  cursor: pointer;
+}
+
+.bgm-control-mute {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 8px;
+  border: 2px solid #5b3b1e;
+  border-radius: 4px;
+  background: #ffd86b;
+  color: #3b220d;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .app-navbar-logout {
@@ -473,6 +574,7 @@ body {
   width: 100%;
   margin: 4px 0 0;
   padding: 8px 10px;
+  min-height: 42px;
   font-size: 13px;
   line-height: 1.4;
   color: #8a1f1f;
@@ -480,6 +582,10 @@ body {
   border: 2px solid #c44b4b;
   border-radius: 6px;
   text-align: center;
+}
+
+.login-error.is-empty {
+  visibility: hidden;
 }
 
 @keyframes login-ai-idle-bob {
@@ -2525,15 +2631,42 @@ body {
 
 /* Progress bar */
 .pet-bar-wrap {
+  position: relative;
   width: min(740px, 96%); height: 18px;
   background: #E8F5E9; border-radius: 9px; overflow: hidden;
   border: 2px solid #8b6332;
 }
 .pet-bar {
   height: 100%; background: #66bb6a;
-  border-radius: 7px; transition: width 0.3s;
+  border-radius: 7px; transition: width 0.9s ease-out;
+  position: relative;
+  z-index: 1;
 }
 .pet-bar.blue { background: #66bb6a; }
+
+.pet-bar-wrap.is-indeterminate .pet-bar {
+  width: 0 !important;
+}
+
+.pet-bar-indeterminate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.pet-bar-indeterminate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, rgba(102, 187, 106, 0.15) 0%, rgba(102, 187, 106, 0.82) 52%, rgba(102, 187, 106, 0.15) 100%);
+  animation: pet-bar-indeterminate 1.25s ease-in-out infinite;
+}
+
+.pet-bar-indeterminate.blue::before {
+  background: linear-gradient(90deg, rgba(77, 171, 247, 0.15) 0%, rgba(77, 171, 247, 0.82) 52%, rgba(77, 171, 247, 0.15) 100%);
+}
 
 .pet-training-screen {
   flex: 1;
@@ -2760,6 +2893,11 @@ body {
 @keyframes pet-cloud-drift {
   from { transform: translateX(-18px); }
   to { transform: translateX(34px); }
+}
+
+@keyframes pet-bar-indeterminate {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
 }
 
 @keyframes pet-animal-bob {
@@ -4759,6 +4897,329 @@ body {
   gap: 6px;
 }
 
+.pet-reflection-scene-insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pet-reflection-scene-stat-card {
+  min-height: 110px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 2px solid rgba(113, 79, 43, 0.25);
+  background: rgba(255, 249, 237, 0.96);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pet-reflection-scene-stat-card .eyebrow {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: rgba(42, 23, 9, 0.68);
+}
+
+.pet-reflection-scene-stat-card strong {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(28px, 2vw, 36px);
+  line-height: 1;
+  color: #2a1709;
+}
+
+.pet-reflection-scene-stat-card p,
+.pet-reflection-scene-stat-card .meta {
+  margin: 0;
+  color: #5a3a1d;
+  font-size: 15px;
+}
+
+.pet-reflection-scene-stat-card.primary strong {
+  color: #456f20;
+}
+
+.pet-reflection-scene-stat-card.comparison.up strong {
+  color: #2e7d32;
+}
+
+.pet-reflection-scene-stat-card.comparison.down strong {
+  color: #c15b53;
+}
+
+.pet-reflection-scene-learning-data {
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  border: 2px solid rgba(113, 79, 43, 0.22);
+  background: rgba(255, 250, 241, 0.98);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pet-reflection-scene-learning-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.pet-reflection-scene-learning-head h3 {
+  margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(18px, 1.4vw, 24px);
+  color: #2a1709;
+}
+
+.pet-reflection-scene-learning-head p {
+  margin: 6px 0 0;
+  color: #6e4a26;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pet-reflection-scene-learning-head .count {
+  white-space: nowrap;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 14px;
+  color: #456f20;
+}
+
+.pet-reflection-scene-learning-grid {
+  --pet-learning-tile-size: 86px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--pet-learning-tile-size), var(--pet-learning-tile-size)));
+  gap: 12px;
+}
+
+.pet-reflection-scene-learning-tile,
+.pet-reflection-scene-learning-more {
+  width: var(--pet-learning-tile-size);
+  height: var(--pet-learning-tile-size);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid rgba(114, 77, 39, 0.2);
+  background: #efe2c8;
+}
+
+.pet-reflection-scene-learning-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.pet-reflection-scene-learning-more {
+  display: grid;
+  place-items: center;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 20px;
+  color: #6e4a26;
+}
+
+/* ── 정확도 배지 (헤더 우측) ── */
+.pet-reflection-scene-accuracy-badge {
+  position: absolute;
+  left: 26px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(30px);
+}
+
+.pet-acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pet-acc-chip.round1 {
+  background: rgba(240, 226, 195, 0.95);
+  border: 1.5px solid rgba(160, 110, 50, 0.45);
+  color: #5a3a1d;
+}
+
+.pet-acc-chip.round2 {
+  background: rgba(210, 232, 185, 0.95);
+  border: 1.5px solid rgba(100, 150, 50, 0.45);
+  color: #2e5e10;
+}
+
+.pet-acc-chip strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pet-acc-arrow {
+  font-size: 14px;
+  color: rgba(42, 23, 9, 0.5);
+}
+
+.pet-acc-delta {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pet-acc-delta.up {
+  background: rgba(180, 220, 140, 0.9);
+  color: #2e5e10;
+}
+
+.pet-acc-delta.down {
+  background: rgba(240, 190, 185, 0.9);
+  color: #8b2020;
+}
+
+/* ── 정확도 배지 왜? 접기 버튼 ── */
+.pet-acc-detail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pet-acc-detail-toggle {
+  list-style: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(160, 110, 50, 0.38);
+  background: rgba(255, 248, 225, 0.92);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  color: #6e4a26;
+  user-select: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.pet-acc-detail-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.pet-acc-detail[open] .pet-acc-detail-toggle {
+  background: rgba(230, 212, 170, 0.95);
+  border-color: rgba(160, 110, 50, 0.55);
+}
+
+.pet-acc-detail-body {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: 320px;
+  background: rgba(255, 252, 238, 0.98);
+  border: 1.5px solid rgba(160, 110, 50, 0.28);
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 13px;
+  color: #5a3a1d;
+  line-height: 1.55;
+  box-shadow: 0 4px 14px rgba(91, 64, 39, 0.13);
+  z-index: 200;
+  white-space: normal;
+}
+
+/* ── 학습 데이터 가로 스크롤 스트립 (카드 바깥, 대화창 위) ── */
+.pet-reflection-learn-strip {
+  width: min(100%, 1004px);
+  margin: 0 auto;
+  padding: 10px 16px 12px;
+  background: rgba(255, 248, 232, 0.96);
+  border: 2px solid rgba(113, 79, 43, 0.22);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-reflection-learn-strip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pet-reflection-learn-strip-label {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: #5a3a1d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pet-reflection-learn-strip-desc {
+  font-size: 12px;
+  color: #8b6032;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pet-reflection-learn-strip-count {
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  color: #456f20;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pet-reflection-learn-strip-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(113, 79, 43, 0.3) transparent;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pet-reflection-learn-strip-scroll::-webkit-scrollbar-thumb {
+  background: rgba(113, 79, 43, 0.3);
+  border-radius: 999px;
+}
+
+.pet-reflection-learn-strip-tile {
+  flex-shrink: 0;
+  margin: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(114, 77, 39, 0.25);
+  background: #efe2c8;
+}
+
+.pet-reflection-learn-strip-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
 .pet-reflection-scene-zone {
   min-width: 0;
   height: 100%;
@@ -4905,7 +5366,7 @@ body {
 }
 
 .pet-reflection-scene-comment-bubble.is-bot-bubble {
-  --pet-bubble-art-offset-y: -10px;
+  --pet-bubble-art-offset-y: 4px;
 }
 
 .pet-reflection-scene-comment-bubble > img {
@@ -4981,6 +5442,14 @@ body {
 }
 
 @media (max-width: 1200px) {
+  .pet-reflection-scene-insights {
+    grid-template-columns: 1fr;
+  }
+
+  .pet-reflection-scene-learning-head {
+    flex-direction: column;
+  }
+
   .pet-labeling-scene-bubble-wrap,
   .pet-reflection-scene-comment-wrap {
     --pet-ai-idle-slot: 96px;
@@ -5171,4 +5640,232 @@ body {
   z-index: 1;
   filter: drop-shadow(0 10px 12px rgba(91, 64, 39, 0.18));
 }
+
+/* ─────────────────────────────────────────────
+   정확도 배지 + 학습 데이터 오버레이 패널
+───────────────────────────────────────────── */
+
+/* 카드에 relative 포지션 보장 (오버레이 기준) */
+.pet-reflection-scene-card {
+  position: relative;
+}
+
+/* 배지 래퍼 */
+.pet-reflection-scene-accuracy-badge {
+  position: absolute;
+  top: 30px;
+  left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+  max-width: calc(50% - 30px); /* 우측 토글 버튼과 겹침 방지 */
+}
+
+/* 정확도 칩 */
+.pet-acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(160, 110, 50, 0.32);
+  background: rgba(255, 248, 225, 0.95);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  color: #5a3a1d;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pet-acc-chip strong {
+  font-size: 14px;
+  color: #2a5e0a;
+}
+
+.pet-acc-chip.round2 strong {
+  color: #1a65c8;
+}
+
+.pet-acc-arrow {
+  font-size: 13px;
+  color: #8a6040;
+}
+
+.pet-acc-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pet-acc-delta.up {
+  background: rgba(185, 240, 175, 0.9);
+  color: #1e5a10;
+}
+
+.pet-acc-delta.down {
+  background: rgba(240, 190, 185, 0.9);
+  color: #8b2020;
+}
+
+/* 📸 학습 데이터 버튼 — 명확히 클릭 가능한 버튼 스타일 */
+.pet-acc-why-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(130, 88, 30, 0.45);
+  background: rgba(255, 238, 180, 0.95);
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 11px;
+  color: #5c3a0a;
+  cursor: pointer;
+  line-height: 1.2;
+  box-shadow: 0 1px 3px rgba(100, 65, 10, 0.18), inset 0 1px 0 rgba(255,255,255,0.6);
+  transition: background 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.pet-acc-why-btn:hover {
+  background: rgba(255, 220, 120, 0.97);
+  box-shadow: 0 2px 6px rgba(100, 65, 10, 0.25), inset 0 1px 0 rgba(255,255,255,0.6);
+  transform: translateY(-1px);
+}
+
+.pet-acc-why-btn:active,
+.pet-acc-why-btn.open {
+  background: rgba(240, 200, 80, 0.97);
+  box-shadow: 0 1px 2px rgba(100, 65, 10, 0.18);
+  transform: translateY(0);
+}
+
+.pet-acc-why-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.pet-acc-why-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ────────── 오버레이 (카드 전체 덮는 배경) ────────── */
+@keyframes petWhyOverlayIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes petWhyPanelIn {
+  0%  { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pet-acc-why-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 22px 18px 0;
+  border-radius: inherit;
+  animation: petWhyOverlayIn 220ms ease forwards;
+  cursor: pointer;
+}
+
+/* ────────── 패널 (흰 카드) ────────── */
+.pet-acc-why-panel {
+  width: 100%;
+  max-width: 100%;
+  background: rgba(255, 252, 238, 0.98);
+  border-radius: 14px;
+  border: 1.5px solid rgba(160, 110, 50, 0.28);
+  box-shadow: 0 8px 28px rgba(30, 18, 5, 0.28);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: default; /* 패널 안 클릭은 닫지 않음 */
+  animation: petWhyPanelIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 패널 헤더 (설명 + 닫기) */
+.pet-acc-why-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pet-acc-why-desc {
+  margin: 0;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 13px;
+  color: #5a3a1d;
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* 닫기 버튼 */
+.pet-acc-why-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(160, 110, 50, 0.3);
+  background: rgba(255, 245, 210, 0.95);
+  color: #6e4a26;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease;
+}
+
+.pet-acc-why-close:hover {
+  background: rgba(240, 200, 130, 0.95);
+}
+
+/* 이미지 그리드 (스크롤 없음) */
+.pet-acc-why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 이미지 타일 */
+.pet-acc-why-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0;
+  border: 1.5px solid rgba(160, 110, 50, 0.2);
+}
+
+.pet-acc-why-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+
+
+
+
+
+
 

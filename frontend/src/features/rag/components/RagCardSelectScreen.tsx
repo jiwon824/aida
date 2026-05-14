@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useState } from 'react'
 
-import hohoThink1Src from '@/assets/images/story/rag/rag-2/hoho_think1.webp'
-import hohoThink2Src from '@/assets/images/story/rag/rag-2/hoho_think2.webp'
+import hohoThink1Src from '@/assets/sprites/characters/portraits/hoho_think1.webp'
+import hohoThink2Src from '@/assets/sprites/characters/portraits/hoho_think2.webp'
 import bubbleIconSrc from '@/assets/images/story/rag/rag-2/bubble_icon.webp'
 import colorIconSrc from '@/assets/images/story/rag/rag-2/color.webp'
 import foodIconSrc from '@/assets/images/story/rag/rag-2/food.webp'

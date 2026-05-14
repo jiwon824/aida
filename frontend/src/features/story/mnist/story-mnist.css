@@ -348,8 +348,8 @@
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: clamp(42px, 6vw, 92px);
-  width: min(720px, 58vw);
+  gap: clamp(32px, 4.6vw, 72px);
+  width: min(620px, 48vw);
   transform: translate(-50%, -48%);
   pointer-events: none;
 }
@@ -1036,6 +1036,41 @@
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* 정답/오답 피드백의 "다음" 버튼 — 게임 튜토리얼 다음 버튼과 동일한 amber 픽셀 톤 */
+.story-mnist-correct-advance.story-text-action,
+.story-mnist-wrong-advance.story-text-action {
+  min-width: min(180px, 22vw);
+  padding: 12px 22px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: clamp(16px, 1.35vw, 18px);
+  color: #2a2119;
+  background: #ffb84d;
+  border: 3px solid #2f2924;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #8b5a24;
+  text-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.story-mnist-correct-advance.story-text-action::after,
+.story-mnist-wrong-advance.story-text-action::after {
+  content: none;
+}
+
+.story-mnist-correct-advance.story-text-action:hover,
+.story-mnist-wrong-advance.story-text-action:hover {
+  color: #2a2119;
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 #8b5a24;
+}
+
+.story-mnist-correct-advance.story-text-action:active,
+.story-mnist-wrong-advance.story-text-action:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8b5a24;
 }
 
 .story-mnist-correct-advance {

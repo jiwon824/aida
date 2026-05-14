@@ -1,6 +1,7 @@
 import type { StoryScene } from '../types'
+import { shouldSkipOnboardingVisualBeatInPlayback } from '../intro/onboardingVisualLayout'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'character' | 'preference'
+export type OnboardingRegistrationStep = 'nickname' | 'password' | 'preference'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -188,7 +189,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "title": "내레이션_이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
       "speaker": "내레이션",
       "body": "이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
-      "backgroundKey": "townOpening",
+      "backgroundKey": "townColorLoss",
       "characters": [
         {
           "id": "내레이션",
@@ -253,9 +254,9 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "chapter": "인트로: 마을 입주 신청",
       "section": "0:40 ~ 1:10 | 카피 등장 + 임무 부여",
       "kind": "dialogue",
-      "title": "카피_앗! (허둥지둥 주움)",
+      "title": "카피_앗! (허둥지둥)",
       "speaker": "카피",
-      "body": "\"앗!\" _(허둥지둥 주움)_",
+      "body": "\"앗!\" _(허둥지둥)_",
       "backgroundKey": "townEntry",
       "characters": [
         {
@@ -662,7 +663,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
         }
       ],
       "placeholder": true,
-      "nextSceneId": "onboarding-s036"
+      "nextSceneId": "onboarding-s037"
     },
     {
       "id": "onboarding-s036",
@@ -1127,7 +1128,7 @@ export function getOnboardingStoryScene(sceneId: string) {
 }
 
 function shouldSkipOnboardingScene(scene: StoryScene) {
-  return scene.kind === 'stage'
+  return scene.kind === 'stage' || shouldSkipOnboardingVisualBeatInPlayback(scene)
 }
 
 export function getNextOnboardingStorySceneId(sceneId: string) {
@@ -1157,7 +1158,6 @@ export function getPreviousOnboardingStorySceneId(sceneId: string) {
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
   if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
-  if (sceneId === 'onboarding-s036') return 'character'
   if (sceneId === 'onboarding-s038') return 'preference'
 
   return null

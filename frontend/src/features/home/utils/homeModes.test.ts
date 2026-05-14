@@ -12,7 +12,7 @@ describe('homeModes', () => {
   })
 
   it('uses place names for learning card titles', () => {
-    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual(['동물 보호소', '우체국', '마을 사무소'])
+    expect(HOME_MODE_OPTIONS.map((option) => option.title)).toEqual(['동물 유치원', '우체국', '마을 사무소'])
   })
 
   it('explains what each learning place does', () => {

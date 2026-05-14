@@ -89,6 +89,7 @@ def parse_args() -> argparse.Namespace:
         help="Augment types to generate per image. e.g. none flip_lr rotate_p15 rotate_m15",
     )
     parser.add_argument("--vector-dim", type=int, default=1280, help="Expected embedding dimension.")
+    parser.add_argument("--fail-on-error", action="store_true", help="Exit with code 1 if any image embedding fails.")
     return parser.parse_args()
 
 
@@ -436,6 +437,9 @@ def main() -> None:
     print(f"processed={scanned} success={success} failed={failed}")
     print(f"vector_dim={args.vector_dim}")
     print(f"elapsed_sec={elapsed:.2f}")
+
+    if args.fail_on_error and failed > 0:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

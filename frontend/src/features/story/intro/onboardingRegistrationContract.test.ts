@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const pageSource = readFileSync('src/features/story/pages/StoryPrototypePage.tsx', 'utf8')
-const onboardingCss = readFileSync('src/features/story/intro/story-intro.css', 'utf8')
+const onboardingCss = [
+  readFileSync('src/features/story/intro/story-intro.css', 'utf8'),
+  readFileSync('src/features/story/shared/story.css', 'utf8'),
+].join('\n')
 const onboardingStorySource = readFileSync('src/features/story/data/onboardingStory.ts', 'utf8')
 
 function cssBlock(selector: string) {
@@ -14,10 +17,15 @@ function cssBlock(selector: string) {
 }
 
 describe('onboarding registration UI contract', () => {
+  it('does not render the prototype back button in story playback', () => {
+    expect(pageSource).not.toContain('story-back-action')
+    expect(pageSource).not.toContain('getPreviousSceneIdForScenario')
+  })
+
   it('renders the nickname step as a dedicated full-scene overlay instead of the lower dialogue panel', () => {
     expect(pageSource).toContain('registrationStep === "nickname"')
     expect(pageSource).toContain('onboarding-nickname-registration-scene')
-    expect(pageSource).toContain('registrationStep === "character"')
+    expect(pageSource).not.toContain('registrationStep === "character"')
   })
 
   it('attaches the nickname registration UI to the visible nickname scene marker', () => {
@@ -39,7 +47,7 @@ describe('onboarding registration UI contract', () => {
     expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s035"')
     expect(pageSource).toContain('registrationStep === "password"')
     expect(pageSource).toContain('onboarding-password-registration-scene')
-    expect(pageSource).toContain('registrationStep === "character"')
+    expect(pageSource).toContain('setSceneId("onboarding-s037")')
     expect(cssBlock('.onboarding-password-registration-fields')).toContain('display: grid')
     expect(cssBlock('.onboarding-password-registration-fields')).toContain('gap: 12px')
   })
@@ -65,6 +73,9 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-nickname-registration-badge')).toContain('border-bottom: 3px solid #d6b56f')
     expect(cssBlock('.onboarding-nickname-registration-input:focus')).toContain('border-color: #ffd36a')
     expect(cssBlock('.onboarding-nickname-registration-input')).toContain('font-weight: 500')
+    expect(cssBlock('.story-registration-error')).toContain('min-height: 22px')
+    expect(cssBlock('.story-registration-error.is-empty')).toContain('visibility: hidden')
+    expect(pageSource).toContain('registrationError ? "" : "is-empty"')
   })
 
   it('uses the MNIST-style block depth for the nickname card and primary action', () => {
@@ -78,35 +89,13 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-nickname-registration-actions .story-text-action:active')).toContain('box-shadow: 0 3px 0 #8b5a24')
   })
 
-  it('renders character selection as a focused onboarding card', () => {
-    expect(pageSource).toContain('onboarding-character-registration-scene')
-    expect(pageSource).toContain('onboarding-character-registration-card')
-    expect(pageSource).toContain('onboarding-character-registration-grid')
-    expect(pageSource).toContain('onboarding-character-registration-option')
-    expect(pageSource).toContain('주민 모습 선택')
-    expect(pageSource).toContain('마을에서 사용할 내 모습을 골라 주세요.')
-    expect(pageSource).toContain('onboardingPlayerIdleFrames')
-    expect(pageSource).toContain('story/rag/player_idle_1.webp')
-    expect(pageSource).toContain('story/rag/player_idle_4.webp')
-    expect(pageSource).not.toContain('<strong>{character.name}</strong>')
-    expect(cssBlock('.onboarding-character-registration-scene')).toContain('place-items: center')
-    expect(cssBlock('.onboarding-character-registration-card')).toContain('width: min(760px, calc(100% - 32px))')
-    expect(cssBlock('.onboarding-character-registration-card')).toContain('overflow: visible')
-    expect(cssBlock('.onboarding-character-registration-grid')).toContain('grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))')
-    expect(cssBlock('.onboarding-character-registration-option')).toContain('min-height: clamp(230px, 31dvh, 280px)')
-    expect(cssBlock('.onboarding-character-registration-option')).toContain('border: 0')
-    expect(cssBlock('.onboarding-character-registration-option')).toContain('background: transparent')
-    expect(cssBlock('.onboarding-character-registration-option::after')).toContain('rgb(111 143 59 / 34%)')
-    expect(cssBlock('.onboarding-character-registration-option:nth-child(2)::after')).toContain('rgb(255 211 106 / 38%)')
-    expect(cssBlock('.onboarding-character-registration-option.selected::after')).toContain('rgb(111 143 59 / 72%)')
-    expect(cssBlock('.onboarding-character-registration-option.selected:nth-child(2)::after')).toContain('rgb(255 211 106 / 72%)')
-    expect(cssBlock('.onboarding-character-registration-option.selected')).toContain('transform: translateY(-3px)')
-    expect(cssBlock('.onboarding-character-registration-actor')).toContain('aspect-ratio: 228 / 336')
-    expect(cssBlock('.onboarding-character-registration-actor')).toContain('height: auto')
-    expect(cssBlock('.onboarding-character-registration-actor')).toContain('border: 0')
-    expect(cssBlock('.onboarding-character-registration-actor')).toContain('onboarding-character-idle-bob')
-    expect(cssBlock('.onboarding-character-registration-actor .onboarding-character-registration-actor-frame')).toContain('object-fit: contain')
-    expect(cssBlock('.onboarding-character-registration-actor-frame-4')).toContain('onboarding-player-idle-frame-4')
+  it('skips character selection and uses the default onboarding character for signup', () => {
+    expect(onboardingStorySource).not.toContain("if (sceneId === 'onboarding-s036') return 'character'")
+    expect(pageSource).not.toContain('onboarding-character-registration-scene')
+    expect(pageSource).not.toContain('continueCharacterStep')
+    expect(pageSource).not.toContain('fetchCharacters')
+    expect(pageSource).toContain('DEFAULT_ONBOARDING_SELECTED_CHARACTER_ID = 1')
+    expect(pageSource).toContain('selectedCharacterId: registrationForm.selectedCharacterId')
   })
 
   it('renders the favorite color and food step after Cappy asks for resident card details', () => {

@@ -1,23 +1,31 @@
-﻿/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useMemo, useRef, useState, type KeyboardEventHandler, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import {
   StoryCharacterDialogueLeft,
   StoryCharacterDialogueRight,
 } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiHelpSrc from "@/assets/sprites/characters/nami/nami-help.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
+import namiHelpPortraitSrc from "@/assets/sprites/characters/portraits/nami-help.webp";
+import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
+import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_break_down.webp";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -42,6 +50,13 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const scene = TRAIN_ROUND1_SCENES[index];
   const isLast = index === TRAIN_ROUND1_SCENES.length - 1;
   const sceneNo = Number.parseInt(scene.id.slice(1), 10);
+  const { playSFX } = useSFX();
+
+  useEffect(() => {
+    if (scene.id === "S067" || scene.id === "S069") {
+      playSFX("robot");
+    }
+  }, [scene.id, playSFX]);
 
   const namiSceneSrc = useMemo(() => {
     if (sceneNo >= 67 && sceneNo <= 70) return namiHelpSrc;
@@ -60,12 +75,12 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
 
   const speakerPortrait = useMemo(() => {
-    if (scene.speaker === "아이") return aiIdleSrc;
-    if (scene.speaker === "나미" || scene.speaker === null) return namiSceneSrc;
+    if (scene.speaker === "아이") return aiIdlePortraitSrc;
+    if (scene.speaker === "나미" || scene.speaker === null) return sceneNo >= 71 && sceneNo <= 78 ? namiSadPortraitSrc : namiHelpPortraitSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
-    if (scene.speaker === "유치원 AI") return shelterBotBreakdownSrc;
+    if (scene.speaker === "유치원 AI") return shelterBotBreakdownPortraitSrc;
     return undefined;
-  }, [scene.speaker, namiSceneSrc]);
+  }, [scene.speaker, sceneNo]);
 
   const goNext = () => {
     if (isLast) {
@@ -86,6 +101,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
 
   const beginLabelingIntroTransition = () => {
     if (scene.kind !== "labeling-intro" || labelingIntroExiting) return;
+
+    playSFX("paper_attach", false, 1.0);
 
     const sourceRect = sourceStackRef.current?.getBoundingClientRect();
     const targetRect = targetStackRef.current?.getBoundingClientRect();
@@ -120,6 +137,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     if (scene.kind !== "labeling-intro") {
       return;
     }
+    playSFX("bubble_pop", false, 1.0);
     const timer = window.setTimeout(() => {
       beginLabelingIntroTransition();
     }, 2000);
@@ -163,6 +181,12 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StorySkipButton
+          getDestination={() =>
+            resolveStorySkipDestination('PET', completeLearningScenario)
+          }
+          label="우체국으로 건너뛰기"
+        />
         <section className="story-scene-frame dialogue pet-train-round1-scene">
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">

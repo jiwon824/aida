@@ -1,11 +1,14 @@
-﻿/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
+import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
+import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-left.webp";
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
@@ -24,6 +27,8 @@ import {
 } from "@/features/story/pet/state/petStorySessionStore";
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
+import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -44,10 +49,11 @@ export default function PetIntroPage() {
   const [isNamiFlipped, setIsNamiFlipped] = useState(false);
   const [isS066Walking, setIsS066Walking] = useState(false);
   const [s066WalkStep, setS066WalkStep] = useState(0);
-  const [s066TotalSteps, setS066TotalSteps] = useState(4);
+  const [s066TotalSteps, setS066TotalSteps] = useState(0);
   const [s066WalkDeltaX, setS066WalkDeltaX] = useState(0);
   const [s066WalkFrameAlt, setS066WalkFrameAlt] = useState(false);
   const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
+  const s066WalkTriggered = useRef(false);
   const scene = INTRO_SCENES[index];
   const isLast = index === INTRO_SCENES.length - 1;
   const isS066 = scene.id === "S066";
@@ -61,7 +67,7 @@ export default function PetIntroPage() {
       : namiDifficultySrc;
   const narrator = useMemo(() => (scene.speaker ? scene.speaker : "나미"), [scene.speaker]);
   const speakerPortrait = useMemo(() => {
-    if (scene.speaker === "아이") return aiIdleSrc;
+    if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultyPortraitSrc;
     if (scene.speaker === "플레이어") return playerPortraitSrc;
     return undefined;
@@ -106,6 +112,8 @@ export default function PetIntroPage() {
     };
   }, [dispatch, isTrainReadyPhase, navigate]);
 
+  const { playSFX } = useSFX();
+
   useEffect(() => {
     let frameTimer: NodeJS.Timeout | null = null;
     let stopTimer: NodeJS.Timeout | null = null;
@@ -119,11 +127,18 @@ export default function PetIntroPage() {
 
     setIsNamiWorried(true);
 
+    let stopped = false;
+
     const scheduleRandomToggle = () => {
+      if (stopped) return;
       const randomDelay = 250 + Math.floor(Math.random() * 621);
       frameTimer = setTimeout(() => {
+        if (stopped) return;
         setIsNamiFrameAlt((prev) => !prev);
-        setIsNamiFlipped(Math.random() < 0.3);
+        if (Math.random() < 0.3) {
+          setIsNamiFlipped((prev) => !prev);
+          playSFX("sweat", false, 0.3);
+        }
         scheduleRandomToggle();
       }, randomDelay);
     };
@@ -131,12 +146,15 @@ export default function PetIntroPage() {
     scheduleRandomToggle();
 
     stopTimer = setTimeout(() => {
+      stopped = true;
+      if (frameTimer) clearTimeout(frameTimer);
       setIsNamiWorried(false);
       setIsNamiFrameAlt(false);
       setIsNamiFlipped(false);
     }, 5000);
 
     return () => {
+      stopped = true;
       if (frameTimer) {
         clearTimeout(frameTimer);
       }
@@ -144,7 +162,7 @@ export default function PetIntroPage() {
         clearTimeout(stopTimer);
       }
     };
-  }, [scene.id]);
+  }, [scene.id, playSFX]);
 
   useEffect(() => {
     if (!isS066Walking) {
@@ -162,7 +180,14 @@ export default function PetIntroPage() {
   }, [isS066Walking]);
 
   const startS066WalkAndAdvance = () => {
-    if (isS066Walking) return;
+    if (s066WalkTriggered.current) return;
+    s066WalkTriggered.current = true;
+
+    // S061 걱정 애니메이션 타이머 레이스컨디션 대비 방어적 초기화.
+    // 정상이라면 이미 false이므로 아무 효과 없음.
+    setIsNamiWorried(false);
+    setIsNamiFlipped(false);
+    setIsNamiFrameAlt(false);
 
     const sceneBackgroundEl = sceneBackgroundRef.current;
     const namiRect = namiActorRef.current?.getBoundingClientRect();
@@ -195,10 +220,14 @@ export default function PetIntroPage() {
     setS066TotalSteps(totalSteps);
     setS066WalkFrameAlt(false);
     setIsS066Walking(true);
+    playSFX("footstep", false, 0.7);
 
     const timer = window.setInterval(() => {
       step += 1;
       setS066WalkStep(step);
+      if (step < totalSteps) {
+        playSFX("footstep", false, 0.7);
+      }
       if (step >= totalSteps) {
         window.clearInterval(timer);
         setIsS066Walking(false);
@@ -208,6 +237,7 @@ export default function PetIntroPage() {
   };
 
   const goNext = () => {
+    playSFX("click", false, 0.5);
     if (isLast) {
       if (isS066) {
         startS066WalkAndAdvance();
@@ -221,7 +251,7 @@ export default function PetIntroPage() {
 
   useAdvanceOnSpace({ onAdvance: goNext });
 
-  const s066TranslateX = isS066Walking && s066TotalSteps > 0
+  const s066TranslateX = s066TotalSteps > 0
     ? (s066WalkDeltaX * s066WalkStep) / s066TotalSteps
     : 0;
 
@@ -238,6 +268,12 @@ export default function PetIntroPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StorySkipButton
+          getDestination={() =>
+            resolveStorySkipDestination('PET', completeLearningScenario)
+          }
+          label="우체국으로 건너뛰기"
+        />
         <section className="story-scene-frame dialogue pet-intro-scene">
           <PetFixedStage>
             <div
@@ -259,7 +295,7 @@ export default function PetIntroPage() {
               <div
                 ref={namiActorRef}
                 className={`pet-intro-actor actor-nami ${isNamiWorried ? "is-worried" : "is-calm"}${isS066 ? " is-s066-anchor" : ""}${isS066Walking ? " is-s066-walking" : ""}`}
-                style={isS066Walking ? { transform: `translateX(${s066TranslateX}px) translateY(-130px) scale(var(--nami-help-scale))` } : undefined}
+                style={isS066Walking || (s066TotalSteps > 0 && s066WalkStep > 0) ? { transform: `translateX(${s066TranslateX}px) translateY(-130px) scale(var(--nami-help-scale))` } : undefined}
                 aria-label="나미 위치"
               >
                 <img

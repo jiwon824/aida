@@ -1,9 +1,10 @@
 package com.ssafy.aida.domain.auth.controller;
 
-import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.AuthMeResponse;
+import com.ssafy.aida.domain.auth.dto.AuthUserResponse;
 import com.ssafy.aida.domain.auth.dto.LoginRequest;
 import com.ssafy.aida.domain.auth.dto.LogoutResponse;
+import com.ssafy.aida.domain.auth.dto.NicknameAvailabilityResponse;
 import com.ssafy.aida.domain.auth.dto.SignupRequest;
 import com.ssafy.aida.domain.auth.service.AuthService;
 import com.ssafy.aida.domain.auth.session.AuthSessionManager;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -30,6 +32,18 @@ public class AuthController {
     public AuthController(AuthService authService, AuthSessionManager authSessionManager) {
         this.authService = authService;
         this.authSessionManager = authSessionManager;
+    }
+
+    @GetMapping("/nickname/available")
+    public ResponseEntity<GlobalApiResponse<NicknameAvailabilityResponse>> checkNicknameAvailability(
+            @RequestParam String nickname
+    ) {
+        NicknameAvailabilityResponse response = authService.checkNicknameAvailability(nickname);
+        return ResponseEntity.ok(GlobalApiResponse.of(
+                HttpStatus.OK.value(),
+                "Nickname availability checked.",
+                response
+        ));
     }
 
     @PostMapping("/signup")

@@ -1,4 +1,23 @@
-﻿import type { TrainingProgress } from '../hooks/useModel'
+import { useEffect, useState } from 'react'
+
+import type { TrainingProgress } from '../hooks/useModel'
+
+export function getTrainingProgressPercent(progress: TrainingProgress | null): number {
+  if (!progress || progress.totalEpochs <= 0) {
+    return 0
+  }
+
+  const rawPercent = Math.round((progress.epoch / progress.totalEpochs) * 100)
+  return Math.max(0, Math.min(100, rawPercent))
+}
+
+export function getNextTrainingDisplayPercent(previousPercent: number, progress: TrainingProgress | null): number {
+  if (!progress) {
+    return previousPercent
+  }
+
+  return Math.max(previousPercent, getTrainingProgressPercent(progress))
+}
 
 interface PetTrainingScreenProps {
   round: 'round1' | 'round2'
@@ -15,7 +34,16 @@ export default function PetTrainingScreen({
   imageCount: _imageCount,
   progress,
 }: PetTrainingScreenProps) {
-  const percent = progress ? Math.min(100, Math.round((progress.epoch / progress.totalEpochs) * 100)) : 12
+  const percent = getTrainingProgressPercent(progress)
+  const [displayPercent, setDisplayPercent] = useState(percent)
+
+  useEffect(() => {
+    setDisplayPercent(0)
+  }, [round])
+
+  useEffect(() => {
+    setDisplayPercent((previous) => getNextTrainingDisplayPercent(previous, progress))
+  }, [percent, progress])
 
   return (
     <div className={`pet-training-screen ${round}`}>
@@ -34,8 +62,12 @@ export default function PetTrainingScreen({
         </div>
 
         <div className="pet-training-panel" role="status" aria-live="polite">
-          <div className="pet-bar-wrap">
-            <div className={`pet-bar ${round === 'round2' ? 'blue' : ''}`} style={{ width: `${percent}%` }} />
+          <div className={`pet-bar-wrap ${progress ? 'is-determinate' : 'is-indeterminate'}`}>
+            {!progress && <div className={`pet-bar-indeterminate ${round === 'round2' ? 'blue' : ''}`} />}
+            <div
+              className={`pet-bar ${round === 'round2' ? 'blue' : ''}`}
+              style={{ width: `${displayPercent}%` }}
+            />
           </div>
           <p>
             {progress

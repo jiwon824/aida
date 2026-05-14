@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
@@ -11,11 +11,13 @@ import StoryMiniGameShell from '../../shared/components/StoryMiniGameShell'
 import StorySceneFrame from '../../shared/components/StorySceneFrame'
 import {
   getEndingStoryScene,
+  getEndingDebugStepFromSceneId,
+  getEndingStorySceneIdFromDebugStep,
+  getEndingStoryTransitionEffect,
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
-  getPreviousEndingStorySceneId,
 } from '../endingStory'
-import EndingStoryVisual from '../components/EndingStoryVisual'
+import EndingStoryVisual, { EndingStoryBackgroundPreloader } from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
 import { shouldAdvanceStoryFromKeyboard } from '../../utils/storyAdvanceInput'
@@ -28,46 +30,311 @@ function replaceEndingTokens(value: string, profile: StoryProfileDraft) {
   return value.replaceAll('[닉네임]', profile.nickname)
 }
 
+function replaceEndingProfileTokens(value: string, profile: StoryProfileDraft) {
+  return replaceEndingTokens(value, profile).replaceAll('[닉네임]', profile.nickname)
+}
+
+function usesEndingCustomSceneLayout(scene: StoryScene) {
+  return (
+    scene.sourceId === 'S261' ||
+    scene.sourceId === 'S262' ||
+    scene.sourceId === 'S263' ||
+    scene.sourceId === 'S264' ||
+    scene.sourceId === 'S265' ||
+    scene.sourceId === 'S266' ||
+    scene.sourceId === 'S267' ||
+    scene.sourceId === 'S268' ||
+    scene.sourceId === 'S269' ||
+    scene.sourceId === 'S270' ||
+    scene.sourceId === 'S271' ||
+    scene.sourceId === 'S272' ||
+    scene.sourceId === 'S273' ||
+    scene.sourceId === 'S274' ||
+    scene.sourceId === 'S275' ||
+    scene.sourceId === 'S276' ||
+    scene.sourceId === 'S277'
+  )
+}
+
 function applyEndingProfile(scene: StoryScene, profile: StoryProfileDraft): StoryScene {
+  if (scene.sourceId === 'S261') {
+    return {
+      ...scene,
+      title: '나미가 고마움을 전한다.',
+      speaker: '나미',
+      body: `${profile.nickname}! 너 덕분에 동물유치원이 다시 밝아졌어!`,
+      characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S262') {
+    return {
+      ...scene,
+      title: '나미가 AI가 헷갈린 이유를 말한다.',
+      speaker: '나미',
+      body: 'AI가 자꾸 고양이랑 강아지를 헷갈렸던 이유도 이제 알겠어',
+      characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S263') {
+    return {
+      ...scene,
+      title: '나미가 데이터 편향을 정리한다.',
+      speaker: '나미',
+      body: '한쪽 모습만 배우면, AI도 똑같이 헷갈릴 수 있는 거였어!',
+      characters: [{ id: 'nami', name: '나미', position: 'left', speaking: true, portraitKey: 'namiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S264') {
+    return {
+      ...scene,
+      title: '워니가 숫자 학습 결과를 말한다.',
+      speaker: '워니',
+      body: `${profile.nickname}! 숫자들도 이제 훨씬 잘 알아보게 됐어!`,
+      characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S265') {
+    return {
+      ...scene,
+      title: '워니가 숫자 실수를 떠올린다.',
+      speaker: '워니',
+      body: '처음엔 AI가 자꾸 비슷한 숫자를 틀렸는데...',
+      characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S266') {
+    return {
+      ...scene,
+      title: '워니가 새 예시로 배운다.',
+      speaker: '워니',
+      body: '새로운 예시를 다시 보여주니까 점점 더 잘 배우더라!',
+      characters: [{ id: 'wonni', name: '워니', position: 'left', speaking: true, portraitKey: 'wonniIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S267') {
+    return {
+      ...scene,
+      title: '호호가 마을사무소 이야기를 한다.',
+      speaker: '호호',
+      body: `${profile.nickname}님 덕분에 마을사무소도 이제 든든해요!`,
+      characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S268') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '호호가 소문을 경계한다.',
+      speaker: '호호',
+      body: '소문만 믿으면 AI도 틀린 답을 말할 수 있다는 걸 알게 됐어요.',
+      characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S269') {
+    return {
+      ...scene,
+      title: '호호가 자료 확인을 말한다.',
+      speaker: '호호',
+      body: '그래서 믿을 수 있는 자료를 확인하는 게 정말 중요하답니다.',
+      characters: [{ id: 'hoho', name: '호호', position: 'left', speaking: true, portraitKey: 'hohoIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S270') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '카피가 자료 이야기에 반응한다.',
+      speaker: '카피',
+      body: '헤헤! AI도 아무 자료나 보면 헷갈린다는 거네?',
+      characters: [{ id: 'cappy', name: '카피', position: 'left', speaking: true, portraitKey: 'cappyIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S271') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '카피가 안도한다.',
+      speaker: '카피',
+      body: '다행이다.. 나만 헷갈리는 줄 알았어!',
+      characters: [{ id: 'cappy', name: '카피', position: 'left', speaking: true, portraitKey: 'cappyIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S272') {
+    return {
+      ...scene,
+      title: '아이가 오늘을 돌아본다.',
+      speaker: '아이',
+      body: '오늘 정말 잘했어. 마을이 다시 환해졌지?',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S273') {
+    return {
+      ...scene,
+      title: '아이가 AI의 한계를 말한다.',
+      speaker: '아이',
+      body: 'AI는 똑똑하지만, 가끔 틀릴 수도 있어.',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S274') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '아이가 답을 그냥 믿지 말라고 말한다.',
+      speaker: '아이',
+      body: '그래서 답을 그냥 믿기보다...',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S275') {
+    return {
+      ...scene,
+      title: '아이가 답의 이유를 보라고 말한다.',
+      speaker: '아이',
+      body: '왜 그런 답이 나왔는지 한 번 더 보는 게 중요해.',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S276') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: '아이가 마지막 인사를 한다.',
+      speaker: '아이',
+      body: '우리 마을에 와줘서 고마워. 앞으로 잘 지내보자!!',
+      characters: [{ id: 'ai', name: '아이', position: 'left', speaking: true, portraitKey: 'aiIdle' }],
+    }
+  }
+
+  if (scene.sourceId === 'S277') {
+    return {
+      ...scene,
+      kind: 'dialogue',
+      title: 'AI가 틀리는 순간, 배움이 시작된다.',
+      speaker: '',
+      body: 'AI가 틀리는 순간, 배움이 시작된다.',
+    }
+  }
+
   return {
     ...scene,
-    title: replaceEndingTokens(scene.title, profile),
-    body: replaceEndingTokens(scene.body, profile),
+    title: replaceEndingProfileTokens(scene.title, profile),
+    body: replaceEndingProfileTokens(scene.body, profile),
   }
 }
 
 export default function EndingStoryPage() {
   const navigate = useNavigate()
-  const [sceneId, setSceneId] = useState(getInitialEndingStoryScene().id)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
+  const [sceneId, setSceneId] = useState(
+    () => getEndingStorySceneIdFromDebugStep(debugStep) ?? getInitialEndingStoryScene().id,
+  )
+  const [previousSceneId, setPreviousSceneId] = useState<string | null>(null)
   const [storyProfile] = useState<StoryProfileDraft>(() => loadStoryProfileDraft())
+  const [isEndingHomeTransitioning, setIsEndingHomeTransitioning] = useState(false)
+  const sceneTransitionTimerRef = useRef<number | null>(null)
+  const endingHomeTransitionTimerRef = useRef<number | null>(null)
   const scene = getEndingStoryScene(sceneId)
+  const previousScene = previousSceneId ? getEndingStoryScene(previousSceneId) : null
   const resolvedScene = useMemo(
     () => applyEndingProfile(scene, storyProfile),
     [scene, storyProfile],
+  )
+  const previousResolvedScene = useMemo(
+    () => (previousScene ? applyEndingProfile(previousScene, storyProfile) : null),
+    [previousScene, storyProfile],
   )
   const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene)
   const canAdvance = resolvedScene.kind !== 'stage'
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
 
-  const advanceStory = () => {
+  const transitionEffect = previousSceneId
+    ? getEndingStoryTransitionEffect(previousSceneId, sceneId)
+    : null
+
+  const moveToEndingScene = useCallback((nextEndingSceneId: string) => {
+    if (sceneTransitionTimerRef.current !== null) {
+      window.clearTimeout(sceneTransitionTimerRef.current)
+    }
+
+    const nextTransitionEffect = getEndingStoryTransitionEffect(sceneId, nextEndingSceneId)
+    setPreviousSceneId(nextTransitionEffect ? sceneId : null)
+    setSceneId(nextEndingSceneId)
+
+    if (nextTransitionEffect) {
+      sceneTransitionTimerRef.current = window.setTimeout(() => {
+        setPreviousSceneId(null)
+        sceneTransitionTimerRef.current = null
+      }, nextTransitionEffect === 'nami-zoom' ? 760 : 680)
+    } else {
+      sceneTransitionTimerRef.current = null
+    }
+  }, [sceneId])
+
+  const advanceStory = useCallback(() => {
+    if (isEndingHomeTransitioning) return
+
     if (nextSceneId) {
-      setSceneId(nextSceneId)
+      if (debugStep) {
+        const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
+        if (nextDebugStep) {
+          const nextParams = new URLSearchParams(searchParams)
+          nextParams.set('debugStep', nextDebugStep)
+          setSearchParams(nextParams)
+        }
+      }
+      moveToEndingScene(nextSceneId)
+      return
+    }
+
+    if (resolvedScene.sourceId === 'S277') {
+      setIsEndingHomeTransitioning(true)
+      endingHomeTransitionTimerRef.current = window.setTimeout(() => {
+        navigate('/home', { replace: true, state: { fromEnding: true } })
+      }, 2600)
       return
     }
 
     navigate('/home', { replace: true })
-  }
+  }, [
+    debugStep,
+    isEndingHomeTransitioning,
+    navigate,
+    nextSceneId,
+    resolvedScene.sourceId,
+    moveToEndingScene,
+    searchParams,
+    setSearchParams,
+  ])
 
-  const goBack = () => {
-    const previousSceneId = getPreviousEndingStorySceneId(resolvedScene.id)
-    if (previousSceneId) {
-      setSceneId(previousSceneId)
-      return
+  useEffect(() => {
+    return () => {
+      if (sceneTransitionTimerRef.current !== null) {
+        window.clearTimeout(sceneTransitionTimerRef.current)
+      }
+      if (endingHomeTransitionTimerRef.current !== null) {
+        window.clearTimeout(endingHomeTransitionTimerRef.current)
+      }
     }
-
-    navigate('/story/rag?phase=ending', { replace: true })
-  }
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -75,6 +342,8 @@ export default function EndingStoryPage() {
       if (!shouldAdvanceStoryFromKeyboard({ code: event.code, targetTagName: target })) return
 
       event.preventDefault()
+      if (event.repeat) return
+
       advanceStory()
     }
 
@@ -83,12 +352,17 @@ export default function EndingStoryPage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [nextSceneId, resolvedScene.id])
+  }, [advanceStory])
+
+  useEffect(() => {
+    const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
+    if (debugSceneId && debugSceneId !== sceneId) moveToEndingScene(debugSceneId)
+  }, [debugStep, moveToEndingScene, sceneId])
 
   const dialogueBody = <StoryDialogue scene={resolvedScene} showSpeaker={!speakerDialogue} />
 
   const dialoguePanel =
-    resolvedScene.kind === 'stage' ? null : speakerDialogue?.position === 'right' ? (
+    resolvedScene.kind === 'stage' || usesEndingCustomSceneLayout(resolvedScene) ? null : speakerDialogue?.position === 'right' ? (
       <StoryCharacterDialogueRight
         characterName={speakerDialogue.characterName}
         characterImageSrc={speakerDialogue.characterImageSrc}
@@ -121,18 +395,48 @@ export default function EndingStoryPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
-        <button className="story-back-action" type="button" onClick={goBack}>
-          {'< 이전'}
-        </button>
+        <EndingStoryBackgroundPreloader />
+        {resolvedScene.sourceId === 'S260' ? (
+          <button
+            className="ending-story-next-action"
+            type="button"
+            onClick={advanceStory}
+          >
+            다음 &gt;
+          </button>
+        ) : null}
         <StorySceneFrame
           scene={resolvedScene}
-          visual={<EndingStoryVisual scene={resolvedScene} />}
+          visual={
+            <div className="ending-story-transition-stack">
+              {previousResolvedScene ? (
+                <div
+                  className={`ending-story-transition-layer is-exiting${
+                    transitionEffect === 'nami-zoom' ? ' is-nami-zoom-transition' : ''
+                  }`}
+                  aria-hidden="true"
+                >
+                  <EndingStoryVisual scene={previousResolvedScene} />
+                </div>
+              ) : null}
+              <div key={resolvedScene.id} className="ending-story-transition-layer is-entering">
+                <EndingStoryVisual
+                  scene={resolvedScene}
+                  isHomeTransitioning={isEndingHomeTransitioning}
+                  transitionEffect={transitionEffect}
+                  onAdvance={advanceStory}
+                />
+              </div>
+            </div>
+          }
         >
           {dialoguePanel}
           {resolvedScene.kind === 'stage' ? (
             <button
               aria-label="다음 장면으로 진행"
-              className="story-scene-advance"
+              className={`story-scene-advance${
+                resolvedScene.sourceId === 'S260' ? ' ending-story-overview-advance' : ''
+              }`}
               type="button"
               onClick={advanceStory}
             >

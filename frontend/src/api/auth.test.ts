@@ -4,6 +4,7 @@ import { request } from '@/api/client'
 
 import {
   fetchMe,
+  checkNicknameAvailability,
   login,
   logout,
   signup,
@@ -66,6 +67,20 @@ describe('auth api', () => {
     expect(requestMock).toHaveBeenCalledWith('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ nickname: '예지', password: '1234' }),
+    })
+  })
+
+  it('checks nickname availability through GET /auth/nickname/available', async () => {
+    const response = {
+      nickname: 'tester',
+      available: true,
+    }
+
+    requestMock.mockResolvedValueOnce(response)
+
+    await expect(checkNicknameAvailability('tester')).resolves.toBe(response)
+    expect(requestMock).toHaveBeenCalledWith('/auth/nickname/available?nickname=tester', {
+      method: 'GET',
     })
   })
 

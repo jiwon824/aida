@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { type RoundEmbeddingLabeledItem, type PetLabel } from '@/api/pet'
+import { completeLearningScenario } from '@/api/learningScenarios'
 import PetLabelingScreen from '@/features/pet/components/PetLabelingScreen'
 import PetReflectionScreen, { type PetReflectionResult } from '@/features/pet/components/PetReflectionScreen'
 import PetReflectReadyScreen from '@/features/pet/components/PetReflectReadyScreen'
 import PetSharedBoardLayout from '@/features/pet/components/PetSharedBoardLayout'
 import PetStageBar from '@/features/pet/components/PetStageBar'
 import PetTrainingScreen from '@/features/pet/components/PetTrainingScreen'
+import StorySkipButton from '@/features/story/shared/components/StorySkipButton'
 import useModel from '@/features/pet/hooks/useModel'
 import {
   buildRound2Corpus,
@@ -39,10 +41,12 @@ import {
   shouldResetStoryPetSession,
   requestStoryPetRound,
 } from '../services/petStoryBridge'
+import { resolveStorySkipDestination } from '../../utils/storySkipNavigation'
 import {
   usePetStorySession,
   usePetStorySessionDispatch,
 } from '../state/petStorySessionStore'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const IMAGE_LOAD_CONCURRENCY = 3
 
@@ -416,6 +420,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   }, [busy, handleRound1Pick, handleRound2Pick, phase, storySession.currentStep])
 
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     if (currentStep !== 'reflect-1' && currentStep !== 'reflect-2') {
@@ -435,8 +440,9 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     reflectReadyTimerRef.current = window.setTimeout(() => {
       setPendingReflectStep((prev) => (prev === currentStep ? null : prev))
       reflectReadyTimerRef.current = null
+      playSFX('success')
     }, holdMs)
-  }, [currentStep])
+  }, [currentStep, playSFX])
 
   useEffect(() => {
     return () => {
@@ -484,6 +490,12 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
   return (
     <section className="pet-main">
+      <StorySkipButton
+        getDestination={() =>
+          resolveStorySkipDestination('PET', completeLearningScenario)
+        }
+        label="우체국으로 건너뛰기"
+      />
       <PetSharedBoardLayout showHeader={false}>
         <div className="pet-intro-stage-area story-pet-stage-area">
           <PetStageBar
@@ -549,6 +561,11 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   description={flowCopy.reflect1.description}
                   accuracy={storySession.round1Acc}
                   results={storySession.round1Results}
+                  learningData={{
+                    title: '1차에서 AI가 먼저 본 사진들',
+                    description: '처음에는 이런 사진들 위주로 보고 배워서 특정 색이나 모습에 더 끌릴 수 있어요.',
+                    items: storySession.biasedData,
+                  }}
                   currentLabel={flowCopy.reflect1.currentLabel}
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleRound1Continue}
@@ -584,6 +601,16 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   description={flowCopy.reflect2.description}
                   accuracy={storySession.round2Acc}
                   results={storySession.round2Results}
+                  learningData={{
+                    title: '2차에서 추가로 본 다양한 사진들',
+                    description: '이번에는 색과 배경이 다른 사진을 더 보여줘서 기준을 넓혀 주고 있어요.',
+                    items: storySession.diverseData,
+                  }}
+                  comparisonLearningData={{
+                    title: '1차에서 AI가 먼저 본 사진들',
+                    description: '처음에는 이런 사진들 위주로 보고 배워서 특정 색이나 모습에 더 끌릴 수 있어요.',
+                    items: storySession.biasedData,
+                  }}
                   currentLabel={flowCopy.reflect2.currentLabel}
                   comparison={{
                     label: flowCopy.reflect1.currentLabel,

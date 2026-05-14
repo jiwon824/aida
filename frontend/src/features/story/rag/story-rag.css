@@ -17,6 +17,56 @@
   background-size: cover;
 }
 
+.rag-story-visual-intro-opening {
+  transform-origin: 31% 0%;
+  animation: rag-story-office-sign-zoom-out 3000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes rag-story-office-sign-zoom-out {
+  0%,
+  33% {
+    transform: translate3d(18%, 0, 0) scale(2);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rag-story-opening-advance .story-scene-advance-label {
+  opacity: 0;
+}
+
+.rag-story-book-focus-advance .story-scene-advance-label {
+  opacity: 0;
+}
+
+.rag-story-cappy-auto-advance .story-scene-advance-label {
+  opacity: 0;
+}
+
+.rag-story-visual-office-ai-book-focus {
+  transform-origin: 39% 54%;
+  animation: rag-story-office-ai-book-zoom 3000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes rag-story-office-ai-book-zoom {
+  0% {
+    transform: scale(1);
+  }
+
+  22%,
+  62% {
+    transform: scale(2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
 .rag-story-wall {
   position: absolute;
   inset: 0 0 38% 0;

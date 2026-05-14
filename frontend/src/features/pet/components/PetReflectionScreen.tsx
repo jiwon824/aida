@@ -1,20 +1,27 @@
-﻿import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.webp'
 import round1ButtonImage from '@/assets/images/story/pet/round1-button.webp'
 import round2ButtonImage from '@/assets/images/story/pet/round2-button.webp'
-import aiIdle5Image from '@/assets/sprites/characters/ai/ai-idle-5.webp'
-import shelterBotImage from '@/assets/images/story/pet/botwihtpet3.webp'
-import shelterBotRound2Image from '@/assets/images/story/pet/botwihtpet1.webp'
+import aiIdle5Image from '@/assets/sprites/characters/portraits/ai-idle-5.webp'
+import shelterBotImage from '@/assets/sprites/characters/portraits/botwihtpet3.webp'
+import shelterBotRound2Image from '@/assets/sprites/characters/portraits/botwihtpet1.webp'
 import petLearnSemiTitleImage from '@/assets/images/story/pet/pet-learn-semi-title.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 export interface PetReflectionResult {
   item: DatasetItem
   predicted: number
   confidence: number
   correct: boolean
+}
+
+export interface PetLearningDataPanel {
+  title: string
+  description: string
+  items: DatasetItem[]
 }
 
 interface PetReflectionComparison {
@@ -39,6 +46,8 @@ interface PetReflectionScreenProps {
   leftCharacterAnimationFrames?: string[]
   leftCharacterScale?: number
   fallbackItems?: DatasetItem[]
+  learningData?: PetLearningDataPanel
+  comparisonLearningData?: PetLearningDataPanel
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -55,6 +64,7 @@ function getZonePercent(correctCount: number, total: number) {
 export default function PetReflectionScreen({
   stageLabel,
   title,
+  accuracy,
   results,
   ctaLabel,
   onContinue,
@@ -66,19 +76,32 @@ export default function PetReflectionScreen({
   leftCharacterAnimationFrames,
   leftCharacterScale,
   fallbackItems,
+  learningData,
+  comparisonLearningData,
 }: PetReflectionScreenProps) {
   const [view, setView] = useState<'current' | 'comparison'>('current')
   const [dialogStep, setDialogStep] = useState(0)
   const [leftFrameIndex, setLeftFrameIndex] = useState(0)
+  const { playSFX, stopSFX } = useSFX()
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
+  const activeAccuracy = view === 'comparison' && comparison ? comparison.accuracy : accuracy
   const correctResults = activeResults.filter((result) => result.correct)
   const incorrectResults = activeResults.filter((result) => !result.correct)
   const correctCount = correctResults.length
   const incorrectCount = incorrectResults.length
   const correctPercent = getZonePercent(correctCount, activeResults.length)
   const incorrectPercent = 100 - correctPercent
+  const activeAccuracyPercent = Math.max(0, Math.min(100, Math.round(activeAccuracy)))
+  const baselineAccuracy = comparison
+    ? (view === 'comparison' ? accuracy : comparison.accuracy)
+    : null
+  const deltaAccuracy = baselineAccuracy === null ? null : Math.round(activeAccuracy - baselineAccuracy)
+  const activeLearningData = view === 'comparison' && comparisonLearningData
+    ? comparisonLearningData
+    : learningData
+  const visibleLearningItems = activeLearningData ? activeLearningData.items : []
   const isFirstResult = stageLabel === '1차 결과'
   const rightBotImage = rightCharacterImageSrc ?? (isFirstResult ? shelterBotImage : shelterBotRound2Image)
   const leftCharacterImage = leftCharacterImageSrc ?? aiIdle5Image
@@ -146,6 +169,7 @@ export default function PetReflectionScreen({
   }
 
   const handleNext = () => {
+    playSFX('click')
     if (dialogStep < maxDialogStep) {
       setDialogStep((prev) => (prev < maxDialogStep ? prev + 1 : prev))
       return
@@ -184,95 +208,192 @@ export default function PetReflectionScreen({
     return () => window.clearInterval(timer)
   }, [leftCharacterAnimationFrames])
 
+  const [whyOpen, setWhyOpen] = useState(false)
+
+  // Escape 키 또는 바깥 클릭으로 패널 닫기
+  useEffect(() => {
+    if (!whyOpen) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWhyOpen(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [whyOpen])
+
   return (
-    <>
-      <div className="pet-reflection-shell pet-reflection-scene-shell">
-        <div className="pet-reflection-scene-card" aria-label={`${activeLabel} 결과 지도`}>
-          <header className="pet-reflection-scene-header">
-            <img src={petLearnSemiTitleImage} alt="" aria-hidden className="pet-reflection-scene-title-bg" />
-            <h2>{displayTitle}</h2>
+    <div className="pet-reflection-shell pet-reflection-scene-shell">
+      <div className="pet-reflection-scene-card" aria-label={`${activeLabel} 결과 지도`}>
+        <header className="pet-reflection-scene-header">
+          <img src={petLearnSemiTitleImage} alt="" aria-hidden className="pet-reflection-scene-title-bg" />
+          <h2>{displayTitle}</h2>
+          {/* 정확도 수치 배지 */}
+          <div className="pet-reflection-scene-accuracy-badge">
             {comparison ? (
+              <>
+                <span className="pet-acc-chip round1">
+                  1차&nbsp;<strong>{Math.round(comparison.accuracy)}%</strong>
+                </span>
+                <span className="pet-acc-arrow">→</span>
+                <span className="pet-acc-chip round2">
+                  2차&nbsp;<strong>{Math.round(accuracy)}%</strong>
+                </span>
+                {deltaAccuracy !== null && (
+                  <span className={`pet-acc-delta ${deltaAccuracy >= 0 ? 'up' : 'down'}`}>
+                    {deltaAccuracy > 0 ? `+${deltaAccuracy}` : `${deltaAccuracy}`}%p
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="pet-acc-chip round1">
+                정확도&nbsp;<strong>{activeAccuracyPercent}%</strong>
+              </span>
+            )}
+            {activeLearningData && visibleLearningItems.length > 0 && (
               <button
                 type="button"
-                className="pet-reflection-scene-toggle"
-                onClick={() => setView((prev) => (prev === 'current' ? 'comparison' : 'current'))}
-                aria-label={view === 'current' ? '1차 결과 보기' : '2차 결과 보기'}
+                className={`pet-acc-why-btn${whyOpen ? ' open' : ''}`}
+                onClick={() => {
+                  if (!whyOpen) {
+                    playSFX("paper_turn");
+                    setTimeout(() => stopSFX("paper_turn"), 400);
+                  }
+                  setWhyOpen((prev) => !prev);
+                }}
+                aria-expanded={whyOpen}
+                aria-haspopup="dialog"
               >
-                <img
-                  src={view === 'current' ? round1ButtonImage : round2ButtonImage}
-                  alt=""
-                  aria-hidden
-                />
+                <span className="pet-acc-why-icon">📸</span>
+                <span className="pet-acc-why-label">학습 데이터</span>
               </button>
-            ) : null}
-          </header>
-
-          <section className="pet-reflection-scene-board" style={{ '--pet-ok-width': `${correctPercent}%` } as CSSProperties}>
-            <article className="pet-reflection-scene-zone ok" style={{ flexBasis: `${correctPercent}%` }}>
-              <p className="pet-reflection-scene-zone-title ok">
-                <span className="label">알아본 친구들 <span className="count-wrap"><span className="count">{correctCount}</span>마리</span></span>
-              </p>
-              <div className="pet-reflection-scene-grid" aria-label="맞춘 사진">
-                {correctResults.map((result, index) => {
-                  const imagePath = resolveImagePath(result.item)
-                  return (
-                    <figure
-                      key={result.item.id || result.item.path || `${activeLabel}-ok-${result.item.label}-${result.predicted}-${index}`}
-                      className="pet-reflection-scene-tile"
-                    >
-                      {imagePath
-                        ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
-                        : <div className="pet-result-missing">사진</div>}
-                    </figure>
-                  )
-                })}
-              </div>
-            </article>
-
-            <article className="pet-reflection-scene-zone ng" style={{ flexBasis: `${incorrectPercent}%` }}>
-              <p className="pet-reflection-scene-zone-title ng">
-                <span className="label">헷갈린 친구들 <span className="count-wrap"><span className="count">{incorrectCount}</span>마리</span></span>
-              </p>
-              <div className="pet-reflection-scene-grid" aria-label="틀린 사진">
-                {incorrectResults.map((result, index) => {
-                  const imagePath = resolveImagePath(result.item)
-                  return (
-                    <figure
-                      key={result.item.id || result.item.path || `${activeLabel}-ng-${result.item.label}-${result.predicted}-${index}`}
-                      className="pet-reflection-scene-tile"
-                    >
-                      {imagePath
-                        ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
-                        : <div className="pet-result-missing">사진</div>}
-                    </figure>
-                  )
-                })}
-              </div>
-            </article>
-          </section>
-
-          <div className="pet-reflection-scene-comment-wrap">
-            <img
-              src={displayedLeftCharacterImage}
-              alt=""
-              aria-hidden
-              className="pet-reflection-scene-comment-left"
-              style={leftCharacterScale ? { transform: `translateY(var(--pet-ai-idle-shift-y)) scale(${leftCharacterScale})` } : undefined}
-            />
+            )}
+          </div>
+          {comparison ? (
             <button
               type="button"
-              className={`pet-reflection-scene-comment-bubble${isBotTurn ? ' is-bot-bubble' : ''}`}
-              onClick={handleNext}
+              className="pet-reflection-scene-toggle"
+              onClick={() => {
+                playSFX("switch", false, 1.0);
+                setView((prev) => (prev === 'current' ? 'comparison' : 'current'));
+              }}
+              aria-label={view === 'current' ? '1차 결과 보기' : '2차 결과 보기'}
             >
-              <img src={isBotTurn ? speechBubbleBotImage : speechBubbleImage} alt="" aria-hidden />
-              <p>{currentDialogue.text}</p>
-              <span className="pet-reflection-scene-comment-next" aria-hidden>다음 &gt;</span>
+              <img
+                src={view === 'current' ? round1ButtonImage : round2ButtonImage}
+                alt=""
+                aria-hidden
+              />
             </button>
-            <img src={rightBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
+          ) : null}
+        </header>
+
+        <section className="pet-reflection-scene-board" style={{ '--pet-ok-width': `${correctPercent}%` } as CSSProperties}>
+          <article className="pet-reflection-scene-zone ok" style={{ flexBasis: `${correctPercent}%` }}>
+            <p className="pet-reflection-scene-zone-title ok">
+              <span className="label">알아본 친구들 <span className="count-wrap"><span className="count">{correctCount}</span>마리</span></span>
+            </p>
+            <div className="pet-reflection-scene-grid" aria-label="맞춘 사진">
+              {correctResults.map((result, index) => {
+                const imagePath = resolveImagePath(result.item)
+                return (
+                  <figure
+                    key={result.item.id || result.item.path || `${activeLabel}-ok-${result.item.label}-${result.predicted}-${index}`}
+                    className="pet-reflection-scene-tile"
+                  >
+                    {imagePath
+                      ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
+                      : <div className="pet-result-missing">사진</div>}
+                  </figure>
+                )
+              })}
+            </div>
+          </article>
+
+          <article className="pet-reflection-scene-zone ng" style={{ flexBasis: `${incorrectPercent}%` }}>
+            <p className="pet-reflection-scene-zone-title ng">
+              <span className="label">헷갈린 친구들 <span className="count-wrap"><span className="count">{incorrectCount}</span>마리</span></span>
+            </p>
+            <div className="pet-reflection-scene-grid" aria-label="틀린 사진">
+              {incorrectResults.map((result, index) => {
+                const imagePath = resolveImagePath(result.item)
+                return (
+                  <figure
+                    key={result.item.id || result.item.path || `${activeLabel}-ng-${result.item.label}-${result.predicted}-${index}`}
+                    className="pet-reflection-scene-tile"
+                  >
+                    {imagePath
+                      ? <img src={imagePath} alt="" onError={() => handleImageError(result.item)} />
+                      : <div className="pet-result-missing">사진</div>}
+                  </figure>
+                )
+              })}
+            </div>
+          </article>
+        </section>
+
+        {/* 학습 데이터 오버레이: 카드 위를 덮는 절대 포지션 모달 */}
+        {whyOpen && activeLearningData && (
+          <div
+            className="pet-acc-why-overlay"
+            onClick={() => setWhyOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="학습 데이터 패널"
+          >
+            <section
+              className="pet-acc-why-panel"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="pet-acc-why-panel-header">
+                <p className="pet-acc-why-desc">⚠️ {activeLearningData.description}</p>
+                <button
+                  type="button"
+                  className="pet-acc-why-close"
+                  onClick={() => setWhyOpen(false)}
+                  aria-label="닫기"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="pet-acc-why-grid">
+                {visibleLearningItems.map((item, index) => {
+                  const imagePath = resolveImagePath(item)
+                  return (
+                    <figure
+                      key={item.id || item.path || `${activeLabel}-why-${item.label}-${index}`}
+                      className="pet-acc-why-tile"
+                    >
+                      {imagePath
+                        ? <img src={imagePath} alt="" onError={() => handleImageError(item)} />
+                        : <div className="pet-result-missing">사진</div>}
+                    </figure>
+                  )
+                })}
+              </div>
+            </section>
           </div>
+        )}
+
+        <div className="pet-reflection-scene-comment-wrap">
+          <img
+            src={displayedLeftCharacterImage}
+            alt=""
+            aria-hidden
+            className="pet-reflection-scene-comment-left"
+            style={leftCharacterScale ? { transform: `translateY(var(--pet-ai-idle-shift-y)) scale(${leftCharacterScale})` } : undefined}
+          />
+          <button
+            type="button"
+            className={`pet-reflection-scene-comment-bubble${isBotTurn ? ' is-bot-bubble' : ''}`}
+            onClick={handleNext}
+          >
+            <img src={isBotTurn ? speechBubbleBotImage : speechBubbleImage} alt="" aria-hidden />
+            <p>{currentDialogue.text}</p>
+            <span className="pet-reflection-scene-comment-next" aria-hidden>다음 &gt;</span>
+          </button>
+          <img src={rightBotImage} alt="" aria-hidden className="pet-reflection-scene-comment-right" />
         </div>
       </div>
-
-    </>
+    </div>
   )
 }
+

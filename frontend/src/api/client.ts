@@ -30,7 +30,29 @@ function isMutationMethod(method?: string) {
 }
 
 async function parseJson<T>(res: Response): Promise<ApiResponse<T>> {
-  return (await res.json()) as ApiResponse<T>;
+  const raw = await res.text();
+
+  if (!raw.trim()) {
+    return {
+      status: res.status,
+      message: res.statusText || "응답 본문이 비어 있습니다.",
+      data: null,
+    };
+  }
+
+  try {
+    return JSON.parse(raw) as ApiResponse<T>;
+  } catch (error) {
+    if (!res.ok) {
+      return {
+        status: res.status,
+        message: res.statusText || "응답 본문을 해석하지 못했습니다.",
+        data: null,
+      };
+    }
+
+    throw error;
+  }
 }
 
 async function fetchCsrfToken() {
@@ -100,6 +122,9 @@ export async function request<T>(
 
   const body = await parseJson<T>(res);
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    }
     throw new ApiError(res.status, body.message ?? "요청에 실패했습니다.");
   }
 

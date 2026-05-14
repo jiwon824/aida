@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
-import { fetchLearningScenarioProgress } from '@/api/learningScenarios'
 import { ApiError } from '@/api/auth'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import {
@@ -10,11 +9,9 @@ import {
   getPinValidationMessage,
   getPostSignupLoginMessage,
 } from '@/features/auth/utils/authForm'
-import { resolvePostLoginDestination } from '@/features/auth/utils/postLoginDestination'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function LoginPage() {
-  const navigate = useNavigate()
   const location = useLocation()
   const { login, loginAsDevUser } = useAuth()
 
@@ -47,8 +44,6 @@ export default function LoginPage() {
 
     try {
       await login(nickname.trim(), password)
-      const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
-      navigate(nextPath, { replace: true })
     } catch (error) {
       const message =
         error instanceof ApiError
@@ -62,8 +57,6 @@ export default function LoginPage() {
 
   const handleDevLogin = async () => {
     loginAsDevUser()
-    const nextPath = await resolvePostLoginDestination(location.state, fetchLearningScenarioProgress)
-    navigate(nextPath, { replace: true })
   }
 
   return (

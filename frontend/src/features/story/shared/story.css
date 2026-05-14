@@ -40,12 +40,12 @@
   display: none;
 }
 
-.story-back-action {
+.story-skip-action {
   position: absolute;
   top: clamp(18px, 3vmin, 30px);
-  left: clamp(18px, 3vmin, 30px);
-  z-index: 3;
-  padding: 4px 8px;
+  right: clamp(18px, 3vmin, 30px);
+  z-index: 4;
+  padding: 4px 10px;
   border: 0;
   border-radius: 999px;
   background: rgba(255, 250, 239, 0.68);
@@ -57,9 +57,79 @@
   text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.story-back-action:hover {
+.story-skip-action:hover {
   color: #9a5a24;
   background: rgba(255, 250, 239, 0.86);
+}
+
+.story-skip-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(23, 17, 10, 0.38);
+}
+
+.story-skip-confirm-dialog {
+  display: grid;
+  gap: 14px;
+  width: min(520px, calc(100vw - 48px));
+  min-height: 220px;
+  padding: 34px 30px;
+  border: 4px solid #8b6332;
+  border-radius: 8px;
+  background: rgba(255, 250, 239, 0.98);
+  color: #4a2a0a;
+  box-shadow: 0 10px 0 rgba(74, 42, 10, 0.2);
+  text-align: center;
+}
+
+.story-skip-confirm-dialog strong {
+  color: #8f4f16;
+  font-size: clamp(18px, 1.9vw, 24px);
+  line-height: 1.3;
+}
+
+.story-skip-confirm-dialog p {
+  margin: 0;
+  color: #5d4024;
+  font-size: clamp(14px, 1.4vw, 17px);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.story-skip-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.story-skip-confirm-button {
+  min-width: 104px;
+  padding: 9px 14px;
+  border: 3px solid #8b6332;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: clamp(13px, 1.3vw, 16px);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.story-skip-confirm-button.primary {
+  background: #e24a4a;
+  color: #fff8e6;
+}
+
+.story-skip-confirm-button.secondary {
+  background: #6f9f4a;
+  color: #fff8e6;
+}
+
+.story-skip-confirm-button:hover {
+  transform: translateY(-2px);
 }
 
 .story-scene-frame {
@@ -157,7 +227,7 @@
   bottom: 0;
   display: grid;
   gap: 10px;
-  height: clamp(144px, 20dvh, 176px);
+  height: clamp(176px, 24dvh, 198px);
   padding: clamp(12px, 1.5vw, 18px) clamp(20px, 4vw, 52px);
   border-top: 5px solid #8b6332;
   background: rgba(255, 250, 239, 0.96);
@@ -232,18 +302,26 @@
 
 .story-dialogue-speaker {
   width: fit-content;
-  padding: 3px 10px;
-  border: 2px solid rgba(139, 99, 50, 0.42);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
-  color: #8f4f16;
-  font-size: clamp(13px, 1.3vw, 16px);
+  min-width: 112px;
+  padding: 8px 24px;
+  border: 3px solid #B89A6B;
+  border-radius: 18px;
+  background: #F1E3C7;
+  color: #5A3418;
+  font-size: 32px;
+  line-height: 0.92;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateY(-2px);
 }
 
 .story-dialogue-text {
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
   margin: 0;
   color: #4a2a0a;
-  font-size: clamp(17px, 1.9vw, 23px);
+  font-size: clamp(20px, 1.9vw, 26px);
   line-height: 1.38;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -270,17 +348,41 @@
   background-image: url("data:image/svg+xml,%3Csvg width='450' height='525' viewBox='0 0 450 525' preserveAspectRatio='none' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M449.87 262.562C448.236 608.456 449.87 503.214 228.727 520.79C7.58396 538.366 -16.745 509.759 7.58403 262.562C31.9131 15.3652 16.5176 -8.23478 228.727 4.33404C440.936 16.9029 451.504 -83.332 449.87 262.562Z' fill='%23fdf5df' stroke='%23c8a050' stroke-width='5'/%3E%3C/svg%3E");
 }
 
+.story-character-dialogue {
+  --story-character-dialogue-content-start: clamp(132px, 18vw, 224px);
+
+  height: 100%;
+  display: grid;
+  align-items: center;
+}
+
 .story-character-dialogue.left {
-  padding-left: clamp(124px, 18vw, 224px);
+  padding-left: var(--story-character-dialogue-content-start);
 }
 
 .story-character-dialogue.right {
-  padding-right: clamp(124px, 18vw, 224px);
+  padding-right: var(--story-character-dialogue-content-start);
+}
+
+.story-character-dialogue .story-dialogue-speaker {
+  position: absolute;
+  top: clamp(-39px, calc(-3.2dvh - 17px), -42px);
+  left: 0;
+  min-width: clamp(86px, 8vw, 122px);
+  max-width: min(520px, calc(100% - 240px));
+}
+
+.story-character-dialogue.right .story-dialogue-speaker {
+  left: 0;
+  right: auto;
 }
 
 .story-character-portrait {
   position: absolute;
-  bottom: calc(100% - 64px);
+  top: auto;
+  bottom: 30px;
+  width: clamp(132px, 18vw, 230px);
+  height: clamp(180px, 34dvh, 320px);
   display: grid;
   place-items: end center;
   pointer-events: none;
@@ -291,22 +393,29 @@
 }
 
 .story-character-dialogue.right .story-character-portrait {
-  right: clamp(-8px, 2vw, 24px);
+  right: calc(clamp(-8px, 2vw, 24px) - 5px);
 }
 
 .story-character-portrait img {
   display: block;
-  max-width: min(230px, 100%);
-  max-height: clamp(180px, 34dvh, 320px);
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
   image-rendering: pixelated;
 }
 
+.story-character-portrait.onboarding-entry-ai-portrait img {
+  max-width: min(190px, 100%);
+  max-height: clamp(170px, 32dvh, 300px);
+}
 
 .story-character-portrait span {
   display: grid;
   place-items: center;
   width: clamp(132px, 16vw, 210px);
   aspect-ratio: 1;
+  
   border: 4px solid #7b5428;
   border-radius: 18px 18px 8px 8px;
   background: linear-gradient(#fff7e7, #f3d69f);
@@ -316,7 +425,11 @@
 }
 
 .story-character-dialogue-body {
+  position: relative;
   display: grid;
+  align-self: stretch;
+  align-content: center;
+  justify-items: start;
   gap: 12px;
   min-width: 0;
   padding-right: clamp(72px, 10vw, 132px);
@@ -395,9 +508,14 @@
 
 .story-registration-error {
   margin: 0;
+  min-height: 22px;
   color: #9f3524;
   font-size: clamp(12px, 1.2vw, 15px);
   line-height: 1.45;
+}
+
+.story-registration-error.is-empty {
+  visibility: hidden;
 }
 
 .story-registration-actions {
@@ -550,6 +668,10 @@
   gap: 10px;
 }
 
+.story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions {
+  right: calc(clamp(20px, 4vw, 52px) + 160px);
+}
+
 .story-text-action {
   padding: 4px 0;
   color: #6b3f1d;
@@ -605,7 +727,10 @@
   }
 
   .story-character-portrait {
-    bottom: calc(100% - 24px);
+    top: auto;
+    bottom: 30px;
+    width: clamp(96px, 25vw, 132px);
+    height: 178px;
   }
 
   .story-character-dialogue.left .story-character-portrait,
@@ -615,7 +740,7 @@
   }
 
   .story-character-portrait img {
-    max-height: 178px;
+    max-height: 100%;
   }
 
   .story-character-portrait span {

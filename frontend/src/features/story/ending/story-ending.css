@@ -6,6 +6,148 @@
   background: linear-gradient(180deg, #96d8ff 0%, #d9f5ff 45%, #f6e6b8 100%);
 }
 
+.ending-story-transition-stack,
+.ending-story-transition-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ending-story-transition-layer {
+  pointer-events: none;
+}
+
+.ending-story-transition-layer.is-entering {
+  z-index: 2;
+}
+
+.ending-story-transition-layer.is-exiting {
+  z-index: 1;
+  animation: ending-scene-fade-out 620ms ease-out both;
+}
+
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition {
+  z-index: 2;
+  transform-origin: center;
+  animation: ending-nami-camera-zoom-out 640ms ease-in-out both;
+}
+
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-wonni,
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-hoho,
+.ending-story-transition-layer.is-exiting.is-nami-zoom-transition .ending-story-character-cappy {
+  animation: ending-nami-side-character-fade 360ms ease-out both;
+}
+
+.ending-story-transition-layer.is-entering .ending-story-visual {
+  pointer-events: auto;
+}
+
+.ending-story-transition-layer.is-exiting .ending-story-visual,
+.ending-story-transition-layer.is-exiting .ending-story-background-image,
+.ending-story-transition-layer.is-exiting .ending-story-character,
+.ending-story-transition-layer.is-exiting .ending-story-dialogue-card {
+  animation: none;
+}
+
+.ending-story-background-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  user-select: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.ending-story-background-preloader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ending-story-background-preloader img {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
+.ending-story-visual.is-transition-animated {
+  animation: ending-scene-cross-fade 620ms ease-out both;
+}
+
+.ending-story-visual.is-transition-animated .ending-story-background-image {
+  animation: ending-scene-slow-zoom 700ms ease-out both;
+}
+
+.ending-story-visual.is-nami-zoom-transition .ending-story-background-image {
+  transform-origin: center;
+  animation: ending-nami-close-up-in 640ms ease-out both;
+}
+
+.ending-story-visual.is-story-recall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 247, 190, 0.34) 0 2px, transparent 3px),
+    radial-gradient(circle at 64% 28%, rgba(255, 255, 225, 0.28) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 58%, rgba(255, 240, 170, 0.24) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 50%, rgba(255, 231, 142, 0.18), transparent 54%);
+  opacity: 0;
+  pointer-events: none;
+  animation: ending-recall-glow 1600ms ease-out 160ms both;
+}
+
+.ending-story-visual.is-story-focus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(22, 18, 14, 0.08);
+  pointer-events: none;
+  animation: ending-focus-dim 520ms ease-out both;
+}
+
+.ending-story-visual.is-story-focus .ending-story-background-image {
+  filter: brightness(0.92) saturate(0.98);
+}
+
+.ending-story-visual.is-final-fade .ending-story-background-image {
+  animation: ending-final-slow-zoom 7200ms ease-out both;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-background-image,
+.ending-story-visual.is-wonni-bright .ending-story-background-image,
+.ending-story-visual.is-hoho-bright .ending-story-background-image,
+.ending-story-visual.is-cappy-bright .ending-story-background-image,
+.ending-story-visual.is-ai-praise .ending-story-background-image,
+.ending-story-visual.is-nami-confusion .ending-story-background-image,
+.ending-story-visual.is-nami-lesson .ending-story-background-image,
+.ending-story-visual.is-wonni-mistake .ending-story-background-image,
+.ending-story-visual.is-wonni-learning .ending-story-background-image,
+.ending-story-visual.is-hoho-rumor .ending-story-background-image,
+.ending-story-visual.is-hoho-evidence .ending-story-background-image,
+.ending-story-visual.is-cappy-relief .ending-story-background-image,
+.ending-story-visual.is-ai-fallible .ending-story-background-image,
+.ending-story-visual.is-ai-trust .ending-story-background-image,
+.ending-story-visual.is-ai-reason .ending-story-background-image,
+.ending-story-visual.is-ai-welcome .ending-story-background-image,
+.ending-story-visual.is-ending-logo .ending-story-background-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+}
+
 .ending-story-sky {
   position: absolute;
   inset: 0;
@@ -54,6 +196,7 @@
 .ending-story-cast {
   position: absolute;
   inset: 0;
+  z-index: 2;
 }
 
 .ending-story-character {
@@ -69,6 +212,144 @@
   transition: transform 180ms ease, filter 180ms ease;
 }
 
+.ending-story-visual.is-transition-animated .ending-story-character {
+  animation:
+    ending-character-pop 520ms ease-out 120ms both,
+    ending-character-idle 3200ms ease-in-out 820ms infinite;
+}
+
+.ending-story-visual.is-overview .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character {
+  gap: 0;
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-nami-lesson .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-wonni-mistake .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-hoho-rumor .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-hoho-evidence .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ai-fallible .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ai-trust .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ai-reason .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ai-welcome .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-character {
+  display: none;
+}
+
+.ending-story-visual.is-overview .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-story-visual.is-overview .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character span {
+  display: none;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character span {
+  display: none;
+}
+
 .ending-story-character img {
   width: 100%;
   height: auto;
@@ -80,6 +361,31 @@
   transform: translateY(-12px) scale(1.08);
   filter: drop-shadow(0 0 18px rgba(255, 244, 167, 0.95));
   z-index: 6;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character.is-speaking {
+  transform: none;
+  filter: none;
 }
 
 .ending-story-character-nami {
@@ -110,6 +416,1086 @@
 .ending-story-character-ai {
   right: 6%;
   bottom: 22%;
+}
+
+.ending-story-visual.is-overview .ending-story-character-nami {
+  left: 36.02%;
+  top: 48.25%;
+  bottom: auto;
+  width: 13.98%;
+  height: 35.75%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-overview .ending-story-character-wonni {
+  left: 30.7%;
+  top: 55.38%;
+  bottom: auto;
+  width: 14.53%;
+  height: 34.38%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-overview .ending-story-character-cappy {
+  left: 41.09%;
+  top: 62.75%;
+  right: auto;
+  bottom: auto;
+  width: 14.06%;
+  height: 27%;
+  z-index: 7;
+}
+
+.ending-story-visual.is-overview .ending-story-character-hoho {
+  left: 21.48%;
+  top: 55.38%;
+  bottom: auto;
+  width: 16.48%;
+  height: 30.75%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-overview .ending-story-character-player {
+  left: 58.36%;
+  right: auto;
+  top: 48.25%;
+  bottom: auto;
+  width: 11.64%;
+  height: 31.5%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-overview .ending-story-character-ai {
+  left: 63.28%;
+  right: auto;
+  top: 59.13%;
+  bottom: auto;
+  width: 16.25%;
+  height: 27%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-overview .ending-story-character-player img,
+.ending-story-visual.is-overview .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-nami {
+  left: 27.81%;
+  top: 38.25%;
+  bottom: auto;
+  width: 16.25%;
+  height: 46.13%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character-wonni {
+  left: 24.92%;
+  top: 40.25%;
+  bottom: auto;
+  width: 16.17%;
+  height: 38.25%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character-hoho {
+  left: 24.92%;
+  top: 42.5%;
+  bottom: auto;
+  width: 19.45%;
+  height: 36.25%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-cappy {
+  left: 23.75%;
+  top: 48.75%;
+  right: auto;
+  bottom: auto;
+  width: 16.64%;
+  height: 32%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-player {
+  left: 53.98%;
+  right: auto;
+  top: 40.25%;
+  bottom: auto;
+  width: 13.7%;
+  height: 37.06%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-ai {
+  left: 59.5%;
+  right: auto;
+  top: 49.27%;
+  bottom: auto;
+  width: 19.17%;
+  height: 31.73%;
+  z-index: 6;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character-ai {
+  left: 30.63%;
+  right: auto;
+  top: 48.88%;
+  bottom: auto;
+  width: 17.11%;
+  height: 35.75%;
+  z-index: 5;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character-player {
+  left: 53.44%;
+  right: auto;
+  top: 40.88%;
+  bottom: auto;
+  width: 15.23%;
+  height: 41.13%;
+  z-index: 4;
+}
+
+.ending-story-visual.is-nami-bright .ending-story-character-player img,
+.ending-story-visual.is-nami-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-character-player img,
+.ending-story-visual.is-wonni-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-character-player img,
+.ending-story-visual.is-hoho-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-character-player img,
+.ending-story-visual.is-cappy-bright .ending-story-character-ai img {
+  transform: scaleX(-1);
+}
+
+.ending-story-visual.is-ai-praise .ending-story-character-player img {
+  transform: scaleX(-1);
+}
+
+.ending-story-dialogue-card {
+  position: absolute;
+  left: 13.67%;
+  top: 73.13%;
+  z-index: 12;
+  width: 70.31%;
+  height: 20.38%;
+  box-sizing: border-box;
+  color: #000;
+  font-family: DungGeunMo, 'Courier New', monospace;
+}
+
+.ending-story-visual.is-transition-animated .ending-story-dialogue-card {
+  animation: ending-dialogue-fade-up 280ms ease-out 210ms both;
+}
+
+.ending-story-visual.is-nami-zoom-transition .ending-story-dialogue-card {
+  opacity: 0;
+  animation: ending-nami-dialogue-rise 280ms ease-out 460ms both;
+}
+
+.ending-story-dialogue-image,
+.ending-story-dialogue-name-image {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+.ending-story-dialogue-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ending-story-dialogue-name-image {
+  left: 11.89%;
+  top: 0;
+  width: 13.67%;
+  height: 29.45%;
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-nami-lesson .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-wonni-mistake .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-hoho-rumor .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-hoho-evidence .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ai-fallible .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ai-trust .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ai-reason .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ai-welcome .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-dialogue-card {
+  left: 13.67%;
+  top: 73.13%;
+  width: 70.31%;
+  height: 20.38%;
+}
+
+.ending-story-dialogue-speaker {
+  position: absolute;
+  left: 15.89%;
+  top: 6.75%;
+  width: 5.56%;
+  font-size: 25px;
+  line-height: 25px;
+  color: #fff;
+  text-align: center;
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-nami-lesson .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-wonni-mistake .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-hoho-rumor .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-hoho-evidence .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ai-fallible .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ai-trust .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ai-reason .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ai-welcome .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-dialogue-speaker {
+  left: 15.89%;
+  top: 6.75%;
+}
+
+.ending-story-dialogue-text {
+  position: absolute;
+  left: 13%;
+  top: 45.4%;
+  width: 72%;
+  font-size: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ending-story-dialogue-next {
+  position: absolute;
+  right: 7.11%;
+  bottom: 17.18%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5b4528;
+  font-family: DungGeunMo, 'Courier New', monospace;
+  font-size: 16px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.ending-story-dialogue-next:hover,
+.ending-story-dialogue-next:focus-visible {
+  color: #2f2415;
+}
+
+.ending-story-dialogue-next:focus-visible {
+  outline: 2px solid rgba(91, 69, 40, 0.45);
+  outline-offset: 4px;
+}
+
+.ending-story-overview-advance {
+  padding: 0 7.2% 6.4% 0;
+  color: #fff;
+  font-family: DungGeunMo, 'Courier New', monospace;
+}
+
+.ending-story-overview-advance .story-scene-advance-label {
+  opacity: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 18px;
+  text-shadow:
+    0 2px 0 rgba(78, 50, 23, 0.82),
+    0 0 8px rgba(40, 24, 10, 0.62),
+    0 0 14px rgba(255, 241, 188, 0.48);
+  transition:
+    color 160ms ease,
+    transform 160ms ease,
+    text-shadow 160ms ease;
+}
+
+.ending-story-next-action {
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: clamp(18px, 3vmin, 30px);
+  bottom: clamp(18px, 3vmin, 30px);
+  z-index: 4;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 250, 239, 0.68);
+  color: #6b3f1d;
+  font-family: inherit;
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.2;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.ending-story-next-action:hover {
+  color: #9a5a24;
+  background: rgba(255, 250, 239, 0.86);
+}
+
+.ending-story-next-action:focus-visible {
+  outline: 3px solid rgba(255, 250, 239, 0.86);
+  outline-offset: 3px;
+}
+
+.ending-story-overview-advance:hover .story-scene-advance-label,
+.ending-story-overview-advance:focus-visible .story-scene-advance-label {
+  color: #fff8dc;
+  transform: translateX(4px);
+  text-shadow:
+    0 2px 0 rgba(78, 50, 23, 0.92),
+    0 0 10px rgba(255, 246, 210, 0.9),
+    0 0 18px rgba(255, 221, 120, 0.72);
+}
+
+.ending-story-visual.is-nami-confusion .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-nami-lesson .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-wonni-bright .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-hoho-bright .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-cappy-bright .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ai-praise .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-wonni-mistake .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-wonni-learning .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-hoho-rumor .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-hoho-evidence .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-cappy-relief .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ai-fallible .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ai-trust .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ai-reason .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ai-welcome .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ending-logo .ending-story-dialogue-text {
+  left: 13%;
+  top: 45.4%;
+}
+
+.ending-story-visual.is-ending-logo {
+  cursor: pointer;
+}
+
+.ending-story-ending-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+}
+
+.ending-story-visual.is-final-fade .ending-story-ending-overlay {
+  animation: ending-final-overlay-in 1800ms ease-out both;
+}
+
+.ending-story-ending-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #f7edc9;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ending-story-ending-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: min(100vw, 160vh);
+  height: min(100vh, 62.5vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ending-story-ending-logo {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 1.25%;
+  width: 74.38%;
+  max-width: none;
+  height: auto;
+  user-select: none;
+  transform: translateX(-50%);
+  animation: ending-logo-float 2600ms ease-in-out infinite;
+}
+
+.ending-story-visual.is-final-fade .ending-story-ending-logo {
+  animation:
+    ending-final-logo-in 900ms ease-out 260ms both,
+    ending-logo-float 2600ms ease-in-out 1160ms infinite;
+}
+
+.ending-story-ending-caption {
+  display: none;
+}
+
+.ending-story-ending-caption-rich {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 59.5%;
+  width: 66.41%;
+  color: #fff;
+  font-family: 'Noto Sans KR', DungGeunMo, sans-serif;
+  font-size: min(4.69vw, 7.5vh);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 4px 4px rgba(255, 255, 255, 0.25);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ending-story-visual.is-final-fade .ending-story-ending-caption-rich {
+  animation: ending-final-caption-in 900ms ease-out 960ms both;
+}
+
+.ending-story-visual.is-final-fade .ending-story-home-button {
+  animation: ending-final-caption-in 700ms ease-out 1500ms both;
+}
+
+.ending-story-visual.is-home-transitioning {
+  cursor: default;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-background-image {
+  animation: ending-home-background-brighten 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-overlay {
+  animation: ending-home-overlay-soften 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-overlay::after {
+  animation: ending-home-cream-bloom 2600ms ease-in-out both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-caption-rich {
+  animation: ending-home-caption-out 900ms ease-in both;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-home-button {
+  animation: ending-home-caption-out 900ms ease-in both;
+  pointer-events: none;
+}
+
+.ending-story-visual.is-home-transitioning .ending-story-ending-logo {
+  animation: ending-home-logo-bloom 2100ms ease-in-out both;
+}
+
+.ending-story-ending-caption-wrong {
+  color: #e24a4a;
+}
+
+.ending-story-ending-caption-learning {
+  color: #4a90e2;
+}
+
+.ending-story-home-button {
+  position: absolute;
+  left: 50%;
+  top: 77.38%;
+  z-index: 2;
+  width: 34%;
+  height: 4.75%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+  font-family: 'Noto Sans KR', DungGeunMo, sans-serif;
+  font-size: min(2.5vw, 4vh);
+  font-weight: 700;
+  line-height: 1.19;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.52);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.ending-story-home-button:hover:not(:disabled),
+.ending-story-home-button:focus-visible:not(:disabled) {
+  color: #fff8dc;
+  transform: translate(-50%, -2px);
+}
+
+.ending-story-home-button:focus-visible {
+  outline: 3px solid #4a90e2;
+  outline-offset: 6px;
+}
+
+.ending-story-home-button:disabled {
+  cursor: default;
+}
+
+@keyframes ending-scene-cross-fade {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ending-scene-fade-out {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ending-scene-slow-zoom {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ending-nami-camera-zoom-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  55% {
+    opacity: 0.92;
+    transform: scale(1.045);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.055);
+  }
+}
+
+@keyframes ending-nami-side-character-fade {
+  0% {
+    filter: blur(0);
+    opacity: 1;
+  }
+
+  100% {
+    filter: blur(0.35px);
+    opacity: 0.62;
+  }
+}
+
+@keyframes ending-nami-close-up-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.018);
+  }
+
+  35% {
+    opacity: 0.28;
+    transform: scale(1.012);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ending-nami-dialogue-rise {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-final-slow-zoom {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes ending-character-pop {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  60% {
+    opacity: 0.82;
+    translate: 0 3px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-character-idle {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -1px;
+  }
+}
+
+@keyframes ending-dialogue-fade-up {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ending-recall-glow {
+  0% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes ending-focus-dim {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ending-final-overlay-in {
+  0% {
+    background: rgba(0, 0, 0, 0);
+  }
+
+  100% {
+    background: rgba(0, 0, 0, 0.8);
+  }
+}
+
+@keyframes ending-final-logo-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes ending-final-caption-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes ending-logo-float {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(-10px);
+  }
+}
+
+@keyframes ending-home-caption-out {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px);
+  }
+}
+
+@keyframes ending-home-logo-bloom {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(255, 245, 174, 0));
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  42% {
+    filter:
+      drop-shadow(0 0 20px rgba(255, 245, 174, 0.72))
+      drop-shadow(0 0 46px rgba(255, 255, 255, 0.42));
+    opacity: 1;
+    transform: translateX(-50%) translateY(-10px) scale(1.04);
+  }
+
+  100% {
+    filter:
+      drop-shadow(0 0 34px rgba(255, 248, 213, 0.92))
+      drop-shadow(0 0 86px rgba(255, 255, 255, 0.72));
+    opacity: 0;
+    transform: translateX(-50%) translateY(-18px) scale(1.1);
+  }
+}
+
+@keyframes ending-home-overlay-soften {
+  0% {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  60% {
+    background: rgba(0, 0, 0, 0.42);
+  }
+
+  100% {
+    background: rgba(247, 237, 201, 0.62);
+  }
+}
+
+@keyframes ending-home-background-brighten {
+  0% {
+    filter: brightness(1);
+  }
+
+  100% {
+    filter: brightness(1.28) saturate(1.05);
+  }
+}
+
+@keyframes ending-home-cream-bloom {
+  0%,
+  42% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0.82;
+  }
 }
 
 .ending-story-final-caption {

@@ -34,6 +34,23 @@ type TrainProgressCallback = (
   accuracy: number,
 ) => void;
 
+export type TrainDenseHeadOptions = {
+  onProgress?: TrainProgressCallback;
+  /**
+   * MNIST 공식 학습셋 2,000장을 학습 데이터에 합칠지 여부.
+   * - /story/mnist (스토리 흐름): true (기본값) — 일반화 성능 보강용
+   * - /mnist (단독 학습 페이지): false — 사용자가 모은 데이터만으로 학습
+   */
+  includeExternalSamples?: boolean;
+  /**
+   * 학습 결과(개인 가중치 + bestAccuracy)를 백엔드에 저장할지 여부.
+   * - /mnist (단독 학습 페이지): true (기본값) — 사용자의 진짜 학습 기록으로 남김
+   * - /story/mnist (스토리 흐름): false — 외부 2,000장이 포함되어 정확도가 부풀려지므로
+   *   "최고 정확도"에 산정되지 않도록 세션 한정으로만 적용
+   */
+  persistPersonalWeights?: boolean;
+};
+
 // 세션 동안 한 번만 fetch하도록 캐시
 let cachedMnistTrainSamples: MnistSample[] | null = null;
 
@@ -138,8 +155,17 @@ function samplesToTensors(samples: MnistSample[]): {
  */
 export async function trainDenseHead(
   samples: MnistSample[],
-  onProgress?: TrainProgressCallback,
+  options: TrainDenseHeadOptions | TrainProgressCallback = {},
 ): Promise<MnistTrainSummary> {
+  // 기존 호출부 호환: 두 번째 인자가 함수면 onProgress로 받는다.
+  const normalizedOptions: TrainDenseHeadOptions =
+    typeof options === "function" ? { onProgress: options } : options;
+  const {
+    onProgress,
+    includeExternalSamples = true,
+    persistPersonalWeights = true,
+  } = normalizedOptions;
+
   if (samples.length === 0) {
     throw new Error("학습 샘플이 없습니다");
   }
@@ -165,9 +191,11 @@ export async function trainDenseHead(
   const { trainSamples, valSamples } = stratifiedSplit(samples);
   const augmented = augmentSamples(trainSamples);
 
-  // 사용자 데이터(augmented) + MNIST 공식 학습셋 2,000장으로 학습
-  // 적은 사용자 원본(예: 30장)으로도 안정적인 일반화 정확도를 확보하기 위함
-  const externalSamples = await loadMnistTrainingSamples();
+  // /story/mnist: 사용자 증강 + MNIST 공식 학습셋 2,000장
+  // /mnist:      사용자 증강만 사용 (외부 데이터 없음)
+  const externalSamples = includeExternalSamples
+    ? await loadMnistTrainingSamples()
+    : [];
   const combined = externalSamples.length > 0
     ? [...augmented, ...externalSamples]
     : augmented;
@@ -177,6 +205,7 @@ export async function trainDenseHead(
     userAugmented: augmented.length,
     mnistExternal: externalSamples.length,
     totalForTraining: combined.length,
+    includeExternalSamples,
   });
 
   const { xs, ys } = samplesToTensors(combined);
@@ -256,24 +285,26 @@ export async function trainDenseHead(
     trainedAt: Date.now(),
   };
 
-  try {
-    const existingPersonalWeights = await fetchMnistPersonalWeights();
-    const previousBestAccuracy = existingPersonalWeights.bestAccuracy;
+  if (persistPersonalWeights) {
+    try {
+      const existingPersonalWeights = await fetchMnistPersonalWeights();
+      const previousBestAccuracy = existingPersonalWeights.bestAccuracy;
 
-    if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
-      await saveMnistPersonalWeights({
-        weightsJson: JSON.stringify(getMnistDenseWeights(model)),
-        bestAccuracy: accuracyForSave,
-      });
-      savedAsBest = true;
-    } else if (existingPersonalWeights.weightsJson) {
-      await setMnistDenseWeights(
-        JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
-        model,
-      );
+      if (shouldSavePersonalWeights(accuracyForSave, previousBestAccuracy)) {
+        await saveMnistPersonalWeights({
+          weightsJson: JSON.stringify(getMnistDenseWeights(model)),
+          bestAccuracy: accuracyForSave,
+        });
+        savedAsBest = true;
+      } else if (existingPersonalWeights.weightsJson) {
+        await setMnistDenseWeights(
+          JSON.parse(existingPersonalWeights.weightsJson) as MnistDenseWeights,
+          model,
+        );
+      }
+    } catch {
+      // Training should remain usable when the backend is unavailable in local development.
     }
-  } catch {
-    // Training should remain usable when the backend is unavailable in local development.
   }
 
   return { ...summary, savedAsBest };

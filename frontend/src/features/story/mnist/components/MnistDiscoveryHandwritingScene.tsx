@@ -17,21 +17,38 @@ import './../../../mnist/components/MnistStoryExperience.css'
 export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test' | 'result'
 export type MnistDiscoveryPostOfficeAiVariant = 'idle' | 'fail'
 
+type MnistDiscoveryActionLabels = Partial<{
+  padIntro: string
+  predict: string
+  next: string
+  clear: string
+  retry: string
+}>
+
 type MnistDiscoveryHandwritingSceneProps = {
   phase: MnistDiscoveryHandwritingPhase
   onComplete: (predictedDigit?: number, drawingDataUrl?: string) => void
   predictedDigit?: number | null
   drawingDataUrl?: string | null
   showAction?: boolean
+  showDevSkip?: boolean
+  className?: string
+  showPadExample?: boolean
+  alwaysShowActions?: boolean
+  targetDigit?: number
+  coachmarkText?: string
+  actionLabels?: MnistDiscoveryActionLabels
+  forceTargetMisread?: boolean
   postOfficeAiVariant?: MnistDiscoveryPostOfficeAiVariant
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  onRetry?: () => void
 }
 
 const TARGET_DIGIT = 3
 const CANVAS_SIZE = 320
 const STROKE_WIDTH = 16
 const MIN_ANALYSIS_DURATION_MS = 3400
-const coachmarkText = '회색 3을 따라 써보자.'
+const DEFAULT_COACHMARK_TEXT = '회색 3을 따라 써보자.'
 
 async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
@@ -63,8 +80,17 @@ export default function MnistDiscoveryHandwritingScene({
   predictedDigit: externalPredictedDigit = null,
   drawingDataUrl = null,
   showAction = true,
+  showDevSkip = true,
+  className = '',
+  showPadExample = true,
+  alwaysShowActions = false,
+  targetDigit = TARGET_DIGIT,
+  coachmarkText = DEFAULT_COACHMARK_TEXT,
+  actionLabels = {},
+  forceTargetMisread = true,
   postOfficeAiVariant = 'idle',
   predictDigit = predictDiscoveryDigit,
+  onRetry,
 }: MnistDiscoveryHandwritingSceneProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -138,7 +164,8 @@ export default function MnistDiscoveryHandwritingScene({
     setPredictedDigit(null)
   }
 
-  const showActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const canUseActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
+  const showActions = !isAnalyzing && (alwaysShowActions || canUseActions)
   const shouldRenderActions = !isAnalyzing && (showAction || phase !== 'result')
   const showPostOfficeAi = phase === 'result' || hasResult || isAnalyzing
   const postOfficeAiFrameSources = isAnalyzing
@@ -161,10 +188,10 @@ export default function MnistDiscoveryHandwritingScene({
   const postOfficeAiClassName = isAnalyzing ? 'is-scanning' : `is-${postOfficeAiVariant}`
   const actionLabel =
     phase === 'pad-intro'
-      ? '3 써보기'
+      ? actionLabels.padIntro ?? `${targetDigit} 써보기`
       : hasResult || phase === 'result'
-        ? '다음'
-        : 'AI에게 보여주기'
+        ? actionLabels.next ?? '다음'
+        : actionLabels.predict ?? 'AI에게 보여주기'
 
   const handlePrimaryAction = async () => {
     if (phase === 'pad-intro') {
@@ -192,7 +219,7 @@ export default function MnistDiscoveryHandwritingScene({
       }
       // baseline 단계에서 미학습 모델이 우연히 3을 맞히면 "AI가 멍청하다" 내러티브가
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
-      setPredictedDigit(nextPredictedDigit === TARGET_DIGIT ? 5 : nextPredictedDigit)
+      setPredictedDigit(forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit)
     } catch {
       setIsAnalyzing(false)
       return
@@ -201,15 +228,15 @@ export default function MnistDiscoveryHandwritingScene({
   }
 
   const handleDevSkip = () => {
-    onComplete(TARGET_DIGIT, canvasRef.current?.toDataURL() ?? undefined)
+    onComplete(targetDigit, canvasRef.current?.toDataURL() ?? undefined)
   }
 
   return (
     <section
-      className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase}`}
+      className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase} ${className}`.trim()}
     >
       {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-      {phase === 'write-test' ? (
+      {showDevSkip && phase === 'write-test' ? (
         <button
           type="button"
           className="story-mnist-discovery-dev-skip"
@@ -270,9 +297,9 @@ export default function MnistDiscoveryHandwritingScene({
                 aria-hidden="true"
               />
             ) : null}
-            {!isAnalyzing && !hasResult && phase !== 'result' ? (
+            {showPadExample && !isAnalyzing && !hasResult && phase !== 'result' ? (
               <div className="mnist-story-pad-placeholder">
-              <strong className="mnist-story-digit-font-ongleip">{TARGET_DIGIT}</strong>
+              <strong className="mnist-story-digit-font-ongleip">{targetDigit}</strong>
             </div>
             ) : null}
           </div>
@@ -300,7 +327,7 @@ export default function MnistDiscoveryHandwritingScene({
                 role="status"
               >
                 <strong>
-                  {isAnalyzing ? '살펴보는 중입니다.' : `이건 ${predictedDigit ?? TARGET_DIGIT}입니다`}
+                  {isAnalyzing ? '살펴보는 중입니다.' : `이건 ${predictedDigit ?? targetDigit}입니다`}
                 </strong>
               </div>
             </div>
@@ -321,7 +348,7 @@ export default function MnistDiscoveryHandwritingScene({
               <button
                 type="button"
                 className="mnist-story-action"
-                disabled={!showActions || isAnalyzing}
+                disabled={!canUseActions}
                 onClick={handlePrimaryAction}
               >
                 {actionLabel}
@@ -331,10 +358,20 @@ export default function MnistDiscoveryHandwritingScene({
                 <button
                   type="button"
                   className="mnist-story-clear"
-                  disabled={!showActions || isAnalyzing}
+                  disabled={!canUseActions}
                   onClick={clearCanvas}
                 >
-                  다시 쓰기
+                  {actionLabels.clear ?? '다시 쓰기'}
+                </button>
+              ) : null}
+              {(hasResult || phase === 'result') && onRetry ? (
+                <button
+                  type="button"
+                  className="mnist-story-clear"
+                  disabled={!canUseActions}
+                  onClick={onRetry}
+                >
+                  {actionLabels.retry ?? '한 번 더 써보기'}
                 </button>
               ) : null}
             </div>
