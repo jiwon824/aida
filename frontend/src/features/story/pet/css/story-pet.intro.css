@@ -11,13 +11,13 @@
 
 .pet-stage-fixed .train-round1-player {
   left: calc(13% - 50px);
-  bottom: 45%;
+  bottom: 49%;
   top: auto;
 }
 
 .train-round1-ai {
   left: 10%;
-  top: calc(34% + 20px);
+  top: calc(30% + 20px);
 }
 
 .train-round1-nami {
@@ -97,19 +97,20 @@
 }
 
 .pet-train-round1-scene .story-character-portrait {
+  top: clamp(-170px, calc(-8dvh - 86px), -140px);
   z-index: 8;
 }
 
 @media (max-width: 920px) {
   .pet-stage-fixed .train-round1-player {
     left: calc(13% - 50px);
-    bottom: 45%;
+    bottom: 49%;
     top: auto;
   }
 
   .train-round1-ai {
     left: 6%;
-    top: 39%;
+    top: 35%;
   }
 
   .train-round1-nami {
@@ -132,13 +133,13 @@
 
   .pet-stage-fixed .train-round1-player {
     left: calc(13% - 50px);
-    bottom: 45%;
+    bottom: 49%;
     top: auto;
   }
 
   .train-round1-ai {
     left: -2%;
-    top: 42%;
+    top: 38%;
   }
 
   .train-round1-nami {

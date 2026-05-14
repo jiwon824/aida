@@ -103,8 +103,10 @@
 }
 
 .pet-intro-actor.actor-ai img {
-  width: var(--pet-ai-sprite-size);
-  height: var(--pet-ai-sprite-size);
+  width: 100%;
+  height: 100%;
+  transform: scale(0.7);
+  transform-origin: 50% 100%;
 }
 
 .pet-intro-actor.actor-nami {

@@ -42,6 +42,15 @@ describe('PetIntroPage', () => {
     expect(css).toContain('transform-origin: 50% 100%;')
   })
 
+  it('keeps the guide ai stage sprite scaled to the player stage sprite', () => {
+    const cssPath = resolve(__dirname, '../../css/story-pet.stage.css')
+    const css = readFileSync(cssPath, 'utf8')
+
+    expect(css).toContain('.pet-intro-actor.actor-ai img')
+    expect(css).toContain('transform: scale(0.7);')
+    expect(css).toContain('transform-origin: 50% 100%;')
+  })
+
   it('renders the player above the guide ai in the pet intro stage', () => {
     const cssPath = resolve(__dirname, '../../css/story-pet.stage.css')
     const css = readFileSync(cssPath, 'utf8')
@@ -62,7 +71,7 @@ describe('PetIntroPage', () => {
 
     expect(introCss).toContain('.pet-stage-fixed .train-round1-player {')
     expect(introCss).toContain('left: calc(13% - 50px);')
-    expect(introCss).toContain('bottom: 45%;')
+    expect(introCss).toContain('bottom: 49%;')
     expect(introCss).toContain('top: auto;')
     expect(discoveryCss).toContain('.pet-discovery-player {')
     expect(discoveryCss).toContain('left: calc(13% - 50px);')
@@ -70,5 +79,15 @@ describe('PetIntroPage', () => {
     expect(completeCss).toContain('.pet-train2-complete-player {')
     expect(completeCss).toContain('left: calc(13% - 50px);')
     expect(completeCss).toContain('bottom: 45%;')
+  })
+
+  it('raises the train round one actors above the larger dialogue panel', () => {
+    const introCssPath = resolve(__dirname, '../../css/story-pet.intro.css')
+    const introCss = readFileSync(introCssPath, 'utf8')
+
+    expect(introCss).toContain('.train-round1-ai {')
+    expect(introCss).toContain('top: calc(30% + 20px);')
+    expect(introCss).toContain('.pet-train-round1-scene .story-character-portrait {')
+    expect(introCss).toContain('top: clamp(-170px, calc(-8dvh - 86px), -140px);')
   })
 })
