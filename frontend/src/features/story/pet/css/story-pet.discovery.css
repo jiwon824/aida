@@ -383,7 +383,7 @@
 
 .pet-discovery-quiz-guide {
   position: absolute;
-  left: 40px;
+  left: clamp(18px, 3vw, 40px);
   bottom: 34px;
   z-index: 3;
   pointer-events: none;
@@ -438,7 +438,7 @@
   margin: 0;
   color: #4a3422;
   font-family: 'PretendardBold', 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: 20px;
+  font-size: clamp(16px, 1.45vw, 20px);
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
@@ -572,6 +572,19 @@
     left: 50%;
     top: 34%;
     transform: scale(1.2);
+  }
+
+  .pet-discovery-quiz-guide {
+    left: 12px;
+  }
+
+  .pet-discovery-quiz-bubble {
+    left: 50%;
+    bottom: calc(100% + 8px);
+  }
+
+  .pet-discovery-quiz-bubble::after {
+    left: 50%;
   }
 
   .pet-discovery-choice-panel {
