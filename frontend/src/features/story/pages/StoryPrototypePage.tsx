@@ -1231,6 +1231,7 @@ export default function StoryPrototypePage({
         characterName: storySpeakerDialogue.characterName,
         characterImageSrc: storySpeakerDialogue.characterImageSrc,
         portraitClassName: storySpeakerDialogue.portraitClassName,
+        portraitBottomOffset: storySpeakerDialogue.portraitBottomOffset,
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,

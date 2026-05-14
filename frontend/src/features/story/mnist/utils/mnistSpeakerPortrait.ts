@@ -10,6 +10,12 @@ import type { StoryScene } from "../../types";
 const WONNI_RESOLVED_FROM = 148;
 const WONNI_CONFUSED_FROM = 127;
 
+export type MnistSpeakerPortraitConfig = {
+  imageSrc: string;
+  portraitClassName?: string;
+  portraitBottomOffset?: string;
+};
+
 function parseMnistSceneNumber(sourceId: string | undefined): number | null {
   if (!sourceId?.startsWith("S")) return null;
   const n = Number(sourceId.slice(1));
@@ -27,18 +33,53 @@ function getWonniSpriteForScene(sceneNumber: number | null): string {
   return wonniIdleSrc;
 }
 
+function getWonniPortraitConfig(sceneNumber: number | null): MnistSpeakerPortraitConfig {
+  const imageSrc = getWonniSpriteForScene(sceneNumber);
+
+  if (imageSrc === wonniConfusedStopSrc) {
+    return {
+      imageSrc,
+      portraitClassName: "mnist-dialogue-wonni-confused-stop-portrait",
+      portraitBottomOffset: "-80px",
+    };
+  }
+
+  return { imageSrc };
+}
+
+export function getMnistSceneSpeakerPortraitConfig(
+  scene: StoryScene,
+  characterName: string,
+): MnistSpeakerPortraitConfig | null {
+  if (!isMnistScene(scene)) return null;
+
+  if (characterName === "\uC6CC\uB2C8") {
+    return getWonniPortraitConfig(parseMnistSceneNumber(scene.sourceId));
+  }
+  if (characterName === "\uC544\uC774") {
+    return {
+      imageSrc: aiIdleSrc,
+      portraitClassName: "mnist-dialogue-ai-portrait",
+      portraitBottomOffset: "-80px",
+    };
+  }
+  if (characterName === "\uC6B0\uCCB4\uAD6D AI") {
+    return { imageSrc: postOfficeBotObj1Src };
+  }
+  if (characterName === "\uD50C\uB808\uC774\uC5B4") {
+    return {
+      imageSrc: playerPortraitSrc,
+      portraitClassName: "mnist-dialogue-player-portrait",
+      portraitBottomOffset: "-150px",
+    };
+  }
+
+  return null;
+}
+
 export function getMnistSceneSpeakerPortrait(
   scene: StoryScene,
   characterName: string,
 ): string | null {
-  if (!isMnistScene(scene)) return null;
-
-  if (characterName === "\uC6CC\uB2C8") {
-    return getWonniSpriteForScene(parseMnistSceneNumber(scene.sourceId));
-  }
-  if (characterName === "\uC544\uC774") return aiIdleSrc;
-  if (characterName === "\uC6B0\uCCB4\uAD6D AI") return postOfficeBotObj1Src;
-  if (characterName === "\uD50C\uB808\uC774\uC5B4") return playerPortraitSrc;
-
-  return null;
+  return getMnistSceneSpeakerPortraitConfig(scene, characterName)?.imageSrc ?? null;
 }

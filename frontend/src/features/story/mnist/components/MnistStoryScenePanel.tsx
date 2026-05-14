@@ -50,6 +50,16 @@ const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['s
   '우체국 AI': postofficeBotSrc,
 }
 
+function getCoachingSpeakerPortraitClassName(imageSrc: string) {
+  if (imageSrc === aiIdlePortraitSrc) return 'mnist-dialogue-ai-portrait'
+  return undefined
+}
+
+function getCoachingSpeakerPortraitBottomOffset(imageSrc: string) {
+  if (imageSrc === aiIdlePortraitSrc) return '-80px'
+  return undefined
+}
+
 function getCharacterReactionImage(
   reaction: MnistStoryExperienceCharacterReaction,
   isFocusedTestReaction: boolean,
@@ -171,6 +181,9 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const [characterReaction, setCharacterReaction] = useState(
     () => getMnistStoryExperienceCharacterReaction(initialExperienceState, nickname),
   )
+  const visibleCoachingPortrait = visibleCoachingDialogue
+    ? COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]
+    : undefined
   const previewSamples = useMemo(() => (previewStep ? createPreviewSamples() : []), [previewStep])
   const visibleSamples = previewStep ? previewSamples : collectedSamples
   const showReadyCheer = experienceState.step === 'ready-to-train'
@@ -306,7 +319,13 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
       {visibleCoachingDialogue !== null ? (
         <StoryCharacterDialogueLeft
           characterName={visibleCoachingDialogue.speaker}
-          characterImageSrc={COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]}
+          characterImageSrc={visibleCoachingPortrait}
+          portraitClassName={
+            visibleCoachingPortrait ? getCoachingSpeakerPortraitClassName(visibleCoachingPortrait) : undefined
+          }
+          portraitBottomOffset={
+            visibleCoachingPortrait ? getCoachingSpeakerPortraitBottomOffset(visibleCoachingPortrait) : undefined
+          }
         >
           <p className="story-dialogue-text">{visibleCoachingDialogue.message}</p>
         </StoryCharacterDialogueLeft>

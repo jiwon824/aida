@@ -73,6 +73,54 @@
   pointer-events: auto;
 }
 
+.story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  width: 198px;
+  min-width: 198px;
+  max-width: 198px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.story-character-portrait.mnist-dialogue-ai-portrait {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .mnist-dialogue-ai-portrait {
+  transform: translateX(calc(-50% - 25px));
+}
+
+.story-character-dialogue.right .mnist-dialogue-ai-portrait {
+  transform: translateX(calc(50% - 25px));
+}
+
+.story-character-portrait.mnist-dialogue-player-portrait {
+  width: 325px;
+  min-width: 325px;
+  max-width: 325px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .mnist-dialogue-player-portrait {
+  transform: translateX(calc(-50% + 20px));
+}
+
+.story-character-dialogue.right .mnist-dialogue-player-portrait {
+  transform: translateX(calc(50% + 20px));
+}
+
 .story-mnist-interaction-layer .mnist-story-experience {
   position: relative;
   z-index: 1;

@@ -1,4 +1,4 @@
-import { getMnistSceneSpeakerPortrait } from '../mnist/utils/mnistSpeakerPortrait'
+import { getMnistSceneSpeakerPortraitConfig } from '../mnist/utils/mnistSpeakerPortrait'
 import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_ai_failure_1.webp'
 import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 // import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
@@ -16,6 +16,7 @@ type StorySpeakerDialogueConfig = {
   characterName: string
   characterImageSrc?: string
   portraitClassName?: string
+  portraitBottomOffset?: string
   position: StorySpeakerDialoguePosition
 }
 
@@ -127,7 +128,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     return null
   }
 
-  const mnistOverride = getMnistSceneSpeakerPortrait(scene, speakingCharacter.name)
+  const mnistOverride = getMnistSceneSpeakerPortraitConfig(scene, speakingCharacter.name)
   const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
   const cappyRunningOverride = isOnboardingCappyRunningDialogue(scene, speakingCharacter)
   const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
@@ -137,7 +138,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
   return {
     characterName: speakingCharacter.name,
     characterImageSrc:
-      mnistOverride ??
+      mnistOverride?.imageSrc ??
       (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
@@ -148,6 +149,9 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
         characterName: speakingCharacter.name,
       }),
     position: speakingCharacter.position,
-    portraitClassName: getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
+    portraitClassName:
+      mnistOverride?.portraitClassName ??
+      getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
+    portraitBottomOffset: mnistOverride?.portraitBottomOffset,
   }
 }
