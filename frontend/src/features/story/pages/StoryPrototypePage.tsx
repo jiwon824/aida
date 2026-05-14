@@ -1122,7 +1122,7 @@ export default function StoryPrototypePage({
       />
     );
 
-    const dialogueExtras = (
+    const renderDialogueExtras = (includeAdvanceAction: boolean) => (
       <>
         {lastFeedback && resolvedScene.kind === "result" ? (
           <AiMissionFeedback tone="hint" label="선택 결과">
@@ -1134,7 +1134,7 @@ export default function StoryPrototypePage({
             choices={resolvedScene.choices}
             onSelect={selectChoice}
           />
-        ) : showAdvanceAction ? (
+        ) : showAdvanceAction && includeAdvanceAction ? (
           <div className="story-actions">
             <button
               className="story-text-action"
@@ -1174,7 +1174,7 @@ export default function StoryPrototypePage({
         return (
           <StoryCharacterDialogueLeft {...dialogueProps}>
             {dialogueBody}
-            {dialogueExtras}
+            {renderDialogueExtras(false)}
           </StoryCharacterDialogueLeft>
         );
       }
@@ -1182,7 +1182,7 @@ export default function StoryPrototypePage({
       return (
         <StoryCharacterDialogueRight {...dialogueProps}>
           {dialogueBody}
-          {dialogueExtras}
+          {renderDialogueExtras(false)}
         </StoryCharacterDialogueRight>
       );
     }

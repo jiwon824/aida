@@ -76,6 +76,13 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('onAdvance={handleStandardAdvance}')
   })
 
+  it('does not render a duplicate inline advance action inside character dialogue panels', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('renderDialogueExtras(false)')
+    expect(source).toContain('showAdvanceAction && includeAdvanceAction')
+  })
+
   it('keeps keyboard advance synced with the current onboarding visual cut', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 

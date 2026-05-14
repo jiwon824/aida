@@ -108,6 +108,33 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
+  it('uses the town entry AI portrait for onboarding registration guide dialogue', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s019',
+      sourceId: 'S019',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'registration guide',
+      speaker: '\uC785\uAD6C AI',
+      body: 'body',
+      characters: [
+        {
+          id: '\uC785\uAD6C AI',
+          name: '\uC785\uAD6C AI',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uC785\uAD6C AI',
+      characterImageSrc: expect.stringContaining('town_entry_ai'),
+      portraitClassName: 'onboarding-entry-ai-portrait',
+      position: 'left',
+    })
+  })
+
   it('uses the player confused asset for the onboarding rebuttal line', () => {
     const scene: StoryScene = {
       id: 'onboarding-s022',
