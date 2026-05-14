@@ -40,6 +40,7 @@ const RAG_SPEAKER_DIALOGUE_CONFIGS: Record<string, RagSpeakerDialogueConfig> = {
     characterImageSrc: hohoHoldingBookPortraitSrc,
     position: 'left',
     portraitClassName: 'rag-portrait rag-portrait-hoho',
+    portraitBottomOffset: '-70px',
   },
   [OFFICE_AI_SPEAKER]: {
     characterName: OFFICE_AI_SPEAKER,

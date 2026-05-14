@@ -313,7 +313,11 @@ function StoryCloneDialogue({
     : scene.speaker === '아이'
       ? 'rag-portrait rag-portrait-ai'
       : 'rag-portrait rag-portrait-cappy'
-  const portraitBottomOffset = portraitClassName.includes('rag-portrait-ai') ? '-80px' : undefined
+  const portraitBottomOffset = portraitClassName.includes('rag-portrait-ai')
+    ? '-80px'
+    : portraitClassName.includes('rag-portrait-hoho')
+      ? '-70px'
+      : undefined
 
   return (
     <StoryCharacterDialogueLeft

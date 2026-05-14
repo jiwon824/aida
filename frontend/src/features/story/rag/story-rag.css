@@ -333,8 +333,20 @@
 }
 
 .story-character-portrait.rag-portrait-hoho {
-  transform: translateY(4px);
+  width: 218px;
+  min-width: 218px;
+  max-width: 218px;
+  height: auto;
+  max-height: none;
   transform-origin: center bottom;
+}
+
+.story-character-dialogue.left .story-character-portrait.rag-portrait-hoho {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-hoho {
+  transform: translateX(calc(50% - 20px));
 }
 
 .story-actions-inline {
