@@ -158,11 +158,14 @@ describe('OnboardingStoryVisual', () => {
 
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide')
     expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-enter')
+    expect(firstVisibleAiHtml).toContain('onboarding-bot-registration-guide-idle')
     expect(firstVisibleAiHtml).toContain('town_entry_ai')
     expect(firstVisibleAiHtml).not.toContain('town_entry_ai_failure')
     expect(firstVisibleAiHtml).not.toContain('community_center_bot')
     expect(laterAiHtml).toContain('onboarding-bot-registration-guide')
     expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-enter')
+    expect(laterAiHtml).not.toContain('onboarding-bot-registration-guide-idle')
+    expect(laterAiHtml).toContain('onboarding-bot-registration-guide-failure')
     expect(laterAiHtml).toContain('town_entry_ai_failure_1')
   })
 
@@ -187,7 +190,9 @@ describe('OnboardingStoryVisual', () => {
     const aiLineHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S025')} />)
 
     expect(aiLineHtml).toContain('town_entry_ai')
+    expect(aiLineHtml).toContain('onboarding-bot-registration-guide-idle')
     expect(aiLineHtml).not.toContain('town_entry_ai_failure')
+    expect(aiLineHtml).not.toContain('onboarding-bot-registration-guide-failure')
   })
 
   it('switches Cappy to run frames before he exits into the village', () => {

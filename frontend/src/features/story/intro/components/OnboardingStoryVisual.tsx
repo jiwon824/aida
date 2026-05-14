@@ -242,6 +242,8 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
         <div
           className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}${
             animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
+          }${isRegistrationGuideBeat && !isRegistrationGuideFailureBeat ? ' onboarding-bot-registration-guide-idle' : ''}${
+            isRegistrationGuideFailureBeat ? ' onboarding-bot-registration-guide-failure' : ''
           }`}
         >
           <img src={isRegistrationGuideBeat ? registrationGuideSrc : communityCenterBotSrc} alt="" draggable="false" />

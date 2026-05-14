@@ -97,6 +97,15 @@
   animation: onboarding-registration-bot-pop-in 520ms cubic-bezier(0.2, 1.25, 0.34, 1) both;
 }
 
+.onboarding-bot-registration-guide-idle {
+  animation: onboarding-registration-bot-idle 1650ms ease-in-out infinite;
+}
+
+.onboarding-bot-registration-guide-idle img {
+  animation: onboarding-registration-bot-screen-breathe 1100ms ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
 .onboarding-player-portrait-mirror img {
   transform: scaleX(-1);
 }
@@ -789,6 +798,32 @@
   100% {
     opacity: 1;
     transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes onboarding-registration-bot-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  35% {
+    transform: translateY(-4px) rotate(-1.2deg);
+  }
+
+  70% {
+    transform: translateY(-1px) rotate(1deg);
+  }
+}
+
+@keyframes onboarding-registration-bot-screen-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.08);
   }
 }
 
