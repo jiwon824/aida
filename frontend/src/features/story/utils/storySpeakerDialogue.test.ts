@@ -54,7 +54,7 @@ describe('getStorySpeakerDialogueConfig', () => {
     })
   })
 
-  it('uses the rushed delivery portrait for Cappy arrival dialogue', () => {
+  it('uses the delivery portrait at the common panel position for Cappy arrival dialogue', () => {
     const scene: StoryScene = {
       id: 'onboarding-s013',
       sourceId: 'S013',
@@ -76,9 +76,111 @@ describe('getStorySpeakerDialogueConfig', () => {
     expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
       characterName: '\uCE74\uD53C',
       characterImageSrc: expect.stringContaining('cappy_delivery_portrait'),
-      portraitClassName: 'story-portrait-cappy-delivery',
       position: 'left',
     })
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
+  })
+
+  it('uses the running delivery frame for the Cappy late line', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s049',
+      sourceId: 'S049',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'cappy welcome',
+      speaker: '\uCE74\uD53C',
+      body: 'body',
+      characters: [
+        {
+          id: '\uCE74\uD53C',
+          name: '\uCE74\uD53C',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uCE74\uD53C',
+      characterImageSrc: expect.stringContaining('cappy_delivery_run_1'),
+      position: 'left',
+    })
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
+  })
+
+  it('uses the player confused asset for the onboarding rebuttal line', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s022',
+      sourceId: 'S022',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player confused',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterName: '\uD50C\uB808\uC774\uC5B4',
+      characterImageSrc: expect.stringContaining('player_curious_1'),
+      portraitClassName: 'onboarding-player-portrait',
+      position: 'left',
+    })
+  })
+
+  it('mirrors the default onboarding player portrait when the player speaks on the left', () => {
+    const scene: StoryScene = {
+      id: 'onboarding-s050',
+      sourceId: 'S050',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player left',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)).toMatchObject({
+      characterImageSrc: expect.stringContaining('player_portrait'),
+      portraitClassName: 'onboarding-player-portrait-mirror',
+      position: 'left',
+    })
+  })
+
+  it('keeps onboarding player portrait direction scoped away from non-onboarding scenes', () => {
+    const scene: StoryScene = {
+      id: 'rag-s-player',
+      sourceId: 'S050',
+      chapter: 'Ch.01',
+      kind: 'dialogue',
+      title: 'player outside onboarding',
+      speaker: '\uD50C\uB808\uC774\uC5B4',
+      body: 'body',
+      characters: [
+        {
+          id: '\uD50C\uB808\uC774\uC5B4',
+          name: '\uD50C\uB808\uC774\uC5B4',
+          position: 'left',
+          speaking: true,
+        },
+      ],
+    }
+
+    expect(getStorySpeakerDialogueConfig(scene)?.portraitClassName).toBeUndefined()
   })
 
   it('falls back to the generic dialogue panel when the speaking character is centered', () => {
