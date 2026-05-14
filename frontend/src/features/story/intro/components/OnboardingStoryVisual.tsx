@@ -14,6 +14,10 @@ import runningCappyBackSrc from '@/assets/images/story/intro/running_cappy_back.
 import aiIdlePaddedSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import animalShelterBotSrc from '@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp'
 import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
+import postOfficeBotFailureFrame1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
+import postOfficeBotFailureFrame2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
+import postOfficeBotFailureFrame3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
+import postOfficeBotFailureFrame4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
 import playerIdleFrame2Src from '@/assets/sprites/characters/player/player_idle_2.webp'
 import playerIdleFrame3Src from '@/assets/sprites/characters/player/player_idle_3.webp'
@@ -22,7 +26,12 @@ import playerCuriousFrame1Src from '@/assets/sprites/characters/player/player_cu
 import playerCuriousFrame2Src from '@/assets/sprites/characters/player/player_curious_2.webp'
 import playerCuriousFrame3Src from '@/assets/sprites/characters/player/player_curious_3.webp'
 import playerCuriousFrame4Src from '@/assets/sprites/characters/player/player_curious_4.webp'
-import communityCenterBotSrc from '@/assets/sprites/story/rag/community_center_bot_idle_1.webp'
+import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
+import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
+import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
+import communityCenterBotFailureFrame4Src from '@/assets/sprites/story/rag/community_center_bot_failure_4.webp'
+import communityCenterBotFailureFrame5Src from '@/assets/sprites/story/rag/community_center_bot_failure_5.webp'
+import communityCenterBotFailureFrame6Src from '@/assets/sprites/story/rag/community_center_bot_failure_6.webp'
 import cappyDeliveryIdleFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_idle_1.webp'
 import cappyDeliveryIdleFrame2Src from '@/assets/sprites/story/rag/cappy_delivery_idle_2.webp'
 import cappyDeliveryIdleFrame3Src from '@/assets/sprites/story/rag/cappy_delivery_idle_3.webp'
@@ -34,10 +43,12 @@ import cappyDeliveryRunFrame4Src from '@/assets/sprites/story/rag/cappy_delivery
 import cappyDeliveryRunFrame5Src from '@/assets/sprites/story/rag/cappy_delivery_run_5.webp'
 import cappyDeliveryRunFrame6Src from '@/assets/sprites/story/rag/cappy_delivery_run_6.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
-import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle-1.webp'
+import hohoStartleFrame1Src from '@/assets/sprites/story/rag/hoho_startle_1.webp'
+import hohoStartleFrame2Src from '@/assets/sprites/story/rag/hoho_startle_2.webp'
+import hohoStartleFrame3Src from '@/assets/sprites/story/rag/hoho_startle_3.webp'
 import namiDifficultySrc from '@/assets/sprites/characters/nami/nami-difficulty-left.webp'
-import postOfficeBotSrc from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
+import wonniConfusedWalkFrame1Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-1.webp'
+import wonniConfusedWalkFrame2Src from '@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp'
 import { useEffect, useState } from 'react'
 
 import type { StoryScene } from '../../types'
@@ -63,9 +74,28 @@ const TOWN_BACKGROUNDS: Partial<Record<string, string>> = {
 
 const RESIDENT_SOURCES: Partial<Record<OnboardingResident, string>> = {
   nami: namiDifficultySrc,
-  wonni: wonniIdleSrc,
-  hoho: hohoIdleSrc,
 }
+
+const RESIDENT_FRAME_SOURCES: Partial<Record<OnboardingResident, string[]>> = {
+  wonni: [wonniConfusedWalkFrame1Src, wonniConfusedWalkFrame2Src],
+  hoho: [hohoStartleFrame1Src, hohoStartleFrame2Src, hohoStartleFrame3Src],
+}
+
+const POST_OFFICE_BOT_FAILURE_FRAMES = [
+  postOfficeBotFailureFrame1Src,
+  postOfficeBotFailureFrame2Src,
+  postOfficeBotFailureFrame3Src,
+  postOfficeBotFailureFrame4Src,
+]
+
+const COMMUNITY_CENTER_BOT_FAILURE_FRAMES = [
+  communityCenterBotFailureFrame1Src,
+  communityCenterBotFailureFrame2Src,
+  communityCenterBotFailureFrame3Src,
+  communityCenterBotFailureFrame4Src,
+  communityCenterBotFailureFrame5Src,
+  communityCenterBotFailureFrame6Src,
+]
 
 const CAPPY_DELIVERY_RUN_FRAMES = [
   cappyDeliveryRunFrame1Src,
@@ -103,6 +133,22 @@ const TOWN_ENTRY_AI_FAILURE_FRAMES = [
   townEntryAiFailureFrame3Src,
   townEntryAiFailureFrame4Src,
 ]
+
+function renderFrameStack(frameSources: string[], className: string) {
+  return (
+    <div className={className} aria-hidden="true">
+      {frameSources.map((frameSrc, index) => (
+        <img
+          key={frameSrc}
+          className={`${className}-frame frame-${index + 1}`}
+          src={frameSrc}
+          alt=""
+          draggable="false"
+        />
+      ))}
+    </div>
+  )
+}
 
 type OnboardingStoryVisualProps = {
   scene: StoryScene
@@ -220,6 +266,7 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       SCENARIO_BACKGROUNDS[layout.scenario] ??
       (layout.tone === 'grey' ? townDarkBackgroundSrc : TOWN_BACKGROUNDS[visualScene.backgroundKey ?? ''])
     const residentSrc = RESIDENT_SOURCES[layout.resident]
+    const residentFrames = RESIDENT_FRAME_SOURCES[layout.resident]
     const isActive = (activeVisualSourceId ?? scene.sourceId ?? scene.id) === sourceId
 
     return (
@@ -236,16 +283,16 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
       ) : null}
 
       {layout.place === 'animal-shelter' ? (
-        <div className="onboarding-bot onboarding-bot-animal">
+        <div className="onboarding-bot onboarding-bot-animal onboarding-bot-broken">
           <img src={animalShelterBotSrc} alt="" draggable="false" />
         </div>
       ) : null}
       {layout.place === 'post-office' ? (
-        <div className="onboarding-bot onboarding-bot-post">
-          <img src={postOfficeBotSrc} alt="" draggable="false" />
+        <div className="onboarding-bot onboarding-bot-post onboarding-bot-broken">
+          {renderFrameStack(POST_OFFICE_BOT_FAILURE_FRAMES, 'onboarding-bot-failure-stack')}
         </div>
       ) : null}
-      {(layout.place === 'town-office' || layout.place === 'registration') && !hideRegistrationGuideBot ? (
+      {layout.place === 'registration' && !hideRegistrationGuideBot ? (
         <div
           className={`onboarding-bot onboarding-bot-office${isRegistrationGuideBeat ? ' onboarding-bot-registration-guide' : ''}${
             animateRegistrationGuideBot ? ' onboarding-bot-registration-guide-enter' : ''
@@ -253,11 +300,20 @@ export default function OnboardingStoryVisual({ scene, visualSourceId }: Onboard
             isRegistrationGuideFailureBeat ? ' onboarding-bot-registration-guide-failure' : ''
           }`}
         >
-          <img src={isRegistrationGuideBeat ? registrationGuideSrc : communityCenterBotSrc} alt="" draggable="false" />
+          <img src={registrationGuideSrc} alt="" draggable="false" />
+        </div>
+      ) : null}
+      {layout.place === 'town-office' ? (
+        <div className="onboarding-bot onboarding-bot-office onboarding-bot-broken onboarding-bot-office-failure">
+          {renderFrameStack(COMMUNITY_CENTER_BOT_FAILURE_FRAMES, 'onboarding-bot-failure-stack')}
         </div>
       ) : null}
 
-      {residentSrc ? (
+      {residentFrames ? (
+        <div className={`onboarding-resident resident-${layout.resident} resident-startled`}>
+          {renderFrameStack(residentFrames, 'onboarding-resident-startled-stack')}
+        </div>
+      ) : residentSrc ? (
         <div className={`onboarding-resident resident-${layout.resident}`}>
           <img src={residentSrc} alt="" draggable="false" />
         </div>

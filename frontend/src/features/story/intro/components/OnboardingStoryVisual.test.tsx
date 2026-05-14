@@ -62,17 +62,21 @@ describe('OnboardingStoryVisual', () => {
 
     expect(petHtml).toContain('scenario-pet')
     expect(petHtml).toContain('animal_shelter_background')
-    expect(petHtml).toContain('animal_shelter_bot_pixel')
+    expect(petHtml).toContain('animal_shelter_bot_pixel_break_down')
     expect(petHtml).toContain('resident-nami')
 
     expect(mnistHtml).toContain('scenario-mnist')
     expect(mnistHtml).toContain('story-mnist-post-office-background')
-    expect(mnistHtml).toContain('postoffice_bot_pixel')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_1')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_4')
+    expect(mnistHtml).toContain('wonni-confused-walk')
     expect(mnistHtml).toContain('resident-wonni')
 
     expect(ragHtml).toContain('scenario-rag')
     expect(ragHtml).toContain('community_center_bg')
-    expect(ragHtml).toContain('community_center_bot')
+    expect(ragHtml).toContain('community_center_bot_failure_1')
+    expect(ragHtml).toContain('community_center_bot_failure_6')
+    expect(ragHtml).toContain('hoho_startle')
     expect(ragHtml).toContain('resident-hoho')
   })
 
