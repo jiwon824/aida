@@ -27,12 +27,12 @@ const BGM_CROSSFADE_STEP_MS = 50
 const BGM_STOP_GRACE_MS = 160
 
 function shouldCrossfadeBgmTransition(currentKey: BgmKey | undefined, nextKey: BgmKey) {
-  if (currentKey === 'intro1' && nextKey === 'pet') return true
+  if (currentKey === 'intro2' && nextKey === 'pet') return true
   return false
 }
 
 function shouldDelayBgmStop(key: BgmKey) {
-  return key === 'intro1'
+  return key === 'intro2'
 }
 
 export function BgmProvider({ children }: { children: ReactNode }) {

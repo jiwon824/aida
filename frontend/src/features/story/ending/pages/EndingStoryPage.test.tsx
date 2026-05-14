@@ -2,14 +2,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
+import { BgmProvider } from '@/features/audio/BgmProvider'
 import EndingStoryPage from './EndingStoryPage'
 
 describe('EndingStoryPage', () => {
   it('uses the shared full-frame stage advance control for stage scenes', () => {
     const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <EndingStoryPage />
-      </MemoryRouter>,
+      <BgmProvider>
+        <MemoryRouter>
+          <EndingStoryPage />
+        </MemoryRouter>
+      </BgmProvider>,
     )
 
     expect(html).not.toContain('story-back-action')

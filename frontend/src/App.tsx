@@ -38,7 +38,7 @@ function RagBgm() {
 }
 
 function IntroBgm() {
-  useBgm("intro1");
+  useBgm("intro2");
   return null;
 }
 
