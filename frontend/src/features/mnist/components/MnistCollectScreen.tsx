@@ -509,12 +509,6 @@ export default function MnistCollectScreen({
                 <div className="mnist-collect-kiosk-progress-head">
                   <span>수집한 카드 {totalCollected}장</span>
                 </div>
-                <div className="mnist-collect-kiosk-progress-bar">
-                  <div
-                    className="mnist-collect-kiosk-progress-fill"
-                    style={{ width: `${collectionProgressPct}%` }}
-                  />
-                </div>
               </div>
               <button
                 type="button"
