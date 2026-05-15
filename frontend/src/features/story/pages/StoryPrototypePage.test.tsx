@@ -77,6 +77,38 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('onAdvance={handleStandardAdvance}')
   })
 
+  it('matches Pet intro dialogue SFX when the standard dialogue advances', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('useSFX')
+    expect(source).toContain('const { playSFX } = useSFX()')
+    expect(source).toContain('playSFX("click", false, 0.5)')
+  })
+
+  it('plays village footsteps before leaving onboarding for the first place', () => {
+    const pageSource = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+    const sfxSource = readFileSync(__dirname + '/../shared/hooks/useSFX.ts', 'utf8')
+
+    expect(pageSource).toContain('if (entryMode === "onboarding")')
+    expect(pageSource).toContain('playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 })')
+    expect(sfxSource).toContain('village_footsteps: "/assets/audio/sfx_village_footsteps.mp3"')
+  })
+
+  it('wires RAG story dialogue through the standard advance handler for click SFX', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('<RagStoryScenePanel')
+    expect(source).toContain('onAdvance={handleStandardAdvance}')
+  })
+
+  it('plays the Cappy running SFX when the RAG Cappy transition starts', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS })')
+    expect(source).toContain('transitionSceneId: "rag-s211"')
+    expect(source).toContain('nextState.type === "start-rag-cappy-transition"')
+  })
+
   it('does not render a duplicate inline advance action inside character dialogue panels', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
@@ -99,5 +131,13 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('resolvedScene.backgroundKey !== "townColorLoss"')
     expect(source).toContain('ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS')
     expect(source).toContain('playColorLoss={playOnboardingColorLoss}')
+  })
+
+  it('starts onboarding bgm only after Cappy appears at the town entry', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('function shouldPlayOnboardingBgm(scene: StoryScene)')
+    expect(source).toContain('sourceNumber >= 12')
+    expect(source).toContain('shouldPlayOnboardingBgm(resolvedScene) ? <StoryOnboardingBgm /> : null')
   })
 })

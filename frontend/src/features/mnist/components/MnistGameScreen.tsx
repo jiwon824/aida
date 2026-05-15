@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { predictMnist } from '@/features/mnist/utils/mnistModel'
+import {
+  predictMnist,
+  reloadPersonalWeightsFromServer,
+} from '@/features/mnist/utils/mnistModel'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { useAuth } from '@/hooks/useAuth'
 
 import MnistGameCanvas, { type MnistGameCanvasHandle } from './MnistGameCanvas'
@@ -80,11 +84,31 @@ type MnistGameScreenProps = {
 
 export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
   const { user } = useAuth()
+  const { playSFX } = useSFX()
   const tutorialKey = useMemo(
     () => `${TUTORIAL_SEEN_KEY_PREFIX}:${user ? `user:${user.userId}` : 'dev-local'}`,
     [user],
   )
   const [tutorialStep, setTutorialStep] = useState<MnistGameTutorialStep | null>(null)
+  const [isModelLoading, setIsModelLoading] = useState(true)
+
+  // 게임은 "AI 학습시키기(챌린지)"에서 저장한 서버 가중치로만 진행한다.
+  // 스토리에서 학습이 일어났다면 cachedModel 이 스토리 가중치로 덮여있을 수 있으니
+  // 마운트 시 서버 가중치를 강제로 다시 적용한다.
+  useEffect(() => {
+    let cancelled = false
+    setIsModelLoading(true)
+    reloadPersonalWeightsFromServer()
+      .catch(() => {
+        /* 실패 시에도 게임 자체는 가능하도록 진행 (cachedModel 유지) */
+      })
+      .finally(() => {
+        if (!cancelled) setIsModelLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
   const skyRef = useRef<HTMLDivElement>(null)
   const canvasSlotRef = useRef<HTMLDivElement>(null)
   const predictionSlotRef = useRef<HTMLDivElement>(null)
@@ -261,6 +285,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
             prev.map((env) => (env.id === target.id ? { ...env, phase: 'opening' } : env)),
           )
           setScore((prev) => prev + 1)
+          playSFX('mnist_game_recognition_success', false, 0.65)
+        } else {
+          playSFX('mnist_game_recognition_failure', false, 0.55, { stopAfterMs: 900 })
         }
       }
     } catch {
@@ -331,8 +358,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
                 type="button"
                 className="btn-confirm mnist-game-start-button"
                 onClick={handleStart}
+                disabled={isModelLoading}
               >
-                게임 시작
+                {isModelLoading ? '학습된 AI 불러오는 중…' : '게임 시작'}
               </button>
               <button
                 type="button"

@@ -58,6 +58,8 @@ describe('MnistStoryScenePanel', () => {
     const source = readFileSync(__dirname + '/MnistStoryScenePanel.tsx', 'utf8')
 
     expect(source).toContain('collectionReactionSlot')
+    expect(source).toContain('scriptFinalTestPredictions')
+    expect(source).toContain('displayVariant="story"')
     expect(source).toContain("experienceState.step === 'collect-cards'")
     expect(source).toContain('story-mnist-collection-reaction')
     expect(source).toContain('story-mnist-collection-reaction-character')

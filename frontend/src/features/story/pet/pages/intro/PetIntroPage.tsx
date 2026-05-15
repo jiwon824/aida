@@ -72,6 +72,17 @@ export default function PetIntroPage() {
     if (scene.speaker === "플레이어") return playerPortraitSrc;
     return undefined;
   }, [scene.speaker]);
+  const isNamiDialogue = speakerPortrait === namiDifficultyPortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const speakerPortraitClassName = isNamiDialogue
+    ? "pet-intro-nami-dialogue-portrait"
+    : isAiDialogue
+      ? "pet-intro-ai-dialogue-portrait"
+      : isPlayerDialogue
+        ? "pet-intro-player-dialogue-portrait"
+        : undefined;
+  const speakerPortraitBottomOffset = isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : "24px";
 
   useEffect(() => {
     if (isTrainReadyPhase) return;
@@ -335,6 +346,8 @@ export default function PetIntroPage() {
               <StoryCharacterDialogueRight
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}
@@ -346,6 +359,8 @@ export default function PetIntroPage() {
               <StoryCharacterDialogueLeft
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}

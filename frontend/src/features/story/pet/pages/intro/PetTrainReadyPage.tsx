@@ -81,6 +81,20 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
     if (scene.speaker === "유치원 AI") return shelterBotBreakdownPortraitSrc;
     return undefined;
   }, [scene.speaker, sceneNo]);
+  const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
+  const isNamiDialogue = speakerPortrait === namiSadPortraitSrc || speakerPortrait === namiHelpPortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const speakerPortraitClassName = isBotBreakdownDialogue
+    ? "pet-dialogue-bot-breakdown-portrait"
+    : isNamiDialogue
+      ? "pet-intro-nami-dialogue-portrait"
+      : isAiDialogue
+        ? "pet-intro-ai-dialogue-portrait"
+        : isPlayerDialogue
+          ? "pet-intro-player-dialogue-portrait"
+          : undefined;
+  const speakerPortraitBottomOffset = isBotBreakdownDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   const goNext = () => {
     if (isLast) {
@@ -280,6 +294,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               <StoryCharacterDialogueRight
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}
@@ -291,6 +307,8 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
               <StoryCharacterDialogueLeft
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}

@@ -7,6 +7,7 @@ import {
   saveRagUserCard,
   type GenerateRagAnswerResponse,
 } from '@/api/rag'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
@@ -32,12 +33,19 @@ function getInitialResidentProfile(): RagResidentProfile {
   return loadStoryProfileDraft()
 }
 
-const DEBUG_CANDIDATE_CARDS = [
-  createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
-  createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
-  createDebugInputCard('debug-resident-player', 'yeaji', '파란색', '샌드위치'),
-  createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
-]
+function createDebugCandidateCards(profile: RagResidentProfile) {
+  return [
+    createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
+    createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
+    createDebugInputCard(
+      'debug-resident-player',
+      profile.nickname,
+      profile.favoriteColor,
+      profile.favoriteFood,
+    ),
+    createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
+  ]
+}
 
 function createDebugInputCard(
   cardId: string,
@@ -76,12 +84,13 @@ function createDebugRagAnswerResponse(
   answerMode: GenerateRagAnswerResponse['answerMode'],
   profile: RagResidentProfile,
 ): GenerateRagAnswerResponse {
-  const selectedCard = DEBUG_CANDIDATE_CARDS[2]
+  const candidateCards = createDebugCandidateCards(profile)
+  const selectedCard = candidateCards[2]
 
   return {
     answerMode,
     answer: `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`,
-    candidateCards: DEBUG_CANDIDATE_CARDS,
+    candidateCards,
     selectedCard,
     retrievedSources: selectedCard.items.map((item) => ({
       cardId: selectedCard.cardId,
@@ -116,6 +125,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
   }
   const answer = `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`
   const evidence = createDebugEvidence(profile)
+  const candidateCards = createDebugCandidateCards(profile)
   const normalizedDebugStep = debugStep.toLowerCase()
 
   switch (normalizedDebugStep) {
@@ -165,8 +175,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'searching-db',
         candidateStatus: 'loading',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-3':
@@ -179,8 +189,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'scanning-card',
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-4':
@@ -191,8 +201,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 0,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -207,8 +217,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 1,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -221,8 +231,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 2,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -335,6 +345,17 @@ export function isInvalidCardRewardReturnState(state: RagMissionState): boolean 
     && state.scanPhase === 'done'
 }
 
+export function getRagDoneDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  if (params.get('fromStory') === '1') return '/story/rag/complete'
+  return '/story'
+}
+
+export function getRagStoryOpeningCompleteDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  return '/story/ending'
+}
+
 export default function RagPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -342,7 +363,8 @@ export default function RagPage() {
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
-  const fromStory = searchParams.get('fromStory') === '1'
+  const lastSfxStateRef = useRef<string | null>(null)
+  const { playSFX } = useSFX()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
 
   const askCandidateSearch = useCallback(async () => {
@@ -510,7 +532,7 @@ export default function RagPage() {
   }, [debugState])
 
   const goNextAfterComplete = () => {
-    navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
+    navigate(getRagDoneDestination(searchParams), { replace: true })
   }
 
   const startCardSelectIntro = useCallback(() => {
@@ -579,7 +601,7 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 11) {
-      navigate('/story/ending', { replace: true })
+      navigate(getRagStoryOpeningCompleteDestination(searchParams), { replace: true })
       return
     }
 
@@ -797,6 +819,45 @@ export default function RagPage() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [advanceStoryOpeningForCurrentMode, effectiveState.step])
+
+  useEffect(() => {
+    if (effectiveState.step !== 'card-feedback') return
+
+    const sfxStateKey = [
+      effectiveState.step,
+      effectiveState.selectedCard,
+      effectiveState.scanPhase,
+      effectiveState.answerStatus,
+    ].join(':')
+
+    if (lastSfxStateRef.current === sfxStateKey) return
+    lastSfxStateRef.current = sfxStateKey
+
+    if (effectiveState.scanPhase === 'searching-db') {
+      playSFX('robot', false, 0.45)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'scanning-card') {
+      playSFX('robot_blink', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'success') {
+      playSFX('success', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'error') {
+      playSFX('pop_wrong', false, 0.45)
+    }
+  }, [
+    effectiveState.answerStatus,
+    effectiveState.scanPhase,
+    effectiveState.selectedCard,
+    effectiveState.step,
+    playSFX,
+  ])
 
   useEffect(() => {
     if (

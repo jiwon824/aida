@@ -133,6 +133,8 @@
 }
 
 .story-scene-frame {
+  --story-frame-border-width: clamp(30px, 4.2vmin, 46px);
+
   width: 100%;
   min-height: 0;
   position: relative;
@@ -148,7 +150,7 @@
   inset: -8px;
   z-index: 2;
   box-sizing: border-box;
-  border: clamp(30px, 4.2vmin, 46px) solid transparent;
+  border: var(--story-frame-border-width) solid transparent;
   border-image: url('@/assets/images/common/story-scene-frame-overlay.webp') 90 round;
   image-rendering: pixelated;
   pointer-events: none;
@@ -351,6 +353,7 @@
 .story-character-dialogue {
   --story-character-dialogue-content-start: clamp(132px, 18vw, 224px);
 
+  position: relative;
   height: 100%;
   display: grid;
   align-items: center;
@@ -378,44 +381,116 @@
 }
 
 .story-character-portrait {
+  --story-character-portrait-bottom: calc(var(--story-frame-border-width) + clamp(34px, 4dvh, 52px));
+
   position: absolute;
   top: auto;
-  bottom: 30px;
-  width: clamp(132px, 18vw, 230px);
-  height: clamp(180px, 34dvh, 320px);
-  display: grid;
-  place-items: end center;
+  bottom: var(--story-character-portrait-bottom);
+  width: auto;
+  height: clamp(180px, 30dvh, 292px);
   pointer-events: none;
-}
-
-.story-character-dialogue.left .story-character-portrait {
-  left: clamp(-8px, 2vw, 24px);
-}
-
-.story-character-dialogue.right .story-character-portrait {
-  right: calc(clamp(-8px, 2vw, 24px) - 5px);
-}
-
-.story-character-portrait img {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: clamp(132px, 18vw, 230px);
   object-fit: contain;
   object-position: center bottom;
   image-rendering: pixelated;
 }
 
-.story-character-portrait.onboarding-entry-ai-portrait img {
+.story-character-dialogue.left .story-character-portrait {
+  left: calc(var(--story-character-dialogue-content-start) / 2);
+  transform: translateX(-50%);
+}
+
+.story-character-dialogue.right .story-character-portrait {
+  right: calc(var(--story-character-dialogue-content-start) / 2);
+  transform: translateX(50%);
+}
+
+.story-character-portrait.onboarding-entry-ai-portrait {
   max-width: min(190px, 100%);
   max-height: clamp(170px, 32dvh, 300px);
 }
 
-.story-character-portrait span {
+.story-character-portrait.onboarding-entry-ai-portrait-idle {
+  width: 247px;
+  height: auto;
+  max-width: 247px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(-50% + 5px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-entry-ai-portrait-idle {
+  transform: translateX(calc(50% + 5px));
+}
+
+.story-character-portrait.onboarding-ai-dialogue-portrait {
+  width: 240px;
+  height: auto;
+  max-width: 240px;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-ai-dialogue-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-ai-dialogue-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.story-character-portrait.onboarding-cappy-delivery-portrait {
+  width: 241px;
+  height: auto;
+  max-width: 241px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-cappy-delivery-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-cappy-delivery-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.story-character-portrait.onboarding-player-curious-portrait {
+  width: 195px;
+  height: auto;
+  max-width: 195px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-player-curious-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-curious-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.story-character-portrait.onboarding-player-default-portrait {
+  width: 200px;
+  height: auto;
+  max-width: 200px;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.onboarding-player-default-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-default-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.story-character-portrait-initial {
   display: grid;
   place-items: center;
   width: clamp(132px, 16vw, 210px);
+  height: auto;
   aspect-ratio: 1;
-  
   border: 4px solid #7b5428;
   border-radius: 18px 18px 8px 8px;
   background: linear-gradient(#fff7e7, #f3d69f);
@@ -669,7 +744,7 @@
 }
 
 .story-scene-dialogue-panel.story-character-dialogue-panel-right .story-actions {
-  right: calc(clamp(20px, 4vw, 52px) + 160px);
+  right: calc(clamp(20px, 4vw, 52px) + 200px);
 }
 
 .story-text-action {
@@ -728,22 +803,21 @@
 
   .story-character-portrait {
     top: auto;
-    bottom: 30px;
-    width: clamp(96px, 25vw, 132px);
+    --story-character-portrait-bottom: calc(var(--story-frame-border-width) + 18px);
+
+    width: auto;
     height: 178px;
+    max-width: clamp(96px, 25vw, 132px);
   }
 
   .story-character-dialogue.left .story-character-portrait,
   .story-character-dialogue.right .story-character-portrait {
-    left: clamp(-8px, 1vw, 8px);
+    left: calc(clamp(88px, 25vw, 132px) / 2);
     right: auto;
+    transform: translateX(-50%);
   }
 
-  .story-character-portrait img {
-    max-height: 100%;
-  }
-
-  .story-character-portrait span {
+  .story-character-portrait-initial {
     width: clamp(96px, 23vw, 132px);
     font-size: clamp(36px, 10vw, 52px);
   }

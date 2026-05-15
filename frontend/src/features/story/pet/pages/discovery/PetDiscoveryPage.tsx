@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -116,6 +116,39 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     if (scene.speaker === "유치원 AI") return botPortraitSrc;
     return undefined;
   }, [botPortraitSrc, namiPortraitSrc, scene.speaker]);
+  const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
+  const isBotObj1Dialogue = speakerPortrait === shelterBotObj1PortraitSrc;
+  const isBotWorriedDialogue = speakerPortrait === shelterBotWorriedPortraitSrc;
+  const isNamiDialogue =
+    speakerPortrait === namiIdle1PortraitSrc ||
+    speakerPortrait === namiSadPortraitSrc ||
+    speakerPortrait === namiHelpPortraitSrc ||
+    speakerPortrait === namiHelp2PortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const speakerPortraitClassName = isBotBreakdownDialogue
+    ? "pet-dialogue-bot-breakdown-portrait"
+    : isBotObj1Dialogue
+      ? "pet-dialogue-bot-obj1-portrait"
+      : isBotWorriedDialogue
+        ? "pet-dialogue-bot-worried-portrait"
+        : isNamiDialogue
+          ? "pet-intro-nami-dialogue-portrait"
+          : isAiDialogue
+            ? "pet-intro-ai-dialogue-portrait"
+            : isPlayerDialogue
+              ? "pet-intro-player-dialogue-portrait"
+              : undefined;
+  const speakerPortraitBottomOffset =
+    isBotBreakdownDialogue || isBotObj1Dialogue || isBotWorriedDialogue
+      ? "-110px"
+      : isNamiDialogue
+        ? "-105px"
+        : isAiDialogue
+          ? "-80px"
+          : isPlayerDialogue
+            ? "-150px"
+            : undefined;
 
   useEffect(() => {
     if (isBotLearningScene) {
@@ -236,11 +269,8 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                   </>
                 )}
               </div>
-            </PetFixedStage>
-
-            <div className="story-scene-content">
               {isQuizScene ? (
-                <>
+                <div className="pet-discovery-quiz-stage-ui">
                   <div className="pet-discovery-quiz-guide" aria-live="polite">
                     <div className="pet-discovery-quiz-guide-portrait" aria-hidden="true">
                       <img src={aiIdleSrc} alt="" />
@@ -252,12 +282,18 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                   <div className="pet-discovery-quiz-layer">
                     <PetDiscoveryChoicePanel onSelect={handleSelectChoice} />
                   </div>
-                </>
-              ) : (
+                </div>
+              ) : null}
+            </PetFixedStage>
+
+            <div className="story-scene-content">
+              {isQuizScene ? null : (
                 <PetDiscoverySceneRenderer
                   scene={scene}
                   characterName={narrator}
                   characterImageSrc={speakerPortrait}
+                  portraitClassName={speakerPortraitClassName}
+                  portraitBottomOffset={speakerPortraitBottomOffset}
                   canAdvance={!isChoiceScene}
                   onAdvance={handleAdvance}
                   advanceDisabled={isChoiceScene}
@@ -265,40 +301,6 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                 />
               )}
 
-              {!isQuizScene ? (
-                <aside className="train-round1-side-card-popup" aria-hidden="true">
-                  <div className="train-round1-side-card-stack">
-                    <article className="sample-card sample-card-1">
-                      <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                    <article className="sample-card sample-card-2">
-                      <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                    <article className="sample-card sample-card-3">
-                      <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                    <article className="sample-card sample-card-4">
-                      <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                    <article className="sample-card sample-card-5">
-                      <img src={namiDogSrc} alt="" className="sample-card-image is-dog" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                    <article className="sample-card sample-card-6">
-                      <img src={namiCatSrc} alt="" className="sample-card-image is-cat" />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
-                    </article>
-                  </div>
-                  <div className="train-round1-side-label-buttons">
-                    <button type="button" className="train-round1-label-button is-dog">강아지 라벨</button>
-                    <button type="button" className="train-round1-label-button is-cat">고양이 라벨</button>
-                  </div>
-                </aside>
-              ) : null}
             </div>
           </section>
         </StoryMiniGameShell>

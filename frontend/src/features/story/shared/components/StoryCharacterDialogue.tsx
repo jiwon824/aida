@@ -1,9 +1,12 @@
+import type { CSSProperties } from 'react'
+
 import StoryDialoguePanel from './StoryDialoguePanel'
 
 type StoryCharacterDialogueProps = {
   characterName: string
   characterImageSrc?: string
   portraitClassName?: string
+  portraitBottomOffset?: string
   children: React.ReactNode
   advanceDisabled?: boolean
   advanceLabel?: string
@@ -20,6 +23,7 @@ function StoryCharacterDialogueBase({
   characterName,
   characterImageSrc,
   portraitClassName,
+  portraitBottomOffset,
   children,
   advanceDisabled,
   advanceLabel,
@@ -34,6 +38,10 @@ function StoryCharacterDialogueBase({
   ]
     .filter(Boolean)
     .join(' ')
+  const portraitClassNameValue = portraitClassName ? `story-character-portrait ${portraitClassName}` : 'story-character-portrait'
+  const portraitStyle = portraitBottomOffset
+    ? ({ '--story-character-portrait-bottom': portraitBottomOffset } as CSSProperties)
+    : undefined
 
   return (
     <StoryDialoguePanel
@@ -44,12 +52,23 @@ function StoryCharacterDialogueBase({
       onAdvance={onAdvance}
     >
       <div className={`story-character-dialogue ${position}`}>
-        <div
-          className={portraitClassName ? `story-character-portrait ${portraitClassName}` : 'story-character-portrait'}
-          aria-hidden="true"
-        >
-          {characterImageSrc ? <img src={characterImageSrc} alt="" /> : <span>{characterName.slice(0, 1)}</span>}
-        </div>
+        {characterImageSrc ? (
+          <img
+            className={portraitClassNameValue}
+            src={characterImageSrc}
+            alt=""
+            aria-hidden="true"
+            style={portraitStyle}
+          />
+        ) : (
+          <span
+            className={`${portraitClassNameValue} story-character-portrait-initial`}
+            aria-hidden="true"
+            style={portraitStyle}
+          >
+            {characterName.slice(0, 1)}
+          </span>
+        )}
         <div className="story-character-dialogue-body">
           <strong className="story-dialogue-speaker">{characterName}</strong>
           {children}

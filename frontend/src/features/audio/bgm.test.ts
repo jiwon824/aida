@@ -23,4 +23,15 @@ describe('bgm', () => {
       src: '/assets/audio/rag_bgm.mp3',
     })
   })
+
+  it('resolves the onboarding intro bgm tracks', () => {
+    expect(resolveBgmTrack('intro1')).toEqual({
+      key: 'intro1',
+      src: '/assets/audio/intro_1_bgm.mp3',
+    })
+    expect(resolveBgmTrack('intro2')).toEqual({
+      key: 'intro2',
+      src: '/assets/audio/intro_2_bgm.mp3',
+    })
+  })
 })

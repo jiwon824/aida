@@ -361,15 +361,29 @@
   display: none;
 }
 
+.app-main:has(.mnist-layout-game) .bgm-control {
+  top: 112px;
+}
+
 .mnist-layout-game .mnist-game-back-button {
   top: 16px;
   left: 18px;
   z-index: 10;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
 }
 
 .mnist-layout-game .mnist-game-score {
-  top: 16px;
-  left: 120px;
+  top: 52px;
+  left: 188px;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.mnist-layout-game .mnist-game-score-value {
+  font-size: 18px;
 }
 
 .mnist-game-back-button {
@@ -1666,9 +1680,13 @@
 }
 
 .mnist-baseline-explanation-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: max-content;
   max-width: 100%;
-  padding: 8px 14px;
+  min-height: 48px;
+  padding: 11px 14px 7px;
   border: 3px solid #3a2618;
   border-radius: 8px;
   background: #fff8dc;
@@ -1676,7 +1694,7 @@
   font-family: "DungGeunMo", "NeoDunggeunmo", "Courier New", monospace;
   font-size: clamp(0.9rem, 1.25vw, 1rem);
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1;
   text-align: center;
   box-shadow: 0 5px 0 rgb(54 36 17 / 24%);
 }
@@ -3634,7 +3652,7 @@
   background: #fff8dc;
   color: #2a2119;
   cursor: pointer;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
 }
 
 .mnist-sample-tab.selected {
@@ -3651,7 +3669,7 @@
 }
 
 .mnist-sample-tab span {
-  font-size: clamp(13px, 1.05vw, 15px);
+  font-size: clamp(15px, 1.05vw, 20px);
   font-weight: 900;
   line-height: 1;
   color: #5b3b1e;
@@ -3949,8 +3967,8 @@
 .mnist-status {
   padding: 7px 12px;
   border: 3px solid #8b6332;
-  border-radius: 999px;
-  font-size: 13px;
+  border-radius: 9px;
+  font-size: 20px;
   white-space: nowrap;
 }
 
@@ -4422,6 +4440,7 @@
 }
 
 .mnist-collect-kiosk {
+  position: relative;
   width: clamp(720px, 68vw, 940px);
   max-height: calc(100dvh - 24px);
   display: grid;
@@ -4433,6 +4452,31 @@
   border-radius: 18px;
   box-shadow: 0 8px 0 rgba(91, 59, 30, 0.32);
   font-family: "DungGeunMo", system-ui, sans-serif;
+}
+
+.mnist-collect-kiosk-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 244, 214, 0.92);
+  border-radius: 14px;
+}
+
+.mnist-collect-kiosk-loading-text {
+  display: inline-block;
+  min-width: 18ch;
+  text-align: left;
+  padding: 14px 22px;
+  background: #fff8e8;
+  border: 3px solid #5b3b1e;
+  border-radius: 10px;
+  box-shadow: 0 5px 0 #8b5a24;
+  color: #2a2119;
+  font-family: "DungGeunMo", system-ui, sans-serif;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 900;
 }
 
 /* 좌/우 컬럼은 2-자식 구조 (top group / bottom group)로
@@ -4833,21 +4877,6 @@
   color: #5b3b1e;
 }
 
-.mnist-collect-kiosk-progress-bar {
-  width: 100%;
-  height: 12px;
-  background: rgba(91, 59, 30, 0.18);
-  border: 2px solid #5b3b1e;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.mnist-collect-kiosk-progress-fill {
-  height: 100%;
-  background: #6fcf3a;
-  transition: width 280ms ease;
-}
-
 .mnist-collect-kiosk-gallery-btn {
   padding: 6px 14px;
   font-family: "DungGeunMo", system-ui, sans-serif;
@@ -4902,19 +4931,20 @@
   box-shadow: 0 2px 0 #1b5e08;
 }
 
-.mnist-collect-kiosk-finish-dev {
-  background: #3a8ccf;
-  border-color: #124d7d;
-  box-shadow: 0 4px 0 #083c5e;
-  text-shadow: 1px 1px 0 #124d7d;
+.mnist-collect-kiosk-finish:disabled {
+  background: #b8c4ad;
+  border-color: #6b7561;
+  box-shadow: 0 4px 0 #4a5343;
+  text-shadow: 1px 1px 0 #6b7561;
+  color: #f2f0e8;
+  cursor: not-allowed;
+  opacity: 0.85;
 }
 
-.mnist-collect-kiosk-finish-dev:hover {
-  box-shadow: 0 3px 0 #083c5e;
-}
-
-.mnist-collect-kiosk-finish-dev:active {
-  box-shadow: 0 2px 0 #083c5e;
+.mnist-collect-kiosk-finish:disabled:hover,
+.mnist-collect-kiosk-finish:disabled:active {
+  transform: none;
+  box-shadow: 0 4px 0 #4a5343;
 }
 
 /* runner 트랙 (저장 효과) */
@@ -5068,8 +5098,7 @@
 }
 
 .mnist-train-challenge-back,
-.mnist-train-challenge-start,
-.mnist-train-challenge-dev {
+.mnist-train-challenge-start {
   flex: 1;
   min-width: 180px;
   max-width: 300px;
@@ -5128,24 +5157,6 @@
   opacity: 0.55;
   filter: grayscale(0.2);
   cursor: not-allowed;
-}
-
-.mnist-train-challenge-dev {
-  color: #ffffff;
-  background: #3a8ccf;
-  border: 3px solid #124d7d;
-  box-shadow: 0 4px 0 #083c5e;
-  text-shadow: 1px 1px 0 #124d7d;
-}
-
-.mnist-train-challenge-dev:hover {
-  transform: translateY(1px);
-  box-shadow: 0 3px 0 #083c5e;
-}
-
-.mnist-train-challenge-dev:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #083c5e;
 }
 
 .mnist-train-challenge-error {
@@ -5564,7 +5575,7 @@
   align-self: center;
   min-width: 220px;
   padding: 12px 22px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-weight: 900;
   font-size: clamp(15px, 1.3vw, 18px);
   color: #5b3b1e;
@@ -5594,7 +5605,7 @@
   color: #2a2119;
   background: #ffe197;
   border: 2px solid #5b3b1e;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
 }
 
 /* 미리보기 다이얼로그 액션 버튼 (닫기 / 수정 / 삭제) — 챌린지 키오스크 톤 */
@@ -5607,7 +5618,7 @@
 
 .mnist-sample-preview-action {
   padding: 12px 14px;
-  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-family: "DungGeunMo", system-ui, sans-serif;
   font-weight: 900;
   font-size: clamp(14px, 1.2vw, 17px);
   border-radius: 12px;

@@ -27,6 +27,7 @@ import {
   getStoryBgmKey,
   type StoryScenarioBgmKey,
 } from "@/features/audio/storyBgm";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
   getAuthNicknameValidationMessage,
@@ -112,7 +113,11 @@ type StoryPrototypePageProps = {
   entryMode?: StoryEntryMode;
 };
 
-function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode }) {
+function StoryScenarioBgm({
+  scenarioCode,
+}: {
+  scenarioCode: LearningScenarioCode;
+}) {
   const bgmKey = getStoryBgmKey(scenarioCode);
 
   if (!bgmKey) return null;
@@ -123,6 +128,19 @@ function StoryScenarioBgm({ scenarioCode }: { scenarioCode: LearningScenarioCode
 function StoryScenarioBgmTrack({ bgmKey }: { bgmKey: StoryScenarioBgmKey }) {
   useBgm(bgmKey);
   return null;
+}
+
+function StoryOnboardingBgm() {
+  useBgm("intro2");
+  return null;
+}
+
+function shouldPlayOnboardingBgm(scene: StoryScene) {
+  const sourceId = scene.sourceId ?? scene.id;
+  if (!sourceId.startsWith("S")) return false;
+
+  const sourceNumber = Number(sourceId.slice(1));
+  return Number.isFinite(sourceNumber) && sourceNumber >= 12;
 }
 
 type StoryRegistrationForm = {
@@ -149,7 +167,6 @@ const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
   isLocalDevAuthHost(window.location.hostname);
-
 
 const INITIAL_RAG_CAPPY_TRANSITION: RagCappyTransitionState = {
   active: false,
@@ -272,6 +289,7 @@ export default function StoryPrototypePage({
   const [showRagSkipConfirm, setShowRagSkipConfirm] = useState(false);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
   const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
+  const { playSFX } = useSFX();
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
   const resolvedScene = useMemo(
@@ -444,7 +462,6 @@ export default function StoryPrototypePage({
     saveStoryProfileDraft(nextDraft);
   }, [user?.nickname]);
 
-
   const goNext = () => {
     const nextSceneId = getNextSceneIdForScenario(
       scenarioCode,
@@ -569,6 +586,7 @@ export default function StoryPrototypePage({
       return;
     }
 
+    playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
     setRagCappyTransition({
       active: true,
       transitionSceneId: "rag-s211",
@@ -618,7 +636,6 @@ export default function StoryPrototypePage({
     const { name, value } = event.target;
     setRegistrationForm((previous) => ({ ...previous, [name]: value }));
   };
-
 
   const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -682,7 +699,6 @@ export default function StoryPrototypePage({
     goNext();
   };
 
-
   const continuePreferenceStep = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
@@ -732,6 +748,8 @@ export default function StoryPrototypePage({
   });
 
   const handleStandardAdvance = () => {
+    playSFX("click", false, 0.5);
+
     if (shouldMoveDirectlyToRagExperience) {
       moveToRagExperience();
       return;
@@ -745,6 +763,9 @@ export default function StoryPrototypePage({
       return;
     }
 
+    if (entryMode === "onboarding") {
+      playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 });
+    }
     void finishStory();
   };
 
@@ -851,6 +872,7 @@ export default function StoryPrototypePage({
     }
 
     if (nextState.type === "start-rag-cappy-transition") {
+      playSFX("cappy_running", false, 0.65, { stopAfterMs: RAG_S210_TO_S212_TRANSITION_MS });
       setRagCappyTransition({
         active: true,
         transitionSceneId: nextState.transitionSceneId,
@@ -1231,6 +1253,7 @@ export default function StoryPrototypePage({
         characterName: storySpeakerDialogue.characterName,
         characterImageSrc: storySpeakerDialogue.characterImageSrc,
         portraitClassName: storySpeakerDialogue.portraitClassName,
+        portraitBottomOffset: storySpeakerDialogue.portraitBottomOffset,
         canAdvance: canAdvanceDialogue,
         advanceDisabled: !resolvedScene.nextSceneId && savingCompletion,
         advanceLabel: showAdvanceAction ? advanceLabel : undefined,
@@ -1300,7 +1323,11 @@ export default function StoryPrototypePage({
 
   return (
     <main className="story-page">
-      {loadingScenario ? null : <StoryScenarioBgm scenarioCode={scenarioCode} />}
+      {loadingScenario ? null : entryMode === "onboarding" ? (
+        shouldPlayOnboardingBgm(resolvedScene) ? <StoryOnboardingBgm /> : null
+      ) : (
+        <StoryScenarioBgm scenarioCode={scenarioCode} />
+      )}
       <StoryMiniGameShell>
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
@@ -1404,7 +1431,7 @@ export default function StoryPrototypePage({
                   lastFeedback={lastFeedback}
                   savingCompletion={savingCompletion}
                   entryMode={entryMode}
-                  onAdvance={advanceStory}
+                  onAdvance={handleStandardAdvance}
                   onSelectChoice={selectChoice}
                 />
               ) : (

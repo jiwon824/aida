@@ -27,6 +27,23 @@
   height: max(100cqh, calc(100cqw * 941 / 1672));
 }
 
+.mnist-stage-wrapper-intro-opening .mnist-stage {
+  transform-origin: 31% 0%;
+  animation: mnist-story-office-sign-zoom-out 3000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes mnist-story-office-sign-zoom-out {
+  0%,
+  33% {
+    transform: translate(-32%, -50%) scale(2);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 .story-mnist-background {
   position: absolute;
   inset: 0;
@@ -71,6 +88,70 @@
   display: grid;
   place-items: center;
   pointer-events: auto;
+}
+
+.story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  width: 198px;
+  min-width: 198px;
+  max-width: 198px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-wonni-confused-stop-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  width: 183px;
+  min-width: 183px;
+  max-width: 183px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  transform: translateX(calc(-50% - 10px));
+}
+
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-wonni-idle-1-portrait {
+  transform: translateX(calc(50% - 10px));
+}
+
+.story-character-portrait.mnist-dialogue-ai-portrait {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .story-character-portrait.mnist-dialogue-ai-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.mnist-dialogue-ai-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.story-character-portrait.mnist-dialogue-player-portrait {
+  width: 325px;
+  min-width: 325px;
+  max-width: 325px;
+  height: auto;
+  max-height: none;
+}
+
+.story-character-dialogue.left .mnist-dialogue-player-portrait {
+  transform: translateX(calc(-50% + 20px));
+}
+
+.story-character-dialogue.right .mnist-dialogue-player-portrait {
+  transform: translateX(calc(50% + 20px));
 }
 
 .story-mnist-interaction-layer .mnist-story-experience {
@@ -342,14 +423,14 @@
 
 .story-mnist-ready-cheer {
   position: absolute;
-  top: 54%;
-  left: 32%;
+  top: 53%;
+  left: 31%;
   z-index: 3;
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: clamp(32px, 4.6vw, 72px);
-  width: min(620px, 48vw);
+  gap: clamp(54px, 6.2vw, 104px);
+  width: min(760px, 54vw);
   transform: translate(-50%, -48%);
   pointer-events: none;
 }
@@ -379,17 +460,30 @@
   transform: scaleX(-1);
 }
 
-.story-mnist-ready-cheer-bubble {
+.story-mnist-ready-cheer .story-mnist-ready-cheer-bubble {
   position: absolute;
   bottom: calc(100% + clamp(8px, 1.4vmin, 16px));
   left: 50%;
-  width: min(190px, 18vw);
-  max-width: min(190px, 18vw);
+  width: min(176px, 14vw);
+  max-width: min(176px, 14vw);
   transform: translateX(-50%);
   text-align: center;
+  white-space: normal;
 }
 
-.story-mnist-ready-cheer-bubble::after {
+.story-mnist-ready-cheer-character.child .story-mnist-ready-cheer-bubble {
+  transform: translateX(-58%);
+}
+
+.story-mnist-ready-cheer-character.wonni .story-mnist-ready-cheer-bubble {
+  transform: translateX(-50%);
+}
+
+.story-mnist-ready-cheer-character.player .story-mnist-ready-cheer-bubble {
+  transform: translateX(-42%);
+}
+
+.story-mnist-ready-cheer .story-mnist-ready-cheer-bubble::after {
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
 }
