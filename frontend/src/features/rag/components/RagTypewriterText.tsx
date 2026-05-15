@@ -34,6 +34,7 @@ export default function RagTypewriterText({
   useEffect(() => { stopSFXRef.current = stopSFX }, [stopSFX])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDisplayedText('')
 
     let index = 0

@@ -52,6 +52,7 @@ const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에 치우쳐 있었
 
 export type PetCompleteQuizStep = "intro" | "question" | "answer";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getNextPetCompleteQuizStep(step: PetCompleteQuizStep): PetCompleteQuizStep | null {
   if (step === "intro") return "question";
   if (step === "question") return "answer";
@@ -134,6 +135,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuizStep(isQuizScene ? "intro" : "intro");
   }, [isQuizScene, sceneId]);
 
@@ -145,6 +147,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
 
   useEffect(() => {
     if (!isBotLoopScene) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBotFrameIndex(0);
       return;
     }

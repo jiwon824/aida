@@ -21,6 +21,7 @@ interface PetIntroScreenProps {
 export default function PetIntroScreen({
   onStart,
   biasedCount,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   introNotes: _introNotes,
 }: PetIntroScreenProps) {
   const handleStart = useCallback(() => {

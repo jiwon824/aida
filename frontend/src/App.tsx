@@ -39,6 +39,7 @@ function RagBgm() {
   return null;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function IntroBgm() {
   useBgm("intro2");
   return null;

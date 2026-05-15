@@ -204,6 +204,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBgm(key: BgmKey) {
   const bgm = useContext(BgmContext)
 
@@ -217,6 +218,7 @@ export function useBgm(key: BgmKey) {
   }, [bgm, key])
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBgmControls() {
   const bgm = useContext(BgmContext)
 

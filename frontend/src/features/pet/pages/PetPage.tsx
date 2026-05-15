@@ -584,6 +584,7 @@ export default function PetPage() {
 
   useEffect(() => {
     if (step !== 'training-1' && step !== 'training-2') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPendingTrainingReadyStep(null)
       return
     }

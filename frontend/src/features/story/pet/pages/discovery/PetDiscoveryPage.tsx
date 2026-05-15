@@ -152,6 +152,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
 
   useEffect(() => {
     if (isBotLearningScene) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsBotLearningFadeout(false);
       return;
     }

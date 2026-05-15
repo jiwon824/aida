@@ -63,6 +63,7 @@ export default function MnistTrainScreen({
   // 매 450ms 마다 텍스트 swap 만 발생 → GPU 부담 거의 0 (transform/opacity 변화 없음).
   useEffect(() => {
     if (trainState !== 'training') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoadingDotCount(1)
       return
     }

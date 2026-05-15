@@ -255,13 +255,13 @@ export default function MnistStoryExperience({
     if (!initialState) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(initialState)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setLocalCollectedSamples(collectedSamples)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setSubmittedDrawingUrl(null)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setStarReward(null)
-  }, [initialState]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [initialState])  
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

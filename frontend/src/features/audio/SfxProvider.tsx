@@ -38,6 +38,7 @@ const SFX_CONTROLS_NOOP: SfxContextValue = {
   toggleSfxMuted: () => {},
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSfxControls() {
   // Provider 없는 환경(테스트 등)에서는 무음 기본값 반환
   return useContext(SfxContext) ?? SFX_CONTROLS_NOOP

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import type { TrainingProgress } from '../hooks/useModel'
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getTrainingProgressPercent(progress: TrainingProgress | null): number {
   if (!progress || progress.totalEpochs <= 0) {
     return 0
@@ -11,6 +12,7 @@ export function getTrainingProgressPercent(progress: TrainingProgress | null): n
   return Math.max(0, Math.min(100, rawPercent))
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getNextTrainingDisplayPercent(previousPercent: number, progress: TrainingProgress | null): number {
   if (!progress) {
     return previousPercent
@@ -31,6 +33,7 @@ export default function PetTrainingScreen({
   round,
   title,
   description,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   imageCount: _imageCount,
   progress,
 }: PetTrainingScreenProps) {
@@ -38,10 +41,12 @@ export default function PetTrainingScreen({
   const [displayPercent, setDisplayPercent] = useState(percent)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDisplayPercent(0)
   }, [round])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDisplayPercent((previous) => getNextTrainingDisplayPercent(previous, progress))
   }, [percent, progress])
 

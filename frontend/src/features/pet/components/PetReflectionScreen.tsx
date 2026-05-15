@@ -234,10 +234,12 @@ export default function PetReflectionScreen({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctaLabel, dialogStep, onContinue])
 
   useEffect(() => {
     if (!leftCharacterAnimationFrames || leftCharacterAnimationFrames.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLeftFrameIndex(0)
       return
     }

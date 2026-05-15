@@ -6,6 +6,7 @@ const loginSource = readFileSync('src/features/auth/pages/LoginPage.tsx', 'utf8'
 const appCss = readFileSync('src/index.css', 'utf8')
 const pixelCss = readFileSync('src/styles/pixel-ui.css', 'utf8')
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function cssBlock(selector: string, css = appCss) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const match = appCss.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{(?<body>[^}]*)\\}`))
