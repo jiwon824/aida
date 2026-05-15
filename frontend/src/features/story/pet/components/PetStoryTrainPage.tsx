@@ -194,6 +194,36 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       })
   }, [loadModelImage, precomputeFeature])
 
+  const storyImagePathById = useMemo(() => {
+    const map = new Map<number, string>()
+    const addItems = (items: DatasetItem[]) => {
+      for (const item of items) {
+        const normalizedId = Number(item.id)
+        if (!Number.isFinite(normalizedId) || !item.path) continue
+        map.set(normalizedId, item.path)
+      }
+    }
+    addItems(storySession.biasedData)
+    addItems(storySession.diverseData)
+    addItems(storySession.testData)
+    return map
+  }, [storySession.biasedData, storySession.diverseData, storySession.testData])
+
+  const resolveModelImageByIds = useCallback(async (...ids: Array<number | undefined>) => {
+    for (const rawId of ids) {
+      const normalizedId = Number(rawId)
+      if (!Number.isFinite(normalizedId)) continue
+      const path = storyImagePathById.get(normalizedId)
+      if (!path) continue
+      try {
+        return await loadModelImage(path)
+      } catch {
+        continue
+      }
+    }
+    return null
+  }, [loadModelImage, storyImagePathById])
+
   const buildLabeledItems = useCallback((items: DatasetItem[]): RoundEmbeddingLabeledItem[] => {
     return items.map((item) => ({
       displayImageId: item.id,
@@ -243,8 +273,14 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       )
 
       if (bridgeResult) {
-        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, { round: 'round1' })
-        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples)
+        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, {
+          round: 'round1',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.sourceImageId),
+        })
+        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples, {
+          round: 'round1',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.imageId),
+        })
         const evaluated = buildReflectionFromPredictions(storySession.testData, predictions)
         await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
         dispatch({ type: 'set-round1-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
@@ -282,6 +318,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     navigate,
     predictFromEmbeddings,
     resetToIntro,
+    resolveModelImageByIds,
     storySession.fixedTestSetId,
     storySession.sessionId,
     storySession.testData,
@@ -305,8 +342,14 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       )
 
       if (bridgeResult) {
-        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, { round: 'round2' })
-        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples)
+        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, {
+          round: 'round2',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.sourceImageId),
+        })
+        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples, {
+          round: 'round2',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.imageId),
+        })
         const evaluated = buildReflectionFromPredictions(storySession.testData, predictions)
         await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
         dispatch({ type: 'set-round2-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
@@ -355,6 +398,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     predictFromEmbeddings,
     resetClassifier,
     resetToIntro,
+    resolveModelImageByIds,
     storySession.fixedTestSetId,
     storySession.sessionId,
     storySession.testData,
