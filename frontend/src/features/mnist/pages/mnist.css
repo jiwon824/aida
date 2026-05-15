@@ -5299,6 +5299,31 @@
   animation-play-state: paused;
 }
 
+/* 학습 중(.is-static): 오버레이 안 모든 자손 애니메이션 정지하여
+ * 캐릭터 idle-breathe, 카드 float, 말풍선 등이 TF.js WebGL 과 GPU 를 다투지 않도록 한다.
+ * 이미지/요소는 마지막 프레임 그대로 정적으로 표시된다.
+ * 진행률 게이지의 width transition 은 학습 진행 시각화를 위해 유지(예외 처리). */
+.mnist-train-challenge-overlay.is-static *,
+.mnist-train-challenge-overlay.is-static *::before,
+.mnist-train-challenge-overlay.is-static *::after {
+  animation-play-state: paused !important;
+}
+
+.mnist-train-challenge-overlay.is-static
+  *:not(.mnist-train-challenge-overlay-progress-fill),
+.mnist-train-challenge-overlay.is-static *::before,
+.mnist-train-challenge-overlay.is-static *::after {
+  transition: none !important;
+}
+
+/* 진행 게이지는 학습 상태와 동시에 등장하므로, 등장 애니메이션이 paused 되어
+ * 시작 프레임(opacity: 0)에 멈추면 안 보임. 즉시 가시 상태로 강제. */
+.mnist-train-challenge-overlay.is-static .mnist-train-challenge-overlay-progress {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 /* 로딩바 (training 단계에서만 표시) */
 .mnist-train-challenge-overlay-progress {
   width: clamp(420px, 50vw, 600px);
