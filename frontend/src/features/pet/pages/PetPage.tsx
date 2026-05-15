@@ -619,7 +619,6 @@ export default function PetPage() {
   const displayError = datasetError
 
   const currentStageIndex = getStageIndex(step)
-  const isRound2Step = getStageIndex(step) >= getStageIndex('labeling-2')
   const currentPanelIndex = getStagePanelIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
   const currentStageChipLabel = step === 'intro'
@@ -660,29 +659,12 @@ export default function PetPage() {
     navigate('/home')
   }, [navigate])
 
-  const handleDevScreenJump = useCallback((screenNo: 1 | 2 | 3) => {
-    if (busy) return
-
-    const targetStep: PetFlowStage = (() => {
-      if (screenNo === 1) return isRound2Step ? 'labeling-2' : 'labeling-1'
-      if (screenNo === 2) return isRound2Step ? 'training-2' : 'training-1'
-      return isRound2Step ? 'reflect-2' : 'reflect-1'
-    })()
-
-    setStep(targetStep)
-  }, [busy, isRound2Step])
-
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
   const introNotes = getPetIntroNotesCopy()
 
   return (
     <section className="pet-main">
       <PetSharedBoardLayout showHeader={false}>
-        <div className="pet-dev-screen-jump" aria-label="개발용 화면 이동">
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(1)} disabled={busy}>1</button>
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(2)} disabled={busy}>2</button>
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(3)} disabled={busy}>3</button>
-        </div>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar
