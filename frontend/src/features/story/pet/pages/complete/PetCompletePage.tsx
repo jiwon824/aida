@@ -140,10 +140,6 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   useEffect(() => {
     if (sceneId === "S107") {
       playSFX("robot_repair", false, 0.36);
-    } else if (sceneId === "S110" || sceneId === "S112" || sceneId === "S114") {
-      playSFX("robot", false, 1.0); // "로봇이 스캐닝하는 효과음"
-    } else if (sceneId === "S111" || sceneId === "S113" || sceneId === "S115") {
-      playSFX("robot_blink", false, 1.0);
     }
   }, [sceneId, playSFX]);
 
