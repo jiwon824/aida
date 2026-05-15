@@ -182,8 +182,9 @@ export async function trainDenseHead(
     }
   }
 
+  // 태블릿 호환을 고려해 batchSize 32 로 키우면서 LR 도 sqrt(2)≈1.5x 비례로 약간 상향.
   model.compile({
-    optimizer: tf.train.adam(0.0005),
+    optimizer: tf.train.adam(0.00075),
     loss: "categoricalCrossentropy",
     metrics: ["accuracy"],
   });
@@ -213,10 +214,18 @@ export async function trainDenseHead(
   let finalLoss = 0;
   let finalAccuracy = 0;
 
+  // Early stopping: loss 가 2 epoch 연속 더 좋아지지 않으면 학습 조기 종료.
+  // - 태블릿에서 발열·배터리 절약 + 과잉 학습 방지
+  // - MIN_EPOCHS 이전에는 발동 안 함 (초반 변동에 과민하게 반응 X)
+  const EARLY_STOP_PATIENCE = 2;
+  const EARLY_STOP_MIN_EPOCHS = 4;
+  let bestEpochLoss = Infinity;
+  let patienceCounter = 0;
+
   try {
     await model.fit(xs, ys, {
       epochs: MNIST_TRAIN_EPOCHS,
-      batchSize: 16,
+      batchSize: 32,
       callbacks: {
         onEpochEnd: async (epoch, logs) => {
           const loss = logs?.loss ?? 0;
@@ -224,6 +233,15 @@ export async function trainDenseHead(
           finalLoss = loss;
           finalAccuracy = accuracy;
           onProgress?.(epoch + 1, loss, accuracy);
+
+          if (epoch + 1 >= EARLY_STOP_MIN_EPOCHS) {
+            if (loss < bestEpochLoss) {
+              bestEpochLoss = loss;
+              patienceCounter = 0;
+            } else if (++patienceCounter >= EARLY_STOP_PATIENCE) {
+              model.stopTraining = true;
+            }
+          }
         },
       },
     });

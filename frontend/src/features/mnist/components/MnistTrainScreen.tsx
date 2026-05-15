@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import postOfficeBotPixelSuccess1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_1.webp'
@@ -57,6 +57,20 @@ export default function MnistTrainScreen({
   const [epochLogs, setEpochLogs] = useState<EpochLog[]>([])
   const [summary, setSummary] = useState<MnistTrainSummary | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
+  const [loadingDotCount, setLoadingDotCount] = useState(1)
+
+  // 학습 중에는 "AI가 지금 학습 중입니다. 조금만 기다려 주세요...." 의 점 개수를 1~5 로 반복.
+  // 매 450ms 마다 텍스트 swap 만 발생 → GPU 부담 거의 0 (transform/opacity 변화 없음).
+  useEffect(() => {
+    if (trainState !== 'training') {
+      setLoadingDotCount(1)
+      return
+    }
+    const intervalId = window.setInterval(() => {
+      setLoadingDotCount((prev) => (prev % 5) + 1)
+    }, 450)
+    return () => window.clearInterval(intervalId)
+  }, [trainState])
 
   const currentEpoch = epochLogs.length
   const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
@@ -83,27 +97,40 @@ export default function MnistTrainScreen({
     setEpochLogs([])
     setErrorMessage('')
 
-    // 챌린지 모드: 증강 애니메이션이 TF.js 학습(GPU)와 동시에 돌면 컴포지터가 버벅임.
-    // 인트로(3.5초)는 애니메이션만 풀로 재생 → 이후 카드들을 paused로 멈추고 학습 시작.
-    if (mode === 'challenge') {
-      setTrainState('augmenting-intro')
-      await new Promise((resolve) => window.setTimeout(resolve, AUGMENT_INTRO_DURATION_MS))
-    }
-
-    setTrainState('training')
-
-    try {
-      const result = await trainDenseHead(samples, {
+    const runTraining = () =>
+      trainDenseHead(samples, {
         onProgress: (epoch, loss, accuracy) => {
           setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
         },
         includeExternalSamples: false,
       })
 
+    // 챌린지 모드: 인트로 4s 풀재생 → training 상태 진입 → 게이지 렌더 → 그 다음 학습.
+    // setTrainState('training') 직후 곧바로 무거운 sync 작업(augmentSamples 등)을 시작하면
+    // 게이지가 렌더되기 전에 main thread 가 막혀 "버튼만 누르고 변화 없음"처럼 보이므로,
+    // 한 번 yield 해서 React 가 게이지 등 'training' 화면을 먼저 그릴 시간을 준다.
+    if (mode === 'challenge') {
+      setTrainState('augmenting-intro')
+      await new Promise((resolve) =>
+        window.setTimeout(resolve, AUGMENT_INTRO_DURATION_MS),
+      )
+      setTrainState('training')
+      // React 가 'training' 화면(게이지 포함)을 그릴 수 있도록 다음 tick 으로 양보
+      await new Promise((resolve) => window.setTimeout(resolve, 0))
+    } else {
+      setTrainState('training')
+    }
+
+    try {
+      const result = await runTraining()
       setSummary(result)
       setTrainState('done')
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : '학습 중 오류가 발생했어요. 다시 시도해 주세요.')
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : '학습 중 오류가 발생했어요. 다시 시도해 주세요.',
+      )
       setTrainState('error')
     }
   }
@@ -161,7 +188,7 @@ export default function MnistTrainScreen({
 
     return (
       <div
-        className="mnist-train-challenge-overlay"
+        className={`mnist-train-challenge-overlay${trainState === 'training' ? ' is-static' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={
@@ -180,7 +207,7 @@ export default function MnistTrainScreen({
                   <div className="mnist-train-challenge-overlay-bubble">
                     {trainState === 'augmenting-intro'
                       ? '글씨를 돌리고, 늘리고, 옮긴 것도 같이 알려주자!'
-                      : '학습은 수 초에서 수 분이 걸릴 수 있어. 조금만 기다려줘!'}
+                      : `AI가 지금 학습 중입니다. 조금만 기다려 주세요${'.'.repeat(loadingDotCount)}`}
                   </div>
                   <img
                     className="mnist-train-challenge-overlay-character"

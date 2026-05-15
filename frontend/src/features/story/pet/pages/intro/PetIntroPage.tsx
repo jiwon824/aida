@@ -38,6 +38,15 @@ import PetTrainReadyPage from "./PetTrainReadyPage";
 
 const S066_WALK_STEP_PX = 18;
 const S066_WALK_TICK_MS = 150;
+const PET_INTRO_STAGE_WIDTH = 1280;
+const S066_NAMI_START_OFFSET_X = 150;
+const S066_NAMI_EXTRA_OFFSET_X = 10;
+
+function resolveStageXCoordinate(rawValue: string, stageWidth: number) {
+  const value = Number.parseFloat(rawValue);
+  if (!Number.isFinite(value)) return null;
+  return rawValue.endsWith("%") ? (stageWidth * value) / 100 : value;
+}
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
@@ -200,29 +209,21 @@ export default function PetIntroPage() {
     setIsNamiFlipped(false);
     setIsNamiFrameAlt(false);
 
-    const sceneBackgroundEl = sceneBackgroundRef.current;
-    const namiRect = namiActorRef.current?.getBoundingClientRect();
-    if (!sceneBackgroundEl || !namiRect) {
+    if (!sceneBackgroundRef.current || !namiActorRef.current) {
       setIsTrainReadyPhase(true);
       return;
     }
 
     const rootStyle = window.getComputedStyle(document.documentElement);
     const namiHelpPosXRaw = rootStyle.getPropertyValue("--nami-help-pos-x").trim();
-    const namiHelpPosX = Number.parseFloat(namiHelpPosXRaw);
-    if (!Number.isFinite(namiHelpPosX)) {
+    const targetLeft = resolveStageXCoordinate(namiHelpPosXRaw, PET_INTRO_STAGE_WIDTH);
+    if (targetLeft === null) {
       setIsTrainReadyPhase(true);
       return;
     }
 
-    const sceneRect = sceneBackgroundEl.getBoundingClientRect();
-    const targetLeftBase = namiHelpPosXRaw.endsWith("%")
-      ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
-      : sceneRect.left + namiHelpPosX;
-    const targetLeft = targetLeftBase;
-    const stopEarlySteps = 5;
-    const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
-    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps + 100);
+    const startLeft = Math.max(0, targetLeft - S066_NAMI_START_OFFSET_X);
+    const deltaX = Math.max(0, targetLeft - startLeft + S066_NAMI_EXTRA_OFFSET_X);
     const totalSteps = Math.max(4, Math.ceil(deltaX / S066_WALK_STEP_PX));
     let step = 0;
 

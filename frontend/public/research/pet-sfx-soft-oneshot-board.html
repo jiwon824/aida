@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pet Story Soft One-Shot SFX Board</title>
+    <style>
+      :root {
+        --bg: #fffaf4;
+        --bg-soft: #fff3e3;
+        --card: #ffffff;
+        --line: rgba(140, 92, 54, 0.16);
+        --text: #3c2b1f;
+        --muted: #7c6555;
+        --warm: #f28c44;
+        --mint: #44b7c8;
+        --green: #3ca96b;
+        --shadow: 0 18px 40px rgba(145, 104, 58, 0.12);
+        --radius: 24px;
+        --button-radius: 16px;
+        --font: "Nunito", "Noto Sans KR", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(255, 210, 160, 0.5), transparent 24%),
+          radial-gradient(circle at top right, rgba(145, 228, 237, 0.32), transparent 22%),
+          linear-gradient(180deg, #fffdf9 0%, var(--bg) 100%);
+      }
+      .shell {
+        width: min(calc(100% - 32px), 1280px);
+        margin: 0 auto;
+        padding: 28px 0 52px;
+      }
+      .hero {
+        padding: 28px;
+        border-radius: 32px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(255,242,224,0.95));
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        display: grid;
+        gap: 18px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(242, 140, 68, 0.16);
+        color: var(--warm);
+        font-weight: 900;
+        font-size: 14px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 5vw, 50px);
+        line-height: 1.08;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.65;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        gap: 18px;
+      }
+      .panel {
+        background: rgba(255,255,255,0.92);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 22px;
+      }
+      .panel ul {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+        display: grid;
+        gap: 8px;
+        line-height: 1.55;
+      }
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: var(--bg-soft);
+        border: 1px solid rgba(242, 140, 68, 0.14);
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .jump-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+      .jump-link {
+        text-decoration: none;
+        color: var(--text);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 900;
+      }
+      .jump-link span:last-child {
+        color: var(--mint);
+        font-size: 13px;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin: 22px 0 18px;
+        padding: 14px;
+        border-radius: 22px;
+        background: rgba(255, 252, 247, 0.93);
+        border: 1px solid var(--line);
+        box-shadow: 0 12px 24px rgba(145, 104, 58, 0.08);
+      }
+      .search-input {
+        width: 100%;
+        min-height: 56px;
+        padding: 0 18px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+      }
+      .category-list {
+        display: grid;
+        gap: 22px;
+      }
+      .category {
+        background: rgba(255,255,255,0.95);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+      .category-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .category-head h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+      .category-head p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .search-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 16px;
+        border-radius: 16px;
+        background: rgba(68, 183, 200, 0.14);
+        color: var(--mint);
+        font-weight: 900;
+        text-decoration: none;
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        display: grid;
+        gap: 12px;
+        padding: 18px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,247,236,0.98));
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        min-height: 214px;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .rank {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(242,140,68,0.16);
+        color: var(--warm);
+        font-weight: 900;
+      }
+      .badge {
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(68, 183, 200, 0.12);
+        color: var(--mint);
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .actions {
+        margin-top: auto;
+        display: grid;
+        gap: 10px;
+      }
+      .play-btn,
+      .source-btn {
+        min-height: 50px;
+        border-radius: var(--button-radius);
+        font: inherit;
+        font-weight: 900;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .play-btn {
+        border: none;
+        cursor: pointer;
+        color: #fff;
+        background: linear-gradient(135deg, var(--warm), #ee6f47);
+      }
+      .play-btn.is-playing {
+        background: linear-gradient(135deg, var(--green), #2b8e59);
+      }
+      .source-btn {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+      .empty {
+        display: none;
+        padding: 24px;
+        border-radius: 24px;
+        background: #fff;
+        border: 1px solid var(--line);
+        text-align: center;
+        color: var(--muted);
+        font-weight: 800;
+      }
+      .footer-note {
+        margin-top: 20px;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+      }
+      @media (max-width: 920px) {
+        .two-col, .category-head { grid-template-columns: 1fr; display: grid; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">SOFT ONE-SHOT PET SFX</div>
+        <h1>삑삑 계열을 뺀 Pet 스토리용 단발성 효과음 보드</h1>
+        <p>
+          이번 보드는 기존 후보를 버리고 다시 골랐어요. 기준은 네 가지예요. 첫째, 단발성 one-shot만 우선. 둘째, 보이스·동물 울음·경고음 제외.
+          셋째, 아이 대상 태블릿 UI에 맞는 둥근 pop/boing/whoosh 위주. 넷째, exploration 중 고음 beep 계열은 아예 탐색 대상에서 빼기.
+        </p>
+        <div class="two-col">
+          <section class="panel">
+            <h2>이번에 강하게 제외한 것</h2>
+            <ul>
+              <li>beep, siren, alarm, warning, notification처럼 고막을 찌르는 고음 계열</li>
+              <li>voice, talk, laugh, bark처럼 캐릭터 상태음 대신 의미를 침범하는 소리</li>
+              <li>water, kitchen, monster처럼 장면과 직접 안 맞는 생활/공포 톤</li>
+            </ul>
+          </section>
+          <section class="panel">
+            <h2>검색 키워드 원칙</h2>
+            <div class="chip-row" id="globalChips"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <h2>빠른 이동</h2>
+          <div class="jump-grid" id="jumpGrid"></div>
+        </section>
+      </section>
+
+      <section class="toolbar">
+        <input id="searchInput" class="search-input" type="search" placeholder="예: pop, boing, interface, page flip, level up" />
+      </section>
+
+      <div id="empty" class="empty">검색 결과가 없어요. 다른 키워드로 다시 찾아보세요.</div>
+      <section id="categoryList" class="category-list"></section>
+
+      <p class="footer-note">
+        참고: 이 보드는 탐색 중 실제 소리를 울리며 고른 게 아니라, 고음/보이스/생활소음 키워드를 먼저 제외한 뒤 역할이 맞는 제목군만 다시 선별한 보드예요.
+        최종 선택은 직접 눌러서 귀에 덜 거슬리는지 마지막 한 번만 확인하면 돼요.
+      </p>
+    </main>
+
+    <script>
+      const globalKeywords = [
+        'pop', 'tap', 'boing', 'footstep', 'interface', 'whoosh', 'bubble pop', 'level up', 'page flip'
+      ];
+
+      const catalog = [
+        {
+          id: 'touch-pop',
+          label: '터치 팝 / 가벼운 탭',
+          sceneHint: '다음 버튼, 확인 버튼, 태블릿 터치 입력',
+          searchKeywords: ['pop', 'tap', 'soft tap', 'confirm tap'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/pop/',
+          items: [
+            { title: 'Tap', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-tap-264682/', previewUrl: 'https://cdn.pixabay.com/audio/2024/11/15/audio_184820fa1f.mp3' },
+            { title: 'UI Tap Light', pageUrl: 'https://pixabay.com/sound-effects/technology-ui-tap-light-513023/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/08/audio_b178e0e219.mp3' },
+            { title: 'FINGER TAP SFX @MRSTOKES302', pageUrl: 'https://pixabay.com/sound-effects/people-finger-tap-sfx-mrstokes302-530190/', previewUrl: 'https://cdn.pixabay.com/audio/2026/05/06/audio_dcd6feb759.mp3' },
+            { title: 'Confirm Tap', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-confirm-tap-394001/', previewUrl: 'https://cdn.pixabay.com/audio/2025/08/30/audio_319c456817.mp3' },
+            { title: 'Screen tap', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-screen-tap-38717/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/10/audio_a845db9d26.mp3' },
+            { title: 'Pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pop-402324/', previewUrl: 'https://cdn.pixabay.com/audio/2025/09/09/audio_3023b9bde2.mp3' },
+            { title: 'Pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pop-423717/', previewUrl: 'https://cdn.pixabay.com/audio/2025/10/21/audio_3880ed67e2.mp3' },
+            { title: 'Pop!', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pop-91931/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/15/audio_2271eb75c5.mp3' },
+            { title: 'Pop!', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pop-402323/', previewUrl: 'https://cdn.pixabay.com/audio/2025/09/09/audio_10ba79d05f.mp3' },
+            { title: 'Clean Minimal Pop', pageUrl: 'https://pixabay.com/sound-effects/clean-minimal-pop-467466/', previewUrl: 'https://cdn.pixabay.com/audio/2026/01/16/audio_01a85379c2.mp3' }
+          ]
+        },
+        {
+          id: 'worried-boing',
+          label: '당황 / 귀여운 boing',
+          sceneHint: '나미가 움찔하거나 민망해하는 순간',
+          searchKeywords: ['boing', 'wobble', 'cartoon boing', 'spring wobble'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/boing/',
+          items: [
+            { title: 'Funny Boing Flexatone Wobble', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-funny-boing-flexatone-wobble-352710/', previewUrl: 'https://cdn.pixabay.com/audio/2025/06/01/audio_57a8106e40.mp3' },
+            { title: 'Boing', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-boing-101318/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/24/audio_edfe0e1327.mp3' },
+            { title: 'boing 2', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-boing-2-44164/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/10/audio_1e343656d5.mp3' },
+            { title: 'Boing', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-boing-379665/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/24/audio_e77b1ce8e8.mp3' },
+            { title: 'Funny Boing Spring Sound Comedy', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-funny-boing-spring-sound-comedy-301692/', previewUrl: 'https://cdn.pixabay.com/audio/2025/02/15/audio_2aa5c5f7d8.mp3' },
+            { title: 'Boing - Flexatone Wobble', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-boing-flexatone-wobble-310482/', previewUrl: 'https://cdn.pixabay.com/audio/2025/03/07/audio_29a7e4ffa3.mp3' },
+            { title: 'Cartoon_boing', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-cartoon-boing-92413/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/15/audio_6ba93947a5.mp3' },
+            { title: 'M tyre boing', pageUrl: 'https://pixabay.com/sound-effects/musical-m-tyre-boing-84511/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/15/audio_b4e9165752.mp3' },
+            { title: 'M tyre boing 3', pageUrl: 'https://pixabay.com/sound-effects/musical-m-tyre-boing-3-84512/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/15/audio_3410cf1b32.mp3' },
+            { title: 'Boing Spring Mouth harp 04-20-13 4', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-boing-spring-mouth-harp-04-20-13-4-103346/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/24/audio_7ee3b8a131.mp3' }
+          ]
+        },
+        {
+          id: 'tiny-step',
+          label: '짧은 발소리',
+          sceneHint: '나미가 총총 걸어가거나 위치가 바뀌는 순간',
+          searchKeywords: ['footstep', 'step', 'wood step', 'grass step'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/footstep/',
+          items: [
+            { title: 'Step', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-step-351163/', previewUrl: 'https://cdn.pixabay.com/audio/2025/05/29/audio_6114a71b62.mp3' },
+            { title: 'Footstep', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-footstep-372877/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/10/audio_a27fdedd26.mp3' },
+            { title: 'St3 - Footstep sfx', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-st3-footstep-sfx-323056/', previewUrl: 'https://cdn.pixabay.com/audio/2025/04/04/audio_021bd323e7.mp3' },
+            { title: 'St1 - Footstep sfx', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-st1-footstep-sfx-323053/', previewUrl: 'https://cdn.pixabay.com/audio/2025/04/04/audio_821051ee1e.mp3' },
+            { title: 'St2 - Footstep sfx', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-st2-footstep-sfx-323055/', previewUrl: 'https://cdn.pixabay.com/audio/2025/04/04/audio_ccffc153ef.mp3' },
+            { title: 'Footstep 1', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-footstep-1-83098/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/15/audio_d177ea6050.mp3' },
+            { title: 'footstep on wood foley', pageUrl: 'https://pixabay.com/sound-effects/household-footstep-on-wood-foley-6398/', previewUrl: 'https://cdn.pixabay.com/audio/2021/08/04/audio_630e1fd0e8.mp3' },
+            { title: 'Footstep Grass Leaf', pageUrl: 'https://pixabay.com/sound-effects/nature-footstep-grass-leaf-38778/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/10/audio_18c442078a.mp3' },
+            { title: 'Running Footstep On Grass', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-running-footstep-on-grass-434550/', previewUrl: 'https://cdn.pixabay.com/audio/2025/11/11/audio_5aa8e756ef.mp3' },
+            { title: 'Wood step Sample 1', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-wood-step-sample-1-47664/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/10/audio_782e79d2cf.mp3' }
+          ]
+        },
+        {
+          id: 'soft-scan',
+          label: '부드러운 분석 / 인터페이스',
+          sceneHint: 'AI가 스캔하되 beep 대신 부드럽게 반응하는 순간',
+          searchKeywords: ['interface', 'ui interface', 'soft interface', 'scanner'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/interface/',
+          items: [
+            { title: 'Interface 03', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-03-277552/', previewUrl: 'https://cdn.pixabay.com/audio/2024/12/17/audio_f8b21a6462.mp3' },
+            { title: 'Interface 14', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-14-204782/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/26/audio_c68cfc60fd.mp3' },
+            { title: 'Interface 10', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-10-204783/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/26/audio_5260893f18.mp3' },
+            { title: 'Interface', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-204503/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/25/audio_e9b25f5e2f.mp3' },
+            { title: 'Interface 13', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-13-204784/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/26/audio_3572405ad0.mp3' },
+            { title: 'Interface 6', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-6-204504/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/25/audio_2cfd734da4.mp3' },
+            { title: 'Interface digital de texto | Text Digital Interface', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-digital-de-texto-text-digital-interface-218128/', previewUrl: 'https://cdn.pixabay.com/audio/2024/06/18/audio_3cfe5e48e2.mp3' },
+            { title: 'Interface 12', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-12-204786/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/26/audio_07cec3fae9.mp3' },
+            { title: 'UI Interface Sound 17', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-ui-interface-sound-17-299048/', previewUrl: 'https://cdn.pixabay.com/audio/2025/02/09/audio_2c8947f8fc.mp3' },
+            { title: 'Interface 9', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-interface-9-204779/', previewUrl: 'https://cdn.pixabay.com/audio/2024/04/26/audio_854821aed3.mp3' }
+          ]
+        },
+        {
+          id: 'soft-transition',
+          label: '부드러운 전환 / whoosh',
+          sceneHint: '화면 전환, 카드 등장, 장면 스위치',
+          searchKeywords: ['whoosh', 'simple whoosh', 'whoosh end', 'soft swipe'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/whoosh/',
+          items: [
+            { title: 'Simple Whoosh', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/30/audio_b3087a581e.mp3' },
+            { title: 'Whoosh Cinematic', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-whoosh-cinematic-376875/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/18/audio_f5a010a2d7.mp3' },
+            { title: 'Whoosh End', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-whoosh-end-384629/', previewUrl: 'https://cdn.pixabay.com/audio/2025/08/04/audio_2c80e04e39.mp3' },
+            { title: 'Epic Whoosh', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-epic-whoosh-478371/', previewUrl: 'https://cdn.pixabay.com/audio/2026/02/02/audio_89b1f3f381.mp3' },
+            { title: 'Whoosh Bamboo', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-whoosh-bamboo-389752/', previewUrl: 'https://cdn.pixabay.com/audio/2025/08/14/audio_25b91a67d4.mp3' },
+            { title: 'Simple Whoosh 02', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-02-433006/', previewUrl: 'https://cdn.pixabay.com/audio/2025/11/08/audio_5578ac0cb9.mp3' },
+            { title: 'Whoosh Velocity', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/31/audio_b4f35c4d2a.mp3' },
+            { title: 'Whoosh Cinematic Sound Effect', pageUrl: 'https://pixabay.com/sound-effects/whoosh-cinematic-sound-effect-376889/', previewUrl: 'https://cdn.pixabay.com/audio/2025/07/18/audio_1b80f67556.mp3' },
+            { title: 'Dramatic Whoosh Swing', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-dramatic-whoosh-swing-487667/', previewUrl: 'https://cdn.pixabay.com/audio/2026/02/19/audio_582c1e13ac.mp3' },
+            { title: 'Whoosh Effect', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-whoosh-effect-405447/', previewUrl: 'https://cdn.pixabay.com/audio/2025/09/16/audio_f5d5f66e48.mp3' }
+          ]
+        },
+        {
+          id: 'label-pop',
+          label: '라벨 부착 / 말랑한 pop',
+          sceneHint: '강아지/고양이 라벨을 붙이는 순간',
+          searchKeywords: ['bubble pop', 'soft pop', 'sticker pop', 'attach pop'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/bubble/',
+          items: [
+            { title: 'Bubble Pop 06', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-pop-06-351337/', previewUrl: 'https://cdn.pixabay.com/audio/2025/05/29/audio_145c0e7b22.mp3' },
+            { title: 'Bubble Pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-pop-406640/', previewUrl: 'https://cdn.pixabay.com/audio/2025/09/18/audio_37de472eec.mp3' },
+            { title: 'Bubble Pop 07', pageUrl: 'https://pixabay.com/sound-effects/technology-bubble-pop-07-487896/', previewUrl: 'https://cdn.pixabay.com/audio/2026/02/20/audio_4ac34061c2.mp3' },
+            { title: 'Bubble', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-254777/', previewUrl: 'https://cdn.pixabay.com/audio/2024/10/25/audio_66d1f8e5fd.mp3' },
+            { title: 'Bubble FX', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-fx-343684/', previewUrl: 'https://cdn.pixabay.com/audio/2025/05/18/audio_491c2be8c1.mp3' },
+            { title: 'bubble pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-pop-389501/', previewUrl: 'https://cdn.pixabay.com/audio/2025/08/13/audio_5320ef691c.mp3' },
+            { title: 'Bubble Pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-pop-283674/', previewUrl: 'https://cdn.pixabay.com/audio/2025/01/10/audio_465f1be677.mp3' },
+            { title: 'Bubble Pop', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-bubble-pop-424583/', previewUrl: 'https://cdn.pixabay.com/audio/2025/10/23/audio_dcf4e0d236.mp3' },
+            { title: 'Bubble Gum Popping', pageUrl: 'https://pixabay.com/sound-effects/bubble-gum-popping-467465/', previewUrl: 'https://cdn.pixabay.com/audio/2026/01/16/audio_3465bacb08.mp3' },
+            { title: 'Pop Sound', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pop-sound-423716/', previewUrl: 'https://cdn.pixabay.com/audio/2025/10/21/audio_61e25c0264.mp3' }
+          ]
+        },
+        {
+          id: 'soft-reward',
+          label: '성공 / 레벨업 / 보상',
+          sceneHint: '정답, 배지, 성취 카드 등장',
+          searchKeywords: ['reward', 'level up', 'win', 'badge coin'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/reward/',
+          items: [
+            { title: 'Successful accepted reward', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-successful-accepted-reward-523721/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/23/audio_b519bcc0d5.mp3' },
+            { title: 'Click Level Up', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-click-level-up-524643/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/25/audio_4199b0f425.mp3' },
+            { title: 'Level up!', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-level-up-523624/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/23/audio_9f014a465d.mp3' },
+            { title: 'Level up! 0', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-level-up-0-523643/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/23/audio_4b222201cb.mp3' },
+            { title: 'Level Up 08', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-level-up-08-402152/', previewUrl: 'https://cdn.pixabay.com/audio/2025/09/09/audio_cfe42a23f8.mp3' },
+            { title: 'Game Level Complete', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-game-level-complete-143022/', previewUrl: 'https://cdn.pixabay.com/audio/2023/03/18/audio_9b98a3c314.mp3' },
+            { title: 'Level up! 03', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-level-up-03-523644/', previewUrl: 'https://cdn.pixabay.com/audio/2026/04/23/audio_e75fecf444.mp3' },
+            { title: 'Level Up 04', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-level-up-04-243762/', previewUrl: 'https://cdn.pixabay.com/audio/2024/09/23/audio_863336b4be.mp3' },
+            { title: 'Win', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-win-176035/', previewUrl: 'https://cdn.pixabay.com/audio/2023/11/12/audio_30bd7ff18f.mp3' },
+            { title: 'Badge Coin Win', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-badge-coin-win-14675/', previewUrl: 'https://cdn.pixabay.com/audio/2022/01/18/audio_2722574464.mp3' }
+          ]
+        },
+        {
+          id: 'page-modal',
+          label: '모달 / 사진 펼침',
+          sceneHint: '학습 데이터 사진 모달 열고 닫기',
+          searchKeywords: ['page flip', 'page turn', 'paper flutter', 'page shuffle'],
+          searchUrl: 'https://pixabay.com/sound-effects/search/paper%20flip/',
+          items: [
+            { title: 'Page flip 1', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-page-flip-1-178322/', previewUrl: 'https://cdn.pixabay.com/audio/2023/11/26/audio_fdea793241.mp3' },
+            { title: 'Flipping Book Page', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-flipping-book-page-499646/', previewUrl: 'https://cdn.pixabay.com/audio/2026/03/10/audio_eb81be454b.mp3' },
+            { title: 'Page Flip Sound Effect', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-page-flip-sound-effect-384077/', previewUrl: 'https://cdn.pixabay.com/audio/2025/08/03/audio_ed53142a4b.mp3' },
+            { title: 'Paper Flutter', pageUrl: 'https://pixabay.com/sound-effects/household-paper-flutter-5933/', previewUrl: 'https://cdn.pixabay.com/audio/2021/08/03/audio_2d01f5f5b9.mp3' },
+            { title: 'PageTurn', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-pageturn-102978/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/24/audio_580fe1fa67.mp3' },
+            { title: 'Page flip ( smaller page )', pageUrl: 'https://pixabay.com/sound-effects/page-flip-smaller-page-453027/', previewUrl: 'https://cdn.pixabay.com/audio/2025/12/17/audio_e1387c97b0.mp3' },
+            { title: 'Page Flip', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-page-flip-179664/', previewUrl: 'https://cdn.pixabay.com/audio/2023/12/04/audio_496653d64f.mp3' },
+            { title: 'flip page', pageUrl: 'https://pixabay.com/sound-effects/household-flip-page-105778/', previewUrl: 'https://cdn.pixabay.com/audio/2022/03/24/audio_ef0f759079.mp3' },
+            { title: 'flipping pages', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-flipping-pages-236732/', previewUrl: 'https://cdn.pixabay.com/audio/2024/08/31/audio_db599a786b.mp3' },
+            { title: 'Page shuffle transition', pageUrl: 'https://pixabay.com/sound-effects/film-special-effects-page-shuffle-transition-429869/', previewUrl: 'https://cdn.pixabay.com/audio/2025/11/02/audio_01ee8e037e.mp3' }
+          ]
+        }
+      ];
+
+      const categoryList = document.getElementById('categoryList');
+      const jumpGrid = document.getElementById('jumpGrid');
+      const globalChips = document.getElementById('globalChips');
+      const searchInput = document.getElementById('searchInput');
+      const empty = document.getElementById('empty');
+
+      let activeAudio = null;
+      let activeButton = null;
+
+      function stopActiveAudio() {
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+          activeAudio = null;
+        }
+        if (activeButton) {
+          activeButton.classList.remove('is-playing');
+          activeButton.textContent = '한번 듣기';
+          activeButton = null;
+        }
+      }
+
+      function renderStatic() {
+        globalChips.innerHTML = globalKeywords.map((keyword) => `<span class="chip">${keyword}</span>`).join('');
+        jumpGrid.innerHTML = catalog
+          .map((category) => `<a class="jump-link" href="#${category.id}"><span>${category.label}</span><span>${category.items.length}개</span></a>`)
+          .join('');
+      }
+
+      function renderCategories(filter = '') {
+        const keyword = filter.trim().toLowerCase();
+        const filtered = catalog
+          .map((category) => ({
+            ...category,
+            items: category.items.filter((item) => [category.label, category.sceneHint, ...category.searchKeywords, item.title].join(' ').toLowerCase().includes(keyword))
+          }))
+          .filter((category) => category.items.length > 0);
+
+        empty.style.display = filtered.length ? 'none' : 'block';
+
+        categoryList.innerHTML = filtered
+          .map((category) => `
+            <section class="category" id="${category.id}">
+              <div class="category-head">
+                <div>
+                  <h2>${category.label}</h2>
+                  <p>${category.sceneHint}</p>
+                  <div class="chip-row">${category.searchKeywords.map((keyword) => `<span class="chip">${keyword}</span>`).join('')}</div>
+                </div>
+                <a class="search-link" href="${category.searchUrl}" target="_blank" rel="noreferrer">Pixabay 전체 검색</a>
+              </div>
+              <div class="card-grid">
+                ${category.items.map((item, index) => `
+                  <article class="card">
+                    <div class="meta">
+                      <span class="rank">${String(index + 1).padStart(2, '0')}</span>
+                      <span class="badge">soft one-shot</span>
+                    </div>
+                    <div>
+                      <h3>${item.title}</h3>
+                      <p>${category.sceneHint}에 우선 붙여보기 좋은 후보예요.</p>
+                    </div>
+                    <div class="actions">
+                      <button class="play-btn" data-src="${item.previewUrl}">한번 듣기</button>
+                      <a class="source-btn" href="${item.pageUrl}" target="_blank" rel="noreferrer">원본 페이지</a>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+          `)
+          .join('');
+
+        categoryList.querySelectorAll('.play-btn').forEach((button) => {
+          button.addEventListener('click', () => {
+            const src = button.dataset.src;
+            if (!src) return;
+            if (activeButton === button) {
+              stopActiveAudio();
+              return;
+            }
+            stopActiveAudio();
+            const audio = new Audio(src);
+            audio.crossOrigin = 'anonymous';
+            audio.addEventListener('ended', () => {
+              if (activeAudio === audio) stopActiveAudio();
+            });
+            audio.play().catch(() => stopActiveAudio());
+            activeAudio = audio;
+            activeButton = button;
+            button.classList.add('is-playing');
+            button.textContent = '재생 중';
+          });
+        });
+      }
+
+      searchInput.addEventListener('input', (event) => renderCategories(event.target.value));
+      renderStatic();
+      renderCategories();
+    </script>
+  </body>
+</html>
