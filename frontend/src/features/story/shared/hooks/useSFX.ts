@@ -88,18 +88,22 @@ export function useSFX() {
         audio.playbackRate = options.playbackRate;
       }
 
-      if (!loop) {
+      // 루프 사운드인 경우에만 이전 재생을 강제 종료
+      // (클릭음 등 짧은 효과음은 겹쳐서 자연스럽게 다중 재생되도록 허용)
+      if (loop) {
+        if (audioRefs.current[type]) {
+          audioRefs.current[type].pause();
+          audioRefs.current[type].currentTime = 0;
+        }
+        audioRefs.current[type] = audio;
+      } else {
         audio.addEventListener('ended', () => {
-          delete audioRefs.current[type];
+          if (audioRefs.current[type] === audio) {
+            delete audioRefs.current[type];
+          }
         });
       }
 
-      if (audioRefs.current[type]) {
-        audioRefs.current[type].pause();
-        audioRefs.current[type].currentTime = 0;
-      }
-
-      audioRefs.current[type] = audio;
       if (options.stopAfterMs !== undefined) {
         window.setTimeout(() => {
           if (audioRefs.current[type] !== audio) return;
