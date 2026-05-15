@@ -2,7 +2,6 @@ export type SceneSpeaker = "나미" | "아이" | "플레이어" | "유치원 AI"
 
 export type SceneId =
   | "S107"
-  | "S108"
   | "S109"
   | "S110"
   | "S111"

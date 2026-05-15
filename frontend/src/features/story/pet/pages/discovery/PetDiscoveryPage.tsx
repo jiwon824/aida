@@ -174,7 +174,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     } else if (currentSceneId === "S085") {
       playSFX("robot_blink", false, 1.0);
     } else if (currentSceneId === "S086") {
-      playSFX("disappointing", false, 0.9);
+      playSFX("disappointing", false, 0.6);
     }
   }, [currentSceneId, playSFX]);
 
