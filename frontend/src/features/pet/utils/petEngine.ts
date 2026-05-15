@@ -47,10 +47,14 @@ export interface PredictResult {
 export interface ServerTrainSample {
   embedding: number[]
   label: 'CAT' | 'DOG'
+  sourceImageId?: number
+  displayImageId?: number
 }
 
 export interface ServerTestSample {
   embedding: number[]
+  imageId?: number
+  displayImageId?: number
 }
 
 export interface EngineStats {
@@ -292,6 +296,74 @@ export async function extractFeatureVectorFromImage(
   } finally {
     processed.dispose()
   }
+}
+
+function buildColorSignalFromInput(input: tf.Tensor4D): number[] {
+  return tf.tidy(() => {
+    const input01 = input.add(1).div(2)
+    const colorCore = input01.slice([0, 56, 56, 0], [1, 112, 112, 3])
+    const meanRGB = colorCore.mean([0, 1, 2])
+
+    const luma = colorCore.mul([0.299, 0.587, 0.114]).sum(-1)
+    const lumaMean = luma.mean().expandDims(0)
+    const lumaVariance = tf.moments(luma).variance
+    const lumaStd = lumaVariance.sqrt().expandDims(0)
+    const highLumaRatio = luma.greater(0.7).toFloat().mean().expandDims(0)
+    const lowLumaRatio = luma.less(0.3).toFloat().mean().expandDims(0)
+
+    const r = colorCore.slice([0, 0, 0, 0], [-1, -1, -1, 1])
+    const g = colorCore.slice([0, 0, 0, 1], [-1, -1, -1, 1])
+    const b = colorCore.slice([0, 0, 0, 2], [-1, -1, -1, 1])
+    const maxRGB = r.maximum(g).maximum(b)
+    const minRGB = r.minimum(g).minimum(b)
+    const satMean = maxRGB.sub(minRGB).div(maxRGB.add(1e-6)).mean().expandDims(0)
+
+    const colorSignal = tf.concat(
+      [
+        tf.tile(meanRGB, [5]),
+        lumaMean,
+        lumaStd,
+        tf.tile(highLumaRatio, [5]),
+        tf.tile(lowLumaRatio, [5]),
+        satMean,
+      ],
+      0,
+    )
+
+    return Array.from(colorSignal.dataSync())
+  })
+}
+
+export async function extractColorSignalFromImage(
+  input: SampleInput,
+  options: { useSmartCrop?: boolean } = {},
+): Promise<number[]> {
+  const image = await loadImageFromInput(input)
+  const { useSmartCrop = true } = options
+  const processed = useSmartCrop ? await getSmartCrop(image) : preprocessImage(image)
+  try {
+    return buildColorSignalFromInput(processed)
+  } finally {
+    processed.dispose()
+  }
+}
+
+export function mergeEmbeddingWithColorSignal(
+  embedding: number[],
+  colorSignal: number[],
+  featureProfile?: Partial<FeatureProfile>,
+): number[] {
+  if (!Array.isArray(embedding) || embedding.length === 0) {
+    throw new Error('embedding must be a non-empty numeric array.')
+  }
+  if (!Array.isArray(colorSignal) || colorSignal.length === 0) {
+    throw new Error('colorSignal must be a non-empty numeric array.')
+  }
+
+  const profile = normalizeFeatureProfile(featureProfile)
+  const weightedEmbedding = embedding.map((value) => value * profile.embeddingWeight)
+  const weightedColorSignal = colorSignal.map((value) => value * profile.colorWeight)
+  return [...weightedEmbedding, ...weightedColorSignal]
 }
 
 export async function precomputeFeatureBundle(

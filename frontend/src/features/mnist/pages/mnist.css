@@ -4871,10 +4871,27 @@
 }
 
 .mnist-collect-kiosk-progress-head {
+  display: flex;
+  justify-content: space-between;
   font-family: "DungGeunMo", system-ui, sans-serif;
   font-size: clamp(12px, 1.05vw, 14px);
   font-weight: 900;
   color: #5b3b1e;
+}
+
+.mnist-collect-kiosk-progress-bar {
+  height: 10px;
+  background: #d4c8a8;
+  border-radius: 5px;
+  border: 2px solid #a67c52;
+  overflow: hidden;
+}
+
+.mnist-collect-kiosk-progress-fill {
+  height: 100%;
+  background: #6fcf3a;
+  border-radius: 3px;
+  transition: width 0.4s ease;
 }
 
 .mnist-collect-kiosk-gallery-btn {

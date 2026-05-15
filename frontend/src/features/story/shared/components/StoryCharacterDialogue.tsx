@@ -1,6 +1,9 @@
 import type { CSSProperties } from 'react'
 
+import { loadStoryProfileDraft } from '../../utils/storyProfileDraft'
 import StoryDialoguePanel from './StoryDialoguePanel'
+
+const PLAYER_CHARACTER_NAME = '플레이어'
 
 type StoryCharacterDialogueProps = {
   characterName: string
@@ -42,6 +45,7 @@ function StoryCharacterDialogueBase({
   const portraitStyle = portraitBottomOffset
     ? ({ '--story-character-portrait-bottom': portraitBottomOffset } as CSSProperties)
     : undefined
+  const resolvedCharacterName = characterName === PLAYER_CHARACTER_NAME ? loadStoryProfileDraft().nickname : characterName
 
   return (
     <StoryDialoguePanel
@@ -66,11 +70,11 @@ function StoryCharacterDialogueBase({
             aria-hidden="true"
             style={portraitStyle}
           >
-            {characterName.slice(0, 1)}
+            {resolvedCharacterName.slice(0, 1)}
           </span>
         )}
         <div className="story-character-dialogue-body">
-          <strong className="story-dialogue-speaker">{characterName}</strong>
+          <strong className="story-dialogue-speaker">{resolvedCharacterName}</strong>
           {children}
         </div>
       </div>

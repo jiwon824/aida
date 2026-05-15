@@ -4,6 +4,8 @@ import * as tf from '@tensorflow/tfjs'
 import {
   addEmbeddingSample,
   addLabeledSample,
+  extractColorSignalFromImage,
+  mergeEmbeddingWithColorSignal,
   predict,
   predictFromEmbedding,
   precomputeFeatureBundle,
@@ -65,10 +67,16 @@ export interface UseModelReturn {
   ) => Promise<number[][]>
   trainFromEmbeddings: (
     samples: ServerTrainSample[],
-    options?: TrainModelOptions,
+    options?: TrainModelOptions & {
+      resolveImageForSample?: (sample: ServerTrainSample) => Promise<HTMLImageElement | null>
+    },
   ) => Promise<void>
   predictFromEmbeddings: (
     samples: ServerTestSample[],
+    options?: {
+      round?: PetRound
+      resolveImageForSample?: (sample: ServerTestSample) => Promise<HTMLImageElement | null>
+    },
   ) => Promise<number[][]>
   resetClassifier: () => void
 }
@@ -385,13 +393,18 @@ export default function useModel(): UseModelReturn {
   const trainFromEmbeddings = useCallback(
     async (
       samples: ServerTrainSample[],
-      options: TrainModelOptions = {},
+      options: TrainModelOptions & {
+        resolveImageForSample?: (sample: ServerTrainSample) => Promise<HTMLImageElement | null>
+      } = {},
     ) => {
       if (samples.length === 0) {
         throw new Error('학습 샘플이 비어 있습니다.')
       }
 
       const trainOptions = toTrainOptions(options.round ?? 'round1')
+      const round = options.round ?? 'round1'
+      const useSmartCrop = getUseSmartCrop(round)
+      const featureProfile = getFeatureProfile(round)
       setIsLoading(true)
       setError(null)
       setProgress(null)
@@ -400,7 +413,13 @@ export default function useModel(): UseModelReturn {
         await resetSession()
         for (const sample of samples) {
           const label = sample.label === 'DOG' ? 1 : 0
-          addEmbeddingSample(sample.embedding, label as PetLabelIndex)
+          let embeddingVector = sample.embedding
+          const image = await options.resolveImageForSample?.(sample)
+          if (image) {
+            const colorSignal = await extractColorSignalFromImage(image, { useSmartCrop })
+            embeddingVector = mergeEmbeddingWithColorSignal(sample.embedding, colorSignal, featureProfile)
+          }
+          addEmbeddingSample(embeddingVector, label as PetLabelIndex)
         }
         await trainClassifier({
           ...trainOptions,
@@ -424,10 +443,25 @@ export default function useModel(): UseModelReturn {
   )
 
   const predictFromEmbeddings = useCallback(
-    async (samples: ServerTestSample[]): Promise<number[][]> => {
+    async (
+      samples: ServerTestSample[],
+      options: {
+        round?: PetRound
+        resolveImageForSample?: (sample: ServerTestSample) => Promise<HTMLImageElement | null>
+      } = {},
+    ): Promise<number[][]> => {
+      const round = options.round ?? 'round1'
+      const useSmartCrop = getUseSmartCrop(round)
+      const featureProfile = getFeatureProfile(round)
       const predictions: number[][] = []
       for (const sample of samples) {
-        const result = await predictFromEmbedding(sample.embedding)
+        let embeddingVector = sample.embedding
+        const image = await options.resolveImageForSample?.(sample)
+        if (image) {
+          const colorSignal = await extractColorSignalFromImage(image, { useSmartCrop })
+          embeddingVector = mergeEmbeddingWithColorSignal(sample.embedding, colorSignal, featureProfile)
+        }
+        const result = await predictFromEmbedding(embeddingVector)
         predictions.push([result.catProb, result.dogProb])
       }
       return predictions
