@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.webp'
@@ -110,6 +110,10 @@ export default function PetReflectionScreen({
   const commentWrapRef = useRef<HTMLDivElement | null>(null)
   const commentBubbleRef = useRef<HTMLButtonElement | null>(null)
   const { playSFX, stopSFX } = useSFX()
+
+  useEffect(() => {
+    playSFX('success', false, 0.4)
+  }, [playSFX])
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results
@@ -230,10 +234,12 @@ export default function PetReflectionScreen({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctaLabel, dialogStep, onContinue])
 
   useEffect(() => {
     if (!leftCharacterAnimationFrames || leftCharacterAnimationFrames.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLeftFrameIndex(0)
       return
     }

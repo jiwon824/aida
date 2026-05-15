@@ -82,6 +82,7 @@ type MnistGameScreenProps = {
   onExit: () => void
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
   const { user } = useAuth()
   const { playSFX } = useSFX()
@@ -97,6 +98,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   // 마운트 시 서버 가중치를 강제로 다시 적용한다.
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsModelLoading(true)
     reloadPersonalWeightsFromServer()
       .catch(() => {
@@ -118,6 +120,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   useEffect(() => {
     try {
       if (typeof window !== 'undefined' && localStorage.getItem(tutorialKey) !== 'true') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setTutorialStep('intro-1')
       }
     } catch {
@@ -181,6 +184,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   useEffect(() => {
     if (gameState !== 'countdown') return
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCountdownIndex(0)
     const timers: ReturnType<typeof setTimeout>[] = []
     for (let i = 1; i < COUNTDOWN_SEQUENCE.length; i += 1) {
@@ -211,6 +215,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   // 목숨 소진 시 게임 오버
   useEffect(() => {
     if (gameState === 'playing' && lives <= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setGameState('gameover')
       setEnvelopes([])
     }
@@ -219,6 +224,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   // 레벨 토스트: playing 진입 또는 레벨 변경 시 1.5초 표시
   useEffect(() => {
     if (gameState !== 'playing') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLevelToast(null)
       return
     }

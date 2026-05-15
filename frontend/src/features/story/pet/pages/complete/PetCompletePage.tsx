@@ -32,6 +32,7 @@ import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { useAuth } from "@/hooks/useAuth";
 import {
   PET_TRAIN2_COMPLETE_SCENES,
@@ -51,6 +52,7 @@ const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에 치우쳐 있었
 
 export type PetCompleteQuizStep = "intro" | "question" | "answer";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getNextPetCompleteQuizStep(step: PetCompleteQuizStep): PetCompleteQuizStep | null {
   if (step === "intro") return "question";
   if (step === "question") return "answer";
@@ -65,6 +67,7 @@ type PetCompletePageProps = {
 export default function PetCompletePage({ onComplete, initialSceneId }: PetCompletePageProps) {
   const navigate = useNavigate();
   const { user, refreshSession } = useAuth();
+  const { playSFX } = useSFX();
   const [index, setIndex] = useState(() => {
     if (!initialSceneId) return 0;
     const initialIndex = SCENE_ORDER.indexOf(initialSceneId);
@@ -79,9 +82,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   const isBotLearningScene = sceneId === "S107";
   const isBotLoopScene = ["S116", "S117", "S118", "S119", "S120"].includes(sceneId);
   const isBotObj3Scene = ["S121", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
-  const isCatBadgeHeldScene = ["S112", "S113"].includes(sceneId);
   const isDogBadgeHeldScene = ["S110", "S111"].includes(sceneId);
+  const isCatBadgeHeldScene = ["S112", "S113"].includes(sceneId);
   const isCat2BadgeHeldScene = ["S114", "S115", "S116"].includes(sceneId);
+  const isDogScanScene = sceneId === "S110";
+  const isCatScanScene = sceneId === "S112";
+  const isCat2ScanScene = sceneId === "S114";
   const isMoodupScene = ["S110", "S111", "S112", "S113", "S114", "S115", "S116"].includes(sceneId);
   const isNamiFlippedScene = ["S117", "S118", "S119", "S120", "S121", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
   const isNamiNormalizedScene = ["S117", "S118", "S119", "S120", "S122", "S123", "S123A", "S123B", "S126"].includes(sceneId);
@@ -129,11 +135,19 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuizStep(isQuizScene ? "intro" : "intro");
   }, [isQuizScene, sceneId]);
 
   useEffect(() => {
+    if (sceneId === "S107") {
+      playSFX("robot_repair", false, 0.36);
+    }
+  }, [sceneId, playSFX]);
+
+  useEffect(() => {
     if (!isBotLoopScene) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBotFrameIndex(0);
       return;
     }
@@ -242,19 +256,19 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                     />
                   </div>
                   <div
-                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge${isCatBadgeHeldScene ? "" : " is-cat-lowered"}`}
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat-badge pet-scan-target${isCatBadgeHeldScene ? "" : " is-cat-lowered"}${isCatScanScene ? " is-scan-active" : ""}`}
                     aria-hidden="true"
                   >
                     <img src={namiCatSrc} alt="" />
                   </div>
                   <div
-                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat2-badge${isCat2BadgeHeldScene ? "" : " is-cat-lowered"}`}
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-cat2-badge pet-scan-target${isCat2BadgeHeldScene ? "" : " is-cat-lowered"}${isCat2ScanScene ? " is-scan-active" : ""}`}
                     aria-hidden="true"
                   >
                     <img src={namiCat2Src} alt="" />
                   </div>
                   <div
-                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge${isDogBadgeHeldScene ? "" : " is-dog-lowered"}`}
+                    className={`pet-intro-actor train-round1-pet-badge-size train-round1-dog-badge pet-scan-target${isDogBadgeHeldScene ? "" : " is-dog-lowered"}${isDogScanScene ? " is-scan-active" : ""}`}
                     aria-hidden="true"
                   >
                     <img src={namiDogSrc} alt="" />

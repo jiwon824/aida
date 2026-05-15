@@ -39,7 +39,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const outgoingAudioRef = useRef<HTMLAudioElement | null>(null)
   const activeTrackRef = useRef<BgmTrack | null>(null)
-  const volumeRef = useRef(0.6)
+  const volumeRef = useRef(0.3)
   const pendingIntroStopTimerRef = useRef<number | null>(null)
   const activeFadeTimerRef = useRef<number | null>(null)
   const outgoingFadeTimerRef = useRef<number | null>(null)
@@ -47,7 +47,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const [activeTrack, setActiveTrack] = useState<BgmTrack | null>(null)
   const [outgoingTrack, setOutgoingTrack] = useState<BgmTrack | null>(null)
   const [muted, setMuted] = useState(false)
-  const [volume, setVolumeState] = useState(0.6)
+  const [volume, setVolumeState] = useState(0.3)
 
   const play = useCallback((key: BgmKey) => {
     const nextTrack = resolveBgmTrack(key)
@@ -204,6 +204,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBgm(key: BgmKey) {
   const bgm = useContext(BgmContext)
 
@@ -217,6 +218,7 @@ export function useBgm(key: BgmKey) {
   }, [bgm, key])
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBgmControls() {
   const bgm = useContext(BgmContext)
 

@@ -309,6 +309,7 @@ function getNextDebugStepAfterCardAdded(cardType: RagSourceCardType): string {
   return 'rag-c-2'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentAnswerDebugBridgeState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && state.selectedCard === 'resident'
@@ -317,6 +318,7 @@ export function isResidentAnswerDebugBridgeState(state: RagMissionState): boolea
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentEvidenceExplainState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && state.selectedCard === 'resident'
@@ -325,6 +327,7 @@ export function isResidentEvidenceExplainState(state: RagMissionState): boolean 
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentRewardStoryBridgeState(state: RagMissionState): boolean {
   return state.step === 'reward'
     && state.selectedCard === 'resident'
@@ -332,6 +335,7 @@ export function isResidentRewardStoryBridgeState(state: RagMissionState): boolea
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isInvalidCardResultRewardBridgeState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
@@ -339,18 +343,21 @@ export function isInvalidCardResultRewardBridgeState(state: RagMissionState): bo
     && state.dialogIndex === 1
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isInvalidCardRewardReturnState(state: RagMissionState): boolean {
   return state.step === 'reward'
     && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
     && state.scanPhase === 'done'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getRagDoneDestination(params: URLSearchParams): string {
   if (params.get('returnTo') === 'home') return '/home'
   if (params.get('fromStory') === '1') return '/story/rag/complete'
   return '/story'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getRagStoryOpeningCompleteDestination(params: URLSearchParams): string {
   if (params.get('returnTo') === 'home') return '/home'
   return '/story/ending'

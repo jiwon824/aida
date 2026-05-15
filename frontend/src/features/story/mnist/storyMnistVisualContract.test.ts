@@ -75,6 +75,7 @@ describe('story MNIST visual contract', () => {
     const rowBlock = cssBlock('.story-mnist-choice-card-row')
     const cardBlock = cssBlock('.story-mnist-choice-card')
     const cardFrameBlock = cssBlock('.story-mnist-choice-card-front,\n.story-mnist-choice-card-back')
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const cardFrontBlock = cssBlock('.story-mnist-choice-card-front')
     const sampleRowBlock = cssBlock('.story-mnist-choice-card-samples')
     const titleBlock = cssBlock('.story-mnist-choice-card-title')

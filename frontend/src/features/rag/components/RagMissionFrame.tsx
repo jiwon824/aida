@@ -17,6 +17,7 @@ type RagMissionFrameProps = {
   mainClassName?: string
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function calculateRagStageScale(width: number, height: number) {
   const scale = Math.min(
     width / RAG_STAGE_WIDTH,

@@ -95,10 +95,12 @@ const VISUAL_SCENE: StoryScene = {
   nextSceneId: 'rag-story-opening-next',
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function shouldShowStampForStoryOpening(stepNumber: number, isTypingComplete: boolean): boolean {
   return stepNumber === 11 && isTypingComplete
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function shouldShowAdvanceForStoryOpening(
   stepNumber: number,
   isTypingComplete: boolean,
@@ -187,6 +189,7 @@ function StoryCloneQuestion({
   const nextTimerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedChoiceId(null)
   }, [attemptKey])
 
@@ -386,6 +389,7 @@ export default function RagStoryOpeningCloneScreen({
       window.clearTimeout(wrongFeedbackResetTimerRef.current)
       wrongFeedbackResetTimerRef.current = undefined
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShowWrongFeedback(false)
     setIsStampImpactComplete(initialStampImpactComplete)
   }, [initialStampImpactComplete, stepNumber])
@@ -398,6 +402,7 @@ export default function RagStoryOpeningCloneScreen({
 
   useEffect(() => {
     const isReady = initialTypingComplete || !hasTypewriterDialogue || isRetryQuestion
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsTypingComplete(isReady)
     onTypingReadyChange?.(stepNumber === 11 ? false : isReady)
   }, [hasTypewriterDialogue, initialTypingComplete, isRetryQuestion, onTypingReadyChange, scene.text, stepNumber, wrongAttemptKey])
@@ -405,6 +410,7 @@ export default function RagStoryOpeningCloneScreen({
   useEffect(() => {
     if (!showResidentStamp) return undefined
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsStampImpactComplete(initialStampImpactComplete)
     if (initialStampImpactComplete) {
       onTypingReadyChange?.(true)

@@ -18,6 +18,10 @@ import namiHelpPortraitSrc from "@/assets/sprites/characters/portraits/nami-help
 import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
+import petCardSrc from "@/assets/images/story/pet/pet-card.webp";
+import catNameTagSrc from "@/assets/images/story/pet/cat-name-tag.webp";
+import dogNameTagSrc from "@/assets/images/story/pet/dog-name-tag.webp";
+import cardBoxSrc from "@/assets/images/story/pet/card-box.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
@@ -267,18 +271,22 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
                       key={card.id}
                       className={`sample-card sample-card-${cardIndex + 1}`}
                     >
+                      <img src={petCardSrc} alt="" className="sample-card-frame" />
                       <img
                         src={card.species === "dog" ? namiDogSrc : namiCatSrc}
                         alt=""
                         className={`sample-card-image is-${card.species}`}
                       />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
                     </article>
                   ))}
                 </div>
                 <div className="train-round1-label-buttons" aria-hidden="true">
-                  <button type="button" className="train-round1-label-button is-dog">강아지 이름표</button>
-                  <button type="button" className="train-round1-label-button is-cat">고양이 이름표</button>
+                  <button type="button" className="train-round1-label-button is-dog" aria-label="강아지 이름표">
+                    <img src={dogNameTagSrc} alt="" className="train-round1-label-image" />
+                  </button>
+                  <button type="button" className="train-round1-label-button is-cat" aria-label="고양이 이름표">
+                    <img src={catNameTagSrc} alt="" className="train-round1-label-image" />
+                  </button>
                 </div>
               </div>
             ) : scene.speaker === null ? (
@@ -320,24 +328,29 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
 
             {sceneNo >= 75 || scene.kind === "labeling-intro" ? (
               <aside className={`train-round1-side-card-popup${scene.kind === "labeling-intro" ? " is-ghost" : ""}`} aria-hidden="true">
+                <img src={cardBoxSrc} alt="" className="train-round1-card-box-frame" />
                 <div
                   className={`train-round1-side-card-stack${popupAbsorbPulse ? " is-absorb-pulse" : ""}`}
                   ref={targetStackRef}
                 >
                   {SAMPLE_CARD_STACK.map((card, cardIndex) => (
                     <article key={`${card.id}-side`} className={`sample-card sample-card-${cardIndex + 1}`}>
+                      <img src={petCardSrc} alt="" className="sample-card-frame" />
                       <img
                         src={card.species === "dog" ? namiDogSrc : namiCatSrc}
                         alt=""
                         className={`sample-card-image is-${card.species}`}
                       />
-                      <div className="sample-card-nameplate" aria-hidden="true">?????</div>
                     </article>
                   ))}
                 </div>
                 <div className="train-round1-side-label-buttons">
-                  <button type="button" className="train-round1-label-button is-dog">강아지 이름표</button>
-                  <button type="button" className="train-round1-label-button is-cat">고양이 이름표</button>
+                  <button type="button" className="train-round1-label-button is-dog" aria-label="강아지 이름표">
+                    <img src={dogNameTagSrc} alt="" className="train-round1-label-image" />
+                  </button>
+                  <button type="button" className="train-round1-label-button is-cat" aria-label="고양이 이름표">
+                    <img src={catNameTagSrc} alt="" className="train-round1-label-image" />
+                  </button>
                 </div>
               </aside>
             ) : null}

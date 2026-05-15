@@ -1,4 +1,3 @@
-import React from "react";
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -39,10 +38,6 @@ function RagBgm() {
   return null;
 }
 
-function IntroBgm() {
-  useBgm("intro2");
-  return null;
-}
 
 function MnistPageWithBgm() {
   return (
@@ -63,48 +58,6 @@ function RagPageWithBgm() {
 }
 
 function PetStorySessionLayout() {
-  const [started, setStarted] = React.useState(false);
-
-  if (!started) {
-    return (
-      <>
-      <IntroBgm />
-      <div 
-        style={{ 
-          position: 'fixed', inset: 0, zIndex: 9999, 
-          display: 'flex', justifyContent: 'center', alignItems: 'center', 
-          background: 'rgba(0,0,0,0.8)', color: 'white',
-          flexDirection: 'column', gap: '1rem'
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="펫 스토리 시작"
-      >
-        <button
-          type="button"
-          onClick={() => setStarted(true)}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem 2.5rem',
-            background: 'transparent',
-            color: 'white',
-            border: '1px solid rgba(255,255,255,0.4)',
-            borderRadius: '16px',
-            cursor: 'pointer',
-          }}
-        >
-          <h2 style={{ margin: 0 }}>펫 스토리 시작하기</h2>
-          <p style={{ margin: 0 }}>화면을 클릭하여 소리와 함께 시작하세요</p>
-        </button>
-      </div>
-      </>
-    );
-  }
-
   return (
     <PetStorySessionProvider>
       <PetStoryBgm />

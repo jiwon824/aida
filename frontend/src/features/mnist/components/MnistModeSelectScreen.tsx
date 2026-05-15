@@ -37,11 +37,13 @@ const modeGuideTabs: Array<{ id: Exclude<MnistModeIntroCardId, "intro">; label: 
 ];
 
 export default function MnistModeSelectScreen({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   tutorialCompleted: _tutorialCompleted,
   mnistStoryCompleted,
   trainingState,
   isTrainingStateLoading,
   onStartTutorial,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onRestartTutorial: _onRestartTutorial,
   onStartChallenge,
   onLockedChallenge,

@@ -1,4 +1,5 @@
 import type { StoryScene } from '../../types'
+import { loadStoryProfileDraft } from '../../utils/storyProfileDraft'
 
 type StoryDialogueProps = {
   scene: StoryScene
@@ -6,6 +7,8 @@ type StoryDialogueProps = {
 }
 
 const NARRATION_SPEAKER = '내레이션'
+
+const PLAYER_SPEAKER = '플레이어'
 
 function formatNarrationBody(body: string) {
   const trimmed = body.trim()
@@ -16,11 +19,12 @@ function formatNarrationBody(body: string) {
 export default function StoryDialogue({ scene, showSpeaker = true }: StoryDialogueProps) {
   const isNarration = scene.speaker === NARRATION_SPEAKER
   const shouldShowSpeaker = showSpeaker && Boolean(scene.speaker) && !isNarration
+  const speakerText = scene.speaker === PLAYER_SPEAKER ? loadStoryProfileDraft().nickname : scene.speaker
   const bodyText = isNarration ? formatNarrationBody(scene.body) : scene.body
 
   return (
     <div className={`story-dialogue${isNarration ? ' is-narration' : ''}`}>
-      {shouldShowSpeaker ? <strong className="story-dialogue-speaker">{scene.speaker}</strong> : null}
+      {shouldShowSpeaker ? <strong className="story-dialogue-speaker">{speakerText}</strong> : null}
       <p className="story-dialogue-text">{bodyText}</p>
       {scene.mission ? (
         <div className="story-mission-note">
