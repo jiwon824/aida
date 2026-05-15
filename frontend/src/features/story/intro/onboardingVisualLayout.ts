@@ -26,10 +26,14 @@ export type OnboardingVisualLayout = {
 }
 
 export const ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS = 1400
+export const ONBOARDING_COLOR_LOSS_AUTO_ADVANCE_MS = 3600
 const STRANGE_AI_VISUAL_BEAT_SOURCE_IDS = ['S006', 'S007', 'S008'] as const
 const VISUAL_BEAT_SOURCE_IDS = new Set<string>(STRANGE_AI_VISUAL_BEAT_SOURCE_IDS)
 export const ONBOARDING_STRANGE_AI_NARRATION =
   '그런데 어느 날부터… AI 친구들의 말이 자꾸 이상해지기 시작했어.'
+
+export const ONBOARDING_RESIDENTS_TRUSTED_AI_NARRATION =
+  '주민들은 AI 말을 그대로 믿었다가 자꾸 곤란해졌어.'
 
 const BUBBLES_BY_SOURCE_ID: Partial<Record<string, OnboardingSpeechBubble[]>> = {
   S006: [
@@ -152,10 +156,11 @@ export function shouldRenderOnboardingSceneAsVisualBeat(scene: StoryScene) {
   return VISUAL_BEAT_SOURCE_IDS.has(scene.sourceId ?? scene.id)
 }
 
-export function getOnboardingVisualBeatNarration(scene: StoryScene) {
-  return shouldRenderOnboardingSceneAsVisualBeat(scene)
-    ? ONBOARDING_STRANGE_AI_NARRATION
-    : null
+export function getOnboardingVisualBeatNarration(scene: StoryScene, stepIndex = 0) {
+  if (!shouldRenderOnboardingSceneAsVisualBeat(scene)) return null
+  return stepIndex >= STRANGE_AI_VISUAL_BEAT_SOURCE_IDS.length
+    ? ONBOARDING_RESIDENTS_TRUSTED_AI_NARRATION
+    : ONBOARDING_STRANGE_AI_NARRATION
 }
 
 export function getOnboardingVisualBeatSourceIds(scene: StoryScene) {
@@ -164,7 +169,13 @@ export function getOnboardingVisualBeatSourceIds(scene: StoryScene) {
     : []
 }
 
+export function getOnboardingVisualBeatStepCount(scene: StoryScene) {
+  return (scene.sourceId ?? scene.id) === 'S006'
+    ? STRANGE_AI_VISUAL_BEAT_SOURCE_IDS.length + 1
+    : getOnboardingVisualBeatSourceIds(scene).length
+}
+
 export function shouldSkipOnboardingVisualBeatInPlayback(scene: StoryScene) {
   const sourceId = scene.sourceId ?? scene.id
-  return sourceId === 'S007' || sourceId === 'S008'
+  return sourceId === 'S007' || sourceId === 'S008' || sourceId === 'S010'
 }

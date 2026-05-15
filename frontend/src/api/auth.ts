@@ -16,6 +16,11 @@ export type AuthMeResponse = {
   user: AuthUser | null
 }
 
+export type NicknameAvailability = {
+  nickname: string
+  available: boolean
+}
+
 type SignupRequest = {
   nickname: string
   password: string
@@ -30,6 +35,13 @@ export function signup(requestBody: SignupRequest): Promise<AuthUser> {
   return request<AuthUser>('/auth/signup', {
     method: 'POST',
     body: JSON.stringify(requestBody),
+  })
+}
+
+export function checkNicknameAvailability(nickname: string): Promise<NicknameAvailability> {
+  const query = new URLSearchParams({ nickname })
+  return request<NicknameAvailability>(`/auth/nickname/available?${query.toString()}`, {
+    method: 'GET',
   })
 }
 

@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
 
@@ -23,6 +25,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -63,6 +66,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
     context.lineTo(point.x, point.y)
     context.stroke()
     onDrawChange(true)
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {

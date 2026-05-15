@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { signup } from '@/api/auth'
+import { checkNicknameAvailability, signup } from '@/api/auth'
 import { fetchCharacters } from '@/api/user'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -30,6 +30,7 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@/api/auth', () => ({
   ApiError: class ApiError extends Error {},
+  checkNicknameAvailability: vi.fn(),
   signup: vi.fn(),
 }))
 
@@ -89,6 +90,10 @@ describe('SignupPage', () => {
       userId: 1,
       nickname: 'tester',
       selectedCharacter: null,
+    })
+    vi.mocked(checkNicknameAvailability).mockResolvedValue({
+      nickname: 'tester',
+      available: true,
     })
     loginMock.mockResolvedValue(undefined)
     useStateMock

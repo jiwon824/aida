@@ -46,9 +46,12 @@ import {
   usePetStorySession,
   usePetStorySessionDispatch,
 } from '../state/petStorySessionStore'
-import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const IMAGE_LOAD_CONCURRENCY = 3
+const TRAINING_READY_HOLD_MS = {
+  'training-1': 4000,
+  'training-2': 2000,
+} as const
 
 type StoryTrainPhase = 'round1' | 'round2'
 
@@ -75,11 +78,23 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const dispatch = usePetStorySessionDispatch()
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
   const [busy, setBusy] = useState(false)
-  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
+  const [pendingTrainingReadyStep, setPendingTrainingReadyStep] = useState<'training-1' | 'training-2' | null>(null)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
-  const reflectReadyTimerRef = useRef<number | null>(null)
-  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
+  const trainingReadyTimerRef = useRef<number | null>(null)
+  const trainingReadyShownRef = useRef<{ training1: boolean; training2: boolean }>({ training1: false, training2: false })
   const flowCopy = getPetFlowCopy(phase === 'round1' ? 'story-round1' : 'story-round2')
+
+  const waitForMinimumTrainingReadyDisplay = useCallback(async (
+    trainingStep: 'training-1' | 'training-2',
+    startedAt: number,
+  ) => {
+    const elapsed = Date.now() - startedAt
+    const remaining = TRAINING_READY_HOLD_MS[trainingStep] - elapsed
+    if (remaining <= 0) return
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, remaining)
+    })
+  }, [])
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
     const response = await fetch(url, {
@@ -179,6 +194,36 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       })
   }, [loadModelImage, precomputeFeature])
 
+  const storyImagePathById = useMemo(() => {
+    const map = new Map<number, string>()
+    const addItems = (items: DatasetItem[]) => {
+      for (const item of items) {
+        const normalizedId = Number(item.id)
+        if (!Number.isFinite(normalizedId) || !item.path) continue
+        map.set(normalizedId, item.path)
+      }
+    }
+    addItems(storySession.biasedData)
+    addItems(storySession.diverseData)
+    addItems(storySession.testData)
+    return map
+  }, [storySession.biasedData, storySession.diverseData, storySession.testData])
+
+  const resolveModelImageByIds = useCallback(async (...ids: Array<number | undefined>) => {
+    for (const rawId of ids) {
+      const normalizedId = Number(rawId)
+      if (!Number.isFinite(normalizedId)) continue
+      const path = storyImagePathById.get(normalizedId)
+      if (!path) continue
+      try {
+        return await loadModelImage(path)
+      } catch {
+        continue
+      }
+    }
+    return null
+  }, [loadModelImage, storyImagePathById])
+
   const buildLabeledItems = useCallback((items: DatasetItem[]): RoundEmbeddingLabeledItem[] => {
     return items.map((item) => ({
       displayImageId: item.id,
@@ -217,6 +262,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const handleTrainRoundOne = useCallback(async (trainingItems: DatasetItem[]) => {
     setBusy(true)
     dispatch({ type: 'set-step', step: 'training-1' })
+    const trainingStartedAt = Date.now()
 
     try {
       const bridgeResult = await requestStoryPetRound(
@@ -227,9 +273,16 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       )
 
       if (bridgeResult) {
-        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, { round: 'round1' })
-        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples)
+        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, {
+          round: 'round1',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.sourceImageId),
+        })
+        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples, {
+          round: 'round1',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.imageId),
+        })
         const evaluated = buildReflectionFromPredictions(storySession.testData, predictions)
+        await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
         dispatch({ type: 'set-round1-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
         return
       }
@@ -237,6 +290,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       const { urls, labels } = splitUrlsAndLabels(trainingItems)
       await trainModel(await loadImgs(urls), labels, { round: 'round1' })
       const evaluated = await evaluateClientModel('round1')
+      await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
       dispatch({ type: 'set-round1-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
     } catch (error) {
       if (shouldRedirectToLogin(error)) {
@@ -250,6 +304,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       }
 
       const fallback = buildDemoReflection(storySession.testData, 'round1')
+      await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
       dispatch({ type: 'set-round1-outcome', results: fallback.results, accuracy: fallback.acc })
     } finally {
       setBusy(false)
@@ -263,16 +318,19 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     navigate,
     predictFromEmbeddings,
     resetToIntro,
+    resolveModelImageByIds,
     storySession.fixedTestSetId,
     storySession.sessionId,
     storySession.testData,
     trainFromEmbeddings,
     trainModel,
+    waitForMinimumTrainingReadyDisplay,
   ])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
     setBusy(true)
     dispatch({ type: 'set-step', step: 'training-2' })
+    const trainingStartedAt = Date.now()
     resetClassifier()
 
     try {
@@ -284,9 +342,16 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       )
 
       if (bridgeResult) {
-        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, { round: 'round2' })
-        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples)
+        await trainFromEmbeddings(bridgeResult.embeddings.trainSamples, {
+          round: 'round2',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.sourceImageId),
+        })
+        const predictions = await predictFromEmbeddings(bridgeResult.testEmbeddings.samples, {
+          round: 'round2',
+          resolveImageForSample: (sample) => resolveModelImageByIds(sample.displayImageId, sample.imageId),
+        })
         const evaluated = buildReflectionFromPredictions(storySession.testData, predictions)
+        await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
         dispatch({ type: 'set-round2-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
         return
       }
@@ -304,6 +369,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       })
 
       const evaluated = await evaluateClientModel('round2')
+      await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
       dispatch({ type: 'set-round2-outcome', results: evaluated.results, accuracy: evaluated.accuracy })
     } catch (error) {
       if (shouldRedirectToLogin(error)) {
@@ -317,6 +383,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
       }
 
       const fallback = buildDemoReflection(storySession.testData, 'round2')
+      await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
       dispatch({ type: 'set-round2-outcome', results: fallback.results, accuracy: fallback.acc })
     } finally {
       setBusy(false)
@@ -331,11 +398,13 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
     predictFromEmbeddings,
     resetClassifier,
     resetToIntro,
+    resolveModelImageByIds,
     storySession.fixedTestSetId,
     storySession.sessionId,
     storySession.testData,
     trainFromEmbeddings,
     trainModel,
+    waitForMinimumTrainingReadyDisplay,
   ])
 
   const handleRound1Pick = useCallback((label: number) => {
@@ -420,34 +489,31 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   }, [busy, handleRound1Pick, handleRound2Pick, phase, storySession.currentStep])
 
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
-  const { playSFX } = useSFX()
-
   useEffect(() => {
-    if (currentStep !== 'reflect-1' && currentStep !== 'reflect-2') {
-      setPendingReflectStep(null)
+    if (currentStep !== 'training-1' && currentStep !== 'training-2') {
+      setPendingTrainingReadyStep(null)
       return
     }
 
-    const shownKey = currentStep === 'reflect-1' ? 'reflect1' : 'reflect2'
-    if (reflectReadyShownRef.current[shownKey]) return
+    const shownKey = currentStep === 'training-1' ? 'training1' : 'training2'
+    if (trainingReadyShownRef.current[shownKey]) return
 
-    reflectReadyShownRef.current[shownKey] = true
-    setPendingReflectStep(currentStep)
-    if (reflectReadyTimerRef.current) {
-      window.clearTimeout(reflectReadyTimerRef.current)
+    trainingReadyShownRef.current[shownKey] = true
+    setPendingTrainingReadyStep(currentStep)
+    if (trainingReadyTimerRef.current) {
+      window.clearTimeout(trainingReadyTimerRef.current)
     }
-    const holdMs = currentStep === 'reflect-1' ? 4000 : 2000
-    reflectReadyTimerRef.current = window.setTimeout(() => {
-      setPendingReflectStep((prev) => (prev === currentStep ? null : prev))
-      reflectReadyTimerRef.current = null
-      playSFX('success')
+    const holdMs = TRAINING_READY_HOLD_MS[currentStep]
+    trainingReadyTimerRef.current = window.setTimeout(() => {
+      setPendingTrainingReadyStep((prev) => (prev === currentStep ? null : prev))
+      trainingReadyTimerRef.current = null
     }, holdMs)
-  }, [currentStep, playSFX])
+  }, [currentStep])
 
   useEffect(() => {
     return () => {
-      if (reflectReadyTimerRef.current) {
-        window.clearTimeout(reflectReadyTimerRef.current)
+      if (trainingReadyTimerRef.current) {
+        window.clearTimeout(trainingReadyTimerRef.current)
       }
     }
   }, [])
@@ -517,23 +583,31 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
           <div className="pet-body">
             {currentStep === 'training-1' && (
-              <PetTrainingScreen
-                round="round1"
-                title={flowCopy.training1.title}
-                description={flowCopy.training1.description}
-                imageCount={storySession.biasedData.length}
-                progress={progress}
-              />
+              pendingTrainingReadyStep === 'training-1'
+                ? <PetReflectReadyScreen />
+                : (
+                  <PetTrainingScreen
+                    round="round1"
+                    title={flowCopy.training1.title}
+                    description={flowCopy.training1.description}
+                    imageCount={storySession.biasedData.length}
+                    progress={progress}
+                  />
+                )
             )}
 
             {currentStep === 'training-2' && (
-              <PetTrainingScreen
-                round="round2"
-                title={flowCopy.training2.title}
-                description={flowCopy.training2.description}
-                imageCount={storySession.biasedData.length + storySession.diverseData.length}
-                progress={progress}
-              />
+              pendingTrainingReadyStep === 'training-2'
+                ? <PetReflectReadyScreen />
+                : (
+                  <PetTrainingScreen
+                    round="round2"
+                    title={flowCopy.training2.title}
+                    description={flowCopy.training2.description}
+                    imageCount={storySession.biasedData.length + storySession.diverseData.length}
+                    progress={progress}
+                  />
+                )
             )}
 
             {currentStep === 'labeling-1' && (
@@ -549,11 +623,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
               />
             )}
 
-            {currentStep === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
-              <PetReflectReadyScreen />
-            )}
-
-            {currentStep === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
+            {currentStep === 'reflect-1' && (
               <div className={phase === 'round1' ? 'story-pet-train1-reflect' : undefined}>
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect1.stageLabel}
@@ -589,11 +659,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
               />
             )}
 
-            {currentStep === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
-              <PetReflectReadyScreen />
-            )}
-
-            {currentStep === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
+            {currentStep === 'reflect-2' && (
               <div className={phase === 'round2' ? 'story-pet-train1-reflect' : undefined}>
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect2.stageLabel}

@@ -18,14 +18,17 @@
   --pet-complete-moodup-scale: 0.78;
 }
 
-.pet-train2-complete-player {
-  left: calc(13% - 50px);
-  bottom: 45%;
+.pet-train2-complete-scene .pet-intro-actor.actor-player.pet-train2-complete-player {
+  left: 210px;
+  top: 260px;
+  bottom: auto;
+  transform: none;
 }
 
-.pet-train2-complete-ai {
-  left: 8%;
-  top: 35%;
+.pet-train2-complete-scene .pet-intro-actor.actor-ai.pet-train2-complete-ai {
+  left: 270px;
+  top: 292px;
+  transform: none;
 }
 
 .pet-train2-complete-nami {
@@ -46,33 +49,14 @@
   transform-origin: 50% 100%;
 }
 
-.pet-train2-complete-scene .story-scene-background,
-.pet-train2-complete-scene .story-scene-content {
-  transform-origin: center center;
-  transition: transform 900ms ease, opacity 900ms ease, filter 900ms ease;
+.pet-train2-complete-scene .pet-discovery-nami-image.is-complete-s120-idle-normalized {
+  transform: translate(-10px, -66px) scale(-0.73, 0.73);
 }
 
-.pet-train2-complete-scene::before {
-  content: "";
-  position: absolute;
-  inset: clamp(30px, 4.2vmin, 46px);
-  z-index: 1;
-  pointer-events: none;
-  background: #000;
-  opacity: 0;
-  transition: opacity 900ms ease;
+.pet-train2-complete-scene .pet-discovery-nami-image.is-complete-s120-idle-normalized.is-complete-s123plus-normalized {
+  transform: translate(-10px, -66px) scale(-0.7, 0.7);
 }
 
-.pet-train2-complete-scene.is-zooming-out .story-scene-background,
-.pet-train2-complete-scene.is-zooming-out .story-scene-content {
-  transform: scale(0.84);
-  opacity: 0.15;
-  filter: blur(2px) brightness(0.35);
-}
-
-.pet-train2-complete-scene.is-zooming-out::before {
-  opacity: 0.6;
-}
 
 .pet-complete-quiz-dim {
   position: absolute;

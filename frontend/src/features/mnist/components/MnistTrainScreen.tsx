@@ -154,15 +154,6 @@ export default function MnistTrainScreen({
             >
               학습하기
             </button>
-            {IS_DEV && (
-              <button
-                type="button"
-                className="mnist-train-challenge-dev"
-                onClick={handleDevComplete}
-              >
-                개발용 학습 완료 처리
-              </button>
-            )}
           </div>
         </div>
       )

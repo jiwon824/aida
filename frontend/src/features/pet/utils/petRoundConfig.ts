@@ -34,8 +34,8 @@ export type PetRoundConfigMap = Record<PetRound, PetRoundConfigItem>
 export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
   round1: Object.freeze({
     featureProfile: Object.freeze({
-      embeddingWeight: 0.001,
-      colorWeight: 15,
+      embeddingWeight: 0.0005,
+      colorWeight: 60,
     }),
     preprocessConfig: Object.freeze({
       useSmartCrop: true,
@@ -52,8 +52,8 @@ export const PET_ROUND_CONFIG: Readonly<PetRoundConfigMap> = Object.freeze({
   }),
   round2: Object.freeze({
     featureProfile: Object.freeze({
-      embeddingWeight: 1,
-      colorWeight: 0.02,
+      embeddingWeight: 1.5,
+      colorWeight: 0,
     }),
     preprocessConfig: Object.freeze({
       useSmartCrop: false,

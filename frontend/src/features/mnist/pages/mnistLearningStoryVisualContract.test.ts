@@ -80,7 +80,7 @@ describe("MNIST learning story visual contract", () => {
 
   it("maps the normal MNIST learning stages to story surface classes", () => {
     expect(pageSource).toContain(
-      "mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? 'prelude' : currentStage}",
+      'mnist-layout-story-${showStoryPrelude || showStoryUpgradePrelude || showBaselineExplanation || showChallengePrelude ? "prelude" : currentStage}',
     );
     expect(pageSource).toContain("mnist-story-collect-board");
     expect(pageSource).toContain("mnist-story-train-screen");
@@ -178,7 +178,7 @@ describe("MNIST learning story visual contract", () => {
 
     expect(pageSource).toContain("renderMnistStoryTrainingGuideReaction");
     expect(pageSource).toContain(
-      "const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] = useState(false)",
+      "const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] =",
     );
     expect(pageSource).toContain(
       "const storyTrainingReaction = getMnistStoryExperienceCharacterReaction(",
@@ -193,6 +193,9 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("mnist-story-guide-reaction");
     expect(pageSource).toContain("mnist-story-postoffice-ai");
     expect(pageSource).toContain("mnist-story-postoffice-bubble");
+    expect(pageSource).toContain("const spriteState = isPredicting");
+    expect(pageSource).toContain('"is-scanning"');
+    expect(pageSource).toContain("[postOfficeBotPixelIdle1Src]");
     expect(pageSource).toContain("아무 숫자나 자유롭게 써봐!");
     expect(pageSource).toContain(
       "AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.",
@@ -220,7 +223,7 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("wonni-idle-1.webp");
     expect(pageSource).toContain("아직 AI가 숫자를 완벽하게 잘 맞히지는 못해.");
     expect(pageSource).toContain("업그레이드하기");
-    expect(pageSource).toContain("홈으로 나가기");
+    expect(pageSource).toContain("숫자 우체국으로 돌아가기");
     expect(pageSource).toContain('enterPhase("challenge")');
     expect(pageSource).toContain('setCurrentMode("challenge")');
     expect(pageSource).toContain('setCurrentStage("collect-round2")');
@@ -244,8 +247,13 @@ describe("MNIST learning story visual contract", () => {
 
     expect(collectSource).toContain("useRound2Design");
     expect(collectSource).toContain(
-      "const showsChallengeChrome = isChallenge && !useRound2Design",
+      "const showsChallengeChrome = isChallenge && !useRound2Design && !kioskLayout",
     );
+    expect(collectSource).toContain(
+      "const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal",
+    );
+    expect(collectSource).toContain('style={{ width: `${collectionProgressPct}%` }}');
+    expect(collectSource).toContain("mnist-collect-kiosk-progress-bar");
     expect(collectSource).toContain("sourceMode: mode");
     expect(trainSource).toContain("useRound2Design");
     expect(trainSource).toContain(
@@ -263,6 +271,7 @@ describe("MNIST learning story visual contract", () => {
   it("explains the baseline result before moving into data collection", () => {
     const sceneBlock = cssBlock(css, ".mnist-baseline-explanation-scene");
     const robotsBlock = cssBlock(css, ".mnist-baseline-explanation-robots");
+    const labelBlock = cssBlock(css, ".mnist-baseline-explanation-label");
     const robotBlock = cssBlock(css, ".mnist-baseline-explanation-robot");
 
     expect(pageSource).toContain("showBaselineExplanation");
@@ -279,6 +288,8 @@ describe("MNIST learning story visual contract", () => {
     );
     expect(sceneBlock).toContain("place-items: center");
     expect(robotsBlock).toContain("grid-template-columns: repeat(2");
+    expect(labelBlock).toContain("align-items: center");
+    expect(labelBlock).toContain("padding: 11px 14px 7px");
     expect(robotBlock).toContain("story-mnist-postoffice-idle-breathe");
     expect(css).toContain("mnist-baseline-success-frame-a");
   });
@@ -337,7 +348,6 @@ describe("MNIST learning story visual contract", () => {
       "자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자.",
     );
     expect(pageSource).toContain("forceTargetMisread={false}");
-    expect(pageSource).toContain("showDevSkip={false}");
     expect(pageSource).toContain("showPadExample={false}");
     expect(pageSource).toContain("alwaysShowActions");
     expect(pageSource).toContain("targetDigit={3}");
@@ -462,5 +472,15 @@ describe("MNIST learning story visual contract", () => {
     expect(skipBlock).toContain("position: absolute");
     expect(skipBlock).toContain("top: -44px");
     expect(skipBlock).toContain("right: 0");
+  });
+
+  it("moves the global BGM control only on the MNIST game surface", () => {
+    const gameBgmBlock = cssBlock(css, ".app-main:has(.mnist-layout-game) .bgm-control");
+    const gameBackButtonBlock = cssBlock(css, ".mnist-layout-game .mnist-game-back-button");
+
+    expect(gameBgmBlock).toContain("top: 112px");
+    expect(gameBgmBlock).not.toContain("left:");
+    expect(gameBackButtonBlock).toContain("top: 16px");
+    expect(gameBackButtonBlock).toContain("left: 18px");
   });
 });

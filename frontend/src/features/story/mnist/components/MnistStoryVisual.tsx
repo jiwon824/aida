@@ -111,6 +111,7 @@ export default function MnistStoryVisual({
   const showWonniCircleBubble = sceneNumber === 183 || sceneNumber === 188;
   // S184 — 워니 "아직 헷갈리나 봐" 오답 (빨간 X)
   const showWonniXBubble = sceneNumber === 184;
+  const isMnistIntroOpeningScene = scene?.id === "mnist-s127";
 
   // 화자 기반 talking 제스처: 본인이 대사 중일 때만 양팔 번갈아 모션
   const currentSpeaker = scene?.speaker;
@@ -394,7 +395,10 @@ export default function MnistStoryVisual({
   ) : null;
 
   return (
-    <div className="mnist-stage-wrapper" aria-hidden="true">
+    <div
+      className={`mnist-stage-wrapper${isMnistIntroOpeningScene ? " mnist-stage-wrapper-intro-opening" : ""}`}
+      aria-hidden="true"
+    >
       <div className="mnist-stage">
         <MnistSceneBackground
           previewDiscovery={discoveryPhase ?? undefined}

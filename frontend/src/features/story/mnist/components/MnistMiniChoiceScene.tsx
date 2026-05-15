@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
+
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 export type MnistMiniChoiceId = 'diverse' | 'same-three' | 'pretty-only'
 
@@ -81,10 +83,20 @@ export function scheduleMnistMiniChoiceComplete(
 
 export default function MnistMiniChoiceScene({ onComplete }: MnistMiniChoiceSceneProps) {
   const [selectedId, setSelectedId] = useState<MnistMiniChoiceId | null>(null)
+  const { playSFX } = useSFX()
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      playSFX('mnist_choice_cards', false, 0.75, { stopAfterMs: 900 })
+    }, 160)
+
+    return () => window.clearTimeout(timer)
+  }, [playSFX])
 
   const handleSelect = (id: MnistMiniChoiceId) => {
     if (selectedId) return
     setSelectedId(id)
+    playSFX(id === 'diverse' ? 'success' : 'pop_wrong', false, 0.7)
     scheduleMnistMiniChoiceComplete(id, onComplete)
   }
 

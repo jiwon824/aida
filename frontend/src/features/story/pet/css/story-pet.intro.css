@@ -96,8 +96,103 @@
   z-index: 7;
 }
 
-.pet-train-round1-scene .story-character-portrait {
+.pet-train-round1-scene .story-character-portrait,
+.pet-intro-scene .story-character-portrait {
   z-index: 8;
+}
+
+.pet-intro-scene .pet-intro-nami-dialogue-portrait,
+.pet-train-round1-scene .pet-intro-nami-dialogue-portrait,
+.pet-discovery-scene .pet-intro-nami-dialogue-portrait,
+.pet-train2-complete-scene .pet-intro-nami-dialogue-portrait {
+  width: 280px;
+  max-width: 270px;
+  width: 270px;
+  height: auto;
+}
+
+.pet-intro-scene .story-character-dialogue.left .pet-intro-nami-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.left .pet-intro-nami-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.left .pet-intro-nami-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.left .pet-intro-nami-dialogue-portrait {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.pet-intro-scene .story-character-dialogue.right .pet-intro-nami-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.right .pet-intro-nami-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.right .pet-intro-nami-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.right .pet-intro-nami-dialogue-portrait {
+  transform: translateX(calc(50% - 15px));
+}
+
+.pet-intro-scene .pet-intro-ai-dialogue-portrait,
+.pet-train-round1-scene .pet-intro-ai-dialogue-portrait,
+.pet-discovery-scene .pet-intro-ai-dialogue-portrait,
+.pet-train2-complete-scene .pet-intro-ai-dialogue-portrait {
+  width: 240px;
+  max-width: 240px;
+  height: auto;
+}
+
+.pet-intro-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.left .pet-intro-ai-dialogue-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.pet-intro-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.right .pet-intro-ai-dialogue-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
+.pet-intro-scene .pet-intro-player-dialogue-portrait,
+.pet-train-round1-scene .pet-intro-player-dialogue-portrait,
+.pet-discovery-scene .pet-intro-player-dialogue-portrait,
+.pet-train2-complete-scene .pet-intro-player-dialogue-portrait {
+  width: 325px;
+  max-width: 325px;
+  height: auto;
+}
+
+.pet-intro-scene .pet-dialogue-bot-breakdown-portrait,
+.pet-train-round1-scene .pet-dialogue-bot-breakdown-portrait,
+.pet-discovery-scene .pet-dialogue-bot-breakdown-portrait,
+.pet-train2-complete-scene .pet-dialogue-bot-breakdown-portrait,
+.pet-discovery-scene .pet-dialogue-bot-obj1-portrait,
+.pet-discovery-scene .pet-dialogue-bot-worried-portrait,
+.pet-train2-complete-scene .pet-dialogue-bot-smile-portrait {
+  width: 266px;
+  max-width: 266px;
+  height: auto;
+}
+
+.pet-discovery-scene .story-character-dialogue.left .pet-dialogue-bot-obj1-portrait,
+.pet-discovery-scene .story-character-dialogue.left .pet-dialogue-bot-worried-portrait,
+.pet-train2-complete-scene .story-character-dialogue.left .pet-dialogue-bot-smile-portrait {
+  transform: translateX(calc(-50% - 10px));
+}
+
+.pet-discovery-scene .story-character-dialogue.right .pet-dialogue-bot-obj1-portrait,
+.pet-discovery-scene .story-character-dialogue.right .pet-dialogue-bot-worried-portrait,
+.pet-train2-complete-scene .story-character-dialogue.right .pet-dialogue-bot-smile-portrait {
+  transform: translateX(calc(50% - 10px));
+}
+
+.pet-intro-scene .story-character-dialogue.left .pet-intro-player-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.left .pet-intro-player-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.left .pet-intro-player-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.left .pet-intro-player-dialogue-portrait {
+  transform: translateX(calc(-50% + 20px));
+}
+
+.pet-intro-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait {
+  transform: translateX(calc(50% + 20px));
 }
 
 @media (max-width: 920px) {
@@ -524,4 +619,32 @@
     flex-direction: column;
     gap: 6px;
   }
+}
+
+/* Keep player/ai anchored during S066 Nami walk so only Nami moves. */
+.pet-intro-scene .pet-intro-actor.actor-player {
+  left: 210px;
+  top: 260px;
+  bottom: auto;
+  transform: none !important;
+}
+
+.pet-intro-scene .pet-intro-actor.actor-ai {
+  left: 270px;
+  top: 292px;
+  transform: none !important;
+}
+
+/* Keep train-ready player/ai anchored to intro coordinates across scene switch. */
+.pet-train-round1-scene .pet-intro-actor.train-round1-player {
+  left: 210px !important;
+  top: 260px !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+.pet-train-round1-scene .pet-intro-actor.train-round1-ai {
+  left: 270px !important;
+  top: 292px !important;
+  transform: none !important;
 }

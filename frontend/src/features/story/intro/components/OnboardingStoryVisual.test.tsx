@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -11,6 +13,21 @@ function scene(sourceId: string) {
 }
 
 describe('OnboardingStoryVisual', () => {
+  it('plays the Cappy running SFX when Cappy asks who arrived', () => {
+    const source = readFileSync(__dirname + '/OnboardingStoryVisual.tsx', 'utf8')
+
+    expect(source).toContain("sourceId === 'S013' || sourceId === 'S049'")
+    expect(source).toContain("playSFX('cappy_running', false, 0.65, { stopAfterMs: 1250 })")
+  })
+
+  it('plays the shared robot SFX when the registration guide bot enters', () => {
+    const source = readFileSync(__dirname + '/OnboardingStoryVisual.tsx', 'utf8')
+
+    expect(source).toContain("import { useSFX } from '@/features/story/shared/hooks/useSFX'")
+    expect(source).toContain("activeSourceId !== 'S019'")
+    expect(source).toContain("playSFX('robot', false, 0.55)")
+  })
+
   it('renders the opening town state for the first onboarding scene', () => {
     const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S001')} />)
 
@@ -20,13 +37,27 @@ describe('OnboardingStoryVisual', () => {
     expect(html).toContain('town_overview')
   })
 
-  it('uses the dark town and entry backgrounds for the matching onboarding beats', () => {
-    const darkTownHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S009')} />)
+  it('keeps the strange AI intro on the overview background and darkens the color-loss warning', () => {
+    const strangeAiIntroHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S004')} />)
+    const colorLossWarningHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} />)
     const entryHtml = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S013')} />)
 
-    expect(darkTownHtml).toContain('town_dark')
+    expect(strangeAiIntroHtml).toContain('town_overview')
+    expect(strangeAiIntroHtml).not.toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('onboarding-color-loss-background')
+    expect(colorLossWarningHtml).not.toContain('onboarding-color-loss-background is-playing')
+    expect(colorLossWarningHtml).toContain('town_overview')
+    expect(colorLossWarningHtml).toContain('bg-village-3')
+    expect(colorLossWarningHtml).toContain('bg-village-2')
+    expect(colorLossWarningHtml).toContain('town_dark')
     expect(entryHtml).toContain('town_entry')
     expect(entryHtml).not.toContain('onboarding-town-buildings')
+  })
+
+  it('starts the color-loss background animation only when requested', () => {
+    const html = renderToStaticMarkup(<OnboardingStoryVisual scene={scene('S011')} playColorLoss />)
+
+    expect(html).toContain('onboarding-color-loss-background is-playing')
   })
 
   it('keeps registration at the entry and switches child scenes to the town square background', () => {
@@ -62,17 +93,24 @@ describe('OnboardingStoryVisual', () => {
 
     expect(petHtml).toContain('scenario-pet')
     expect(petHtml).toContain('animal_shelter_background')
-    expect(petHtml).toContain('animal_shelter_bot_pixel')
+    expect(petHtml).toContain('animal_shelter_bot_pixel_break_down')
     expect(petHtml).toContain('resident-nami')
+    expect(petHtml).toContain('nami-help')
+    expect(petHtml).toContain('namis-dog')
+    expect(petHtml).toContain('onboarding-resident-held-pet')
 
     expect(mnistHtml).toContain('scenario-mnist')
     expect(mnistHtml).toContain('story-mnist-post-office-background')
-    expect(mnistHtml).toContain('postoffice_bot_pixel')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_1')
+    expect(mnistHtml).toContain('postoffice_bot_pixel_fail_4')
+    expect(mnistHtml).toContain('wonni-confused-walk')
     expect(mnistHtml).toContain('resident-wonni')
 
     expect(ragHtml).toContain('scenario-rag')
     expect(ragHtml).toContain('community_center_bg')
-    expect(ragHtml).toContain('community_center_bot')
+    expect(ragHtml).toContain('community_center_bot_failure_1')
+    expect(ragHtml).toContain('community_center_bot_failure_6')
+    expect(ragHtml).toContain('hoho_startle')
     expect(ragHtml).toContain('resident-hoho')
   })
 

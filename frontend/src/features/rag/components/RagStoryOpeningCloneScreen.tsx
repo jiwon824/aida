@@ -6,14 +6,14 @@ import playerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import selectOption1Src from '@/assets/images/story/rag/rag-2/select_1.webp'
 import selectOption2Src from '@/assets/images/story/rag/rag-2/select_2.webp'
 import selectOption3Src from '@/assets/images/story/rag/rag-2/select_3.webp'
-import aiPortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
 import hohoIdlePortraitSrc from '@/assets/sprites/characters/portraits/hoho-idle-1.webp'
-import cappyPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import hohoPortraitSrc from '@/assets/sprites/characters/portraits/hoho_holding_book_portrait.webp'
 import RagStoryVisual from '@/features/story/rag/components/RagStoryVisual'
 import '@/features/story/rag/story-rag.css'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import type { StoryScene } from '@/features/story/types'
+import { getRagSpeakerDialogueConfig } from '@/features/story/utils/ragSpeakerDialogue'
 
 import type { RagResidentProfile } from '../types'
 import RagMissionFrame from './RagMissionFrame'
@@ -293,7 +293,15 @@ function StoryCloneDialogue({
   onTypingComplete: () => void
   onNext: () => void
 }) {
+  const { playSFX } = useSFX()
   if (!scene.speaker || !scene.text) return null
+  const speakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker)
+  if (!speakerDialogue) return null
+  const advanceDialogue = () => {
+    playSFX('click', false, 0.5)
+    onNext()
+  }
+
   const isHohoRegistrationIntro = scene.speaker === '호호'
     && (
       scene.text === '이제 진짜 주민으로 등록할 수 있어요!'
@@ -303,25 +311,24 @@ function StoryCloneDialogue({
     ? isHohoRegistrationIntro
       ? hohoIdlePortraitSrc
       : hohoPortraitSrc
-    : scene.speaker === '아이'
-      ? aiPortraitSrc
-      : cappyPortraitSrc
-  const portraitClassName = scene.speaker === '호호'
-    ? isHohoRegistrationIntro
-      ? 'rag-portrait rag-portrait-hoho rag-portrait-hoho-registration'
-      : 'rag-portrait rag-portrait-hoho'
-    : scene.speaker === '아이'
-      ? 'rag-portrait rag-portrait-ai'
-      : 'rag-portrait rag-portrait-cappy'
+    : speakerDialogue.characterImageSrc
+  const portraitClassName = [
+    scene.speaker === '호호' && isHohoRegistrationIntro
+      ? `${speakerDialogue.portraitClassName} rag-portrait-hoho-registration`
+      : speakerDialogue.portraitClassName,
+    scene.speaker === '아이' ? 'rag-story-opening-ai-portrait' : null,
+  ].filter(Boolean).join(' ')
 
   return (
     <StoryCharacterDialogueLeft
-      characterName={scene.speaker}
+      characterName={speakerDialogue.characterName}
       characterImageSrc={portraitSrc}
       portraitClassName={portraitClassName}
+      portraitBottomOffset={speakerDialogue.portraitBottomOffset}
       advanceLabel={scene.canAdvance && isTypingComplete ? '다음' : undefined}
       canAdvance={Boolean(scene.canAdvance && isTypingComplete)}
-      onAdvance={onNext}
+      panelClassName="rag-story-opening-dialogue"
+      onAdvance={advanceDialogue}
     >
       {disableTypewriter ? (
         <p className="story-dialogue-text">
