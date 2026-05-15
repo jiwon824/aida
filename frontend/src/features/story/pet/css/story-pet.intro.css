@@ -289,21 +289,31 @@
 .sample-card {
   position: absolute;
   width: clamp(116px, 14vw, 156px);
-  aspect-ratio: 3 / 4;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 0px;
-  border-radius: 12px;
-  border: 3px solid rgba(255, 244, 211, 0.95);
-  background: linear-gradient(180deg, #f8efdb 0%, #e2cfa8 100%);
-  box-shadow: 0 9px 0 rgba(67, 46, 22, 0.34), 0 20px 28px rgba(0, 0, 0, 0.28);
-  padding: 10px;
+  aspect-ratio: 368 / 466;
+  display: block;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.sample-card-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .sample-card-image {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  position: absolute;
+  z-index: 1;
+  left: 16%;
+  top: calc(15% + 5px);
+  width: 68%;
+  height: 56%;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -314,21 +324,6 @@
 
 .sample-card-image.is-cat {
   filter: none;
-}
-
-.sample-card-nameplate {
-  margin-top: -20px;
-  height: 25px;
-  border: 2px solid rgba(84, 59, 31, 0.9);
-  border-radius: 6px;
-  background: rgba(255, 247, 226, 0.96);
-  display: grid;
-  place-items: center;
-  color: #5a3f24;
-  font-size: clamp(11px, 1.1vw, 12px);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1;
 }
 
 .sample-card-1 {
@@ -376,22 +371,19 @@
 }
 
 .train-round1-label-button {
-  border: 2px solid #554025;
-  border-radius: 10px;
-  background: #e7d4ad;
-  color: #2f2314;
-  font-size: clamp(13px, 1.6vw, 16px);
-  font-weight: 700;
-  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  width: clamp(132px, 13vw, 190px);
   pointer-events: none;
 }
 
-.train-round1-label-button.is-dog {
-  background: #f2dfb8;
-}
-
-.train-round1-label-button.is-cat {
-  background: #d8c3a1;
+.train-round1-label-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
 }
 
 @keyframes train-round1-card-enter {
@@ -497,21 +489,6 @@
 
 .train-round1-side-card-stack .sample-card {
   width: clamp(72px, 6vw, 96px);
-  padding: 6px;
-  border-radius: 0;
-  box-shadow: 2px 2px 0 rgba(63, 41, 21, 0.55);
-}
-
-.train-round1-side-card-stack .sample-card-nameplate {
-  margin-top: -8px;
-  height: 18px;
-  font-size: 10px;
-  border-radius: 0;
-  border-color: #6f4a27;
-  background: #f8e7bf;
-  color: #51361f;
-  font-weight: 900;
-  letter-spacing: 0.06em;
 }
 
 .train-round1-side-card-stack .sample-card-1 {
@@ -556,14 +533,7 @@
 
 .train-round1-side-label-buttons .train-round1-label-button {
   flex: 1;
-  font-size: 11px;
-  padding: 6px 8px;
-  border-radius: 0;
-  border-width: 2px;
-  border-color: #4f371f;
-  box-shadow:
-    inset 0 -2px 0 rgba(74, 51, 24, 0.35),
-    2px 2px 0 rgba(43, 28, 16, 0.7);
+  width: auto;
 }
 
 @keyframes train-round1-popup-absorb-pulse {
