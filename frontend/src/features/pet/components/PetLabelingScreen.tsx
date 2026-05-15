@@ -33,9 +33,9 @@ export default function PetLabelingScreen({
   const { playSFX } = useSFX()
 
   const handlePick = (label: number) => {
-    playSFX('click', false, 0.5)
+    playSFX('click', false, 1.0)
     setTimeout(() => {
-      playSFX(label === 1 ? 'dog' : 'cat', false, 0.6)
+      playSFX(label === 1 ? 'dog' : 'cat', false, 1.0)
     }, 50)
     onPick(label)
   }
