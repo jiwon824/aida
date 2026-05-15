@@ -94,7 +94,7 @@ export function useSFX() {
         });
       }
 
-      if (audioRefs.current[type]) {
+      if (audioRefs.current[type] && loop) {
         audioRefs.current[type].pause();
         audioRefs.current[type].currentTime = 0;
       }

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { DatasetItem } from '../utils/datasetLoader'
 import speechBubbleImage from '@/assets/images/story/pet/speech-bubble.webp'
 import speechBubbleBotImage from '@/assets/images/story/pet/speech-bubble-bot.webp'
@@ -110,6 +110,10 @@ export default function PetReflectionScreen({
   const commentWrapRef = useRef<HTMLDivElement | null>(null)
   const commentBubbleRef = useRef<HTMLButtonElement | null>(null)
   const { playSFX, stopSFX } = useSFX()
+
+  useEffect(() => {
+    playSFX('success', false, 0.4)
+  }, [playSFX])
   const activeLabel = view === 'comparison' && comparison ? comparison.label : currentLabel
   const displayTitle = view === 'comparison' && comparison ? '첫번째 학습 결과' : title
   const activeResults = view === 'comparison' && comparison ? comparison.results : results

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
@@ -168,19 +168,19 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
 
   useEffect(() => {
     if (currentSceneId === "S079") {
-      playSFX("robot_repair", false, 0.8);
+      playSFX("robot_repair", false, 0.36);
     } else if (currentSceneId === "S080" || currentSceneId === "S084") {
-      playSFX("robot");
+      playSFX("robot", false, 1.0);
     } else if (currentSceneId === "S085") {
-      playSFX("robot_blink", false, 0.7);
+      playSFX("robot_blink", false, 1.0);
     } else if (currentSceneId === "S086") {
-      playSFX("disappointing");
+      playSFX("disappointing", false, 0.9);
     }
   }, [currentSceneId, playSFX]);
 
   const handleSelectChoice = (choice: Choice) => {
     if (choice === 2) {
-      playSFX("twinkle");
+      playSFX("twinkle", false, 0.8);
     } else {
       playSFX("pop_wrong");
     }

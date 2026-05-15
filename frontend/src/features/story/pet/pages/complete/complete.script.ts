@@ -30,7 +30,6 @@ export type PetTrain2CompleteScene = {
 
 export const PET_TRAIN2_COMPLETE_SCENES: Record<SceneId, PetTrain2CompleteScene> = {
   S107: { id: "S107", speaker: "유치원 AI", subtitle: "새로운 사진들을 배웠어요!" },
-  S108: { id: "S108", speaker: null, subtitle: "(학습 완료 효과음)" },
   S109: { id: "S109", speaker: "유치원 AI", subtitle: "다시 한번 친구들을 알아볼게요!" },
   S110: { id: "S110", speaker: null, subtitle: "(검은 강아지를 보여준다.)" },
   S111: { id: "S111", speaker: "유치원 AI", subtitle: "이 친구는… 강아지일 가능성이 높아요!" },
@@ -53,7 +52,6 @@ export const PET_TRAIN2_COMPLETE_SCENES: Record<SceneId, PetTrain2CompleteScene>
 
 export const SCENE_ORDER: SceneId[] = [
   "S107",
-  "S108",
   "S109",
   "S110",
   "S111",
