@@ -253,7 +253,7 @@ describe("MNIST learning story visual contract", () => {
       "const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal",
     );
     expect(collectSource).toContain('style={{ width: `${collectionProgressPct}%` }}');
-    expect(collectSource).not.toContain("mnist-collect-kiosk-progress-bar");
+    expect(collectSource).toContain("mnist-collect-kiosk-progress-bar");
     expect(collectSource).toContain("sourceMode: mode");
     expect(trainSource).toContain("useRound2Design");
     expect(trainSource).toContain(
