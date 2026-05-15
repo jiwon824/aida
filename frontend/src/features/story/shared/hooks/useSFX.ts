@@ -104,6 +104,7 @@ export function useSFX() {
         });
       }
 
+
       if (options.stopAfterMs !== undefined) {
         window.setTimeout(() => {
           if (audioRefs.current[type] !== audio) return;

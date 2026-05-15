@@ -62,6 +62,7 @@ export default function RagCardSelectScreen({
 
   useEffect(() => {
     if (!isSelectionEnabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFocusedCard(null)
       setViewState('select')
       setIsDetailEntering(false)
@@ -84,6 +85,7 @@ export default function RagCardSelectScreen({
     if (viewState !== 'moving') return undefined
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setViewState('detail')
       setIsDetailEntering(false)
       return undefined

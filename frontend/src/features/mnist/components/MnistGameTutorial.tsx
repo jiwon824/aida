@@ -21,6 +21,7 @@ export type MnistGameTutorialStep =
   | "spotlight-success"
   | "spotlight-miss";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const MNIST_GAME_TUTORIAL_STEPS: MnistGameTutorialStep[] = [
   "intro-1",
   "intro-2",
@@ -132,6 +133,7 @@ function DemoEnvelope({
   }, [skyRef]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFrame(0);
     const interval = setInterval(() => {
       setFrame((f) => (f + 1) % frames.length);

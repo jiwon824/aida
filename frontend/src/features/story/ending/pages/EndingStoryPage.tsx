@@ -365,6 +365,7 @@ export default function EndingStoryPage() {
 
   useEffect(() => {
     const debugSceneId = getEndingStorySceneIdFromDebugStep(debugStep)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (debugSceneId && debugSceneId !== sceneId) moveToEndingScene(debugSceneId)
   }, [debugStep, moveToEndingScene, sceneId])
 

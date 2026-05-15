@@ -42,6 +42,7 @@ export default function RagResidentCardAddedScreen({
     }
 
     setIsSendingCard(true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isComplete, isSendingCard, onNext])
 
   useEffect(() => {

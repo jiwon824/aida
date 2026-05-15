@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Pet Story 토큰
  * - 용도: 전역 좌표/스케일/크기 변수를 정의합니다.
  * - 수정 원칙: 공통 캐릭터 위치와 크기는 이 파일에서 먼저 조정합니다.
@@ -21,7 +21,7 @@
   --cat-badge-lowered-y: 540px;
   --cat2-badge-lowered-x: 1030px;
   --cat2-badge-lowered-y: 560px;
-  --dog-badge-held-x: 785px;
+  --dog-badge-held-x: 772px;
   --dog-badge-held-y: 337px;
   --dog-badge-lowered-x: 690px;
   --dog-badge-lowered-y: 530px;

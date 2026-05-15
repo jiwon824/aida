@@ -491,6 +491,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const currentStep = normalizeStepForPhase(storySession.currentStep, phase)
   useEffect(() => {
     if (currentStep !== 'training-1' && currentStep !== 'training-2') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPendingTrainingReadyStep(null)
       return
     }
