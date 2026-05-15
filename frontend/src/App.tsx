@@ -1,4 +1,3 @@
-import React from "react";
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -39,11 +38,6 @@ function RagBgm() {
   return null;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function IntroBgm() {
-  useBgm("intro2");
-  return null;
-}
 
 function MnistPageWithBgm() {
   return (
