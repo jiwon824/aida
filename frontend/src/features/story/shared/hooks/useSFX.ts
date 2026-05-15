@@ -39,20 +39,21 @@ export function useSFX() {
       audio.volume = volume;
       audio.loop = loop;
       
-      // loop가 아닐 경우 재생이 끝나면 객체 정리
-      if (!loop) {
+      // 루프 사운드인 경우에만 이전 재생을 강제 종료 (클릭음 등은 겹쳐서 자연스럽게 다중 재생되도록 허용)
+      if (loop) {
+        if (audioRefs.current[type]) {
+          audioRefs.current[type].pause();
+          audioRefs.current[type].currentTime = 0;
+        }
+        audioRefs.current[type] = audio;
+      } else {
         audio.addEventListener('ended', () => {
-          delete audioRefs.current[type];
+          if (audioRefs.current[type] === audio) {
+            delete audioRefs.current[type];
+          }
         });
+        audioRefs.current[type] = audio;
       }
-
-      // 이전 루프 오디오가 있다면 정지
-      if (audioRefs.current[type]) {
-        audioRefs.current[type].pause();
-        audioRefs.current[type].currentTime = 0;
-      }
-
-      audioRefs.current[type] = audio;
       
       // 오디오가 실제로 존재하지 않을 때를 대비해 catch
       audio.play().catch(() => {

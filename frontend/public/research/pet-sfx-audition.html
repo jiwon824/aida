@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pet Story SFX Audition Board</title>
+    <style>
+      :root {
+        --bg-primary: hsl(35, 40%, 95%);
+        --bg-surface: hsl(30, 35%, 90%);
+        --bg-card: #ffffff;
+        --text-primary: hsl(25, 30%, 20%);
+        --text-secondary: hsl(25, 15%, 45%);
+        --accent-warm: hsl(25, 85%, 55%);
+        --accent-cool: hsl(190, 70%, 50%);
+        --accent-soft: hsl(42, 100%, 88%);
+        --success: hsl(145, 65%, 45%);
+        --reward-gold: hsl(45, 90%, 55%);
+        --radius-card: 24px;
+        --radius-button: 16px;
+        --shadow-card: 0 35px 68px 0 hsla(25, 60%, 40%, 0.15);
+        --shadow-soft: 0 14px 30px rgba(140, 92, 54, 0.12);
+        --border-soft: 1px solid rgba(156, 111, 74, 0.14);
+        --max-width: 1280px;
+        --font-body: "Nunito", "Noto Sans KR", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background:
+          radial-gradient(circle at top left, rgba(255, 217, 168, 0.6), transparent 28%),
+          radial-gradient(circle at top right, rgba(154, 226, 239, 0.35), transparent 24%),
+          linear-gradient(180deg, #fffaf5 0%, var(--bg-primary) 100%);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(calc(100% - 32px), var(--max-width));
+        margin: 0 auto;
+        padding: 32px 0 56px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 20px;
+        padding: 28px;
+        border-radius: 32px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 243, 230, 0.95)),
+          var(--bg-card);
+        box-shadow: var(--shadow-card);
+        border: var(--border-soft);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 166, 87, 0.18);
+        color: var(--accent-warm);
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(30px, 5vw, 52px);
+        line-height: 1.08;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 18px;
+        line-height: 1.65;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        gap: 20px;
+      }
+
+      .panel,
+      .jump-panel,
+      .category-panel {
+        background: rgba(255, 255, 255, 0.86);
+        border-radius: var(--radius-card);
+        border: var(--border-soft);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .panel {
+        padding: 20px 22px;
+      }
+
+      .panel h2,
+      .category-head h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+
+      .panel ul {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--text-secondary);
+        display: grid;
+        gap: 8px;
+      }
+
+      .jump-panel {
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .jump-panel h2 {
+        margin: 4px 6px 0;
+        font-size: 20px;
+      }
+
+      .jump-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .jump-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 16px;
+        text-decoration: none;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fff9f2, #ffffff);
+        border: var(--border-soft);
+        color: var(--text-primary);
+        font-weight: 800;
+        transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .jump-link:hover {
+        transform: translateY(-2px);
+      }
+
+      .jump-count {
+        display: inline-flex;
+        min-width: 30px;
+        height: 30px;
+        justify-content: center;
+        align-items: center;
+        border-radius: 999px;
+        background: rgba(40, 180, 199, 0.14);
+        color: var(--accent-cool);
+        font-size: 13px;
+      }
+
+      .search-guide {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .guide-card {
+        padding: 18px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.92);
+        border: var(--border-soft);
+      }
+
+      .guide-card strong {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 17px;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin: 24px 0 18px;
+        padding: 14px;
+        border-radius: 22px;
+        background: rgba(255, 252, 247, 0.92);
+        border: var(--border-soft);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .toolbar-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: var(--border-soft);
+        background: #ffffff;
+        color: var(--text-primary);
+        font: inherit;
+      }
+
+      .toolbar-note {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 0 16px;
+        border-radius: 18px;
+        background: rgba(255, 190, 91, 0.15);
+        color: var(--text-secondary);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .category-list {
+        display: grid;
+        gap: 22px;
+      }
+
+      .category-panel {
+        padding: 20px;
+      }
+
+      .category-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 16px;
+      }
+
+      .category-head p {
+        margin: 0;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      .search-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 16px;
+        border-radius: 16px;
+        background: rgba(40, 180, 199, 0.14);
+        color: var(--accent-cool);
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .sound-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+
+      .sound-card {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+        border-radius: 22px;
+        border: var(--border-soft);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 248, 239, 0.98));
+        min-height: 238px;
+      }
+
+      .sound-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .rank {
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(255, 166, 87, 0.16);
+        color: var(--accent-warm);
+        font-weight: 900;
+      }
+
+      .query-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(40, 180, 199, 0.12);
+        color: var(--accent-cool);
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .sound-card h3 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+
+      .sound-card p {
+        margin: 0;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        font-size: 14px;
+      }
+
+      .sound-actions {
+        display: grid;
+        gap: 10px;
+        margin-top: auto;
+      }
+
+      .preview-button,
+      .source-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        border-radius: var(--radius-button);
+        font: inherit;
+        font-weight: 900;
+        text-decoration: none;
+      }
+
+      .preview-button {
+        border: none;
+        cursor: pointer;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--accent-warm), hsl(18, 84%, 58%));
+        transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .preview-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .preview-button.is-playing {
+        background: linear-gradient(135deg, var(--success), hsl(160, 70%, 36%));
+      }
+
+      .source-button {
+        color: var(--text-primary);
+        border: var(--border-soft);
+        background: #ffffff;
+      }
+
+      .empty-state {
+        display: none;
+        padding: 24px;
+        border-radius: var(--radius-card);
+        background: rgba(255, 255, 255, 0.9);
+        border: var(--border-soft);
+        color: var(--text-secondary);
+        text-align: center;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .footer-note {
+        margin-top: 20px;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid,
+        .toolbar-inner,
+        .category-head {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar-note {
+          justify-content: flex-start;
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">PET STORY SFX BOARD</div>
+        <div>
+          <h1>Pet 파트 상태변화용 효과음 후보 90개 미리듣기</h1>
+          <p>
+            보고서의 장면 설계를 기준으로 9개 효과음 카테고리를 나눴고, 각 카테고리마다 Pixabay에서 바로 눌러 들어볼 수 있는
+            후보 10개씩을 모아둔 보드예요. 위쪽 영어 검색어 칩을 그대로 복사해서 직접 더 파도 되고, 아래 카드의 한번 듣기 버튼으로
+            바로 질감을 비교할 수 있어요.
+          </p>
+        </div>
+
+        <div class="hero-grid">
+          <section class="panel">
+            <h2>이번 보드의 선택 기준</h2>
+            <ul>
+              <li>장식보다 상태 변화가 먼저 읽히도록 짧고 명확한 SFX를 우선했어요.</li>
+              <li>아이 대상 학습 UI 톤에 맞게 너무 거칠거나 무거운 효과음은 피했어요.</li>
+              <li>당황음, 라벨 부착음, 사진 펼침음은 한국어 직역보다 분위기 영어 키워드가 더 잘 잡혀요.</li>
+            </ul>
+          </section>
+
+          <section class="jump-panel">
+            <h2>빠른 이동</h2>
+            <div class="jump-grid" id="jumpGrid"></div>
+          </section>
+        </div>
+
+        <section class="search-guide" id="searchGuide"></section>
+      </section>
+
+      <section class="toolbar">
+        <div class="toolbar-inner">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="예: click, success, page turn, nervous, blip"
+          />
+          <div class="toolbar-note" id="toolbarNote">90개 후보가 준비되어 있어요.</div>
+        </div>
+      </section>
+
+      <div class="empty-state" id="emptyState">검색 결과가 없어요. 다른 영어 키워드로 다시 찾아보세요.</div>
+      <section class="category-list" id="categoryList"></section>
+
+      <p class="footer-note">
+        참고: 이 페이지의 미리듣기는 Pixabay CDN preview를 직접 재생해요. 실제 프로젝트에 넣기 전에는 카드의 원본 페이지에서 길이와 질감을 다시 확인하고,
+        최종 후보만 다운로드해서 쓰는 게 안전해요.
+      </p>
+    </main>
+
+    <script>
+      const catalog = [
+        {
+          id: "text_typing",
+          label: "텍스트 타이핑/대사 시작",
+          sceneHint: "공통 대사 출력 시",
+          searchUrl: "https://pixabay.com/sound-effects/search/blip/",
+          keywords: ["blip", "bubble pop", "ui blip", "cute text", "game blip"],
+          items: [
+            { title: "blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-blip-131856/", previewUrl: "https://cdn.pixabay.com/audio/2023/01/01/audio_a178429b06.mp3" },
+            { title: "Retro blip 2", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-retro-blip-2-236668/", previewUrl: "https://cdn.pixabay.com/audio/2024/08/30/audio_d328478381.mp3" },
+            { title: "Retro blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-retro-blip-236676/", previewUrl: "https://cdn.pixabay.com/audio/2024/08/30/audio_4ed90c0f84.mp3" },
+            { title: "blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-blip-120938/", previewUrl: "https://cdn.pixabay.com/audio/2022/09/26/audio_6f7c28cee0.mp3" },
+            { title: "Camera Blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-camera-blip-395761/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/28/audio_fb104ffaeb.mp3" },
+            { title: "Medium Text Blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-medium-text-blip-14855/", previewUrl: "https://cdn.pixabay.com/audio/2022/01/18/audio_aac38470c8.mp3" },
+            { title: "blip-plock-pop", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-blip-plock-pop-86170/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_8380900a52.mp3" },
+            { title: "Sci-Fi System Blip", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-sci-fi-system-blip-525671/", previewUrl: "https://cdn.pixabay.com/audio/2026/04/27/audio_b19eb1e5de.mp3" },
+            { title: "DF2 blip", pageUrl: "https://pixabay.com/sound-effects/technology-df2-blip-94190/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/17/audio_70e93ca2fb.mp3" },
+            { title: "038687_41-Blip Random", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-038687-41-blip-random-74891/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_3eef8ba80d.mp3" }
+          ]
+        },
+        {
+          id: "ui_click",
+          label: "다음 버튼/UI 클릭",
+          sceneHint: "공통 UI 조작",
+          searchUrl: "https://pixabay.com/sound-effects/search/click/",
+          keywords: ["click", "button click", "pop click", "ui click", "soft click"],
+          items: [
+            { title: "Computer Mouse Click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/", previewUrl: "https://cdn.pixabay.com/audio/2025/06/01/audio_d2ccbb367a.mp3" },
+            { title: "Computer Mouse Click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-351398/", previewUrl: "https://cdn.pixabay.com/audio/2025/05/29/audio_ea96cedc40.mp3" },
+            { title: "Mouse click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-mouse-click-290204/", previewUrl: "https://cdn.pixabay.com/audio/2025/01/20/audio_9afb73ceb5.mp3" },
+            { title: "Computer Mouse Click 02", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-02-383961/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/03/audio_1df12d5efc.mp3" },
+            { title: "Mouse Click SFX", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-mouse-click-sfx-444806/", previewUrl: "https://cdn.pixabay.com/audio/2025/11/29/audio_93606fbbe2.mp3" },
+            { title: "mouse click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-mouse-click-104737/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/24/audio_719bb3b0e5.mp3" },
+            { title: "Mouse Click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-mouse-click-405462/", previewUrl: "https://cdn.pixabay.com/audio/2025/09/16/audio_b06d7b6660.mp3" },
+            { title: "Sound Of Mouse Click 4", pageUrl: "https://pixabay.com/sound-effects/technology-sound-of-mouse-click-4-478760/", previewUrl: "https://cdn.pixabay.com/audio/2026/02/09/audio_e7f34e8398.mp3" },
+            { title: "click", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-click-234708/", previewUrl: "https://cdn.pixabay.com/audio/2024/08/23/audio_3eb910b974.mp3" },
+            { title: "chutter click", pageUrl: "https://pixabay.com/sound-effects/technology-chutter-click-494024/", previewUrl: "https://cdn.pixabay.com/audio/2026/03/02/audio_8f3625e9f5.mp3" }
+          ]
+        },
+        {
+          id: "worried",
+          label: "당황/식은땀/부들부들",
+          sceneHint: "S061 나미 당황 모션",
+          searchUrl: "https://pixabay.com/sound-effects/search/nervous/",
+          keywords: ["nervous", "awkward", "gulp", "wobble", "hesitate"],
+          items: [
+            { title: "nervous giggle", pageUrl: "https://pixabay.com/sound-effects/people-nervous-giggle-82697/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_d4c90a235d.mp3" },
+            { title: "nervous abrupt heh", pageUrl: "https://pixabay.com/sound-effects/people-nervous-abrupt-heh-103134/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/24/audio_304682432a.mp3" },
+            { title: "Nervous Ambient", pageUrl: "https://pixabay.com/sound-effects/musical-nervous-ambient-114741/", previewUrl: "https://cdn.pixabay.com/audio/2022/07/11/audio_bb7b688878.mp3" },
+            { title: "Chicken Screams Nervous", pageUrl: "https://pixabay.com/sound-effects/nature-chicken-screams-nervous-343103/", previewUrl: "https://cdn.pixabay.com/audio/2025/05/17/audio_caf80345bb.mp3" },
+            { title: "Nervous Male Gulp", pageUrl: "https://pixabay.com/sound-effects/people-nervous-male-gulp-90151/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_c8e96709ea.mp3" },
+            { title: "Nervous Beepin'", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-nervous-beepinx27-418648/", previewUrl: "https://cdn.pixabay.com/audio/2025/10/11/audio_b0b45423a8.mp3" },
+            { title: "Nervous Knocking", pageUrl: "https://pixabay.com/sound-effects/household-nervous-knocking-66260/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/14/audio_dc43de461c.mp3" },
+            { title: "nervous rhythmic drivers - 02", pageUrl: "https://pixabay.com/sound-effects/musical-nervous-rhythmic-drivers-02-120843/", previewUrl: "https://cdn.pixabay.com/audio/2022/09/24/audio_5e4d6af7ac.mp3" },
+            { title: "Nervous dog barking", pageUrl: "https://pixabay.com/sound-effects/nature-nervous-dog-barking-321488/", previewUrl: "https://cdn.pixabay.com/audio/2025/04/01/audio_ba834cbb19.mp3" },
+            { title: "Nervous Siren", pageUrl: "https://pixabay.com/sound-effects/horror-nervous-siren-12906/", previewUrl: "https://cdn.pixabay.com/audio/2021/12/26/audio_5214558077.mp3" }
+          ]
+        },
+        {
+          id: "footstep",
+          label: "캐릭터 발소리",
+          sceneHint: "S066 화면 밖으로 걸어감",
+          searchUrl: "https://pixabay.com/sound-effects/search/footsteps/",
+          keywords: ["footsteps", "walk", "tiny steps", "cartoon walk", "pixel footstep"],
+          items: [
+            { title: "concrete footsteps 1", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-concrete-footsteps-1-6265/", previewUrl: "https://cdn.pixabay.com/audio/2021/08/04/audio_a6da645a3e.mp3" },
+            { title: "Heavy Walking Footsteps", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-heavy-walking-footsteps-352771/", previewUrl: "https://cdn.pixabay.com/audio/2025/06/02/audio_782e49971e.mp3" },
+            { title: "Footsteps Dirt Gravel", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-footsteps-dirt-gravel-6823/", previewUrl: "https://cdn.pixabay.com/audio/2021/08/09/audio_179f62ac70.mp3" },
+            { title: "Footsteps in a hallway", pageUrl: "https://pixabay.com/sound-effects/household-footsteps-in-a-hallway-47842/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_135d39ef40.mp3" },
+            { title: "Concrete Footsteps", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-concrete-footsteps-6752/", previewUrl: "https://cdn.pixabay.com/audio/2021/08/09/audio_b708dfc7a4.mp3" },
+            { title: "concrete footsteps 2.wav", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-concrete-footsteps-2wav-14794/", previewUrl: "https://cdn.pixabay.com/audio/2022/01/18/audio_9e187f36a1.mp3" },
+            { title: "footsteps", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-footsteps-75638/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_87052757e9.mp3" },
+            { title: "Heavy Footsteps Walking", pageUrl: "https://pixabay.com/sound-effects/household-heavy-footsteps-walking-35722/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_8b31604b2c.mp3" },
+            { title: "Footsteps Walking Boots Parquet 1", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-footsteps-walking-boots-parquet-1-420135/", previewUrl: "https://cdn.pixabay.com/audio/2025/10/14/audio_60f492510c.mp3" },
+            { title: "footsteps cellar", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-footsteps-cellar-26890/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/09/audio_b37e9e9b4d.mp3" }
+          ]
+        },
+        {
+          id: "scan",
+          label: "스캔/분석/AI 작동",
+          sceneHint: "S068, S070 분석",
+          searchUrl: "https://pixabay.com/sound-effects/search/scan/",
+          keywords: ["scan", "scanner", "robot", "analyze", "machine beep"],
+          items: [
+            { title: "PRINTER (SCAN)", pageUrl: "https://pixabay.com/sound-effects/technology-printer-scan-68679/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/14/audio_0cfbc95d2f.mp3" },
+            { title: "Flatbed Scanner at 600dpi – Slow and Detailed Scan Sound", pageUrl: "https://pixabay.com/sound-effects/technology-flatbed-scanner-at-600dpi-slow-and-detailed-scan-sound-366317/", previewUrl: "https://cdn.pixabay.com/audio/2025/06/26/audio_df6c054e28.mp3" },
+            { title: "Grocery scan beep sound", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-grocery-scan-beep-sound-393297/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/22/audio_3a822840b5.mp3" },
+            { title: "DeepScan.mp3", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-deepscanmp3-14662/", previewUrl: "https://cdn.pixabay.com/audio/2022/01/18/audio_b805049288.mp3" },
+            { title: "Checkout scanner sound", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-checkout-scanner-sound-393302/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/22/audio_56ab902445.mp3" },
+            { title: "Prompt user for response", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-prompt-user-for-response-85808/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_cb2e2d30de.mp3" },
+            { title: "High-Tech Spectral Creature", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-high-tech-spectral-creature-194036/", previewUrl: "https://cdn.pixabay.com/audio/2024/03/01/audio_f7d6b70098.mp3" },
+            { title: "Retail Scanner (1)", pageUrl: "https://pixabay.com/sound-effects/technology-retail-scanner-1-27334/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/09/audio_a42860cd0c.mp3" },
+            { title: "Audio brainscan", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-audio-brainscan-61126/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/14/audio_d35d3764ce.mp3" },
+            { title: "Percussive Wave 01", pageUrl: "https://pixabay.com/sound-effects/percussive-wave-01-471672/", previewUrl: "https://cdn.pixabay.com/audio/2026/01/23/audio_bb84cf1d62.mp3" }
+          ]
+        },
+        {
+          id: "transition",
+          label: "화면 전환/슈우욱",
+          sceneHint: "S074A 라벨링 교육 준비",
+          searchUrl: "https://pixabay.com/sound-effects/search/whoosh/",
+          keywords: ["whoosh", "swoosh", "transition", "swipe", "pass by"],
+          items: [
+            { title: "Simple Whoosh", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/", previewUrl: "https://cdn.pixabay.com/audio/2025/07/30/audio_b3087a581e.mp3" },
+            { title: "Whoosh Cinematic", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-whoosh-cinematic-376875/", previewUrl: "https://cdn.pixabay.com/audio/2025/07/18/audio_f5a010a2d7.mp3" },
+            { title: "Whoosh End", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-whoosh-end-384629/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/04/audio_2c80e04e39.mp3" },
+            { title: "Epic Whoosh", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-epic-whoosh-478371/", previewUrl: "https://cdn.pixabay.com/audio/2026/02/02/audio_89b1f3f381.mp3" },
+            { title: "Whoosh Bamboo", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-whoosh-bamboo-389752/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/14/audio_25b91a67d4.mp3" },
+            { title: "Simple Whoosh 02", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-02-433006/", previewUrl: "https://cdn.pixabay.com/audio/2025/11/08/audio_5578ac0cb9.mp3" },
+            { title: "Whoosh Velocity", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-whoosh-velocity-383019/", previewUrl: "https://cdn.pixabay.com/audio/2025/07/31/audio_b4f35c4d2a.mp3" },
+            { title: "Whoosh Cinematic Sound Effect", pageUrl: "https://pixabay.com/sound-effects/whoosh-cinematic-sound-effect-376889/", previewUrl: "https://cdn.pixabay.com/audio/2025/07/18/audio_1b80f67556.mp3" },
+            { title: "Dramatic Whoosh Swing", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-dramatic-whoosh-swing-487667/", previewUrl: "https://cdn.pixabay.com/audio/2026/02/19/audio_582c1e13ac.mp3" },
+            { title: "Whoosh Effect", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-whoosh-effect-405447/", previewUrl: "https://cdn.pixabay.com/audio/2025/09/16/audio_f5d5f66e48.mp3" }
+          ]
+        },
+        {
+          id: "attach",
+          label: "라벨 부착/찰칵",
+          sceneHint: "라벨링 버튼 클릭",
+          searchUrl: "https://pixabay.com/sound-effects/search/stamp/",
+          keywords: ["stamp", "sticker", "snap", "attach", "seal"],
+          items: [
+            { title: "traditional stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-traditional-stamp-44189/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_c082c74781.mp3" },
+            { title: "Stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stamp-81635/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_582d76dd0c.mp3" },
+            { title: "Stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stamp-102627/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/24/audio_b2d18a43b8.mp3" },
+            { title: "Office stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-office-stamp-14531/", previewUrl: "https://cdn.pixabay.com/audio/2022/01/18/audio_d37cc96dc1.mp3" },
+            { title: "Stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stamp-79560/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_66ea65fdeb.mp3" },
+            { title: "stamp", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stamp-77797/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_ae5d4e174c.mp3" },
+            { title: "stamp post office mail", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stamp-post-office-mail-23854/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/09/audio_2ec0af6d46.mp3" },
+            { title: "stomp2", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-stomp2-93279/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_cb29664c17.mp3" },
+            { title: "Addressograph", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-addressograph-47307/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_a1bce9a142.mp3" },
+            { title: "INTRO OUTRO PODCAST", pageUrl: "https://pixabay.com/sound-effects/people-intro-outro-podcast-127724/", previewUrl: "https://cdn.pixabay.com/audio/2022/12/01/audio_7c9866c877.mp3" }
+          ]
+        },
+        {
+          id: "success",
+          label: "성공/배지/정답",
+          sceneHint: "학습 결과/정답 배지",
+          searchUrl: "https://pixabay.com/sound-effects/search/success/",
+          keywords: ["success", "achievement", "correct", "win", "sparkle"],
+          items: [
+            { title: "success", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-340660/", previewUrl: "https://cdn.pixabay.com/audio/2025/05/12/audio_582a9c9e72.mp3" },
+            { title: "Success", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-221935/", previewUrl: "https://cdn.pixabay.com/audio/2024/07/04/audio_5fd8f48411.mp3" },
+            { title: "success 1", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-1-6297/", previewUrl: "https://cdn.pixabay.com/audio/2021/08/04/audio_0625c1539c.mp3" },
+            { title: "Apple Pay Success Sound Effect", pageUrl: "https://pixabay.com/sound-effects/technology-apple-pay-success-sound-effect-481188/", previewUrl: "https://cdn.pixabay.com/audio/2026/02/07/audio_79a05ace1a.mp3" },
+            { title: "Success Videogame SFX @MRSTOKES302", pageUrl: "https://pixabay.com/sound-effects/success-videogame-sfx-mrstokes302-423626/", previewUrl: "https://cdn.pixabay.com/audio/2025/10/21/audio_65cfef2766.mp3" },
+            { title: "Success", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-48018/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_f96ec71310.mp3" },
+            { title: "UI Success Chime", pageUrl: "https://pixabay.com/sound-effects/technology-ui-success-chime-513565/", previewUrl: "https://cdn.pixabay.com/audio/2026/04/09/audio_aea4fb169a.mp3" },
+            { title: "success", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-83493/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_f65046c221.mp3" },
+            { title: "Purchase Success", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-purchase-success-384963/", previewUrl: "https://cdn.pixabay.com/audio/2025/08/05/audio_8e7f55cba7.mp3" },
+            { title: "Success Fanfare Trumpets", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-success-fanfare-trumpets-6185/", previewUrl: "https://cdn.pixabay.com/audio/2021/08/04/audio_12b0c7443c.mp3" }
+          ]
+        },
+        {
+          id: "modal",
+          label: "모달/사진 펼침",
+          sceneHint: "학습 데이터 모달 열고 닫기",
+          searchUrl: "https://pixabay.com/sound-effects/search/page%20turn/",
+          keywords: ["page turn", "paper rustle", "photo", "album", "paper slide"],
+          items: [
+            { title: "Turn a Page", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-turn-a-page-336933/", previewUrl: "https://cdn.pixabay.com/audio/2025/05/05/audio_ca4220361e.mp3" },
+            { title: "Page Turn", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-page-turn-305789/", previewUrl: "https://cdn.pixabay.com/audio/2025/02/25/audio_d2ca9a8411.mp3" },
+            { title: "Book Page Turn", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-book-page-turn-104314/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/24/audio_e3208f951b.mp3" },
+            { title: "Page Turn", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-page-turn-503579/", previewUrl: "https://cdn.pixabay.com/audio/2026/03/17/audio_ac93a14f52.mp3" },
+            { title: "Flipping Book Page", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-flipping-book-page-499646/", previewUrl: "https://cdn.pixabay.com/audio/2026/03/10/audio_eb81be454b.mp3" },
+            { title: "turning paper, turning page", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-turning-paper-turning-page-290380/", previewUrl: "https://cdn.pixabay.com/audio/2025/01/21/audio_cd231471ea.mp3" },
+            { title: "Book Turn Page 2", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-book-turn-page-2-92381/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_62c8f9853d.mp3" },
+            { title: "Book Page Turning", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-book-page-turning-95959/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/19/audio_33be06205f.mp3" },
+            { title: "Paper turn", pageUrl: "https://pixabay.com/sound-effects/household-paper-turn-40077/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/10/audio_f2254ec17f.mp3" },
+            { title: "Page Turn 1", pageUrl: "https://pixabay.com/sound-effects/film-special-effects-page-turn-1-90404/", previewUrl: "https://cdn.pixabay.com/audio/2022/03/15/audio_39d6d8d2d9.mp3" }
+          ]
+        }
+      ];
+
+      const jumpGrid = document.getElementById("jumpGrid");
+      const searchGuide = document.getElementById("searchGuide");
+      const categoryList = document.getElementById("categoryList");
+      const searchInput = document.getElementById("searchInput");
+      const toolbarNote = document.getElementById("toolbarNote");
+      const emptyState = document.getElementById("emptyState");
+
+      let activeAudio = null;
+      let activeButton = null;
+
+      function stopActiveAudio() {
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+          activeAudio = null;
+        }
+        if (activeButton) {
+          activeButton.classList.remove("is-playing");
+          activeButton.textContent = "한번 듣기";
+          activeButton = null;
+        }
+      }
+
+      function makeChipRow(keywords) {
+        return `<div class="chip-row">${keywords
+          .map((keyword) => `<span class="chip">${keyword}</span>`)
+          .join("")}</div>`;
+      }
+
+      function renderGuide() {
+        searchGuide.innerHTML = catalog
+          .map(
+            (category) => `
+              <article class="guide-card">
+                <strong>${category.label}</strong>
+                <div class="chip-row">${category.keywords
+                  .map((keyword) => `<span class="chip">${keyword}</span>`)
+                  .join("")}</div>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      function renderJump() {
+        jumpGrid.innerHTML = catalog
+          .map(
+            (category) => `
+              <a class="jump-link" href="#${category.id}">
+                <span>${category.label}</span>
+                <span class="jump-count">${category.items.length}</span>
+              </a>
+            `
+          )
+          .join("");
+      }
+
+      function renderCategories(filterText = "") {
+        const keyword = filterText.trim().toLowerCase();
+        const filtered = catalog
+          .map((category) => {
+            const items = category.items.filter((item) => {
+              const haystack = [category.label, category.sceneHint, ...category.keywords, item.title]
+                .join(" ")
+                .toLowerCase();
+              return haystack.includes(keyword);
+            });
+            return { ...category, items };
+          })
+          .filter((category) => category.items.length > 0);
+
+        const totalCount = filtered.reduce((sum, category) => sum + category.items.length, 0);
+        toolbarNote.textContent = keyword
+          ? `${totalCount}개 후보가 검색됐어요.`
+          : `${catalog.reduce((sum, category) => sum + category.items.length, 0)}개 후보가 준비되어 있어요.`;
+
+        emptyState.style.display = filtered.length === 0 ? "block" : "none";
+
+        categoryList.innerHTML = filtered
+          .map(
+            (category) => `
+              <section class="category-panel" id="${category.id}">
+                <div class="category-head">
+                  <div>
+                    <h2>${category.label}</h2>
+                    <p>${category.sceneHint}</p>
+                    ${makeChipRow(category.keywords)}
+                  </div>
+                  <a class="search-link" href="${category.searchUrl}" target="_blank" rel="noreferrer">Pixabay 전체 검색</a>
+                </div>
+                <div class="sound-grid">
+                  ${category.items
+                    .map(
+                      (item, index) => `
+                        <article class="sound-card">
+                          <div class="sound-meta">
+                            <span class="rank">${String(index + 1).padStart(2, "0")}</span>
+                            <span class="query-badge">${category.keywords[0]}</span>
+                          </div>
+                          <div>
+                            <h3>${item.title}</h3>
+                            <p>${category.sceneHint}에 먼저 붙여보기 좋은 후보예요.</p>
+                          </div>
+                          <div class="sound-actions">
+                            <button class="preview-button" data-src="${item.previewUrl}">한번 듣기</button>
+                            <a class="source-button" href="${item.pageUrl}" target="_blank" rel="noreferrer">원본 페이지</a>
+                          </div>
+                        </article>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </section>
+            `
+          )
+          .join("");
+
+        categoryList.querySelectorAll(".preview-button").forEach((button) => {
+          button.addEventListener("click", () => {
+            const src = button.dataset.src;
+            if (!src) {
+              return;
+            }
+            if (activeButton === button) {
+              stopActiveAudio();
+              return;
+            }
+
+            stopActiveAudio();
+            const audio = new Audio(src);
+            audio.crossOrigin = "anonymous";
+            audio.addEventListener("ended", () => {
+              if (activeAudio === audio) {
+                stopActiveAudio();
+              }
+            });
+            audio.play().catch(() => {
+              stopActiveAudio();
+            });
+
+            activeAudio = audio;
+            activeButton = button;
+            button.classList.add("is-playing");
+            button.textContent = "재생 중";
+          });
+        });
+      }
+
+      searchInput.addEventListener("input", (event) => {
+        renderCategories(event.target.value);
+      });
+
+      renderJump();
+      renderGuide();
+      renderCategories();
+    </script>
+  </body>
+  </html>
