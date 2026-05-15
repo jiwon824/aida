@@ -27,17 +27,18 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain("scenarioCode !== 'RAG'")
   })
 
-  it('renders a dedicated rag skip action without using the shared skip destination', () => {
+  it('renders a dedicated rag skip action that jumps directly to ending', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('{isRagScenario ? (')
-    expect(source).toContain('스토리 건너뛰기')
-    expect(source).toContain('setShowRagSkipConfirm(true)')
-    expect(source).toContain('story-skip-confirm-dialog')
-    expect(source).toContain('aria-modal="true"')
-    expect(source).toContain('계속 보기')
-    expect(source).toContain('navigate("/rag")')
+    expect(source).toContain('엔딩으로 건너뛰기')
+    expect(source).toContain('navigate("/story/ending")')
+    expect(source).not.toContain('setShowRagSkipConfirm')
+    expect(source).not.toContain('story-skip-confirm-dialog')
+    expect(source).not.toContain('aria-modal="true"')
+    expect(source).not.toContain('navigate("/rag")')
   })
+
   it('automatically reveals the first onboarding narration after the opening town beat', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
