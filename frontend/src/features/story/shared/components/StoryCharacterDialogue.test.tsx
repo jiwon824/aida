@@ -66,4 +66,14 @@ describe('StoryCharacterDialogue', () => {
     expect(html).toContain('story-actions')
     expect(html).toContain('다음')
   })
+  it('uses the stored player nickname for the character name label', () => {
+    const html = renderToStaticMarkup(
+      <StoryCharacterDialogueLeft characterName="플레이어">
+        <p>플레이어가 도착했다.</p>
+      </StoryCharacterDialogueLeft>,
+    )
+
+    expect(html).toContain('새 입주자')
+    expect(html).toContain('플레이어가 도착했다.')
+  })
 })
