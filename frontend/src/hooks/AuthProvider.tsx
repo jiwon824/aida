@@ -82,17 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return true
         }
 
-        if (import.meta.env.DEV && canUseDevAuth && !res.authenticated) {
-          try {
-            console.log('[DEV] 테스트 계정(asdf/1234) 자동 로그인 시도...');
-            const nextUser = await authApi.login('asdf', '1234');
-            setUser(nextUser);
-            return true;
-          } catch (e) {
-            console.warn('[DEV] 테스트 계정 자동 로그인 실패:', e);
-          }
-        }
-
         setUser(res.authenticated ? res.user : null)
         return res.authenticated
       } catch {
