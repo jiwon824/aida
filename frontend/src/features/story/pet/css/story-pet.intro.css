@@ -310,10 +310,10 @@
 .sample-card-image {
   position: absolute;
   z-index: 1;
-  left: 16%;
-  top: calc(15% + 5px);
-  width: 68%;
-  height: 56%;
+  left: 10%;
+  top: 15%;
+  width: 80%;
+  height: 68%;
   object-fit: contain;
   image-rendering: pixelated;
 }
