@@ -431,26 +431,25 @@
   width: calc(clamp(220px, 22vw, 320px) * var(--side-popup-scale));
   min-height: calc(clamp(220px, 30vh, 300px) * var(--side-popup-scale));
   padding: calc(10px * var(--side-popup-scale));
-  border: 2px solid #5d3a1a;
+  border: 0;
   border-radius: 0;
-  background-image:
-    linear-gradient(180deg, rgba(255, 240, 214, 0.18), rgba(0, 0, 0, 0)),
-    repeating-linear-gradient(to bottom,
-      #a97540,
-      #a97540 2px,
-      #b9854f 2px,
-      #b9854f 4px);
-  background-color: #ad7a45;
-  box-shadow:
-    inset 2px 2px 0 #c99f74,
-    inset -2px -2px 0 #7a5028,
-    inset 0 0 0 1px rgba(68, 41, 20, 0.4),
-    4px 4px 0 rgba(47, 31, 18, 0.72),
-    8px 8px 0 rgba(47, 31, 18, 0.38);
+  background: transparent;
+  box-shadow: none;
   opacity: 1;
   transform: translateX(0);
   transition: opacity 220ms ease, transform 220ms ease;
   image-rendering: pixelated;
+}
+
+.train-round1-card-box-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 .train-round1-side-card-popup.is-ghost {
@@ -468,23 +467,14 @@
 
 .train-round1-side-card-stack {
   position: relative;
+  z-index: 1;
+  left: 0;
+  top: 27px;
   height: clamp(186px, 25vh, 248px);
   overflow: hidden;
-  border: 2px solid #6e4b2b;
-  background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
-    radial-gradient(circle at 16% 24%, rgba(66, 38, 18, 0.12) 0 1px, transparent 1px),
-    radial-gradient(circle at 72% 64%, rgba(66, 38, 18, 0.1) 0 1px, transparent 1px),
-    repeating-linear-gradient(to bottom,
-      #bc8a52,
-      #bc8a52 2px,
-      #c9965d 2px,
-      #c9965d 4px);
-  background-size: 8px 8px, 12px 12px, 11px 11px, auto;
-  box-shadow:
-    inset 2px 2px 0 rgba(214, 170, 118, 0.62),
-    inset -2px -2px 0 rgba(102, 63, 32, 0.55),
-    inset 0 0 0 1px rgba(77, 46, 22, 0.34);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .train-round1-side-card-stack .sample-card {
@@ -493,32 +483,32 @@
 
 .train-round1-side-card-stack .sample-card-1 {
   top: 2%;
-  left: 3%;
+  left: 8%;
 }
 
 .train-round1-side-card-stack .sample-card-2 {
   top: 0%;
-  left: 27%;
+  left: 29%;
 }
 
 .train-round1-side-card-stack .sample-card-3 {
   top: 4%;
-  left: 51%;
+  left: 50%;
 }
 
 .train-round1-side-card-stack .sample-card-4 {
-  top: 36%;
-  left: 8%;
+  top: 25%;
+  left: 12%;
 }
 
 .train-round1-side-card-stack .sample-card-5 {
-  top: 34%;
+  top: 23%;
   left: 34%;
 }
 
 .train-round1-side-card-stack .sample-card-6 {
-  top: 38%;
-  left: 58%;
+  top: 27%;
+  left: 56%;
 }
 
 .train-round1-side-card-stack.is-absorb-pulse {
@@ -526,14 +516,22 @@
 }
 
 .train-round1-side-label-buttons {
-  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+  margin-top: 3px;
   display: flex;
   gap: 8px;
+  transform: translateY(-10px);
 }
 
 .train-round1-side-label-buttons .train-round1-label-button {
   flex: 1;
   width: auto;
+}
+
+.train-round1-side-label-buttons .train-round1-label-image {
+  width: 100%;
+  height: auto;
 }
 
 @keyframes train-round1-popup-absorb-pulse {

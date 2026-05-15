@@ -21,6 +21,7 @@ import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
 import petCardSrc from "@/assets/images/story/pet/pet-card.webp";
 import catNameTagSrc from "@/assets/images/story/pet/cat-name-tag.webp";
 import dogNameTagSrc from "@/assets/images/story/pet/dog-name-tag.webp";
+import cardBoxSrc from "@/assets/images/story/pet/card-box.webp";
 import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
@@ -327,6 +328,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
 
             {sceneNo >= 75 || scene.kind === "labeling-intro" ? (
               <aside className={`train-round1-side-card-popup${scene.kind === "labeling-intro" ? " is-ghost" : ""}`} aria-hidden="true">
+                <img src={cardBoxSrc} alt="" className="train-round1-card-box-frame" />
                 <div
                   className={`train-round1-side-card-stack${popupAbsorbPulse ? " is-absorb-pulse" : ""}`}
                   ref={targetStackRef}
