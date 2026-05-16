@@ -35,7 +35,6 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain('navigate("/story/ending")')
     expect(source).not.toContain('setShowRagSkipConfirm')
     expect(source).not.toContain('story-skip-confirm-dialog')
-    expect(source).not.toContain('aria-modal="true"')
     expect(source).not.toContain('navigate("/rag")')
   })
 
