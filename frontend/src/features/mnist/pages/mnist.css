@@ -339,6 +339,8 @@
 }
 
 .mnist-layout.mnist-layout-game {
+  --mnist-game-score-left: 310px;
+
   position: relative;
   width: 100%;
   min-height: 100dvh;
@@ -363,7 +365,7 @@
 
 .mnist-layout-game .mnist-game-score {
   top: 52px;
-  left: 188px;
+  left: var(--mnist-game-score-left);
   min-height: 42px;
   box-sizing: border-box;
 }
@@ -5291,7 +5293,8 @@
 
 /* 진행 게이지는 학습 상태와 동시에 등장하므로, 등장 애니메이션이 paused 되어
  * 시작 프레임(opacity: 0)에 멈추면 안 보임. 즉시 가시 상태로 강제. */
-.mnist-train-challenge-overlay.is-static .mnist-train-challenge-overlay-progress {
+.mnist-train-challenge-overlay.is-static
+  .mnist-train-challenge-overlay-progress {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;

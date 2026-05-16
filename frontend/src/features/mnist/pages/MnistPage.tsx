@@ -3,7 +3,14 @@
 import "@/features/story/mnist/story-mnist.css";
 import "./mnist.css";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import confetti from "canvas-confetti";
 
@@ -913,12 +920,35 @@ function MnistLearningPage() {
   const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] =
     useState(false);
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
+  const experienceHomeButtonRef = useRef<HTMLButtonElement>(null);
+  const [experienceHomeButtonWidth, setExperienceHomeButtonWidth] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
   const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
   const hasFiredStoryTrainReadyConfettiRef = useRef(false);
   const shouldCelebrateStoryTrainRef = useRef(false);
 
   const tutorialCompleted = trainingState?.trained ?? false;
+
+  useLayoutEffect(() => {
+    const button = experienceHomeButtonRef.current;
+    if (!button) return;
+
+    const updateButtonWidth = () => {
+      setExperienceHomeButtonWidth(button.getBoundingClientRect().width);
+    };
+
+    updateButtonWidth();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateButtonWidth);
+      return () => window.removeEventListener("resize", updateButtonWidth);
+    }
+
+    const observer = new ResizeObserver(updateButtonWidth);
+    observer.observe(button);
+
+    return () => observer.disconnect();
+  }, [showModeSelect]);
 
   const {
     isModelReady,
@@ -1940,9 +1970,20 @@ function MnistLearningPage() {
   ]
     .filter(Boolean)
     .join(" ");
+  const layoutStyle = {
+    "--mnist-game-score-left": `${88 + experienceHomeButtonWidth + 23}px`,
+  } as CSSProperties;
 
   return (
-    <section className={layoutClassName}>
+    <section className={layoutClassName} style={layoutStyle}>
+      <button
+        ref={experienceHomeButtonRef}
+        type="button"
+        className="experience-home-button"
+        onClick={() => navigate(showModeSelect ? "/home" : "/mnist")}
+      >
+        {showModeSelect ? "<- 홈" : "<- 뒤로가기"}
+      </button>
       {isStoryLearningSurface && (
         <div
           className="mnist-learning-story-background"
