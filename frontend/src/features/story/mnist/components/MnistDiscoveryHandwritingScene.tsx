@@ -50,6 +50,12 @@ const STROKE_WIDTH = 16
 const MIN_ANALYSIS_DURATION_MS = 3400
 const DEFAULT_COACHMARK_TEXT = '회색 3을 따라 써보자.'
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
   const topDigit = result.topCandidates[0]?.digit
@@ -234,6 +240,23 @@ export default function MnistDiscoveryHandwritingScene({
     }
     setIsAnalyzing(false)
   }
+
+  useEffect(() => {
+    if (phase !== 'write-test') return undefined
+    if (hasResult) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void handlePrimaryAction()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePrimaryAction, hasResult, phase])
 
   return (
     <section
