@@ -33,7 +33,21 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const hasDrawnRef = useRef(false)
+  const pencilAudioRef = useRef<HTMLAudioElement | null>(null)
+  const pencilStopTimerRef = useRef<number | null>(null)
   const { playSFX } = useSFX()
+
+  const stopPencilWriteSfx = useCallback(() => {
+    if (pencilStopTimerRef.current !== null) {
+      window.clearTimeout(pencilStopTimerRef.current)
+      pencilStopTimerRef.current = null
+    }
+
+    if (!pencilAudioRef.current) return
+    pencilAudioRef.current.pause()
+    pencilAudioRef.current.currentTime = 0
+    pencilAudioRef.current = null
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -46,6 +60,8 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.lineJoin = 'round'
     context.strokeStyle = '#111111'
   }, [])
+
+  useEffect(() => stopPencilWriteSfx, [stopPencilWriteSfx])
 
   useImperativeHandle(
     ref,
@@ -94,8 +110,10 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.moveTo(point.x, point.y)
     context.lineTo(point.x, point.y)
     context.stroke()
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
-  }, [getPoint, playSFX])
+    stopPencilWriteSfx()
+    pencilAudioRef.current = playSFX('pencil_write', false, 0.6, { playbackRate: 0.82 })
+    pencilStopTimerRef.current = window.setTimeout(stopPencilWriteSfx, 520)
+  }, [getPoint, playSFX, stopPencilWriteSfx])
 
   const continueStroke = useCallback((clientX: number, clientY: number) => {
     if (!isDrawingRef.current) return
@@ -109,7 +127,8 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
 
   const endStroke = useCallback(() => {
     isDrawingRef.current = false
-  }, [])
+    stopPencilWriteSfx()
+  }, [stopPencilWriteSfx])
 
   // touchstart/touchmove는 preventDefault가 필요해서 passive: false로 직접 등록
   useEffect(() => {
@@ -131,11 +150,13 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
     canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
     canvas.addEventListener('touchend', endStroke)
+    canvas.addEventListener('touchcancel', endStroke)
 
     return () => {
       canvas.removeEventListener('touchstart', handleTouchStart)
       canvas.removeEventListener('touchmove', handleTouchMove)
       canvas.removeEventListener('touchend', endStroke)
+      canvas.removeEventListener('touchcancel', endStroke)
     }
   }, [startStroke, continueStroke, endStroke])
 
