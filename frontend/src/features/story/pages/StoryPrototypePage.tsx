@@ -267,6 +267,8 @@ export default function StoryPrototypePage({
     entryMode === "authenticated" && requestedScenarioCode === null,
   );
   const [savingCompletion, setSavingCompletion] = useState(false);
+  // 다음 스토리가 이미 완료된 경험이 있을 때, 진행/홈 선택을 위한 다이얼로그 목적지.
+  const [nextStoryReplayDestination, setNextStoryReplayDestination] = useState<string | null>(null);
   const [sceneId, setSceneId] = useState(
     mnistPreviewSceneId ??
       getInitialSceneIdForScenario(requestedScenarioCode ?? "PET", ragPhase),
@@ -829,17 +831,30 @@ export default function StoryPrototypePage({
       return;
     }
 
-    const destination = await resolveStoryCompletionDestination(
-      entryMode,
-      scenarioCode,
-      completeLearningScenario,
-      fetchLearningScenarioProgress,
-    );
+    const { destination, nextScenarioAlreadyCompleted } =
+      await resolveStoryCompletionDestination(
+        entryMode,
+        scenarioCode,
+        completeLearningScenario,
+        fetchLearningScenarioProgress,
+      );
 
     if (entryMode === "authenticated" && destination === "/story") {
       setLastFeedback("");
       setSavingCompletion(false);
       loadScenario();
+      return;
+    }
+
+    // 이미 완료한 적 있는 다음 스토리로 이어지는 경우(엔딩 제외),
+    // 사용자에게 "계속 진행 vs 홈으로 가기" 선택 다이얼로그를 띄운다.
+    if (
+      entryMode === "authenticated" &&
+      nextScenarioAlreadyCompleted &&
+      destination !== "/story/ending"
+    ) {
+      setSavingCompletion(false);
+      setNextStoryReplayDestination(destination);
       return;
     }
 
@@ -1440,6 +1455,45 @@ export default function StoryPrototypePage({
           </StorySceneFrame>
         )}
       </StoryMiniGameShell>
+      {nextStoryReplayDestination && (
+        <div
+          className="story-replay-next-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="다음 스토리 이동 선택"
+        >
+          <div className="story-replay-next-dialog">
+            <p className="story-replay-next-message">
+              다음 스토리는 완료 했던 경험이 있습니다.
+              <br />
+              어디로 넘어갈까요?
+            </p>
+            <div className="story-replay-next-actions">
+              <button
+                type="button"
+                className="story-replay-next-home"
+                onClick={() => {
+                  setNextStoryReplayDestination(null);
+                  navigate("/home", { replace: true });
+                }}
+              >
+                홈으로 가기
+              </button>
+              <button
+                type="button"
+                className="story-replay-next-continue"
+                onClick={() => {
+                  const target = nextStoryReplayDestination;
+                  setNextStoryReplayDestination(null);
+                  navigate(target, { replace: true });
+                }}
+              >
+                다음 스토리 진행하기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
