@@ -67,7 +67,6 @@ describe('MNIST story SFX contract', () => {
       'components/MnistDiscoveryHandwritingScene.tsx',
       '../../mnist/components/MnistHandwritingPad.tsx',
       '../../mnist/components/MnistDrawPanel.tsx',
-      '../../mnist/components/MnistGameCanvas.tsx',
       '../../mnist/components/MnistStoryTestPad.tsx',
       '../../mnist/components/MnistCollectScreen.tsx',
       '../../mnist/components/MnistSampleEditor.tsx',
@@ -76,5 +75,16 @@ describe('MNIST story SFX contract', () => {
     drawingSurfacePaths.forEach((path) => {
       expect(readSource(path), path).toContain(pencilWriteCall)
     })
+  })
+
+  it('stops the MNIST game pencil write SFX without affecting other game sounds', () => {
+    const source = readSource('../../mnist/components/MnistGameCanvas.tsx')
+
+    expect(source).toContain("import { SFX_PATHS } from '@/features/story/shared/hooks/useSFX'")
+    expect(source).toContain('const audio = new Audio(SFX_PATHS.pencil_write)')
+    expect(source).toContain('audio.volume = 0.6 * sfxVolumeRef.current')
+    expect(source).toContain('audio.playbackRate = 0.82')
+    expect(source).toContain('pencilStopTimerRef.current = window.setTimeout(stopPencilWriteSfx, 1000)')
+    expect(source).toContain('stopPencilWrite: stopPencilWriteSfx')
   })
 })

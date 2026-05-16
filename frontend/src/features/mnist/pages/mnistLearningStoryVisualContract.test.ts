@@ -474,13 +474,8 @@ describe("MNIST learning story visual contract", () => {
     expect(skipBlock).toContain("right: 0");
   });
 
-  it("moves the global BGM control only on the MNIST game surface", () => {
-    const gameBgmBlock = cssBlock(css, ".app-main:has(.mnist-layout-game) .bgm-control");
-    const gameBackButtonBlock = cssBlock(css, ".mnist-layout-game .mnist-game-back-button");
-
-    expect(gameBgmBlock).toContain("top: 112px");
-    expect(gameBgmBlock).not.toContain("left:");
-    expect(gameBackButtonBlock).toContain("top: 16px");
-    expect(gameBackButtonBlock).toContain("left: 18px");
+  it("keeps the global audio controls in their shared position on the MNIST game surface", () => {
+    expect(css).not.toContain(".app-main:has(.mnist-layout-game) .bgm-control");
+    expect(css).not.toContain(".mnist-game-back-button");
   });
 });

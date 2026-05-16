@@ -98,6 +98,12 @@ function getDigitCompletionFeedbackMs(state: MnistStoryExperienceState) {
     : DIGIT_COMPLETION_FEEDBACK_MS
 }
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function prepareMnistStoryCanvas(
   canvas: HTMLCanvasElement,
@@ -569,6 +575,22 @@ export default function MnistStoryExperience({
     setState(advanceMnistStoryExperienceState(state, { continueExtraTest: true }))
     clearCanvas()
   }
+
+  useEffect(() => {
+    if (!requiresDrawing(state.step)) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void advance()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [advance, state.step])
 
   return (
     <section

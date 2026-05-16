@@ -361,20 +361,6 @@
   display: none;
 }
 
-.app-main:has(.mnist-layout-game) .bgm-control {
-  top: 112px;
-}
-
-.mnist-layout-game .mnist-game-back-button {
-  top: 16px;
-  left: 18px;
-  z-index: 10;
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-}
-
 .mnist-layout-game .mnist-game-score {
   top: 52px;
   left: 188px;
@@ -384,36 +370,6 @@
 
 .mnist-layout-game .mnist-game-score-value {
   font-size: 18px;
-}
-
-.mnist-game-back-button {
-  position: absolute;
-  top: 14px;
-  left: 18px;
-  z-index: 5;
-  padding: 8px 18px;
-  font-family: "DungGeunMo", system-ui, sans-serif;
-  font-size: clamp(14px, 1.2vw, 16px);
-  color: #2a2119;
-  background: #ffb84d;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  box-shadow: 0 5px 0 #8b5a24;
-  cursor: pointer;
-  image-rendering: pixelated;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
-}
-
-.mnist-game-back-button:hover {
-  transform: translateY(1px);
-  box-shadow: 0 4px 0 #8b5a24;
-}
-
-.mnist-game-back-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #8b5a24;
 }
 
 /* ── 게임 모드 ── */

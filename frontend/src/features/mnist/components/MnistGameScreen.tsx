@@ -217,6 +217,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
     if (gameState === 'playing' && lives <= 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setGameState('gameover')
+      canvasRef.current?.stopPencilWrite()
       setEnvelopes([])
     }
   }, [gameState, lives])
@@ -258,7 +259,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
     setPrediction(null)
   }
 
-  const handleSubmitCanvas = async () => {
+  const handleSubmitCanvas = useCallback(async () => {
     const handle = canvasRef.current
     const canvas = handle?.getCanvas()
     if (!handle || !canvas || handle.isEmpty()) return
@@ -302,7 +303,30 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
       setIsPredicting(false)
       canvasRef.current?.clear()
     }
-  }
+  }, [envelopes, gameState, playSFX])
+
+  useEffect(() => {
+    if (tutorialStep !== null) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null
+      const tagName = target?.tagName
+      const isEditableTarget =
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        target?.isContentEditable === true
+
+      if (isEditableTarget) return
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+
+      event.preventDefault()
+      void handleSubmitCanvas()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleSubmitCanvas, tutorialStep])
 
   return (
     <div className="mnist-game-screen">

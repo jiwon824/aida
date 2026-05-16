@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 
-import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { useSfxControls } from '@/features/audio/SfxProvider'
+import { SFX_PATHS } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -27,13 +28,51 @@ export type MnistGameCanvasHandle = {
   clear: () => void
   getCanvas: () => HTMLCanvasElement | null
   isEmpty: () => boolean
+  stopPencilWrite: () => void
 }
 
 const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanvas(_props, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const hasDrawnRef = useRef(false)
-  const { playSFX } = useSFX()
+  const pencilAudioRef = useRef<HTMLAudioElement | null>(null)
+  const pencilStopTimerRef = useRef<number | null>(null)
+  const { sfxMuted, sfxVolume } = useSfxControls()
+  const sfxMutedRef = useRef(sfxMuted)
+  const sfxVolumeRef = useRef(sfxVolume)
+
+  useEffect(() => {
+    sfxMutedRef.current = sfxMuted
+  }, [sfxMuted])
+
+  useEffect(() => {
+    sfxVolumeRef.current = sfxVolume
+  }, [sfxVolume])
+
+  const stopPencilWriteSfx = useCallback(() => {
+    if (pencilStopTimerRef.current !== null) {
+      window.clearTimeout(pencilStopTimerRef.current)
+      pencilStopTimerRef.current = null
+    }
+
+    if (!pencilAudioRef.current) return
+    pencilAudioRef.current.pause()
+    pencilAudioRef.current.currentTime = 0
+    pencilAudioRef.current = null
+  }, [])
+
+  const playPencilWriteSfx = useCallback(() => {
+    stopPencilWriteSfx()
+    if (sfxMutedRef.current) return
+
+    const audio = new Audio(SFX_PATHS.pencil_write)
+    audio.volume = 0.6 * sfxVolumeRef.current
+    audio.playbackRate = 0.82
+    pencilAudioRef.current = audio
+    audio.play().catch(() => {})
+
+    pencilStopTimerRef.current = window.setTimeout(stopPencilWriteSfx, 1000)
+  }, [stopPencilWriteSfx])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -46,6 +85,8 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.lineJoin = 'round'
     context.strokeStyle = '#111111'
   }, [])
+
+  useEffect(() => stopPencilWriteSfx, [stopPencilWriteSfx])
 
   useImperativeHandle(
     ref,
@@ -62,8 +103,9 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       },
       getCanvas: () => canvasRef.current,
       isEmpty: () => !hasDrawnRef.current,
+      stopPencilWrite: stopPencilWriteSfx,
     }),
-    [],
+    [stopPencilWriteSfx],
   )
 
   const getPoint = useCallback((clientX: number, clientY: number) => {
@@ -94,8 +136,8 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.moveTo(point.x, point.y)
     context.lineTo(point.x, point.y)
     context.stroke()
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
-  }, [getPoint, playSFX])
+    playPencilWriteSfx()
+  }, [getPoint, playPencilWriteSfx])
 
   const continueStroke = useCallback((clientX: number, clientY: number) => {
     if (!isDrawingRef.current) return
@@ -131,11 +173,13 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
     canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
     canvas.addEventListener('touchend', endStroke)
+    canvas.addEventListener('touchcancel', endStroke)
 
     return () => {
       canvas.removeEventListener('touchstart', handleTouchStart)
       canvas.removeEventListener('touchmove', handleTouchMove)
       canvas.removeEventListener('touchend', endStroke)
+      canvas.removeEventListener('touchcancel', endStroke)
     }
   }, [startStroke, continueStroke, endStroke])
 

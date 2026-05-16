@@ -1325,6 +1325,7 @@ function MnistLearningPage() {
             <MnistStoryTestPad
               ref={storyTestPadRef}
               isDisabled={isBaselineGuideActive}
+              isSubmitDisabled={hasBaselineResult || canProceed}
               isPredicting={isTestScanning}
               onDrawChange={(drawing) => {
                 setHasDrawing(drawing);
@@ -1942,16 +1943,6 @@ function MnistLearningPage() {
 
   return (
     <section className={layoutClassName}>
-      {showGame && (
-        <button
-          type="button"
-          className="mnist-game-back-button"
-          onClick={() => navigate(-1)}
-          aria-label="이전 화면으로 돌아가기"
-        >
-          ← 이전
-        </button>
-      )}
       {isStoryLearningSurface && (
         <div
           className="mnist-learning-story-background"

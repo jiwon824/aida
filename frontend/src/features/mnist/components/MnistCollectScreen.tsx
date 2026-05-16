@@ -44,6 +44,12 @@ const BOT_BUBBLE_MESSAGES = [
   '친구 글씨도 가르쳐줘요!',
 ]
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 type MnistCollectScreenProps = {
   className?: string
   collected: MnistSample[]
@@ -278,6 +284,8 @@ export default function MnistCollectScreen({
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    canvasRef.current?.focus({ preventScroll: true })
+
     const context = getContext()
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
@@ -346,6 +354,21 @@ export default function MnistCollectScreen({
 
     handleClear()
   }
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+      if (isGalleryOpen || editingSample) return
+
+      event.preventDefault()
+      void handleSave()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [editingSample, handleSave, isGalleryOpen])
 
   const updateEditingSample = async (patch: Pick<MnistSample, 'imageData' | 'label'>) => {
     if (!editingSample?.id) return
@@ -422,6 +445,7 @@ export default function MnistCollectScreen({
                 className="mnist-collect-kiosk-canvas"
                 width={CANVAS_SIZE}
                 height={CANVAS_SIZE}
+                tabIndex={-1}
                 onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
                 onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
                 onMouseUp={endStroke}
@@ -572,6 +596,7 @@ export default function MnistCollectScreen({
             className="mnist-draw-canvas"
             width={CANVAS_SIZE}
             height={CANVAS_SIZE}
+            tabIndex={-1}
             onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
             onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
             onMouseUp={endStroke}

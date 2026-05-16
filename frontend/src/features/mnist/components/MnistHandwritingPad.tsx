@@ -17,6 +17,12 @@ const PAD_LABEL = '손글씨 입력 패드'
 const CANVAS_LABEL = '손글씨 숫자 쓰기'
 const DEFAULT_CLEAR_LABEL = '다시 쓰기'
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 export function prepareMnistHandwritingCanvas(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d')
   if (!context) return
@@ -107,7 +113,7 @@ export default function MnistHandwritingPad({
     setHasDrawing(false)
   }
 
-  const submitDrawing = async () => {
+  const submitDrawing = useCallback(async () => {
     const canvas = canvasRef.current
     if (!canvas || !hasDrawing || isSubmitting) return
 
@@ -117,7 +123,21 @@ export default function MnistHandwritingPad({
     } finally {
       setIsSubmitting(false)
     }
-  }
+  }, [hasDrawing, isSubmitting, onSubmit])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void submitDrawing()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [submitDrawing])
 
   return (
     <section className="mnist-handwriting-pad" aria-label={PAD_LABEL}>
