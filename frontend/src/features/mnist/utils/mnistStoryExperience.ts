@@ -302,7 +302,7 @@ export function getMnistStoryExperienceDigitFontClass(
 
   const sampleIndex =
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
-  if (sampleIndex === 0) return "mnist-story-digit-font-lxgw";
+  if (sampleIndex === 0) return "mnist-story-digit-font-school-wing";
 
   return DIGIT_FONT_CLASSES[(sampleIndex - 1) % DIGIT_FONT_CLASSES.length];
 }

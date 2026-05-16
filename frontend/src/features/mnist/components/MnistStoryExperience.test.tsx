@@ -59,7 +59,7 @@ describe('MnistStoryExperience', () => {
     expect(html).toContain('mnist-story-experience collect-cards with-collection-reaction')
     expect(html).toContain('mnist-story-collection-reaction')
     expect(html).toContain('mnist-story-target')
-    expect(html).toContain('mnist-story-digit-font-lxgw')
+    expect(html).toContain('mnist-story-digit-font-school-wing')
     expect(html).toContain('>0</strong>')
     expect(html).toContain('mnist-story-pad')
     expect(html).toContain('mnist-story-pad-example')
