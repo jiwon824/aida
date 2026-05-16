@@ -208,7 +208,7 @@ describe("mnistStoryExperience", () => {
     ).toBeNull();
   });
 
-  it("uses LXGW only for the first digit 0 sample and rotates handwriting fonts after it", () => {
+  it("uses HakgyoansimNalgae for the first digit 0 sample and rotates handwriting fonts after it", () => {
     const initialState = createInitialMnistStoryExperienceState();
     const secondZeroSample = advanceMnistStoryExperienceState(initialState);
     const digitOneFirstSample = advanceMnistStoryExperienceState(
@@ -216,7 +216,7 @@ describe("mnistStoryExperience", () => {
     );
 
     expect(getMnistStoryExperienceDigitFontClass(initialState)).toBe(
-      "mnist-story-digit-font-lxgw",
+      "mnist-story-digit-font-school-wing",
     );
     expect(getMnistStoryExperienceDigitFontClass(secondZeroSample)).toBe(
       "mnist-story-digit-font-ongleip",
