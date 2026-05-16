@@ -665,6 +665,13 @@ export default function PetPage() {
 
   return (
     <section className="pet-main">
+      <button
+        type="button"
+        className="experience-home-button"
+        onClick={() => navigate('/home')}
+      >
+        &lt;- 홈
+      </button>
       <PetSharedBoardLayout showHeader={false}>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
