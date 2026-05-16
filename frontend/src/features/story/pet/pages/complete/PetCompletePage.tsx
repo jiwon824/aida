@@ -75,6 +75,8 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   });
   const [botFrameIndex, setBotFrameIndex] = useState(0);
   const [quizStep, setQuizStep] = useState<PetCompleteQuizStep>("intro");
+  const [nextStoryReplayDestination, setNextStoryReplayDestination] =
+    useState<string | null>(null);
   const sceneId = SCENE_ORDER[index] as SceneId;
   const scene = PET_TRAIN2_COMPLETE_SCENES[sceneId];
   const isLastScene = index === SCENE_ORDER.length - 1;
@@ -167,6 +169,17 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     return shelterBotObj1Src;
   }, [botFrameIndex, isBotLoopScene, isBotObj3Scene]);
 
+  const navigatePetCompletionDestination = (destination: string) => {
+    if (destination === "/mnist" || destination.startsWith("/story/mnist")) {
+      // Ensure browser-back from MNIST lands on PET intro instead of PET train2.
+      navigate("/story/pet/intro", { replace: true });
+      navigate(destination);
+      return;
+    }
+
+    navigate(destination, { replace: true });
+  };
+
   const finishPetStory = async () => {
     if (onComplete) {
       onComplete();
@@ -180,21 +193,19 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       return;
     }
 
-    const destination = await resolveStoryCompletionDestination(
+    const { destination, nextScenarioAlreadyCompleted } = await resolveStoryCompletionDestination(
       "authenticated",
       "PET",
       completeLearningScenario,
       fetchLearningScenarioProgress,
     );
 
-    if (destination === "/mnist" || destination.startsWith("/story/mnist")) {
-      // Ensure browser-back from MNIST lands on PET intro instead of PET train2.
-      navigate("/story/pet/intro", { replace: true });
-      navigate(destination);
+    if (nextScenarioAlreadyCompleted) {
+      setNextStoryReplayDestination(destination);
       return;
     }
 
-    navigate(destination, { replace: true });
+    navigatePetCompletionDestination(destination);
   };
 
   const goNext = () => {
@@ -355,6 +366,45 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
           </div>
         </section>
       </StoryMiniGameShell>
+      {nextStoryReplayDestination && (
+        <div
+          className="story-replay-next-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="다음 스토리 이동 선택"
+        >
+          <div className="story-replay-next-dialog">
+            <p className="story-replay-next-message">
+              다음 스토리는 완료했던 경험이 있습니다.
+              <br />
+              어디로 이어갈까요?
+            </p>
+            <div className="story-replay-next-actions">
+              <button
+                type="button"
+                className="story-replay-next-home"
+                onClick={() => {
+                  setNextStoryReplayDestination(null);
+                  navigate("/home", { replace: true });
+                }}
+              >
+                홈으로 가기
+              </button>
+              <button
+                type="button"
+                className="story-replay-next-continue"
+                onClick={() => {
+                  const target = nextStoryReplayDestination;
+                  setNextStoryReplayDestination(null);
+                  navigatePetCompletionDestination(target);
+                }}
+              >
+                다음 스토리 진행하기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
