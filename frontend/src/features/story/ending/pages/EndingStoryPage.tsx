@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useBgm } from '@/features/audio/BgmProvider'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { useStoryTTS } from '../../shared/hooks/useStoryTTS'
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
 import {
@@ -19,6 +20,7 @@ import {
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
 } from '../endingStory'
+import { getEndingStoryTts } from '../endingTts'
 import EndingStoryVisual, { EndingStoryBackgroundPreloader } from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
@@ -246,6 +248,7 @@ export default function EndingStoryPage() {
 
   const navigate = useNavigate()
   const { playSFX } = useSFX()
+  const { playStoryTTS, stopStoryTTS } = useStoryTTS()
   const [searchParams, setSearchParams] = useSearchParams()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
   const [sceneId, setSceneId] = useState(
@@ -294,10 +297,17 @@ export default function EndingStoryPage() {
     }
   }, [sceneId])
 
+  const playEndingTtsForScene = useCallback((nextEndingSceneId: string) => {
+    const nextResolvedScene = applyEndingProfile(getEndingStoryScene(nextEndingSceneId), storyProfile)
+    playStoryTTS(getEndingStoryTts(nextResolvedScene))
+  }, [playStoryTTS, storyProfile])
+
   const advanceStory = useCallback(() => {
     if (isEndingHomeTransitioning) return
 
     if (nextSceneId) {
+      playEndingTtsForScene(nextSceneId)
+
       if (debugStep) {
         const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
         if (nextDebugStep) {
@@ -311,6 +321,7 @@ export default function EndingStoryPage() {
     }
 
     if (resolvedScene.sourceId === 'S277') {
+      stopStoryTTS()
       setIsEndingHomeTransitioning(true)
       endingHomeTransitionTimerRef.current = window.setTimeout(() => {
         navigate('/home', { replace: true, state: { fromEnding: true } })
@@ -318,16 +329,19 @@ export default function EndingStoryPage() {
       return
     }
 
+    stopStoryTTS()
     navigate('/home', { replace: true })
   }, [
     debugStep,
     isEndingHomeTransitioning,
     navigate,
     nextSceneId,
+    playEndingTtsForScene,
     resolvedScene.sourceId,
     moveToEndingScene,
     searchParams,
     setSearchParams,
+    stopStoryTTS,
   ])
   const advanceStoryWithClick = useCallback(() => {
     playSFX('click', false, 0.5)
