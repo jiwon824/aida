@@ -220,6 +220,31 @@
 
 .ending-story-visual.is-overview .ending-story-character {
   gap: 0;
+  animation: ending-overview-character-bob 1800ms ease-in-out infinite;
+}
+
+.ending-story-visual.is-overview .ending-story-character-nami {
+  animation-delay: 0ms;
+}
+
+.ending-story-visual.is-overview .ending-story-character-wonni {
+  animation-delay: 140ms;
+}
+
+.ending-story-visual.is-overview .ending-story-character-cappy {
+  animation-delay: 280ms;
+}
+
+.ending-story-visual.is-overview .ending-story-character-hoho {
+  animation-delay: 420ms;
+}
+
+.ending-story-visual.is-overview .ending-story-character-player {
+  animation-delay: 560ms;
+}
+
+.ending-story-visual.is-overview .ending-story-character-ai {
+  animation-delay: 700ms;
 }
 
 .ending-story-visual.is-nami-bright .ending-story-character {
@@ -1351,6 +1376,17 @@
 
   50% {
     translate: 0 -1px;
+  }
+}
+
+@keyframes ending-overview-character-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -5px;
   }
 }
 

@@ -12,6 +12,12 @@ describe('EndingStoryVisual', () => {
 
     expect(html).toContain('ending-story-visual is-overview')
     expect(html).toContain('ending-story-background-image')
+    expect(html).toContain('ending-story-character-nami')
+    expect(html).toContain('ending-story-character-wonni')
+    expect(html).toContain('ending-story-character-hoho')
+    expect(html).toContain('ending-story-character-cappy')
+    expect(html).toContain('ending-story-character-player')
+    expect(html).toContain('ending-story-character-ai')
     expect(html).toContain('bg-aida')
     expect(html).toContain('나미')
     expect(html).toContain('워니')
