@@ -653,6 +653,14 @@
   font-family: DungGeunMo, 'Courier New', monospace;
 }
 
+.ending-story-dialogue-card.can-advance {
+  cursor: pointer;
+}
+
+.ending-story-dialogue-card.can-advance:hover .ending-story-dialogue-next {
+  color: #2f2415;
+}
+
 .ending-story-visual.is-transition-animated .ending-story-dialogue-card {
   animation: ending-dialogue-fade-up 280ms ease-out 210ms both;
 }

@@ -61,6 +61,7 @@ describe('EndingStoryVisual', () => {
 
     expect(html).toContain('is-transition-animated')
     expect(html).toContain('is-nami-zoom-transition')
+    expect(html).toContain('ending-story-dialogue-card can-advance')
     expect(html).toContain('ending-story-dialogue-next')
   })
 })

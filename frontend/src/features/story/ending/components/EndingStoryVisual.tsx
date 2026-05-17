@@ -138,6 +138,11 @@ function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacte
   return character.imageSrc
 }
 
+function shouldIgnoreDialogueCardClick(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  return Boolean(target.closest('button, input, textarea, select'))
+}
+
 type EndingStoryVisualProps = {
   scene: StoryScene
   onAdvance?: () => void
@@ -305,7 +310,13 @@ export default function EndingStoryVisual({
         ))}
       </div>
       {usesCustomDialogue ? (
-        <div className="ending-story-dialogue-card">
+        <div
+          className={`ending-story-dialogue-card${onAdvance ? ' can-advance' : ''}`}
+          onClick={(event) => {
+            if (!onAdvance || shouldIgnoreDialogueCardClick(event.target)) return
+            onAdvance()
+          }}
+        >
           <img className="ending-story-dialogue-image" src={dialogPanelSrc} alt="" draggable="false" />
           <img className="ending-story-dialogue-name-image" src={namePanelSrc} alt="" draggable="false" />
           <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
