@@ -30,6 +30,8 @@ import type { StoryScene } from '../../types'
 import '../../shared/story.css'
 import '../story-ending.css'
 
+const ENDING_OVERVIEW_AUTO_ADVANCE_MS = 2000
+
 function replaceEndingTokens(value: string, profile: StoryProfileDraft) {
   return value.replaceAll('[닉네임]', profile.nickname)
 }
@@ -259,6 +261,7 @@ export default function EndingStoryPage() {
   const [isEndingHomeTransitioning, setIsEndingHomeTransitioning] = useState(false)
   const sceneTransitionTimerRef = useRef<number | null>(null)
   const endingHomeTransitionTimerRef = useRef<number | null>(null)
+  const overviewAutoAdvanceTimerRef = useRef<number | null>(null)
   const scene = getEndingStoryScene(sceneId)
   const previousScene = previousSceneId ? getEndingStoryScene(previousSceneId) : null
   const resolvedScene = useMemo(
@@ -356,8 +359,32 @@ export default function EndingStoryPage() {
       if (endingHomeTransitionTimerRef.current !== null) {
         window.clearTimeout(endingHomeTransitionTimerRef.current)
       }
+      if (overviewAutoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+      }
     }
   }, [])
+
+  useEffect(() => {
+    if (overviewAutoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+      overviewAutoAdvanceTimerRef.current = null
+    }
+
+    if (resolvedScene.sourceId !== 'S260' || !nextSceneId || isEndingHomeTransitioning) return
+
+    overviewAutoAdvanceTimerRef.current = window.setTimeout(() => {
+      overviewAutoAdvanceTimerRef.current = null
+      advanceStory()
+    }, ENDING_OVERVIEW_AUTO_ADVANCE_MS)
+
+    return () => {
+      if (overviewAutoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+        overviewAutoAdvanceTimerRef.current = null
+      }
+    }
+  }, [advanceStory, isEndingHomeTransitioning, nextSceneId, resolvedScene.sourceId])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -424,15 +451,6 @@ export default function EndingStoryPage() {
     <main className="story-page">
       <StoryMiniGameShell>
         <EndingStoryBackgroundPreloader />
-        {resolvedScene.sourceId === 'S260' ? (
-          <button
-            className="ending-story-next-action"
-            type="button"
-            onClick={advanceStoryWithClick}
-          >
-            다음 &gt;
-          </button>
-        ) : null}
         <StorySceneFrame
           scene={resolvedScene}
           visual={
@@ -459,7 +477,7 @@ export default function EndingStoryPage() {
           }
         >
           {dialoguePanel}
-          {resolvedScene.kind === 'stage' ? (
+          {resolvedScene.kind === 'stage' && resolvedScene.sourceId !== 'S260' ? (
             <button
               aria-label="다음 장면으로 진행"
               className={`story-scene-advance${
