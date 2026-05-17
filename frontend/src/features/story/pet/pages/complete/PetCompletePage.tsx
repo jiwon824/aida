@@ -47,8 +47,8 @@ const KINDERGARTEN_AI_SPEAKER = "유치원 AI";
 
 export const PET_COMPLETE_QUIZ_SCENE_ID: SceneId = "S123B";
 const PET_COMPLETE_QUIZ_TOP_COPY = "그럼 오늘 배운 걸 확인해볼까?";
-const PET_COMPLETE_QUIZ_QUESTION = "AI가 검은 강아지를 고양이라고 한 까닭은?";
-const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에 치우쳐 있었기 때문!";
+const PET_COMPLETE_QUIZ_QUESTION = "AI가 검은 강아지를\n고양이라고 한 까닭은?";
+const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에\n치우쳐 있었기 때문!";
 
 export type PetCompleteQuizStep = "intro" | "question" | "answer";
 
