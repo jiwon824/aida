@@ -34,4 +34,15 @@ describe('EndingStoryPage', () => {
     expect(source).toContain('onAdvance={advanceStoryWithClick}')
     expect(source).toContain('onClick={advanceStoryWithClick}')
   })
+
+  it('plays the mapped ending TTS for the resolved scene', () => {
+    const source = readFileSync(__dirname + '/EndingStoryPage.tsx', 'utf8')
+
+    expect(source).toContain("import { useStoryTTS } from '../../shared/hooks/useStoryTTS'")
+    expect(source).toContain("import { getEndingStoryTts } from '../endingTts'")
+    expect(source).toContain('const { playStoryTTS, stopStoryTTS } = useStoryTTS()')
+    expect(source).toContain('const playEndingTtsForScene = useCallback')
+    expect(source).toContain('playStoryTTS(getEndingStoryTts(nextResolvedScene))')
+    expect(source).toContain('playEndingTtsForScene(nextSceneId)')
+  })
 })
