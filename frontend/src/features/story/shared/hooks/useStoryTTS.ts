@@ -17,12 +17,23 @@ function stopAudio(audio: HTMLAudioElement | null) {
 
 export function useStoryTTS() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const ttsBaseVolumeRef = useRef(1)
   const { sfxMuted, sfxVolume } = useSfxControls()
   const sfxMutedRef = useRef(sfxMuted)
   const sfxVolumeRef = useRef(sfxVolume)
 
   useEffect(() => { sfxMutedRef.current = sfxMuted }, [sfxMuted])
   useEffect(() => { sfxVolumeRef.current = sfxVolume }, [sfxVolume])
+  useEffect(() => {
+    if (!audioRef.current) return
+
+    audioRef.current.volume = ttsBaseVolumeRef.current * sfxVolume
+  }, [sfxVolume])
+  useEffect(() => {
+    if (!audioRef.current) return
+
+    audioRef.current.muted = sfxMuted
+  }, [sfxMuted])
 
   const stopStoryTTS = useCallback(() => {
     stopAudio(audioRef.current)
@@ -35,8 +46,10 @@ export function useStoryTTS() {
     if (!config || sfxMutedRef.current) return null
 
     const audio = new Audio(config.src)
+    ttsBaseVolumeRef.current = config.volume ?? 1
     audio.preload = 'auto'
-    audio.volume = (config.volume ?? 1) * sfxVolumeRef.current
+    audio.volume = ttsBaseVolumeRef.current * sfxVolumeRef.current
+    audio.muted = sfxMutedRef.current
     audio.playbackRate = config.playbackRate ?? 1
     audioRef.current = audio
 

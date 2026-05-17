@@ -11,4 +11,12 @@ describe('useStoryTTS', () => {
     expect(source).toContain('const stopStoryTTS = useCallback')
     expect(source).toContain('return { playStoryTTS, stopStoryTTS }')
   })
+
+  it('keeps the currently playing TTS synced with SFX mute and volume changes', () => {
+    const source = readFileSync(__dirname + '/useStoryTTS.ts', 'utf8')
+
+    expect(source).toContain('const ttsBaseVolumeRef = useRef(1)')
+    expect(source).toContain('audioRef.current.volume = ttsBaseVolumeRef.current * sfxVolume')
+    expect(source).toContain('audioRef.current.muted = sfxMuted')
+  })
 })
