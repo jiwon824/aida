@@ -27,12 +27,14 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain("scenarioCode !== 'RAG'")
   })
 
-  it('renders a dedicated rag skip action that jumps directly to ending', () => {
+  it('renders a dedicated rag skip action that completes RAG before jumping to ending', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('{isRagScenario ? (')
     expect(source).toContain('엔딩으로 건너뛰기')
-    expect(source).toContain('navigate("/story/ending")')
+    expect(source).toContain('resolveStorySkipDestination(')
+    expect(source).toContain('"RAG"')
+    expect(source).toContain('completeLearningScenario')
     expect(source).not.toContain('setShowRagSkipConfirm')
     expect(source).not.toContain('story-skip-confirm-dialog')
     expect(source).not.toContain('navigate("/rag")')

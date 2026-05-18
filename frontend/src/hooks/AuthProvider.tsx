@@ -9,6 +9,7 @@ import {
   isDevAuthUser,
   isLocalDevAuthHost,
 } from '@/features/auth/utils/devAuth'
+import { clearStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 import { AuthContext } from '@/hooks/authContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -141,6 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authApi.logout()
     }
 
+    clearStoryProfileDraft()
     setUser(null)
   }
 
