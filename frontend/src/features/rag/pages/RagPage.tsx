@@ -7,6 +7,7 @@ import {
   saveRagUserCard,
   type GenerateRagAnswerResponse,
 } from '@/api/rag'
+import { completeLearningScenario } from '@/api/learningScenarios'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
 
@@ -371,6 +372,7 @@ export default function RagPage() {
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
   const lastSfxStateRef = useRef<string | null>(null)
+  const ragStoryCompletionInFlightRef = useRef(false)
   const { playSFX } = useSFX()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
   const homeButton = searchParams.get('returnTo') === 'home' ? (
@@ -562,7 +564,7 @@ export default function RagPage() {
     goIntroNext()
   }, [goIntroNext])
 
-  const advanceStoryOpeningForCurrentMode = useCallback((nextStepNumber?: number) => {
+  const advanceStoryOpeningForCurrentMode = useCallback(async (nextStepNumber?: number) => {
     const storyStepMatch = debugStep?.match(/^rag-story-(\d+)$/)
     const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
 
@@ -623,6 +625,17 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 11) {
+      if (searchParams.get('fromStory') === '1') {
+        if (ragStoryCompletionInFlightRef.current) return
+
+        ragStoryCompletionInFlightRef.current = true
+        try {
+          await completeLearningScenario('RAG')
+        } catch (error) {
+          console.warn('RAG story completion failed', error)
+        }
+      }
+
       navigate(getRagStoryOpeningCompleteDestination(searchParams), { replace: true })
       return
     }

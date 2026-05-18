@@ -1355,7 +1355,15 @@ export default function StoryPrototypePage({
           <button
             className="story-skip-action"
             type="button"
-            onClick={() => navigate("/story/ending")}
+            onClick={() => {
+              void (async () => {
+                const destination = await resolveStorySkipDestination(
+                  "RAG",
+                  completeLearningScenario,
+                );
+                navigate(destination);
+              })();
+            }}
           >
             엔딩으로 건너뛰기
           </button>
