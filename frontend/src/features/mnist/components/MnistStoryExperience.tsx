@@ -67,6 +67,7 @@ const DIGIT_COMPLETION_FEEDBACK_MS = 600
 const FINAL_COLLECTION_COMPLETION_PAUSE_MS = 1200
 const COLLECTION_REWARD_BURST_MS = 900
 const STAR_REWARD_BURST_MS = 1700
+const AUGMENT_INTRO_DURATION_MS = 4000
 const MIN_TRAINING_VISUAL_DURATION_MS = 5000
 const MIN_ANALYSIS_DURATION_MS = 2400
 
@@ -153,6 +154,8 @@ export default function MnistStoryExperience({
   const [collectionRewardKey, setCollectionRewardKey] = useState(0)
   const [starReward, setStarReward] = useState<StarReward | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
+  const [isAugmentTraining, setIsAugmentTraining] = useState(false)
+  const [loadingDotCount, setLoadingDotCount] = useState(1)
   const { playSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -267,6 +270,8 @@ export default function MnistStoryExperience({
     setSubmittedDrawingUrl(null)
      
     setStarReward(null)
+     
+    setIsAugmentTraining(false)
   }, [initialState])  
 
   useEffect(() => {
@@ -408,13 +413,16 @@ export default function MnistStoryExperience({
     if (state.step !== 'augmenting') return undefined
 
     let cancelled = false
+    setIsAugmentTraining(false)
 
     const trainAndAdvance = async () => {
       await waitForNextPaint()
       playSFX('augment_magic', false, 0.75)
-      // Give the browser enough idle time to composite and display
-      // the augmenting stage before heavy TF.js work begins.
-      await wait(300)
+      // Let the story augmentation cards complete their intro before TF.js starts.
+      await wait(AUGMENT_INTRO_DURATION_MS)
+      if (cancelled) return
+      setIsAugmentTraining(true)
+      await waitForNextPaint()
       if (cancelled) return
 
       const trainingTask = (async () => {
@@ -425,10 +433,11 @@ export default function MnistStoryExperience({
 
       await Promise.all([
         trainingTask,
-        wait(MIN_TRAINING_VISUAL_DURATION_MS),
+        wait(Math.max(0, MIN_TRAINING_VISUAL_DURATION_MS - AUGMENT_INTRO_DURATION_MS)),
       ])
 
       if (cancelled) return
+      setIsAugmentTraining(false)
 
       setState((currentState) =>
         currentState.step === 'augmenting'
@@ -442,8 +451,23 @@ export default function MnistStoryExperience({
 
     return () => {
       cancelled = true
+      setIsAugmentTraining(false)
     }
   }, [playSFX, state.step])
+
+  useEffect(() => {
+    if (!isAugmentTraining) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoadingDotCount(1)
+      return undefined
+    }
+
+    const intervalId = window.setInterval(() => {
+      setLoadingDotCount((prev) => (prev % 5) + 1)
+    }, 450)
+
+    return () => window.clearInterval(intervalId)
+  }, [isAugmentTraining])
 
   const advance = async () => {
     if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
@@ -600,6 +624,7 @@ export default function MnistStoryExperience({
         reservesCollectionReactionSlot ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
+        isAugmentTraining ? 'is-augment-training' : '',
         displayVariant === 'story' ? 'story-display' : '',
         showCollectionReward ? 'is-collection-reward' : '',
         showStarReward ? 'is-star-reward' : '',
@@ -678,6 +703,11 @@ export default function MnistStoryExperience({
                       {index < AUGMENT_DETAIL_PHRASES.length - 1 ? ' ' : ''}
                     </span>
                   ))}
+                  {isAugmentTraining ? (
+                    <span className="mnist-story-augment-loading-dots" aria-hidden="true">
+                      {'.'.repeat(loadingDotCount)}
+                    </span>
+                  ) : null}
                 </span>
               </div>
             </div>
