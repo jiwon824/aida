@@ -626,14 +626,6 @@
   transform: none !important;
 }
 
-.pet-train-round1-scene .pet-intro-actor.train-round1-player.is-player2-stage-actor {
-  width: 160px;
-}
-
-.pet-train-round1-scene .pet-intro-actor.train-round1-player.is-player2-stage-actor img {
-  transform: scaleX(-1) scale(0.7);
-}
-
 .pet-train-round1-scene .pet-intro-actor.train-round1-ai {
   left: 270px !important;
   top: 292px !important;

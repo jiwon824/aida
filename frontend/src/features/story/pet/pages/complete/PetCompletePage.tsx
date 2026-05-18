@@ -81,7 +81,20 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     useState<string | null>(null);
   const sceneId = SCENE_ORDER[index] as SceneId;
   const scene = PET_TRAIN2_COMPLETE_SCENES[sceneId];
-  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
+  const selectedCharacterId = user?.selectedCharacter?.characterId;
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
+  const playerQuizPortraitClassName = [
+    "pet-complete-quiz-portrait",
+    selectedCharacterId === 2 ? "is-player2-quiz-portrait" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const quizSceneClassName = [
+    "pet-complete-quiz-scene",
+    selectedCharacterId === 2 ? "is-player2-quiz-scene" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const isLastScene = index === SCENE_ORDER.length - 1;
   const isQuizScene = sceneId === PET_COMPLETE_QUIZ_SCENE_ID;
   const isBotLearningScene = sceneId === "S107";
@@ -135,7 +148,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
         : isAiDialogue
         ? "pet-intro-ai-dialogue-portrait"
         : isPlayerDialogue
-          ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(user?.selectedCharacter?.characterId)].filter(Boolean).join(" ")
+          ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(selectedCharacterId)].filter(Boolean).join(" ")
           : undefined;
   const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
@@ -309,14 +322,14 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
 
           <div className="story-scene-content">
             {isQuizScene ? (
-              <div className="pet-complete-quiz-scene" onClick={handleQuizAdvance}>
+              <div className={quizSceneClassName} onClick={handleQuizAdvance}>
                 <div className="pet-complete-quiz-top-copy">
                   <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_TOP_COPY}</p>
                 </div>
 
                 {(quizStep === "question" || quizStep === "answer") ? (
                   <div className="pet-complete-quiz-bubble pet-complete-quiz-bubble-left">
-                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
+                    <div className="pet-complete-quiz-portrait pet-complete-quiz-ai-portrait" aria-hidden="true">
                       <img src={aiIdleSrc} alt="" />
                     </div>
                     <div className="pet-complete-quiz-bubble-body">
@@ -330,7 +343,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                     <div className="pet-complete-quiz-bubble-body">
                       <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_ANSWER}</p>
                     </div>
-                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
+                    <div className={playerQuizPortraitClassName} aria-hidden="true">
                       <img src={playerAssets.idlePortrait} alt="" />
                     </div>
                   </div>

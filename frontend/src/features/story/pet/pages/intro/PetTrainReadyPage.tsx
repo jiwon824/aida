@@ -56,14 +56,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
   const botActorRef = useRef<HTMLDivElement | null>(null);
   const [scene67GroupShiftPx, setScene67GroupShiftPx] = useState(0);
   const scene = TRAIN_ROUND1_SCENES[index];
-  const selectedCharacterId = user?.selectedCharacter?.characterId;
-  const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
-  const playerStageClassName = [
-    "pet-intro-actor actor-player train-round1-player",
-    selectedCharacterId === 2 ? "is-player2-stage-actor" : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
   const isLast = index === TRAIN_ROUND1_SCENES.length - 1;
   const sceneNo = Number.parseInt(scene.id.slice(1), 10);
   const { playSFX } = useSFX();
@@ -221,7 +214,7 @@ export default function PetTrainReadyPage({ onComplete }: PetTrainReadyPageProps
           <PetFixedStage>
             <div className="story-scene-background pet-intro-background" aria-hidden="true">
               <img className="pet-intro-background-image" src={shelterBackground} alt="" />
-              <div className={playerStageClassName} aria-label="플레이어 위치">
+              <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
                 <img src={playerAssets.idlePortrait} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
