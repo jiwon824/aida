@@ -22,6 +22,21 @@ import * as tf from "@tensorflow/tfjs";
 
 import type { MnistSample } from "@/features/mnist/types";
 
+type AugmentSamplesAsyncOptions = {
+  onProgress?: (progress: number) => void;
+};
+
+function yieldToBrowser() {
+  return new Promise<void>((resolve) => {
+    if (typeof window === "undefined") {
+      setTimeout(resolve, 0);
+      return;
+    }
+
+    window.setTimeout(resolve, 0);
+  });
+}
+
 // MnistSample.imageData(Float32Array 784) → (1, 28, 28, 1) 텐서
 function sampleToTensor(sample: MnistSample): tf.Tensor4D {
   return tf.tensor(sample.imageData, [1, 28, 28, 1]);
@@ -190,6 +205,35 @@ export function augmentSamples(samples: MnistSample[]): MnistSample[] {
     }
 
     inputTensor.dispose();
+  }
+
+  return result;
+}
+
+export async function augmentSamplesAsync(
+  samples: MnistSample[],
+  options: AugmentSamplesAsyncOptions = {},
+): Promise<MnistSample[]> {
+  const result: MnistSample[] = [];
+
+  for (let sampleIndex = 0; sampleIndex < samples.length; sampleIndex += 1) {
+    const sample = samples[sampleIndex];
+    const inputTensor = sampleToTensor(sample);
+    const variants = augmentTensor(inputTensor);
+
+    for (const variant of variants) {
+      const data = new Float32Array(variant.dataSync());
+      result.push({
+        imageData: data,
+        label: sample.label,
+        collectedAt: sample.collectedAt,
+      });
+      variant.dispose();
+    }
+
+    inputTensor.dispose();
+    options.onProgress?.((sampleIndex + 1) / samples.length);
+    await yieldToBrowser();
   }
 
   return result;

@@ -16,6 +16,7 @@ import { trainDenseHead } from '@/features/mnist/utils/mnistTraining'
 
 const IS_DEV = import.meta.env.DEV
 const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
+const TRAIN_PREP_PROGRESS_MAX = 15
 
 const postOfficeBotSuccessFrames = [
   postOfficeBotPixelSuccess1Src,
@@ -44,6 +45,14 @@ type EpochLog = {
   accuracy: number
 }
 
+function waitForNextPaint() {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
 export default function MnistTrainScreen({
   className = '',
   samples,
@@ -58,6 +67,7 @@ export default function MnistTrainScreen({
   const [summary, setSummary] = useState<MnistTrainSummary | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
   const [loadingDotCount, setLoadingDotCount] = useState(1)
+  const [trainPrepProgress, setTrainPrepProgress] = useState(0)
 
   // 학습 중에는 "AI가 지금 학습 중입니다. 조금만 기다려 주세요...." 의 점 개수를 1~5 로 반복.
   // 매 450ms 마다 텍스트 swap 만 발생 → GPU 부담 거의 0 (transform/opacity 변화 없음).
@@ -74,7 +84,12 @@ export default function MnistTrainScreen({
   }, [trainState])
 
   const currentEpoch = epochLogs.length
-  const progressPercent = (currentEpoch / MNIST_TRAIN_EPOCHS) * 100
+  const epochProgressPercent =
+    TRAIN_PREP_PROGRESS_MAX + (currentEpoch / MNIST_TRAIN_EPOCHS) * (100 - TRAIN_PREP_PROGRESS_MAX)
+  const progressPercent =
+    trainState === 'training'
+      ? Math.min(100, currentEpoch === 0 ? trainPrepProgress : Math.max(trainPrepProgress, epochProgressPercent))
+      : 0
   const title = mode === 'challenge' && !useRound2Design
     ? '도전 학습'
     : isRound2 ? '2차 재학습' : '1차 재학습'
@@ -97,10 +112,15 @@ export default function MnistTrainScreen({
   const handleStartTraining = async () => {
     setEpochLogs([])
     setErrorMessage('')
+    setTrainPrepProgress(0)
 
     const runTraining = () =>
       trainDenseHead(samples, {
+        onPrepareProgress: (progress) => {
+          setTrainPrepProgress(Math.max(5, progress * TRAIN_PREP_PROGRESS_MAX))
+        },
         onProgress: (epoch, loss, accuracy) => {
+          setTrainPrepProgress(TRAIN_PREP_PROGRESS_MAX)
           setEpochLogs((prev) => [...prev, { epoch, loss, accuracy }])
         },
         includeExternalSamples: false,
@@ -116,10 +136,12 @@ export default function MnistTrainScreen({
         window.setTimeout(resolve, AUGMENT_INTRO_DURATION_MS),
       )
       setTrainState('training')
-      // React 가 'training' 화면(게이지 포함)을 그릴 수 있도록 다음 tick 으로 양보
-      await new Promise((resolve) => window.setTimeout(resolve, 0))
+      setTrainPrepProgress(5)
+      await waitForNextPaint()
     } else {
       setTrainState('training')
+      setTrainPrepProgress(5)
+      await waitForNextPaint()
     }
 
     try {

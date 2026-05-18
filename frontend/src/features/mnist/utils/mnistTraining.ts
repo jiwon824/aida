@@ -18,7 +18,7 @@ import {
 import { MNIST_TRAIN_EPOCHS } from "@/features/mnist/constants";
 import type { MnistSample, MnistTrainSummary } from "@/features/mnist/types";
 
-import { augmentSamples } from "./mnistAugmentation";
+import { augmentSamplesAsync } from "./mnistAugmentation";
 import {
   evaluateMnistTestAccuracy,
   getMnistDenseWeights,
@@ -34,8 +34,11 @@ type TrainProgressCallback = (
   accuracy: number,
 ) => void;
 
+type TrainPrepareProgressCallback = (progress: number) => void;
+
 export type TrainDenseHeadOptions = {
   onProgress?: TrainProgressCallback;
+  onPrepareProgress?: TrainPrepareProgressCallback;
   /**
    * MNIST 공식 학습셋 2,000장을 학습 데이터에 합칠지 여부.
    * - /story/mnist (스토리 흐름): true (기본값) — 일반화 성능 보강용
@@ -162,6 +165,7 @@ export async function trainDenseHead(
     typeof options === "function" ? { onProgress: options } : options;
   const {
     onProgress,
+    onPrepareProgress,
     includeExternalSamples = true,
     persistPersonalWeights = true,
   } = normalizedOptions;
@@ -190,7 +194,10 @@ export async function trainDenseHead(
   });
 
   const { trainSamples, valSamples } = stratifiedSplit(samples);
-  const augmented = augmentSamples(trainSamples);
+  const augmented = await augmentSamplesAsync(trainSamples, {
+    onProgress: onPrepareProgress,
+  });
+  onPrepareProgress?.(1);
 
   // /story/mnist: 사용자 증강 + MNIST 공식 학습셋 2,000장
   // /mnist:      사용자 증강만 사용 (외부 데이터 없음)
