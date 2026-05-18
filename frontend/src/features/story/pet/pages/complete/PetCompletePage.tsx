@@ -148,6 +148,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   }, [sceneId, playSFX]);
 
   useEffect(() => {
+    if (sceneId === "S110" || sceneId === "S112" || sceneId === "S114") {
+      playSFX("robot", false, 1.0);
+    }
+  }, [sceneId, playSFX]);
+
+  useEffect(() => {
     if (!isBotLoopScene) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setBotFrameIndex(0);

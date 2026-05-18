@@ -156,7 +156,7 @@ export default function MnistStoryExperience({
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const [isAugmentTraining, setIsAugmentTraining] = useState(false)
   const [loadingDotCount, setLoadingDotCount] = useState(1)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -367,6 +367,7 @@ export default function MnistStoryExperience({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = (withSfx = false) => {
@@ -561,6 +562,7 @@ export default function MnistStoryExperience({
         playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
+        stopSFX('mnist_scan')
         setIsPredicting(false)
       }
     } else {

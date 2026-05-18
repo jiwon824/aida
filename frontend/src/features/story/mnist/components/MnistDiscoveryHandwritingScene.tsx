@@ -100,11 +100,18 @@ export default function MnistDiscoveryHandwritingScene({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [predictedDigit, setPredictedDigit] = useState<number | null>(externalPredictedDigit)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
   const hasResult = predictedDigit !== null
   const isCanvasLocked = phase !== 'write-test' || hasResult || isAnalyzing
+
+  // postOfficeAiVariant가 'fail'로 바뀌는 순간 robot_squeak 한 번 재생
+  useEffect(() => {
+    if (postOfficeAiVariant === 'fail') {
+      playSFX('robot_squeak', false, 0.50)
+    }
+  }, [postOfficeAiVariant, playSFX])
 
   const setCanvasNode = useCallback((canvas: HTMLCanvasElement | null) => {
     canvasRef.current = canvas
@@ -161,6 +168,7 @@ export default function MnistDiscoveryHandwritingScene({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = () => {
@@ -233,12 +241,14 @@ export default function MnistDiscoveryHandwritingScene({
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
       const isCorrectPrediction = resultDigit === targetDigit
-      playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+      // legacy: playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+      playSFX(isCorrectPrediction ? 'mnist_correct' : 'discovery_fail_trumpet', false, isCorrectPrediction ? 0.7 : 0.58)
     } catch {
-      setIsAnalyzing(false)
       return
+    } finally {
+      stopSFX('mnist_scan')
+      setIsAnalyzing(false)
     }
-    setIsAnalyzing(false)
   }
 
   useEffect(() => {

@@ -33,7 +33,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -91,6 +91,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const handleClear = () => {
