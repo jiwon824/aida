@@ -807,11 +807,6 @@ export default function MnistPage() {
 function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
   const { user } = useAuth();
   const ownerKey = user ? `user:${user.userId}` : "dev-local";
-  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
-  const mnistReadyCheerCharacters = useMemo(
-    () => getMnistReadyCheerCharacters(playerAssets.idlePortrait),
-    [playerAssets.idlePortrait],
-  );
   const storage = useMemo(
     () => createLocalStorageMnistStorage(ownerKey),
     [ownerKey],
@@ -867,6 +862,11 @@ function MnistLearningPage() {
 
   const { user } = useAuth();
   const ownerKey = user ? `user:${user.userId}` : "dev-local";
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
+  const mnistReadyCheerCharacters = useMemo(
+    () => getMnistReadyCheerCharacters(playerAssets.idlePortrait),
+    [playerAssets.idlePortrait],
+  );
   const storage = useMemo(
     () => createLocalStorageMnistStorage(ownerKey),
     [ownerKey],

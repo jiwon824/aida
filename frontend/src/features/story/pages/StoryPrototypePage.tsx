@@ -1071,7 +1071,7 @@ export default function StoryPrototypePage({
               })}
             </div>
             <div className="story-registration-actions onboarding-nickname-registration-actions">
-              <button className="story-text-action" type="button" onClick={advanceStory}>
+              <button className="story-text-action" type="button" onClick={() => advanceStory()}>
                 선택 완료
               </button>
             </div>
