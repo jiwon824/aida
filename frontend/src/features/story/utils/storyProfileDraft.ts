@@ -7,6 +7,7 @@ export type StoryProfileDraft = {
 export type StoryProfileDraftStorage = {
   getItem: (key: string) => string | null
   setItem: (key: string, value: string) => void
+  removeItem?: (key: string) => void
 }
 
 const STORAGE_KEY = 'aida:story-profile-draft'
@@ -52,6 +53,12 @@ export function saveStoryProfileDraft(
   storage.setItem(STORAGE_KEY, JSON.stringify(normalizeDraft(draft)))
 }
 
+export function clearStoryProfileDraft(storage: StoryProfileDraftStorage | null = getDefaultStorage()) {
+  if (!storage?.removeItem) return
+
+  storage.removeItem(STORAGE_KEY)
+}
+
 export function createMemoryStoryProfileDraftStorage(
   seed: Record<string, string> = {},
 ): StoryProfileDraftStorage {
@@ -63,6 +70,9 @@ export function createMemoryStoryProfileDraftStorage(
     },
     setItem(key, value) {
       store.set(key, value)
+    },
+    removeItem(key) {
+      store.delete(key)
     },
   }
 }
