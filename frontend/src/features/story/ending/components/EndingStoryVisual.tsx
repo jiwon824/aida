@@ -18,10 +18,10 @@ import cappyIdleSrc from '@/assets/sprites/characters/cappy/cappy-idle.webp'
 import hohoIdleSrc from '@/assets/sprites/characters/hoho/hoho-idle.webp'
 import namiIdleSrc from '@/assets/sprites/characters/nami/nami-idle-1.webp'
 import namiTalkSrc from '@/assets/sprites/characters/nami/nami_talk.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdleSrc from '@/assets/sprites/characters/wonni/wonni-idle.webp'
 
 import type { StoryScene } from '../../types'
+import { getPlayerCharacterAssets } from '../../utils/playerCharacterAssets'
 import type { EndingStoryTransitionEffect } from '../endingStory'
 
 type EndingCharacter = {
@@ -30,14 +30,16 @@ type EndingCharacter = {
   imageSrc: string
 }
 
-const ENDING_CHARACTERS: EndingCharacter[] = [
+function getEndingCharacters(playerImageSrc: string): EndingCharacter[] {
+  return [
   { id: 'nami', name: '나미', imageSrc: namiIdleSrc },
   { id: 'wonni', name: '워니', imageSrc: wonniIdleSrc },
   { id: 'hoho', name: '호호', imageSrc: hohoIdleSrc },
   { id: 'cappy', name: '카피', imageSrc: cappyIdleSrc },
-  { id: 'player', name: '플레이어', imageSrc: playerIdleSrc },
+  { id: 'player', name: '플레이어', imageSrc: playerImageSrc },
   { id: 'ai', name: '아이', imageSrc: aiIdleSrc },
-]
+  ]
+}
 
 const ENDING_BACKGROUND_SOURCES = [
   bgAidaSrc,
@@ -83,27 +85,27 @@ function getEndingBackgroundSrc(_scene: StoryScene) {
   return bgAidaSrc
 }
 
-function getVisibleEndingCharacters(scene: StoryScene) {
+function getVisibleEndingCharacters(scene: StoryScene, endingCharacters: EndingCharacter[]) {
   if (scene.sourceId === 'S264') {
-    return ENDING_CHARACTERS.filter((character) =>
+    return endingCharacters.filter((character) =>
       ['wonni', 'player', 'ai'].includes(character.id),
     )
   }
 
   if (scene.sourceId === 'S267') {
-    return ENDING_CHARACTERS.filter((character) =>
+    return endingCharacters.filter((character) =>
       ['hoho', 'player', 'ai'].includes(character.id),
     )
   }
 
   if (scene.sourceId === 'S270') {
-    return ENDING_CHARACTERS.filter((character) =>
+    return endingCharacters.filter((character) =>
       ['cappy', 'player', 'ai'].includes(character.id),
     )
   }
 
   if (scene.sourceId === 'S272') {
-    return ENDING_CHARACTERS.filter((character) =>
+    return endingCharacters.filter((character) =>
       ['ai', 'player'].includes(character.id),
     )
   }
@@ -124,12 +126,12 @@ function getVisibleEndingCharacters(scene: StoryScene) {
   ) return []
 
   if (scene.sourceId === 'S261') {
-    return ENDING_CHARACTERS.filter((character) =>
+    return endingCharacters.filter((character) =>
       ['nami', 'player', 'ai'].includes(character.id),
     )
   }
 
-  return ENDING_CHARACTERS
+  return endingCharacters
 }
 
 function getEndingCharacterImageSrc(scene: StoryScene, character: EndingCharacter) {
@@ -147,6 +149,7 @@ type EndingStoryVisualProps = {
   scene: StoryScene
   onAdvance?: () => void
   isHomeTransitioning?: boolean
+  selectedCharacterId?: number | null
   transitionEffect?: EndingStoryTransitionEffect | null
 }
 
@@ -154,6 +157,7 @@ export default function EndingStoryVisual({
   scene,
   onAdvance,
   isHomeTransitioning = false,
+  selectedCharacterId = null,
   transitionEffect = null,
 }: EndingStoryVisualProps) {
   const speakingCharacterId = getSpeakingCharacterId(scene)
@@ -220,7 +224,9 @@ export default function EndingStoryVisual({
     isAiWelcomeScene ||
     isEndingLogoScene
   const isFinalScene = false
-  const visibleCharacters = getVisibleEndingCharacters(scene)
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+  const endingCharacters = getEndingCharacters(playerAssets.idlePortrait)
+  const visibleCharacters = getVisibleEndingCharacters(scene, endingCharacters)
   const transitionEffectEnabled = transitionEffect !== null
   const isNamiZoomTransition = transitionEffect === 'nami-zoom'
 
