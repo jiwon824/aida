@@ -44,6 +44,9 @@ export const SFX_PATHS = {
   wonni_run: "/assets/audio/sfx_wonni_run.mp3",
   mnist_calculating: "/assets/audio/sfx_mnist_calculating.mp3",
   mnist_fanfare: "/assets/audio/sfx_mnist_fanfare.mp3",
+  letter_fail: "/assets/audio/sfx_letter_fail.mp3",
+  discovery_fail_trumpet: "/assets/audio/sfx_discovery_fail_trumpet.mp3",
+  robot_squeak: "/assets/audio/sfx_robot_squeak.mp3",
 } as const;
 
 export type SFXType = keyof typeof SFX_PATHS;

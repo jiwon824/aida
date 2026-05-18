@@ -544,7 +544,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
-      playSFX('mnist_calculating', true, 0.65)
+      playSFX('mnist_calculating', true, 1.0)
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {

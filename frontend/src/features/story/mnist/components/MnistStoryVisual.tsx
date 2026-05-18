@@ -145,6 +145,15 @@ export default function MnistStoryVisual({
     };
   }, [isWonniWalking, playSFX, stopSFX]);
 
+  // S131 — 편지 X 마킹 등장 시 실패음 재생 (0.5초 지연)
+  useEffect(() => {
+    if (!showWonniWrongLetterBubble) return;
+    const timer = setTimeout(() => {
+      playSFX("letter_fail", false, 1.0);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [showWonniWrongLetterBubble, playSFX]);
+
   // Discovery handwriting scene 관련 상태 (dev 머지로 들어온 기능)
   const shouldShowDiscoveryResult = discoveryPhase === "result";
   const postOfficeAiVariant: MnistDiscoveryPostOfficeAiVariant =

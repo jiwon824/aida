@@ -42,6 +42,7 @@ export default function MnistCorrectFeedbackScene({ overlay = false, onComplete 
     playSFX('robot_blink', false, 0.7)
     const timer = setTimeout(() => {
       setPhase('done')
+      playSFX('robot_squeak', false, 0.50)
       playSFX('twinkle', false, 0.8)
     }, 2600)
     return () => clearTimeout(timer)
