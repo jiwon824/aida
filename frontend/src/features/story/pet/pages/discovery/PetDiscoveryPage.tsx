@@ -30,7 +30,10 @@ import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/compon
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
-import { getPlayerCharacterAssets } from "@/features/story/utils/playerCharacterAssets";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -139,7 +142,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
           : isAiDialogue
             ? "pet-intro-ai-dialogue-portrait"
             : isPlayerDialogue
-              ? "pet-intro-player-dialogue-portrait"
+              ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(user?.selectedCharacter?.characterId)].filter(Boolean).join(" ")
               : undefined;
   const speakerPortraitBottomOffset =
     isBotBreakdownDialogue || isBotObj1Dialogue || isBotWorriedDialogue

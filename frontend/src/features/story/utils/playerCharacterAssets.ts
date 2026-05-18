@@ -88,4 +88,8 @@ export function getPlayerCharacterAssets(characterId: number | null | undefined)
   return characterId === 2 ? PLAYER_2_ASSETS : PLAYER_1_ASSETS
 }
 
+export function getPlayerCharacterPortraitClassName(characterId: number | null | undefined) {
+  return characterId === 2 ? 'player2-dialogue-portrait' : undefined
+}
+
 export const getOnboardingPlayerAssets = getPlayerCharacterAssets

@@ -6,7 +6,7 @@ import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/characters/portraits/cappy_delivery_run_1.webp'
 import type { StoryCharacter, StoryScene } from '../types'
-import { getPlayerCharacterAssets } from './playerCharacterAssets'
+import { getPlayerCharacterAssets, getPlayerCharacterPortraitClassName } from './playerCharacterAssets'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
 type StorySpeakerDialoguePosition = 'left' | 'right'
@@ -121,7 +121,12 @@ function getStorySpeakerPortraitClass(
   scene: StoryScene,
   character: StoryCharacter,
   position: StorySpeakerDialoguePosition,
+  selectedCharacterId?: number | null,
 ) {
+  const playerCharacterClassName = isPlayerCharacter(character)
+    ? getPlayerCharacterPortraitClassName(selectedCharacterId)
+    : undefined
+
   if (isOnboardingCappyDeliveryDialogue(scene, character)) {
     return 'onboarding-cappy-delivery-portrait'
   }
@@ -138,7 +143,10 @@ function getStorySpeakerPortraitClass(
     return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle'
   }
 
-  return getOnboardingPlayerPortraitClass(scene, character, position)
+  return [
+    getOnboardingPlayerPortraitClass(scene, character, position),
+    playerCharacterClassName,
+  ].filter(Boolean).join(' ') || undefined
 }
 
 export function getStorySpeakerDialogueConfig(
@@ -181,7 +189,7 @@ export function getStorySpeakerDialogueConfig(
     position: speakingCharacter.position,
     portraitClassName:
       mnistOverride?.portraitClassName ??
-      getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
+      getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position, selectedCharacterId),
     portraitBottomOffset:
       mnistOverride?.portraitBottomOffset ??
       (cappyDeliveryOverride ? '-60px' : undefined) ??

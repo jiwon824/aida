@@ -157,6 +157,14 @@
   height: auto;
 }
 
+.pet-intro-scene .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-train-round1-scene .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-discovery-scene .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-train2-complete-scene .pet-intro-player-dialogue-portrait.player2-dialogue-portrait {
+  width: 275px;
+  max-width: 275px;
+}
+
 .pet-intro-scene .pet-dialogue-bot-breakdown-portrait,
 .pet-train-round1-scene .pet-dialogue-bot-breakdown-portrait,
 .pet-discovery-scene .pet-dialogue-bot-breakdown-portrait,
@@ -193,6 +201,13 @@
 .pet-discovery-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait,
 .pet-train2-complete-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait {
   transform: translateX(calc(50% + 20px));
+}
+
+.pet-intro-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-train-round1-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-discovery-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait.player2-dialogue-portrait,
+.pet-train2-complete-scene .story-character-dialogue.right .pet-intro-player-dialogue-portrait.player2-dialogue-portrait {
+  transform: translateX(calc(50% + 20px)) scaleX(-1);
 }
 
 @media (max-width: 920px) {
@@ -609,6 +624,14 @@
   top: 260px !important;
   bottom: auto !important;
   transform: none !important;
+}
+
+.pet-train-round1-scene .pet-intro-actor.train-round1-player.is-player2-stage-actor {
+  width: 160px;
+}
+
+.pet-train-round1-scene .pet-intro-actor.train-round1-player.is-player2-stage-actor img {
+  transform: scaleX(-1) scale(0.7);
 }
 
 .pet-train-round1-scene .pet-intro-actor.train-round1-ai {

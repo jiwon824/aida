@@ -30,7 +30,10 @@ import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
-import { getPlayerCharacterAssets } from "@/features/story/utils/playerCharacterAssets";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -130,10 +133,10 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       : isNamiDialogue
         ? "pet-intro-nami-dialogue-portrait"
         : isAiDialogue
-          ? "pet-intro-ai-dialogue-portrait"
-          : isPlayerDialogue
-            ? "pet-intro-player-dialogue-portrait"
-            : undefined;
+        ? "pet-intro-ai-dialogue-portrait"
+        : isPlayerDialogue
+          ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(user?.selectedCharacter?.characterId)].filter(Boolean).join(" ")
+          : undefined;
   const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   useEffect(() => {

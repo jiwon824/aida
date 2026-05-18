@@ -406,6 +406,10 @@
   transform: translateX(50%);
 }
 
+.story-character-portrait.player2-dialogue-portrait {
+  bottom: calc(var(--story-character-portrait-bottom) - 20px);
+}
+
 .story-character-portrait.onboarding-entry-ai-portrait {
   max-width: min(190px, 100%);
   max-height: clamp(170px, 32dvh, 300px);
@@ -462,12 +466,21 @@
   max-height: none;
 }
 
+.story-character-portrait.onboarding-player-curious-portrait.player2-dialogue-portrait {
+  width: 145px;
+  max-width: 145px;
+}
+
 .story-character-dialogue.left .story-character-portrait.onboarding-player-curious-portrait {
   transform: translateX(calc(-50% - 15px));
 }
 
 .story-character-dialogue.right .story-character-portrait.onboarding-player-curious-portrait {
   transform: translateX(calc(50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-curious-portrait.player2-dialogue-portrait {
+  transform: translateX(calc(50% - 15px)) scaleX(-1);
 }
 
 .story-character-portrait.onboarding-player-default-portrait {
@@ -477,12 +490,21 @@
   max-height: none;
 }
 
+.story-character-portrait.onboarding-player-default-portrait.player2-dialogue-portrait {
+  width: 150px;
+  max-width: 150px;
+}
+
 .story-character-dialogue.left .story-character-portrait.onboarding-player-default-portrait {
   transform: translateX(calc(-50% - 15px));
 }
 
 .story-character-dialogue.right .story-character-portrait.onboarding-player-default-portrait {
   transform: translateX(calc(50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.onboarding-player-default-portrait.player2-dialogue-portrait {
+  transform: translateX(calc(50% - 15px)) scaleX(-1);
 }
 
 .story-character-portrait-initial {

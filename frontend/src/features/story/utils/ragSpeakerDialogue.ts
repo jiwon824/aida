@@ -3,7 +3,7 @@ import communityCenterBotSrc from '@/assets/sprites/characters/portraits/communi
 import cappyDeliveryPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import hohoHoldingBookPortraitSrc from '@/assets/sprites/characters/portraits/hoho_holding_book_portrait.webp'
 
-import { getPlayerCharacterAssets } from './playerCharacterAssets'
+import { getPlayerCharacterAssets, getPlayerCharacterPortraitClassName } from './playerCharacterAssets'
 import type { LearningScenarioCode } from './storyProgress'
 
 type RagSpeakerDialogueConfig = {
@@ -26,7 +26,10 @@ function getRagSpeakerDialogueConfigs(characterId?: number | null): Record<strin
     characterName: PLAYER_SPEAKER,
     characterImageSrc: getPlayerCharacterAssets(characterId).idlePortrait,
     position: 'right',
-    portraitClassName: 'rag-portrait rag-portrait-player',
+    portraitClassName: [
+      'rag-portrait rag-portrait-player',
+      getPlayerCharacterPortraitClassName(characterId),
+    ].filter(Boolean).join(' '),
     portraitBottomOffset: '-150px',
   },
   [AI_SPEAKER]: {

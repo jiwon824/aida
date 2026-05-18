@@ -5,7 +5,10 @@ import wonniIdle1Src from "@/assets/sprites/characters/portraits/wonni-idle-1.we
 import wonniConfusedStopSrc from "@/assets/sprites/characters/portraits/wonni-confused-stop.webp";
 
 import type { StoryScene } from "../../types";
-import { getPlayerCharacterAssets } from "../../utils/playerCharacterAssets";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "../../utils/playerCharacterAssets";
 
 const WONNI_RESOLVED_FROM = 148;
 const WONNI_CONFUSED_FROM = 127;
@@ -78,7 +81,10 @@ export function getMnistSceneSpeakerPortraitConfig(
   if (characterName === "\uD50C\uB808\uC774\uC5B4") {
     return {
       imageSrc: getPlayerCharacterAssets(selectedCharacterId).idlePortrait,
-      portraitClassName: "mnist-dialogue-player-portrait",
+      portraitClassName: [
+        "mnist-dialogue-player-portrait",
+        getPlayerCharacterPortraitClassName(selectedCharacterId),
+      ].filter(Boolean).join(" "),
       portraitBottomOffset: "-150px",
     };
   }

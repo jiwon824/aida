@@ -360,6 +360,10 @@ export default function StoryPrototypePage({
     resolvedScene.placeholder ||
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
+  const selectedPlayerCharacterId =
+    entryMode === "onboarding"
+      ? registrationForm.selectedCharacterId
+      : user?.selectedCharacter?.characterId;
   const canAdvanceDialogue =
     isOnboardingVisualBeat ||
     (!isMnistDiscoveryScene &&
@@ -1292,7 +1296,7 @@ export default function StoryPrototypePage({
       ? null
       : getStorySpeakerDialogueConfig(
           resolvedScene,
-          registrationForm.selectedCharacterId,
+          selectedPlayerCharacterId,
         );
     const advanceLabel = getStoryPrototypeAdvanceLabel({
       entryMode,

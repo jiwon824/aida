@@ -314,12 +314,22 @@
   max-height: none;
 }
 
+.story-character-portrait.rag-portrait-player.player2-dialogue-portrait {
+  width: 275px;
+  min-width: 275px;
+  max-width: 275px;
+}
+
 .story-character-dialogue.left .story-character-portrait.rag-portrait-player {
   transform: translateX(calc(-50% + 20px));
 }
 
 .story-character-dialogue.right .story-character-portrait.rag-portrait-player {
   transform: translateX(calc(50% + 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-player.player2-dialogue-portrait {
+  transform: translateX(calc(50% + 20px)) scaleX(-1);
 }
 
 .story-character-portrait.rag-portrait-community-bot {
