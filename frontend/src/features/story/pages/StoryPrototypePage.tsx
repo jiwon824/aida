@@ -495,6 +495,7 @@ export default function StoryPrototypePage({
 
   const advanceOnboardingColorLossWarning = () => {
     if (entryMode !== "onboarding") return false;
+    if (registrationStep) return false;
     if (resolvedScene.backgroundKey !== "townColorLoss") return false;
 
     setPlayOnboardingColorLoss(true);
