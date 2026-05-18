@@ -5,7 +5,6 @@ import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffi
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.padded.webp";
 import aiIdle7Src from "@/assets/sprites/characters/ai/ai-idle-7.webp";
-import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
@@ -16,6 +15,7 @@ import wonniConfusedWalk1Src from "@/assets/sprites/characters/wonni/wonni-confu
 import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp";
 
 import type { StoryScene } from "../../types";
+import { getPlayerCharacterAssets } from "../../utils/playerCharacterAssets";
 import MnistSceneBackground from "./MnistSceneBackground";
 import { useSFX } from "../../shared/hooks/useSFX";
 import type {
@@ -30,6 +30,7 @@ type MnistStoryVisualProps = {
   discoveryResultDigit?: number | null;
   discoveryDrawingDataUrl?: string | null;
   discoveryShowAction?: boolean;
+  selectedCharacterId?: number | null;
   onDiscoveryComplete?: (
     predictedDigit?: number,
     drawingDataUrl?: string,
@@ -62,6 +63,7 @@ export default function MnistStoryVisual({
   discoveryResultDigit = null,
   discoveryDrawingDataUrl = null,
   discoveryShowAction = true,
+  selectedCharacterId = null,
   onDiscoveryComplete,
 }: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
@@ -113,6 +115,7 @@ export default function MnistStoryVisual({
   // S184 — 워니 "아직 헷갈리나 봐" 오답 (빨간 X)
   const showWonniXBubble = sceneNumber === 184;
   const isMnistIntroOpeningScene = scene?.id === "mnist-s127";
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
 
   // 화자 기반 talking 제스처: 본인이 대사 중일 때만 양팔 번갈아 모션
   const currentSpeaker = scene?.speaker;
@@ -590,7 +593,7 @@ export default function MnistStoryVisual({
             <div className="mnist-character mnist-character-player">
               <img
                 className="mnist-character-image"
-                src={playerIdleSrc}
+                src={playerAssets.idlePortrait}
                 alt=""
               />
             </div>

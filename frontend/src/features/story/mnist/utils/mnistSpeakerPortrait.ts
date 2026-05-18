@@ -1,11 +1,11 @@
 import postOfficeBotObj1Src from "@/assets/sprites/characters/portraits/postoffice_bot_pixel_obj1.webp";
 import aiIdleSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/portraits/wonni-idle.webp";
 import wonniIdle1Src from "@/assets/sprites/characters/portraits/wonni-idle-1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/portraits/wonni-confused-stop.webp";
 
 import type { StoryScene } from "../../types";
+import { getPlayerCharacterAssets } from "../../utils/playerCharacterAssets";
 
 const WONNI_RESOLVED_FROM = 148;
 const WONNI_CONFUSED_FROM = 127;
@@ -58,6 +58,7 @@ function getWonniPortraitConfig(sceneNumber: number | null): MnistSpeakerPortrai
 export function getMnistSceneSpeakerPortraitConfig(
   scene: StoryScene,
   characterName: string,
+  selectedCharacterId?: number | null,
 ): MnistSpeakerPortraitConfig | null {
   if (!isMnistScene(scene)) return null;
 
@@ -76,7 +77,7 @@ export function getMnistSceneSpeakerPortraitConfig(
   }
   if (characterName === "\uD50C\uB808\uC774\uC5B4") {
     return {
-      imageSrc: playerPortraitSrc,
+      imageSrc: getPlayerCharacterAssets(selectedCharacterId).idlePortrait,
       portraitClassName: "mnist-dialogue-player-portrait",
       portraitBottomOffset: "-150px",
     };
@@ -88,6 +89,7 @@ export function getMnistSceneSpeakerPortraitConfig(
 export function getMnistSceneSpeakerPortrait(
   scene: StoryScene,
   characterName: string,
+  selectedCharacterId?: number | null,
 ): string | null {
-  return getMnistSceneSpeakerPortraitConfig(scene, characterName)?.imageSrc ?? null;
+  return getMnistSceneSpeakerPortraitConfig(scene, characterName, selectedCharacterId)?.imageSrc ?? null;
 }

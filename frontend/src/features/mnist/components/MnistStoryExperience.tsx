@@ -22,8 +22,8 @@ import { createAugmentPreviewSamples, createDigitFontSample } from '../utils/mni
 import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 
 import './MnistStoryExperience.css'
 
@@ -40,6 +40,7 @@ type MnistStoryExperienceProps = {
   onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  selectedCharacterId?: number | null
   scriptFinalTestPredictions?: boolean
   showFinalTestTemplateDigit?: boolean
 }
@@ -142,6 +143,7 @@ export default function MnistStoryExperience({
   onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
+  selectedCharacterId = null,
   scriptFinalTestPredictions = false,
   showFinalTestTemplateDigit = true,
 }: MnistStoryExperienceProps) {
@@ -157,6 +159,8 @@ export default function MnistStoryExperience({
   const [isAugmentTraining, setIsAugmentTraining] = useState(false)
   const [loadingDotCount, setLoadingDotCount] = useState(1)
   const { playSFX, stopSFX } = useSFX()
+  // const { playSFX } = useSFX()
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -414,6 +418,8 @@ export default function MnistStoryExperience({
     if (state.step !== 'augmenting') return undefined
 
     let cancelled = false
+    
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsAugmentTraining(false)
 
     const trainAndAdvance = async () => {
@@ -789,7 +795,7 @@ export default function MnistStoryExperience({
                   <div key={`star-${starReward.key}`} className="mnist-story-flying-star" aria-hidden="true" />
                   <div key={`star-character-${starReward.key}`} className="mnist-story-star-reward-character" aria-hidden="true">
                     <div className="mnist-story-star-reward-bubble">별 모았다!</div>
-                    <img src={playerIdleSrc} alt="" />
+                    <img src={playerAssets.idlePortrait} alt="" />
                   </div>
                 </>
               ) : null}

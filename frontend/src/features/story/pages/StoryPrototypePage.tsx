@@ -946,6 +946,7 @@ export default function StoryPrototypePage({
         discoveryResultDigit={mnistDiscoveryResultDigit}
         discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
         discoveryShowAction={false}
+        selectedCharacterId={user?.selectedCharacter?.characterId}
         onDiscoveryComplete={advanceStory}
       />
       <MnistCorrectFeedbackScene overlay />
@@ -957,6 +958,7 @@ export default function StoryPrototypePage({
         discoveryResultDigit={mnistDiscoveryResultDigit}
         discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
         discoveryShowAction={false}
+        selectedCharacterId={user?.selectedCharacter?.characterId}
         onDiscoveryComplete={advanceStory}
       />
       <MnistWrongFeedbackScene overlay />
@@ -973,6 +975,7 @@ export default function StoryPrototypePage({
       discoveryResultDigit={mnistDiscoveryResultDigit}
       discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
       discoveryShowAction={resolvedScene.id !== "mnist-s137"}
+      selectedCharacterId={user?.selectedCharacter?.characterId}
       onDiscoveryComplete={advanceStory}
     />
   ) : entryMode === "onboarding" ? (
