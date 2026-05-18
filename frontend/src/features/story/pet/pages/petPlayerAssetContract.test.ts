@@ -10,13 +10,13 @@ const PET_PLAYER_ASSET_FILES = [
 ]
 
 describe('pet player asset contract', () => {
-  it('uses PlayerSrc bound to the checked-in player idle asset across the pet story route pages', () => {
+  it('resolves the player image through the selected character asset helper across pet story route pages', () => {
     for (const filePath of PET_PLAYER_ASSET_FILES) {
       const source = readFileSync(filePath, 'utf8')
 
-      expect(source).toContain('import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";')
-      expect(source).toContain('import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";')
-      expect(source).toContain('return playerPortraitSrc;')
+      expect(source).toContain('getPlayerCharacterAssets')
+      expect(source).toContain('user?.selectedCharacter?.characterId')
+      expect(source).toContain('playerAssets.idlePortrait')
       expect(source).not.toContain('tempUserSrc')
       expect(source).not.toContain('temp_user.webp')
     }

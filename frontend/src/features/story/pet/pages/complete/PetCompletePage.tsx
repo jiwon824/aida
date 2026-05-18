@@ -20,8 +20,6 @@ import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.w
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSmilePortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_smile_portrait.webp";
 import namiIdlePortraitSrc from "@/assets/sprites/characters/portraits/nami-idle-portrait.webp";
 import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_break_down.webp";
@@ -32,6 +30,7 @@ import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { getPlayerCharacterAssets } from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -79,6 +78,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     useState<string | null>(null);
   const sceneId = SCENE_ORDER[index] as SceneId;
   const scene = PET_TRAIN2_COMPLETE_SCENES[sceneId];
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
   const isLastScene = index === SCENE_ORDER.length - 1;
   const isQuizScene = sceneId === PET_COMPLETE_QUIZ_SCENE_ID;
   const isBotLearningScene = sceneId === "S107";
@@ -111,18 +111,18 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       if (["S116", "S120"].includes(sceneId)) return namiIdlePortraitSrc;
       return namiSadPortraitSrc;
     }
-    if (scene.speaker === "플레이어") return playerPortraitSrc;
+    if (scene.speaker === "플레이어") return playerAssets.idlePortrait;
     if (scene.speaker === KINDERGARTEN_AI_SPEAKER) {
       if (["S107", "S109", "S111", "S113", "S115"].includes(sceneId)) return shelterBotSmilePortraitSrc;
       return shelterBotBreakdownPortraitSrc;
     }
     return undefined;
-  }, [scene.speaker, sceneId]);
+  }, [playerAssets.idlePortrait, scene.speaker, sceneId]);
   const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
   const isBotSmileDialogue = speakerPortrait === shelterBotSmilePortraitSrc;
   const isNamiDialogue = speakerPortrait === namiSadPortraitSrc || speakerPortrait === namiIdlePortraitSrc;
   const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
-  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerAssets.idlePortrait;
   const speakerPortraitClassName = isBotBreakdownDialogue
     ? "pet-dialogue-bot-breakdown-portrait"
     : isBotSmileDialogue
@@ -259,7 +259,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
               {isQuizScene ? null : (
                 <>
                   <div className="pet-intro-actor actor-player pet-train2-complete-player" aria-label="플레이어 위치">
-                    <img src={PlayerSrc} alt="플레이어" />
+                    <img src={playerAssets.idlePortrait} alt="플레이어" />
                   </div>
                   <div className="pet-intro-actor actor-ai pet-train2-complete-ai" aria-label="아이 위치">
                     <img src={aiIdleSrc} alt="아이" />
@@ -328,7 +328,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                       <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_ANSWER}</p>
                     </div>
                     <div className="pet-complete-quiz-portrait" aria-hidden="true">
-                      <img src={playerPortraitSrc} alt="" />
+                      <img src={playerAssets.idlePortrait} alt="" />
                     </div>
                   </div>
                 ) : null}

@@ -13,9 +13,7 @@ import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
 import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
-import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import namiDifficultyPortraitSrc from "@/assets/sprites/characters/portraits/nami-difficulty-portrait.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
   ensureStoryPetSession,
@@ -28,7 +26,9 @@ import {
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import { getPlayerCharacterAssets } from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
+import { useAuth } from "@/hooks/useAuth";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -50,6 +50,7 @@ function resolveStageXCoordinate(rawValue: string, stageWidth: number) {
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
@@ -64,6 +65,7 @@ export default function PetIntroPage() {
   const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
   const s066WalkTriggered = useRef(false);
   const scene = INTRO_SCENES[index];
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
   const isLast = index === INTRO_SCENES.length - 1;
   const isS066 = scene.id === "S066";
   const sceneBackgroundRef = useRef<HTMLDivElement | null>(null);
@@ -78,12 +80,12 @@ export default function PetIntroPage() {
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultyPortraitSrc;
-    if (scene.speaker === "플레이어") return playerPortraitSrc;
+    if (scene.speaker === "플레이어") return playerAssets.idlePortrait;
     return undefined;
-  }, [scene.speaker]);
+  }, [playerAssets.idlePortrait, scene.speaker]);
   const isNamiDialogue = speakerPortrait === namiDifficultyPortraitSrc;
   const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
-  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerAssets.idlePortrait;
   const speakerPortraitClassName = isNamiDialogue
     ? "pet-intro-nami-dialogue-portrait"
     : isAiDialogue
@@ -299,7 +301,7 @@ export default function PetIntroPage() {
                 alt=""
               />
               <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
-                <img src={PlayerSrc} alt="플레이어" />
+                <img src={playerAssets.idlePortrait} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
                 <img src={aiIdleSrc} alt="아이" />
