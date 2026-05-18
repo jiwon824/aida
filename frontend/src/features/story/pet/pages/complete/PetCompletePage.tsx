@@ -85,6 +85,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
   const playerQuizPortraitClassName = [
     "pet-complete-quiz-portrait",
+    selectedCharacterId === 1 ? "is-player1-quiz-portrait" : null,
     selectedCharacterId === 2 ? "is-player2-quiz-portrait" : null,
   ]
     .filter(Boolean)
