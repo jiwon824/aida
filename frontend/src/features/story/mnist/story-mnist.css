@@ -139,9 +139,9 @@
 }
 
 .story-character-portrait.mnist-dialogue-player-portrait {
-  width: 325px;
-  min-width: 325px;
-  max-width: 325px;
+  width: 255px;
+  min-width: 255px;
+  max-width: 255px;
   height: auto;
   max-height: none;
 }
@@ -156,8 +156,16 @@
   transform: translateX(calc(-50% + 20px));
 }
 
+.story-character-dialogue.left .mnist-dialogue-player-portrait:not(.player2-dialogue-portrait) {
+  transform: translateX(calc(-50% + 20px)) scaleX(-1);
+}
+
 .story-character-dialogue.right .mnist-dialogue-player-portrait {
   transform: translateX(calc(50% + 20px));
+}
+
+.story-character-dialogue.right .mnist-dialogue-player-portrait:not(.player2-dialogue-portrait) {
+  transform: translateX(calc(50% + 20px)) scaleX(-1);
 }
 
 .story-character-dialogue.right .mnist-dialogue-player-portrait.player2-dialogue-portrait {
