@@ -13,7 +13,7 @@ describe('storyProfileDraft', () => {
     const storage = createMemoryStoryProfileDraftStorage()
 
     expect(loadStoryProfileDraft(storage)).toEqual({
-      nickname: '새 입주자',
+      nickname: '???',
       favoriteColor: '노란색',
       favoriteFood: '떡볶이',
     })

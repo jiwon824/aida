@@ -160,6 +160,7 @@ type StoryRegistrationForm = {
 };
 
 const DEFAULT_ONBOARDING_SELECTED_CHARACTER_ID = 1;
+const ONBOARDING_UNKNOWN_NICKNAME = "???";
 
 const initialRegistrationForm: StoryRegistrationForm = {
   nickname: "",
@@ -463,12 +464,14 @@ export default function StoryPrototypePage({
     const loadedDraft = loadStoryProfileDraft();
     const nextDraft = {
       ...loadedDraft,
-      nickname: user?.nickname?.trim() || loadedDraft.nickname,
+      nickname:
+        user?.nickname?.trim() ||
+        (entryMode === "onboarding" ? ONBOARDING_UNKNOWN_NICKNAME : loadedDraft.nickname),
     };
 
     setStoryProfile(nextDraft);
     saveStoryProfileDraft(nextDraft);
-  }, [user?.nickname]);
+  }, [entryMode, user?.nickname]);
 
   const goNext = () => {
     const nextSceneId = getNextSceneIdForScenario(
@@ -685,6 +688,14 @@ export default function StoryPrototypePage({
       );
       return;
     }
+
+    const profileDraft = {
+      ...storyProfile,
+      nickname: registrationForm.nickname.trim(),
+    };
+
+    setStoryProfile(profileDraft);
+    saveStoryProfileDraft(profileDraft);
 
     if (resolvedScene.id === "onboarding-s029") {
       setSceneId("onboarding-s033");

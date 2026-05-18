@@ -13,7 +13,7 @@ export type StoryProfileDraftStorage = {
 const STORAGE_KEY = 'aida:story-profile-draft'
 
 const DEFAULT_STORY_PROFILE_DRAFT: StoryProfileDraft = {
-  nickname: '새 입주자',
+  nickname: '???',
   favoriteColor: '노란색',
   favoriteFood: '떡볶이',
 }
