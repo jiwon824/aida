@@ -151,7 +151,7 @@ export default function MnistDiscoveryHandwritingScene({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -226,7 +226,7 @@ export default function MnistDiscoveryHandwritingScene({
     if (!canvas || !hasDrawing || isAnalyzing) return
 
     setIsAnalyzing(true)
-    playSFX('mnist_calculating', true, 1.0)
+    playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
     try {
       const [nextPredictedDigit] = await Promise.all([
         predictDigit(canvas),
@@ -241,11 +241,12 @@ export default function MnistDiscoveryHandwritingScene({
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
       const isCorrectPrediction = resultDigit === targetDigit
+      // legacy: playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
       playSFX(isCorrectPrediction ? 'mnist_correct' : 'discovery_fail_trumpet', false, isCorrectPrediction ? 0.7 : 0.58)
     } catch {
       return
     } finally {
-      stopSFX('mnist_calculating')
+      stopSFX('mnist_scan')
       setIsAnalyzing(false)
     }
   }

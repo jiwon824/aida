@@ -203,7 +203,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
 
     hasFiredReadyConfettiRef.current = true
     fireMnistReadyConfetti()
-    playSFX('mnist_fanfare', false, 0.8)
+    playSFX('cartoon_jump', false, 0.8)
   }, [showReadyCheer, playSFX])
 
   return (

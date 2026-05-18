@@ -350,7 +350,7 @@ export default function MnistStoryExperience({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
+    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -544,7 +544,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
-      playSFX('mnist_calculating', true, 1.0)
+      playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
@@ -562,7 +562,7 @@ export default function MnistStoryExperience({
         playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
-        stopSFX('mnist_calculating')
+        stopSFX('mnist_scan')
         setIsPredicting(false)
       }
     } else {
