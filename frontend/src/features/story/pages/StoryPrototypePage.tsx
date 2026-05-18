@@ -103,6 +103,11 @@ import { resolveStoryScenario } from "../utils/storyScenario";
 import { shouldAdvanceStoryFromKeyboard } from "../utils/storyAdvanceInput";
 import { resolveStorySkipDestination } from "../utils/storySkipNavigation";
 import type { LearningScenarioCode } from "../utils/storyProgress";
+import {
+  getOnboardingPlayerAssets,
+  ONBOARDING_PLAYER_CHARACTER_IDS,
+  type PlayerCharacterId,
+} from "../utils/playerCharacterAssets";
 
 import "../shared/story.css";
 import "../intro/story-intro.css";
@@ -643,6 +648,13 @@ export default function StoryPrototypePage({
     }));
   };
 
+  const selectRegistrationCharacter = (selectedCharacterId: PlayerCharacterId) => {
+    setRegistrationForm((previous) => ({
+      ...previous,
+      selectedCharacterId,
+    }));
+  };
+
   const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setRegistrationError("");
@@ -957,6 +969,7 @@ export default function StoryPrototypePage({
       scene={resolvedScene}
       visualSourceId={onboardingVisualBeatSourceId}
       playColorLoss={playOnboardingColorLoss}
+      selectedCharacterId={registrationForm.selectedCharacterId}
     />
   ) : undefined;
 
@@ -1001,6 +1014,58 @@ export default function StoryPrototypePage({
   ]);
 
   const renderRegistrationStep = () => {
+    if (registrationStep === "character") {
+      return (
+        <section
+          className="onboarding-nickname-registration-scene onboarding-character-registration-scene"
+          aria-label="플레이어 캐릭터 선택"
+        >
+          <div className="onboarding-nickname-registration-card onboarding-character-registration-card">
+            <div className="onboarding-nickname-registration-copy">
+              <span className="onboarding-nickname-registration-badge">
+                캐릭터 선택
+              </span>
+              <strong>마을에 들어갈 모습을 골라주세요</strong>
+            </div>
+            <div className="onboarding-character-registration-grid">
+              {ONBOARDING_PLAYER_CHARACTER_IDS.map((characterId) => {
+                const playerAssets = getOnboardingPlayerAssets(characterId);
+                const selected = registrationForm.selectedCharacterId === characterId;
+
+                return (
+                  <button
+                    key={characterId}
+                    type="button"
+                    className={`onboarding-character-registration-option${selected ? " selected" : ""}`}
+                    onClick={() => selectRegistrationCharacter(characterId)}
+                    aria-label={`player ${characterId}`}
+                    aria-pressed={selected}
+                  >
+                    <span className="onboarding-character-registration-actor">
+                      {playerAssets.idleFrames.map((frameSrc, index) => (
+                        <img
+                          key={frameSrc}
+                          className={`onboarding-character-registration-actor-frame onboarding-character-registration-actor-frame-${index + 1}`}
+                          src={frameSrc}
+                          alt=""
+                          draggable="false"
+                        />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="story-registration-actions onboarding-nickname-registration-actions">
+              <button className="story-text-action" type="button" onClick={advanceStory}>
+                선택 완료
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     if (registrationStep === "nickname") {
       return (
         <section
@@ -1210,7 +1275,10 @@ export default function StoryPrototypePage({
       !registrationStep && !resolvedScene.choices && !showPlaceholder;
     const storySpeakerDialogue = onboardingVisualBeatNarration
       ? null
-      : getStorySpeakerDialogueConfig(resolvedScene);
+      : getStorySpeakerDialogueConfig(
+          resolvedScene,
+          registrationForm.selectedCharacterId,
+        );
     const advanceLabel = getStoryPrototypeAdvanceLabel({
       entryMode,
       scenarioCode,
@@ -1262,6 +1330,7 @@ export default function StoryPrototypePage({
     );
 
     if (
+      registrationStep === "character" ||
       registrationStep === "nickname" ||
       registrationStep === "password" ||
       registrationStep === "preference"

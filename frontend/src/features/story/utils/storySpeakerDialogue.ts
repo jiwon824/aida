@@ -6,9 +6,8 @@ import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 // import playerCuriousPortraitSrc from '@/assets/sprites/characters/player/player_curious_1.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/characters/portraits/cappy_delivery_run_1.webp'
-import playerCuriousPortraitSrc from '@/assets/sprites/characters/portraits/player_curious_1.webp'
-import playerIdlePortraitSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import type { StoryCharacter, StoryScene } from '../types'
+import { getOnboardingPlayerAssets } from './playerCharacterAssets'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
 type StorySpeakerDialoguePosition = 'left' | 'right'
@@ -143,7 +142,10 @@ function getStorySpeakerPortraitClass(
   return getOnboardingPlayerPortraitClass(scene, character, position)
 }
 
-export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
+export function getStorySpeakerDialogueConfig(
+  scene: StoryScene,
+  selectedCharacterId?: number | null,
+): StorySpeakerDialogueConfig | null {
   if (scene.kind !== 'dialogue') return null
 
   const speakingCharacter = scene.characters?.find((character) => character.speaking)
@@ -160,13 +162,14 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     isOnboardingScene(scene) && isPlayerCharacter(speakingCharacter) && !playerConfusedOverride
   const onboardingRegistrationGuideOverride = isOnboardingRegistrationGuideDialogue(scene, speakingCharacter)
   const onboardingBrokenRegistrationGuideOverride = isOnboardingBrokenRegistrationGuideDialogue(scene, speakingCharacter)
+  const onboardingPlayerAssets = getOnboardingPlayerAssets(selectedCharacterId)
 
   return {
     characterName: speakingCharacter.name,
     characterImageSrc:
       mnistOverride?.imageSrc ??
-      (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
-      (onboardingPlayerIdleOverride ? playerIdlePortraitSrc : undefined) ??
+      (playerConfusedOverride ? onboardingPlayerAssets.curiousPortrait : undefined) ??
+      (onboardingPlayerIdleOverride ? onboardingPlayerAssets.idlePortrait : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
       (onboardingBrokenRegistrationGuideOverride ? townEntryAiFailureFrame1Src : undefined) ??
