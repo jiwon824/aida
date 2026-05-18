@@ -43,7 +43,7 @@ export default function MnistHandwritingPad({
 }: MnistHandwritingPadProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
 
@@ -88,7 +88,7 @@ export default function MnistHandwritingPad({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -105,6 +105,7 @@ export default function MnistHandwritingPad({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = () => {

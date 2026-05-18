@@ -17,6 +17,7 @@ import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confu
 
 import type { StoryScene } from "../../types";
 import MnistSceneBackground from "./MnistSceneBackground";
+import { useSFX } from "../../shared/hooks/useSFX";
 import type {
   MnistDiscoveryHandwritingPhase,
   MnistDiscoveryPostOfficeAiVariant,
@@ -120,6 +121,7 @@ export default function MnistStoryVisual({
   const isGuideSpeaking = currentSpeaker === "아이";
 
   const [wonniPhase, setWonniPhase] = useState<WonniPhase>("walking");
+  const { playSFX, stopSFX } = useSFX();
 
   useEffect(() => {
     if (isWonniConfused || isWonniWalkingToGuide) {
@@ -129,6 +131,19 @@ export default function MnistStoryVisual({
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
+
+  // 워니 이동 구간에만 발소리 SFX 재생
+  const isWonniWalking = showConfusedWalk || showWalkToGuide;
+  useEffect(() => {
+    if (isWonniWalking) {
+      playSFX("wonni_run", true, 0.75);
+    } else {
+      stopSFX("wonni_run");
+    }
+    return () => {
+      stopSFX("wonni_run");
+    };
+  }, [isWonniWalking, playSFX, stopSFX]);
 
   // Discovery handwriting scene 관련 상태 (dev 머지로 들어온 기능)
   const shouldShowDiscoveryResult = discoveryPhase === "result";

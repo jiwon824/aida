@@ -156,7 +156,7 @@ export default function MnistStoryExperience({
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
   const [isAugmentTraining, setIsAugmentTraining] = useState(false)
   const [loadingDotCount, setLoadingDotCount] = useState(1)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -350,7 +350,7 @@ export default function MnistStoryExperience({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -367,6 +367,7 @@ export default function MnistStoryExperience({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = (withSfx = false) => {
@@ -543,7 +544,7 @@ export default function MnistStoryExperience({
       if (!canvas) return
 
       setIsPredicting(true)
-      playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
+      playSFX('mnist_calculating', true, 0.65)
       await waitForNextPaint()
       await wait(50) // 브라우저가 isPredicting 상태에 맞춘 CSS 애니메이션을 확실히 페인트할 시간을 보장
       try {
@@ -561,6 +562,7 @@ export default function MnistStoryExperience({
         playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
+        stopSFX('mnist_calculating')
         setIsPredicting(false)
       }
     } else {
