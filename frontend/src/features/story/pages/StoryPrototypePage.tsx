@@ -30,8 +30,10 @@ import {
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { isLocalDevAuthHost } from "@/features/auth/utils/devAuth";
 import {
+  AUTH_NICKNAME_MAX_LENGTH,
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
+  limitAuthNicknameInput,
 } from "@/features/auth/utils/authForm";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -635,7 +637,10 @@ export default function StoryPrototypePage({
 
   const updateRegistrationField = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
-    setRegistrationForm((previous) => ({ ...previous, [name]: value }));
+    setRegistrationForm((previous) => ({
+      ...previous,
+      [name]: name === "nickname" ? limitAuthNicknameInput(value) : value,
+    }));
   };
 
   const continueNicknameStep = async (event: FormEvent<HTMLFormElement>) => {
@@ -1019,6 +1024,7 @@ export default function StoryPrototypePage({
                 name="nickname"
                 value={registrationForm.nickname}
                 onChange={updateRegistrationField}
+                maxLength={AUTH_NICKNAME_MAX_LENGTH}
                 placeholder="2자 이상 10자 이하로 입력해주세요"
               />
             </label>

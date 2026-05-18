@@ -4,6 +4,7 @@ import {
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
   getPostSignupLoginMessage,
+  limitAuthNicknameInput,
 } from './authForm'
 
 describe('authForm', () => {
@@ -14,6 +15,11 @@ describe('authForm', () => {
     expect(getAuthNicknameValidationMessage('abcdefghijk')).toBe(
       '닉네임은 2자 이상 10자 이하로 입력해주세요.',
     )
+  })
+
+  it('limits typed nickname input to ten characters', () => {
+    expect(limitAuthNicknameInput('abcdefghijk')).toBe('abcdefghij')
+    expect(limitAuthNicknameInput('안녕       친구들')).toBe('안녕       친')
   })
 
   it('requires a four digit numeric pin', () => {

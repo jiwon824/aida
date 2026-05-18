@@ -5,8 +5,10 @@ import { ApiError, checkNicknameAvailability, signup } from '@/api/auth'
 import { fetchCharacters, type CharacterSummary } from '@/api/user'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.padded.webp'
 import {
+  AUTH_NICKNAME_MAX_LENGTH,
   getAuthNicknameValidationMessage,
   getPinValidationMessage,
+  limitAuthNicknameInput,
 } from '@/features/auth/utils/authForm'
 import {
   createVisibleCharacters,
@@ -65,7 +67,10 @@ export default function SignupPage() {
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target
-    setForm((previous) => ({ ...previous, [name]: value }))
+    setForm((previous) => ({
+      ...previous,
+      [name]: name === 'nickname' ? limitAuthNicknameInput(value) : value,
+    }))
   }
 
   const ensureNicknameAvailable = async () => {
@@ -238,6 +243,7 @@ export default function SignupPage() {
             placeholder="닉네임"
             value={form.nickname}
             onChange={handleChange}
+            maxLength={AUTH_NICKNAME_MAX_LENGTH}
             autoComplete="username"
             disabled={isLoading}
           />
