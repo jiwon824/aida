@@ -943,6 +943,7 @@ export default function StoryPrototypePage({
     <RagStoryVisual
       scene={resolvedScene}
       cappyTransition={ragCappyTransition}
+      selectedCharacterId={user?.selectedCharacter?.characterId}
     />
   ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
     <>

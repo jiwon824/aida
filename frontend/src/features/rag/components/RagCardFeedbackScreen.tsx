@@ -24,6 +24,7 @@ import ragA3AiSrc from '@/assets/sprites/characters/portraits/community_center_b
 import ragA4AiPortraitSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj3.webp'
 import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagMissionCard } from '../data/ragMissionCards'
@@ -43,6 +44,7 @@ type RagCardFeedbackScreenProps = {
   answer: string
   errorMessage: string
   dialogIndex: number
+  selectedCharacterId?: number | null
   onAdvanceDialog: () => void
   onGoEvidence: () => void
   onRetryAsk: () => Promise<void>
@@ -67,6 +69,7 @@ export default function RagCardFeedbackScreen({
   answer,
   errorMessage,
   dialogIndex,
+  selectedCharacterId = null,
   onAdvanceDialog,
   onGoEvidence,
   onRetryAsk,
@@ -74,6 +77,9 @@ export default function RagCardFeedbackScreen({
   onScanTypewriterComplete,
 }: RagCardFeedbackScreenProps) {
   const { playSFX } = useSFX()
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+  const residentPlayerImageSrc = selectedCharacterId === 2 ? playerAssets.idlePortrait : ragPlayerImageSrc
+  const residentPlayerImageClassName = selectedCharacterId === 2 ? 'rag-player2-card-image' : undefined
   const dialogueSequence = getDialogueSequence({
     selectedCard,
     scanPhase,
@@ -256,7 +262,7 @@ export default function RagCardFeedbackScreen({
           <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
           {!found && <span className="rag-a3-scan-line" aria-hidden="true" />}
           <div className="rag-a3-profile-frame" aria-hidden="true">
-            <img src={ragPlayerImageSrc} alt="" />
+            <img className={residentPlayerImageClassName} src={residentPlayerImageSrc} alt="" />
           </div>
           <h2>{residentProfile.nickname}</h2>
           {isEmpty ? null : isRumor ? (
@@ -388,7 +394,7 @@ export default function RagCardFeedbackScreen({
         <article className="rag-b5-card" aria-label="확인한 주민 카드">
           <img className="rag-b5-card-book" src={ragB5BookEmptySrc} alt="" aria-hidden="true" />
           <div className="rag-b5-card-profile">
-            <img src={ragPlayerImageSrc} alt="" aria-hidden="true" />
+            <img className={residentPlayerImageClassName} src={residentPlayerImageSrc} alt="" aria-hidden="true" />
           </div>
           <h2>{residentProfile.nickname}</h2>
           <div className="rag-b5-card-field color">

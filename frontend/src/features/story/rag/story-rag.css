@@ -143,6 +143,10 @@
   transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
 }
 
+.rag-story-character-sprite--player2 .rag-story-character-sprite-frame {
+  transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y)) scaleX(-1);
+}
+
 .rag-story-cappy-transition-layer {
   position: absolute;
   inset: 0;
