@@ -1,10 +1,16 @@
 import { getRagStoryScene } from '../../data/ragStory'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { StoryScene } from '../../types'
 import type { StoryProfileDraft } from '../../utils/storyProfileDraft'
 import RagStoryScenePanel from './RagStoryScenePanel'
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+  }),
+}))
 
 const profile: StoryProfileDraft = {
   nickname: 'tester',
