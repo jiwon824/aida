@@ -95,6 +95,11 @@ function fireMnistReadyConfetti() {
   const colors = ['#f6c65b', '#f18aa7', '#7fc9ff', '#95dd7c', '#c99bff']
   const end = Date.now() + 2000
 
+  // 컨페티와 함께 팡파르 효과음 재생
+  const fanfareSfx = new Audio(`/assets/audio/sfx_mnist_fanfare.mp3?v=${Date.now()}`)
+  fanfareSfx.volume = 0.7
+  fanfareSfx.play().catch(() => {})
+
   function frame() {
     confetti({
       particleCount: 7,

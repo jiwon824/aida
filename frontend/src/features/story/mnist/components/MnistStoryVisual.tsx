@@ -123,14 +123,25 @@ export default function MnistStoryVisual({
   const isAiSpeaking = currentSpeaker === "우체국 AI";
   const isGuideSpeaking = currentSpeaker === "아이";
 
-  const [wonniPhase, setWonniPhase] = useState<WonniPhase>("walking");
+  // wonniPhase: 씬이 바뀔 때마다 동기적으로 "walking"으로 초기화
+  // useEffect 비동기 리셋 대신 [phase, sceneId] 튜플로 관리하여 Race Condition 방지
+  const [wonniPhaseState, setWonniPhaseState] = useState<{ phase: WonniPhase; sceneId: string | undefined }>({
+    phase: "walking",
+    sceneId: scene?.id,
+  });
   const { playSFX, stopSFX } = useSFX();
 
-  useEffect(() => {
-    if (isWonniConfused || isWonniWalkingToGuide) {
-      setWonniPhase("walking");
-    }
-  }, [isWonniConfused, isWonniWalkingToGuide, scene?.id]);
+  // 씬이 걷기 씬으로 바뀐 경우 → 이번 렌더에서 즉시 "walking"으로 파생
+  const isWalkingScene = isWonniConfused || isWonniWalkingToGuide;
+  const wonniPhase: WonniPhase =
+    wonniPhaseState.sceneId !== scene?.id && isWalkingScene
+      ? "walking"
+      : wonniPhaseState.phase;
+
+  // 상태가 stale한 경우 동기 업데이트 예약 (무한 루프 방지: 조건 변경 시만)
+  if (wonniPhaseState.sceneId !== scene?.id) {
+    setWonniPhaseState({ phase: wonniPhase, sceneId: scene?.id });
+  }
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
@@ -472,7 +483,7 @@ export default function MnistStoryVisual({
                 className="mnist-character mnist-character-wonni mnist-character-wonni-confused"
                 onAnimationEnd={(event) => {
                   if (event.animationName === WONNI_CONFUSED_PACE_ANIMATION) {
-                    setWonniPhase("idle");
+                    setWonniPhaseState({ phase: "idle", sceneId: scene?.id });
                   }
                 }}
               >
@@ -495,7 +506,7 @@ export default function MnistStoryVisual({
                 className="mnist-character mnist-character-wonni mnist-character-wonni-walk-to-guide"
                 onAnimationEnd={(event) => {
                   if (event.animationName === WONNI_WALK_TO_GUIDE_ANIMATION) {
-                    setWonniPhase("idle");
+                    setWonniPhaseState({ phase: "idle", sceneId: scene?.id });
                   }
                 }}
               >

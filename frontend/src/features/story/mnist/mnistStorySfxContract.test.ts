@@ -8,7 +8,7 @@ function readSource(relativePath: string) {
 }
 
 describe('MNIST story SFX contract', () => {
-  const pencilWriteCall = "playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })"
+  const pencilWriteCall = "playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })"
 
   it('uses shared Pet SFX for the MNIST collection and training loop', () => {
     const source = readSource('../../mnist/components/MnistStoryExperience.tsx')
@@ -21,7 +21,10 @@ describe('MNIST story SFX contract', () => {
     expect(source).toContain("playSFX('mnist_star_coin', false, 0.8)")
     expect(source).toContain("playSFX('robot_repair'")
     expect(source).toContain("playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })")
-    expect(source).toContain("playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)")
+    expect(source).toContain("playSFX('mnist_correct', false, 0.7)")
+    expect(source).toContain("setTimeout(() =>")
+    expect(source).toContain("playSFX('mnist_incorrect', false, 0.42)")
+    expect(source).toContain("}, 500)")
   })
 
   it('uses shared Pet SFX for discovery handwriting and mini choices', () => {

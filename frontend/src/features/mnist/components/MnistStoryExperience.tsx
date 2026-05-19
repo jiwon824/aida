@@ -354,7 +354,7 @@ export default function MnistStoryExperience({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -565,7 +565,13 @@ export default function MnistStoryExperience({
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
         const isCorrectPrediction = resultDigit === state.targetDigit
-        playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+        if (isCorrectPrediction) {
+          playSFX('mnist_correct', false, 0.7)
+        } else {
+          setTimeout(() => {
+            playSFX('mnist_incorrect', false, 0.42)
+          }, 500)
+        }
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         stopSFX('mnist_scan')

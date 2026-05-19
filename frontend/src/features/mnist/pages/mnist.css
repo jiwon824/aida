@@ -1017,7 +1017,10 @@
   box-shadow: none;
 }
 
-.mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer) {
+.mnist-layout-story
+  > :not(.experience-home-button):not(.mnist-learning-story-background):not(
+    .story-mnist-interaction-layer
+  ) {
   position: relative;
   z-index: 1;
 }
@@ -5089,6 +5092,8 @@
 }
 
 .mnist-train-challenge-back {
+  flex: none;
+  min-width: auto;
   color: #5b3b1e;
   background: #fff1c9;
   border: 3px solid #5b3b1e;
@@ -5215,6 +5220,7 @@
 
 .mnist-train-challenge-overlay-bubble {
   position: relative;
+  z-index: 2;
   max-width: 320px;
   padding: 14px 20px;
   background: #fff1c9;

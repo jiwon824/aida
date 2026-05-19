@@ -79,7 +79,7 @@ export default function MnistDrawPanel({
     context.lineTo(point.x, point.y)
     context.stroke()
     onDrawChange(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
