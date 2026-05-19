@@ -14,6 +14,7 @@ const storyCss = readFileSync(
   "src/features/story/mnist/story-mnist.css",
   "utf8",
 ).replace(/\r\n/g, "\n");
+const appCss = readFileSync("src/index.css", "utf8").replace(/\r\n/g, "\n");
 const modeSelectSource = readFileSync(
   "src/features/mnist/components/MnistModeSelectScreen.tsx",
   "utf8",
@@ -477,7 +478,14 @@ describe("MNIST learning story visual contract", () => {
   });
 
   it("keeps the global audio controls in their shared position on the MNIST game surface", () => {
+    const bgmControlBlock = cssBlock(appCss, ".bgm-control");
+    const sfxControlBlock = cssBlock(appCss, ".sfx-control");
+    const homeButtonBlock = cssBlock(appCss, ".experience-home-button");
+
     expect(css).not.toContain(".app-main:has(.mnist-layout-game) .bgm-control");
     expect(css).not.toContain(".mnist-game-back-button");
+    expect(homeButtonBlock).toContain("z-index: 80");
+    expect(bgmControlBlock).toContain("z-index: 120");
+    expect(sfxControlBlock).toContain("z-index: 120");
   });
 });
