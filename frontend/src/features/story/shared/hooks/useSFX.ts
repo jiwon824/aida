@@ -101,8 +101,12 @@ export function useSFX() {
           audioRefs.current[type].pause();
           audioRefs.current[type].currentTime = 0;
         }
-        audioRefs.current[type] = audio;
-      } else {
+      }
+
+      // stopSFX 등 명시적 제어를 위해 마지막 재생된 객체를 무조건 refs에 등록
+      audioRefs.current[type] = audio;
+
+      if (!loop) {
         audio.addEventListener('ended', () => {
           if (audioRefs.current[type] === audio) {
             delete audioRefs.current[type];
@@ -110,13 +114,14 @@ export function useSFX() {
         });
       }
 
-
       if (options.stopAfterMs !== undefined) {
         window.setTimeout(() => {
-          if (audioRefs.current[type] !== audio) return;
+          // 타이머를 생성한 해당 audio 객체를 멈춤 (audioRefs에 다른 오디오가 덮어씌워졌더라도 재생 중인 소리를 차단)
           audio.pause();
           audio.currentTime = 0;
-          delete audioRefs.current[type];
+          if (audioRefs.current[type] === audio) {
+            delete audioRefs.current[type];
+          }
         }, options.stopAfterMs);
       }
 
