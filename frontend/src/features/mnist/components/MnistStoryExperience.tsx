@@ -565,7 +565,13 @@ export default function MnistStoryExperience({
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
         const isCorrectPrediction = resultDigit === state.targetDigit
-        playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+        if (isCorrectPrediction) {
+          playSFX('mnist_correct', false, 0.7)
+        } else {
+          setTimeout(() => {
+            playSFX('mnist_incorrect', false, 0.42)
+          }, 500)
+        }
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
         stopSFX('mnist_scan')
