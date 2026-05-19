@@ -73,7 +73,7 @@ describe('StoryCharacterDialogue', () => {
       </StoryCharacterDialogueLeft>,
     )
 
-    expect(html).toContain('새 입주자')
+    expect(html).toContain('???')
     expect(html).toContain('플레이어가 도착했다.')
   })
 })

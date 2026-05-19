@@ -13,6 +13,7 @@ import '@/features/story/rag/story-rag.css'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import type { StoryScene } from '@/features/story/types'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 import { getRagSpeakerDialogueConfig } from '@/features/story/utils/ragSpeakerDialogue'
 
 import type { RagResidentProfile } from '../types'
@@ -24,6 +25,7 @@ type RagStoryOpeningCloneScreenProps = {
   residentProfile: RagResidentProfile
   initialTypingComplete?: boolean
   initialStampImpactComplete?: boolean
+  selectedCharacterId?: number | null
   onTypingReadyChange?: (isReady: boolean) => void
   onNext: (nextStepNumber?: number) => void
 }
@@ -263,15 +265,24 @@ function StoryCloneQuestion({
 function StoryCloneResidentCard({
   profile,
   showStamp,
+  selectedCharacterId,
 }: {
   profile: RagResidentProfile
   showStamp: boolean
+  selectedCharacterId?: number | null
 }) {
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+
   return (
     <section className={`rag-story-resident-book${showStamp ? ' stamp-impact' : ''}`} aria-label="등록된 주민 카드">
       <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
       <div className="rag-a3-profile-frame" aria-hidden="true">
-        <img src={playerImageSrc} alt="" draggable="false" />
+        <img
+          className={selectedCharacterId === 2 ? 'rag-player2-card-image' : undefined}
+          src={selectedCharacterId === 2 ? playerAssets.idlePortrait : playerImageSrc}
+          alt=""
+          draggable="false"
+        />
       </div>
       <h2 className="book-line name">{profile.nickname || '플레이어'}</h2>
       <p>
@@ -287,18 +298,20 @@ function StoryCloneDialogue({
   scene,
   isTypingComplete,
   disableTypewriter,
+  selectedCharacterId,
   onTypingComplete,
   onNext,
 }: {
   scene: StoryCloneScene
   isTypingComplete: boolean
   disableTypewriter: boolean
+  selectedCharacterId?: number | null
   onTypingComplete: () => void
   onNext: () => void
 }) {
   const { playSFX } = useSFX()
   if (!scene.speaker || !scene.text) return null
-  const speakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker)
+  const speakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker, selectedCharacterId)
   if (!speakerDialogue) return null
   const advanceDialogue = () => {
     playSFX('click', false, 0.5)
@@ -363,6 +376,7 @@ export default function RagStoryOpeningCloneScreen({
   residentProfile,
   initialTypingComplete = false,
   initialStampImpactComplete = false,
+  selectedCharacterId = null,
   onTypingReadyChange,
   onNext,
 }: RagStoryOpeningCloneScreenProps) {
@@ -453,12 +467,13 @@ export default function RagStoryOpeningCloneScreen({
   return (
     <RagMissionFrame
       title="RAG 스토리"
-      world={<RagStoryVisual scene={VISUAL_SCENE} />}
+      world={<RagStoryVisual scene={VISUAL_SCENE} selectedCharacterId={selectedCharacterId} />}
       dialogue={(
         <StoryCloneDialogue
           scene={scene}
           isTypingComplete={canAdvanceDialogue}
           disableTypewriter={isRetryQuestion || initialTypingComplete}
+          selectedCharacterId={selectedCharacterId}
           onTypingComplete={completeTyping}
           onNext={() => onNext()}
         />
@@ -481,7 +496,11 @@ export default function RagStoryOpeningCloneScreen({
           />
         ) : null}
         {scene.showResidentCard ? (
-          <StoryCloneResidentCard profile={residentProfile} showStamp={showResidentStamp} />
+          <StoryCloneResidentCard
+            profile={residentProfile}
+            showStamp={showResidentStamp}
+            selectedCharacterId={selectedCharacterId}
+          />
         ) : null}
       </div>
     </RagMissionFrame>

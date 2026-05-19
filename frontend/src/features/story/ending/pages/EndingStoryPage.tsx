@@ -26,6 +26,7 @@ import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/story
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
 import { shouldAdvanceStoryFromKeyboard } from '../../utils/storyAdvanceInput'
 import type { StoryScene } from '../../types'
+import { useAuth } from '@/hooks/useAuth'
 
 import '../../shared/story.css'
 import '../story-ending.css'
@@ -249,6 +250,7 @@ export default function EndingStoryPage() {
   useBgm('intro2')
 
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { playSFX } = useSFX()
   const { playStoryTTS, stopStoryTTS } = useStoryTTS()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -272,7 +274,8 @@ export default function EndingStoryPage() {
     () => (previousScene ? applyEndingProfile(previousScene, storyProfile) : null),
     [previousScene, storyProfile],
   )
-  const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene)
+  const selectedCharacterId = user?.selectedCharacter?.characterId
+  const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene, selectedCharacterId)
   const canAdvance = resolvedScene.kind !== 'stage'
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
@@ -462,13 +465,17 @@ export default function EndingStoryPage() {
                   }`}
                   aria-hidden="true"
                 >
-                  <EndingStoryVisual scene={previousResolvedScene} />
+                  <EndingStoryVisual
+                    scene={previousResolvedScene}
+                    selectedCharacterId={selectedCharacterId}
+                  />
                 </div>
               ) : null}
               <div key={resolvedScene.id} className="ending-story-transition-layer is-entering">
                 <EndingStoryVisual
                   scene={resolvedScene}
                   isHomeTransitioning={isEndingHomeTransitioning}
+                  selectedCharacterId={selectedCharacterId}
                   transitionEffect={transitionEffect}
                   onAdvance={advanceStoryWithClick}
                 />

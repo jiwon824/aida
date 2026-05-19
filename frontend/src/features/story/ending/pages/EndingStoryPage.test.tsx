@@ -2,10 +2,16 @@ import { readFileSync } from 'node:fs'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { BgmProvider } from '@/features/audio/BgmProvider'
 import EndingStoryPage from './EndingStoryPage'
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+  }),
+}))
 
 describe('EndingStoryPage', () => {
   it('auto-advances the opening overview without rendering manual next controls', () => {

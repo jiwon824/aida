@@ -3,12 +3,10 @@ import townEntryAiFailureFrame1Src from '@/assets/images/story/intro/town_entry_
 import townEntryAiSrc from '@/assets/images/story/intro/town_entry_ai.webp'
 // import cappyDeliveryPortraitSrc from '@/assets/sprites/story/rag/cappy_delivery_portrait.webp'
 // import cappyDeliveryRunFrame1Src from '@/assets/sprites/story/rag/cappy_delivery_run_1.webp'
-// import playerCuriousPortraitSrc from '@/assets/sprites/characters/player/player_curious_1.webp'
 import cappyDeliveryPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import cappyDeliveryRunFrame1Src from '@/assets/sprites/characters/portraits/cappy_delivery_run_1.webp'
-import playerCuriousPortraitSrc from '@/assets/sprites/characters/portraits/player_curious_1.webp'
-import playerIdlePortraitSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import type { StoryCharacter, StoryScene } from '../types'
+import { getPlayerCharacterAssets, getPlayerCharacterPortraitClassName } from './playerCharacterAssets'
 import { resolveStoryCharacterPortrait } from './storyCharacterPortrait'
 
 type StorySpeakerDialoguePosition = 'left' | 'right'
@@ -123,7 +121,12 @@ function getStorySpeakerPortraitClass(
   scene: StoryScene,
   character: StoryCharacter,
   position: StorySpeakerDialoguePosition,
+  selectedCharacterId?: number | null,
 ) {
+  const playerCharacterClassName = isPlayerCharacter(character)
+    ? getPlayerCharacterPortraitClassName(selectedCharacterId)
+    : undefined
+
   if (isOnboardingCappyDeliveryDialogue(scene, character)) {
     return 'onboarding-cappy-delivery-portrait'
   }
@@ -140,10 +143,16 @@ function getStorySpeakerPortraitClass(
     return 'onboarding-entry-ai-portrait onboarding-entry-ai-portrait-idle'
   }
 
-  return getOnboardingPlayerPortraitClass(scene, character, position)
+  return [
+    getOnboardingPlayerPortraitClass(scene, character, position),
+    playerCharacterClassName,
+  ].filter(Boolean).join(' ') || undefined
 }
 
-export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDialogueConfig | null {
+export function getStorySpeakerDialogueConfig(
+  scene: StoryScene,
+  selectedCharacterId?: number | null,
+): StorySpeakerDialogueConfig | null {
   if (scene.kind !== 'dialogue') return null
 
   const speakingCharacter = scene.characters?.find((character) => character.speaking)
@@ -151,7 +160,7 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     return null
   }
 
-  const mnistOverride = getMnistSceneSpeakerPortraitConfig(scene, speakingCharacter.name)
+  const mnistOverride = getMnistSceneSpeakerPortraitConfig(scene, speakingCharacter.name, selectedCharacterId)
   const cappyDeliveryOverride = isOnboardingCappyDeliveryDialogue(scene, speakingCharacter)
   const cappyRunningOverride = isOnboardingCappyRunningDialogue(scene, speakingCharacter)
   const playerConfusedOverride = isOnboardingPlayerConfusedDialogue(scene, speakingCharacter)
@@ -160,13 +169,14 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
     isOnboardingScene(scene) && isPlayerCharacter(speakingCharacter) && !playerConfusedOverride
   const onboardingRegistrationGuideOverride = isOnboardingRegistrationGuideDialogue(scene, speakingCharacter)
   const onboardingBrokenRegistrationGuideOverride = isOnboardingBrokenRegistrationGuideDialogue(scene, speakingCharacter)
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
 
   return {
     characterName: speakingCharacter.name,
     characterImageSrc:
       mnistOverride?.imageSrc ??
-      (playerConfusedOverride ? playerCuriousPortraitSrc : undefined) ??
-      (onboardingPlayerIdleOverride ? playerIdlePortraitSrc : undefined) ??
+      (playerConfusedOverride ? playerAssets.curiousPortrait : undefined) ??
+      (onboardingPlayerIdleOverride ? playerAssets.idlePortrait : undefined) ??
       (cappyRunningOverride ? cappyDeliveryRunFrame1Src : undefined) ??
       (cappyDeliveryOverride ? cappyDeliveryPortraitSrc : undefined) ??
       (onboardingBrokenRegistrationGuideOverride ? townEntryAiFailureFrame1Src : undefined) ??
@@ -174,11 +184,12 @@ export function getStorySpeakerDialogueConfig(scene: StoryScene): StorySpeakerDi
       resolveStoryCharacterPortrait({
         portraitKey: speakingCharacter.portraitKey,
         characterName: speakingCharacter.name,
+        selectedCharacterId,
       }),
     position: speakingCharacter.position,
     portraitClassName:
       mnistOverride?.portraitClassName ??
-      getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position),
+      getStorySpeakerPortraitClass(scene, speakingCharacter, speakingCharacter.position, selectedCharacterId),
     portraitBottomOffset:
       mnistOverride?.portraitBottomOffset ??
       (cappyDeliveryOverride ? '-60px' : undefined) ??

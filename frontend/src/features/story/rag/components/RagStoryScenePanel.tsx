@@ -13,6 +13,7 @@ import {
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
 import RagStoryEvidenceCard from './RagStoryEvidenceCard'
+import { useAuth } from '@/hooks/useAuth'
 
 /**
  * RAG 스토리 대화 패널에 필요한 입력값 모음입니다.
@@ -53,6 +54,7 @@ export default function RagStoryScenePanel({
   onAdvance,
   onSelectChoice,
 }: RagStoryScenePanelProps) {
+  const { user } = useAuth()
   if (isTransitioningCappy) return null
   /**
    * `placeholder`, `ui`, `interaction` 장면은
@@ -85,7 +87,7 @@ export default function RagStoryScenePanel({
    * 화자 이름(`scene.speaker`)을 기준으로
    * 어떤 캐릭터 말풍선을 쓸지 공통 유틸에서 가져옵니다.
    */
-  const ragSpeakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker)
+  const ragSpeakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker, user?.selectedCharacter?.characterId)
 
   /**
    * 선택지 장면, handoff 장면, 플레이스홀더 장면은

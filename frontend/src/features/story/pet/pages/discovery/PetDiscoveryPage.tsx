@@ -18,8 +18,6 @@ import namiHelpPortraitSrc from "@/assets/sprites/characters/portraits/nami-help
 import namiHelp2PortraitSrc from "@/assets/sprites/characters/portraits/nami-help2.webp";
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotBreakdownSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import shelterBotObj1Src from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_obj1.webp";
 import shelterBotWorriedSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_worried.webp";
@@ -32,7 +30,12 @@ import PetDiscoveryChoicePanel from "@/features/story/pet/pages/discovery/compon
 import PetDiscoverySceneRenderer from "@/features/story/pet/pages/discovery/components/PetDiscoverySceneRenderer";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
+import { useAuth } from "@/hooks/useAuth";
 import {
   BRANCH_END_NEXT,
   CHOICE_START,
@@ -55,11 +58,13 @@ const LAST_SCENE_ID: SceneId = "S104";
 
 export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }: PetDiscoveryPageProps) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [currentSceneId, setCurrentSceneId] = useState<SceneId>(initialSceneId);
   const [isBotLearningFadeout, setIsBotLearningFadeout] = useState(false);
   const { playSFX } = useSFX();
 
   const scene = PET_DISCOVERY_SCENES[currentSceneId];
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
   const isChoiceScene = currentSceneId === QUIZ_SCENE_ID;
   const isQuizScene = currentSceneId === QUIZ_SCENE_ID;
   const isLastScene = currentSceneId === LAST_SCENE_ID;
@@ -112,10 +117,10 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiPortraitSrc;
-    if (scene.speaker === "플레이어") return playerPortraitSrc;
+    if (scene.speaker === "플레이어") return playerAssets.idlePortrait;
     if (scene.speaker === "유치원 AI") return botPortraitSrc;
     return undefined;
-  }, [botPortraitSrc, namiPortraitSrc, scene.speaker]);
+  }, [botPortraitSrc, namiPortraitSrc, playerAssets.idlePortrait, scene.speaker]);
   const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
   const isBotObj1Dialogue = speakerPortrait === shelterBotObj1PortraitSrc;
   const isBotWorriedDialogue = speakerPortrait === shelterBotWorriedPortraitSrc;
@@ -125,7 +130,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
     speakerPortrait === namiHelpPortraitSrc ||
     speakerPortrait === namiHelp2PortraitSrc;
   const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
-  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerAssets.idlePortrait;
   const speakerPortraitClassName = isBotBreakdownDialogue
     ? "pet-dialogue-bot-breakdown-portrait"
     : isBotObj1Dialogue
@@ -137,7 +142,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
           : isAiDialogue
             ? "pet-intro-ai-dialogue-portrait"
             : isPlayerDialogue
-              ? "pet-intro-player-dialogue-portrait"
+              ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(user?.selectedCharacter?.characterId)].filter(Boolean).join(" ")
               : undefined;
   const speakerPortraitBottomOffset =
     isBotBreakdownDialogue || isBotObj1Dialogue || isBotWorriedDialogue
@@ -234,7 +239,7 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
                 ) : (
                   <>
                     <div className="pet-intro-actor actor-player train-round1-player" aria-label="플레이어 위치">
-                      <img src={PlayerSrc} alt="플레이어" />
+                      <img src={playerAssets.idlePortrait} alt="플레이어" />
                     </div>
                     <div className="pet-intro-actor actor-ai train-round1-ai" aria-label="아이 위치">
                       <img src={aiIdleSrc} alt="아이" />

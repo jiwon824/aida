@@ -59,9 +59,11 @@ function useRagViewport(): RagViewport {
 export default function RagStoryVisual({
   scene,
   cappyTransition = { active: false, transitionSceneId: null, targetSceneId: null },
+  selectedCharacterId = null,
 }: {
   scene: StoryScene
   cappyTransition?: RagCappyTransitionState
+  selectedCharacterId?: number | null
 }) {
   const viewport = useRagViewport()
   const sceneNumber = getSceneNumber(scene)
@@ -98,6 +100,7 @@ export default function RagStoryVisual({
           key={character.id}
           character={character}
           className={character.id === 'office-ai' ? 'rag-story-ai' : `rag-story-${character.id}`}
+          selectedCharacterId={selectedCharacterId}
         />
       ))}
       {showCappyTransition ? (
@@ -120,6 +123,7 @@ export default function RagStoryVisual({
                 animation: 'run',
               }}
               className="rag-story-cappy-transition-sprite"
+              selectedCharacterId={selectedCharacterId}
             />
           </div>
         </div>

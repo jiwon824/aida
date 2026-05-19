@@ -10,6 +10,7 @@ import {
 import { completeLearningScenario } from '@/api/learningScenarios'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
+import { useAuth } from '@/hooks/useAuth'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
 import RagCardSelectScreen from '../components/RagCardSelectScreen'
@@ -374,6 +375,8 @@ export default function RagPage() {
   const lastSfxStateRef = useRef<string | null>(null)
   const ragStoryCompletionInFlightRef = useRef(false)
   const { playSFX } = useSFX()
+  const { user } = useAuth()
+  const selectedCharacterId = user?.selectedCharacter?.characterId
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
   const homeButton = searchParams.get('returnTo') === 'home' ? (
     <button
@@ -943,6 +946,7 @@ export default function RagPage() {
         <RagStoryOpeningCloneScreen
           stepNumber={effectiveState.dialogIndex}
           residentProfile={residentProfile}
+          selectedCharacterId={selectedCharacterId}
           onTypingReadyChange={setStoryOpeningReadyToAdvance}
           onNext={advanceStoryOpeningForCurrentMode}
         />,
@@ -997,6 +1001,7 @@ export default function RagPage() {
           answer={effectiveState.answer}
           errorMessage={effectiveState.errorMessage}
           dialogIndex={effectiveState.dialogIndex}
+          selectedCharacterId={selectedCharacterId}
           onAdvanceDialog={advanceFeedbackDialogForCurrentMode}
           onGoEvidence={goEvidenceForCurrentMode}
           onRetryAsk={retryAsk}
@@ -1011,6 +1016,7 @@ export default function RagPage() {
           answer={effectiveState.answer}
           evidence={effectiveState.evidence}
           showEvidence={effectiveState.showEvidence}
+          selectedCharacterId={selectedCharacterId}
           onRevealEvidence={revealEvidence}
           onGoReward={goReward}
           onResetSelection={resetSelection}

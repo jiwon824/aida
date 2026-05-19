@@ -20,14 +20,6 @@ import postOfficeBotFailureFrame1Src from '@/assets/sprites/characters/bot/mnist
 import postOfficeBotFailureFrame2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
 import postOfficeBotFailureFrame3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
 import postOfficeBotFailureFrame4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
-import playerIdleFrame1Src from '@/assets/sprites/characters/player/player_idle_1.webp'
-import playerIdleFrame2Src from '@/assets/sprites/characters/player/player_idle_2.webp'
-import playerIdleFrame3Src from '@/assets/sprites/characters/player/player_idle_3.webp'
-import playerIdleFrame4Src from '@/assets/sprites/characters/player/player_idle_4.webp'
-import playerCuriousFrame1Src from '@/assets/sprites/characters/player/player_curious_1.webp'
-import playerCuriousFrame2Src from '@/assets/sprites/characters/player/player_curious_2.webp'
-import playerCuriousFrame3Src from '@/assets/sprites/characters/player/player_curious_3.webp'
-import playerCuriousFrame4Src from '@/assets/sprites/characters/player/player_curious_4.webp'
 import communityCenterBotFailureFrame1Src from '@/assets/sprites/story/rag/community_center_bot_failure_1.webp'
 import communityCenterBotFailureFrame2Src from '@/assets/sprites/story/rag/community_center_bot_failure_2.webp'
 import communityCenterBotFailureFrame3Src from '@/assets/sprites/story/rag/community_center_bot_failure_3.webp'
@@ -55,6 +47,7 @@ import wonniConfusedWalkFrame2Src from '@/assets/sprites/characters/wonni/wonni-
 import { useEffect, useRef, useState } from 'react'
 
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getOnboardingPlayerAssets } from '@/features/story/utils/playerCharacterAssets'
 import type { StoryScene } from '../../types'
 import {
   getOnboardingVisualBeatSourceIds,
@@ -125,20 +118,6 @@ const CAPPY_DELIVERY_IDLE_FRAMES = [
   cappyDeliveryIdleFrame4Src,
 ]
 
-const PLAYER_IDLE_FRAMES = [
-  playerIdleFrame1Src,
-  playerIdleFrame2Src,
-  playerIdleFrame3Src,
-  playerIdleFrame4Src,
-]
-
-const PLAYER_CONFUSED_FRAMES = [
-  playerCuriousFrame1Src,
-  playerCuriousFrame2Src,
-  playerCuriousFrame3Src,
-  playerCuriousFrame4Src,
-]
-
 const TOWN_ENTRY_AI_FAILURE_FRAMES = [
   townEntryAiFailureFrame1Src,
   townEntryAiFailureFrame2Src,
@@ -166,6 +145,7 @@ type OnboardingStoryVisualProps = {
   scene: StoryScene
   visualSourceId?: string
   playColorLoss?: boolean
+  selectedCharacterId?: number | null
 }
 
 function parseOnboardingSourceNumber(sourceId: string) {
@@ -233,6 +213,7 @@ export default function OnboardingStoryVisual({
   scene,
   visualSourceId,
   playColorLoss = false,
+  selectedCharacterId,
 }: OnboardingStoryVisualProps) {
   const { playSFX } = useSFX()
   const [cappyIdleFrameIndex, setCappyIdleFrameIndex] = useState(0)
@@ -246,6 +227,7 @@ export default function OnboardingStoryVisual({
   const activeLayout = getOnboardingVisualLayout(activeScene)
   const activeSourceId = activeVisualSourceId ?? scene.sourceId ?? scene.id
   const visualCutSourceIds = visualBeatSourceIds.length > 0 ? visualBeatSourceIds : [scene.sourceId ?? scene.id]
+  const playerAssets = getOnboardingPlayerAssets(selectedCharacterId)
 
   useEffect(() => {
     if (!shouldPlayCappyRunningSfx(activeSourceId)) return
@@ -266,7 +248,7 @@ export default function OnboardingStoryVisual({
   useEffect(() => {
     const timer = window.setInterval(() => {
       setCappyIdleFrameIndex((previousIndex) => (previousIndex + 1) % CAPPY_DELIVERY_IDLE_FRAMES.length)
-      setPlayerIdleFrameIndex((previousIndex) => (previousIndex + 1) % PLAYER_IDLE_FRAMES.length)
+      setPlayerIdleFrameIndex((previousIndex) => (previousIndex + 1) % 4)
       setRegistrationGuideFrameIndex((previousIndex) => (previousIndex + 1) % TOWN_ENTRY_AI_FAILURE_FRAMES.length)
     }, 300)
 
@@ -296,7 +278,7 @@ export default function OnboardingStoryVisual({
           shouldPinRegistrationGuideFailureFirstFrame(sourceId) ? 0 : registrationGuideFrameIndex
         ]
       : townEntryAiSrc
-    const playerFrames = isPlayerConfusedSource(sourceId) ? PLAYER_CONFUSED_FRAMES : PLAYER_IDLE_FRAMES
+    const playerFrames = isPlayerConfusedSource(sourceId) ? playerAssets.curiousFrames : playerAssets.idleFrames
     const cappySrc =
       layout.cappy === 'run'
         ? cappyDeliveryRunFrame1Src

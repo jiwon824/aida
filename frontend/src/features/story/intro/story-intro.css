@@ -792,8 +792,9 @@
 
 .onboarding-character-registration-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: clamp(16px, 2.4vw, 28px);
+  grid-template-columns: repeat(2, minmax(132px, 176px));
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 20px);
   max-height: min(390px, 48dvh);
   overflow: visible;
   padding: clamp(12px, 1.7vw, 18px) 4px 12px;
@@ -804,19 +805,21 @@
   display: grid;
   place-items: end center;
   min-height: clamp(230px, 31dvh, 280px);
+  cursor: pointer;
   border: 0;
   border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  background: rgb(255 248 229 / 0%);
+  box-shadow: 0 0 0 rgb(91 59 30 / 0%);
   transition:
     transform 120ms ease,
-    filter 120ms ease;
+    filter 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .onboarding-character-registration-option::after {
   position: absolute;
   left: 50%;
-  bottom: clamp(4px, 1dvh, 10px);
+  bottom: calc(clamp(4px, 1dvh, 10px) - 15px);
   width: min(138px, 82%);
   height: clamp(22px, 3.5dvh, 34px);
   border-radius: 50%;
@@ -830,12 +833,17 @@
 }
 
 .onboarding-character-registration-option:hover {
+  box-shadow: none;
   filter: brightness(1.03);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+}
+
+.onboarding-character-registration-option:active {
+  box-shadow: 0 2px 0 rgb(91 59 30 / 30%);
+  transform: translateY(1px);
 }
 
 .onboarding-character-registration-option.selected {
-  border-color: transparent;
   background: transparent;
   box-shadow: none;
   transform: translateY(-3px);
@@ -858,6 +866,8 @@
 .onboarding-character-registration-actor {
   position: relative;
   z-index: 1;
+  --character-press-y: 0px;
+  --character-scale: 1;
   display: block;
   width: clamp(112px, 13vw, 150px);
   height: auto;
@@ -867,6 +877,22 @@
   border-radius: 0;
   background: transparent;
   animation: onboarding-character-idle-bob 1600ms ease-in-out infinite;
+  transition:
+    --character-press-y 120ms ease,
+    --character-scale 120ms ease;
+}
+
+.onboarding-character-registration-option:hover .onboarding-character-registration-actor {
+  --character-scale: 1.04;
+}
+
+.onboarding-character-registration-option:active .onboarding-character-registration-actor {
+  --character-press-y: 4px;
+  --character-scale: 0.98;
+}
+
+.onboarding-character-registration-option:first-child .onboarding-character-registration-actor {
+  margin-bottom: 2px;
 }
 
 .onboarding-character-registration-actor .onboarding-character-registration-actor-frame {
@@ -1494,11 +1520,11 @@
 @keyframes onboarding-character-idle-bob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(var(--character-press-y, 0px)) scale(var(--character-scale, 1));
   }
 
   50% {
-    transform: translateY(-4px);
+    transform: translateY(calc(var(--character-press-y, 0px) - 4px)) scale(var(--character-scale, 1));
   }
 }
 

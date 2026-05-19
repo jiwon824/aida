@@ -51,7 +51,12 @@ describe('getRagSpeakerDialogueConfig', () => {
   })
 
   it('uses the checked-in portrait assets for each mapped speaker', () => {
-    expect(getRagSpeakerDialogueConfig('RAG', PLAYER_SPEAKER)?.characterImageSrc).toContain('player_portrait.webp')
+    expect(getRagSpeakerDialogueConfig('RAG', PLAYER_SPEAKER)?.characterImageSrc).toContain(
+      'characters/player/player_idle_1',
+    )
+    expect(getRagSpeakerDialogueConfig('RAG', PLAYER_SPEAKER, 2)?.characterImageSrc).toContain(
+      'characters/player2/player_idle_1',
+    )
     expect(getRagSpeakerDialogueConfig('RAG', AI_SPEAKER)?.characterImageSrc).toContain('ai-idle-1.webp')
     expect(getRagSpeakerDialogueConfig('RAG', HOHO_SPEAKER)?.characterImageSrc).toContain('hoho_holding_book_portrait.webp')
     expect(getRagSpeakerDialogueConfig('RAG', OFFICE_AI_SPEAKER)?.characterImageSrc).toContain(

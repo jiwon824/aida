@@ -32,9 +32,9 @@ import { getPetFlowCopy } from '@/features/pet/utils/petFlowCopy'
 import {
   TRAIN1_BOT_PORTRAIT_SRC,
   TRAIN1_REFLECTION_DIALOGUE,
-  TRAIN1_SQUIRREL_ANIMATION_FRAMES,
   TRAIN2_REFLECTION_DIALOGUE,
-  TRAIN2_SQUIRREL_ANIMATION_FRAMES,
+  getTrain1SquirrelAnimationFrames,
+  getTrain2SquirrelAnimationFrames,
 } from '@/features/story/pet/pages/train/trainStoryOverrides'
 import {
   shouldRedirectToLogin,
@@ -46,6 +46,7 @@ import {
   usePetStorySession,
   usePetStorySessionDispatch,
 } from '../state/petStorySessionStore'
+import { useAuth } from '@/hooks/useAuth'
 
 const IMAGE_LOAD_CONCURRENCY = 3
 const TRAINING_READY_HOLD_MS = {
@@ -74,6 +75,7 @@ function normalizeStepForPhase(step: PetFlowStage, phase: StoryTrainPhase): PetF
 
 export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const storySession = usePetStorySession()
   const dispatch = usePetStorySessionDispatch()
   const { progress, precomputeFeature, trainModel, predictImages, trainFromEmbeddings, predictFromEmbeddings, resetClassifier } = useModel()
@@ -83,6 +85,15 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
   const trainingReadyTimerRef = useRef<number | null>(null)
   const trainingReadyShownRef = useRef<{ training1: boolean; training2: boolean }>({ training1: false, training2: false })
   const flowCopy = getPetFlowCopy(phase === 'round1' ? 'story-round1' : 'story-round2')
+  const playerCharacterId = user?.selectedCharacter?.characterId
+  const train1SquirrelAnimationFrames = useMemo(
+    () => getTrain1SquirrelAnimationFrames(playerCharacterId),
+    [playerCharacterId],
+  )
+  const train2SquirrelAnimationFrames = useMemo(
+    () => getTrain2SquirrelAnimationFrames(playerCharacterId),
+    [playerCharacterId],
+  )
 
   const waitForMinimumTrainingReadyDisplay = useCallback(async (
     trainingStep: 'training-1' | 'training-2',
@@ -641,7 +652,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   ctaLabel={flowCopy.reflect1.ctaLabel}
                   onContinue={handleRound1Continue}
                   dialogueLinesOverride={phase === 'round1' ? TRAIN1_REFLECTION_DIALOGUE : undefined}
-                  leftCharacterAnimationFrames={phase === 'round1' ? TRAIN1_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  leftCharacterAnimationFrames={phase === 'round1' ? train1SquirrelAnimationFrames : undefined}
                   rightCharacterImageSrc={phase === 'round1' ? TRAIN1_BOT_PORTRAIT_SRC : undefined}
                 />
               </div>
@@ -687,7 +698,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
                   ctaLabel={flowCopy.reflect2.ctaLabel}
                   onContinue={handleRound2Continue}
                   dialogueLinesOverride={phase === 'round2' ? TRAIN2_REFLECTION_DIALOGUE : undefined}
-                  leftCharacterAnimationFrames={phase === 'round2' ? TRAIN2_SQUIRREL_ANIMATION_FRAMES : undefined}
+                  leftCharacterAnimationFrames={phase === 'round2' ? train2SquirrelAnimationFrames : undefined}
                   // leftCharacterScale={phase === 'round2' ? 0.9 : undefined}
                 />
               </div>

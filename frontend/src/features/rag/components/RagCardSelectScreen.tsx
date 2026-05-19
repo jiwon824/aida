@@ -177,7 +177,11 @@ export default function RagCardSelectScreen({
           >
             <img src={leftButtonSrc} alt="" aria-hidden="true" />
           </button>
-          <RagSourceCard card={activeCard} selected compact />
+          <RagSourceCard
+            card={activeCard}
+            selected
+            compact
+          />
           <article className="rag-card-detail-info">
             {renderCardDetail(activeCard.id, residentProfile)}
           </article>
