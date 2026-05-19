@@ -8,7 +8,7 @@ function readSource(relativePath: string) {
 }
 
 describe('MNIST story SFX contract', () => {
-  const pencilWriteCall = "playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })"
+  const pencilWriteCall = "playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })"
 
   it('uses shared Pet SFX for the MNIST collection and training loop', () => {
     const source = readSource('../../mnist/components/MnistStoryExperience.tsx')
