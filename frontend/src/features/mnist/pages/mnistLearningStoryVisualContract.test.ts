@@ -390,7 +390,7 @@ describe("MNIST learning story visual contract", () => {
     const layoutBlock = cssBlock(css, ".mnist-layout-story");
     const directChildBlock = cssBlock(
       css,
-      ".mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer)",
+      ".mnist-layout-story\n  > :not(.experience-home-button):not(.mnist-learning-story-background):not(\n    .story-mnist-interaction-layer\n  )",
     );
     const backgroundBlock = cssBlock(css, ".mnist-learning-story-background");
     const overlayBlock = cssBlock(css, ".mnist-layout-story::before");
@@ -400,9 +400,11 @@ describe("MNIST learning story visual contract", () => {
     expect(layoutBlock).toContain("min-height: 0");
     expect(layoutBlock).toContain("padding: clamp(24px, 4vmin, 46px)");
     expect(directChildBlock).toContain("position: relative");
+    expect(directChildBlock).not.toContain(".experience-home-button");
     expect(css).not.toContain(
       ".mnist-layout-story > :not(.mnist-learning-story-background) {",
     );
+    expect(css).toContain(":not(.experience-home-button)");
     expect(backgroundBlock).toContain("background-size: cover");
     expect(overlayBlock).toContain("background: rgb(0 0 0 / 72%)");
   });

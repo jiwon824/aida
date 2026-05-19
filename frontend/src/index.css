@@ -604,18 +604,6 @@ a {
   filter: brightness(1.04);
 }
 
-.login-dev-action {
-  justify-self: center;
-  padding: 3px 2px;
-  border: 0;
-  background: transparent;
-  color: rgb(91 59 30 / 34%);
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-}
-
 .login-right .btn-cancel {
   width: 100%;
   min-height: 44px;

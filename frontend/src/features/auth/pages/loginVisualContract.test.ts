@@ -34,7 +34,6 @@ describe('login visual contract', () => {
     const inputBlock = cssBlock('.login-right .pixel-input')
     const submitBlock = cssBlock('.login-submit')
     const signupLinkBlock = cssBlock('.login-right .btn-cancel')
-    const devActionBlock = cssBlock('.login-dev-action')
 
     expect(loginSource).toContain('modal-9slice login-layout')
     expect(pixelCss).toContain('.modal-9slice')
@@ -51,6 +50,8 @@ describe('login visual contract', () => {
     expect(submitBlock).toContain('box-shadow: 0 5px 0 #8b5a24')
     expect(signupLinkBlock).toContain('border: 3px solid #5b3b1e')
     expect(signupLinkBlock).toContain('background: #fffdf6')
-    expect(devActionBlock).toContain('background: transparent')
+    expect(loginSource).not.toContain('login-dev-action')
+    expect(loginSource).not.toContain('개발용 임시 로그인')
+    expect(appCss).not.toContain('.login-dev-action')
   })
 })

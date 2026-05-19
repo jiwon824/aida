@@ -1017,7 +1017,10 @@
   box-shadow: none;
 }
 
-.mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer) {
+.mnist-layout-story
+  > :not(.experience-home-button):not(.mnist-learning-story-background):not(
+    .story-mnist-interaction-layer
+  ) {
   position: relative;
   z-index: 1;
 }

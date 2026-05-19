@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth'
 
 export default function LoginPage() {
   const location = useLocation()
-  const { login, loginAsDevUser } = useAuth()
+  const { login } = useAuth()
 
   const signupMessage = getPostSignupLoginMessage(location.state)
 
@@ -53,10 +53,6 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false)
     }
-  }
-
-  const handleDevLogin = async () => {
-    loginAsDevUser()
   }
 
   return (
@@ -110,10 +106,6 @@ export default function LoginPage() {
         <button className="btn-confirm login-submit" type="submit" disabled={submitting}>
           <span className="ui-icon ui-confirm" aria-hidden="true" />
           {submitting ? '로그인 중...' : '로그인'}
-        </button>
-
-        <button className="login-dev-action" type="button" onClick={handleDevLogin}>
-          개발용 임시 로그인
         </button>
 
         <Link to="/story/onboarding" className="btn-cancel">
