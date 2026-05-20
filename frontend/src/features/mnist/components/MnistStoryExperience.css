@@ -651,6 +651,31 @@
   padding: 0;
 }
 
+.mnist-story-skip-collection {
+  align-self: flex-end;
+  min-width: 74px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 3px solid #6f1111;
+  border-radius: 4px;
+  background: #e02f2f;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #7d1717;
+}
+
+.mnist-story-skip-collection:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.mnist-story-skip-collection:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #7d1717;
+}
+
 .mnist-story-total-progress {
   position: relative;
   display: grid;

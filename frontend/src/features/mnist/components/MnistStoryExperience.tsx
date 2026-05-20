@@ -13,6 +13,7 @@ import {
   getMnistStoryExperienceTotalProgress,
   hasNextMnistStoryExperienceTest,
   isMnistStoryDigitCompletionSample,
+  skipMnistStoryExperienceToFirstTest,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
@@ -61,6 +62,7 @@ const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
 const EXTRA_TEST_LABEL = '테스트 더 해보기'
+const SKIP_COLLECTION_LABEL = '스킵'
 const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
 const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
 const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
@@ -195,6 +197,7 @@ export default function MnistStoryExperience({
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showExtraTestAction = hasNextMnistStoryExperienceTest(state)
+  const showCollectionSkip = state.step === 'collect-cards' && state.targetDigit >= 2 && state.targetDigit <= 9
   const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
   const showStarReward = starReward !== null
   const earnedStarCount = displayProgress ? Math.min(3, Math.floor(displayProgress.collected / 10)) : 0
@@ -381,6 +384,20 @@ export default function MnistStoryExperience({
     if (withSfx) {
       playSFX('click', false, 0.35)
     }
+  }
+
+  const skipToFirstTest = () => {
+    if (!showCollectionSkip || isSaving || isCompletingDigit || isPredicting) return
+
+    if (digitCompletionTimerRef.current !== null) {
+      clearTimeout(digitCompletionTimerRef.current)
+      digitCompletionTimerRef.current = null
+    }
+
+    setIsCompletingDigit(false)
+    setSubmittedDrawingUrl(null)
+    setState(skipMnistStoryExperienceToFirstTest(state))
+    clearCanvas(true)
   }
 
   const triggerCollectionReward = () => {
@@ -768,6 +785,16 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {showCollectionSkip ? (
+            <button
+              className="mnist-story-skip-collection"
+              type="button"
+              disabled={isSaving || isCompletingDigit || isPredicting}
+              onClick={skipToFirstTest}
+            >
+              {SKIP_COLLECTION_LABEL}
+            </button>
+          ) : null}
           {guideReactionSlot}
           {displayProgress !== null ? (
             <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${displayProgress.collected}장`}>
