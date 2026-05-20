@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useBgm } from '@/features/audio/BgmProvider'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { useStoryTTS } from '../../shared/hooks/useStoryTTS'
 import StoryDialogue from '../../shared/components/StoryDialogue'
 import StoryDialoguePanel from '../../shared/components/StoryDialoguePanel'
 import {
@@ -19,14 +20,18 @@ import {
   getInitialEndingStoryScene,
   getNextEndingStorySceneId,
 } from '../endingStory'
+import { getEndingStoryTts } from '../endingTts'
 import EndingStoryVisual, { EndingStoryBackgroundPreloader } from '../components/EndingStoryVisual'
 import { loadStoryProfileDraft, type StoryProfileDraft } from '../../utils/storyProfileDraft'
 import { getStorySpeakerDialogueConfig } from '../../utils/storySpeakerDialogue'
 import { shouldAdvanceStoryFromKeyboard } from '../../utils/storyAdvanceInput'
 import type { StoryScene } from '../../types'
+import { useAuth } from '@/hooks/useAuth'
 
 import '../../shared/story.css'
 import '../story-ending.css'
+
+const ENDING_OVERVIEW_AUTO_ADVANCE_MS = 2000
 
 function replaceEndingTokens(value: string, profile: StoryProfileDraft) {
   return value.replaceAll('[닉네임]', profile.nickname)
@@ -245,7 +250,9 @@ export default function EndingStoryPage() {
   useBgm('intro2')
 
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { playSFX } = useSFX()
+  const { playStoryTTS, stopStoryTTS } = useStoryTTS()
   const [searchParams, setSearchParams] = useSearchParams()
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
   const [sceneId, setSceneId] = useState(
@@ -256,6 +263,7 @@ export default function EndingStoryPage() {
   const [isEndingHomeTransitioning, setIsEndingHomeTransitioning] = useState(false)
   const sceneTransitionTimerRef = useRef<number | null>(null)
   const endingHomeTransitionTimerRef = useRef<number | null>(null)
+  const overviewAutoAdvanceTimerRef = useRef<number | null>(null)
   const scene = getEndingStoryScene(sceneId)
   const previousScene = previousSceneId ? getEndingStoryScene(previousSceneId) : null
   const resolvedScene = useMemo(
@@ -266,7 +274,8 @@ export default function EndingStoryPage() {
     () => (previousScene ? applyEndingProfile(previousScene, storyProfile) : null),
     [previousScene, storyProfile],
   )
-  const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene)
+  const selectedCharacterId = user?.selectedCharacter?.characterId
+  const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene, selectedCharacterId)
   const canAdvance = resolvedScene.kind !== 'stage'
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
@@ -294,10 +303,17 @@ export default function EndingStoryPage() {
     }
   }, [sceneId])
 
+  const playEndingTtsForScene = useCallback((nextEndingSceneId: string) => {
+    const nextResolvedScene = applyEndingProfile(getEndingStoryScene(nextEndingSceneId), storyProfile)
+    playStoryTTS(getEndingStoryTts(nextResolvedScene))
+  }, [playStoryTTS, storyProfile])
+
   const advanceStory = useCallback(() => {
     if (isEndingHomeTransitioning) return
 
     if (nextSceneId) {
+      playEndingTtsForScene(nextSceneId)
+
       if (debugStep) {
         const nextDebugStep = getEndingDebugStepFromSceneId(nextSceneId)
         if (nextDebugStep) {
@@ -311,6 +327,7 @@ export default function EndingStoryPage() {
     }
 
     if (resolvedScene.sourceId === 'S277') {
+      stopStoryTTS()
       setIsEndingHomeTransitioning(true)
       endingHomeTransitionTimerRef.current = window.setTimeout(() => {
         navigate('/home', { replace: true, state: { fromEnding: true } })
@@ -318,16 +335,19 @@ export default function EndingStoryPage() {
       return
     }
 
+    stopStoryTTS()
     navigate('/home', { replace: true })
   }, [
     debugStep,
     isEndingHomeTransitioning,
     navigate,
     nextSceneId,
+    playEndingTtsForScene,
     resolvedScene.sourceId,
     moveToEndingScene,
     searchParams,
     setSearchParams,
+    stopStoryTTS,
   ])
   const advanceStoryWithClick = useCallback(() => {
     playSFX('click', false, 0.5)
@@ -342,8 +362,32 @@ export default function EndingStoryPage() {
       if (endingHomeTransitionTimerRef.current !== null) {
         window.clearTimeout(endingHomeTransitionTimerRef.current)
       }
+      if (overviewAutoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+      }
     }
   }, [])
+
+  useEffect(() => {
+    if (overviewAutoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+      overviewAutoAdvanceTimerRef.current = null
+    }
+
+    if (resolvedScene.sourceId !== 'S260' || !nextSceneId || isEndingHomeTransitioning) return
+
+    overviewAutoAdvanceTimerRef.current = window.setTimeout(() => {
+      overviewAutoAdvanceTimerRef.current = null
+      advanceStory()
+    }, ENDING_OVERVIEW_AUTO_ADVANCE_MS)
+
+    return () => {
+      if (overviewAutoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(overviewAutoAdvanceTimerRef.current)
+        overviewAutoAdvanceTimerRef.current = null
+      }
+    }
+  }, [advanceStory, isEndingHomeTransitioning, nextSceneId, resolvedScene.sourceId])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -410,15 +454,6 @@ export default function EndingStoryPage() {
     <main className="story-page">
       <StoryMiniGameShell>
         <EndingStoryBackgroundPreloader />
-        {resolvedScene.sourceId === 'S260' ? (
-          <button
-            className="ending-story-next-action"
-            type="button"
-            onClick={advanceStoryWithClick}
-          >
-            다음 &gt;
-          </button>
-        ) : null}
         <StorySceneFrame
           scene={resolvedScene}
           visual={
@@ -430,13 +465,17 @@ export default function EndingStoryPage() {
                   }`}
                   aria-hidden="true"
                 >
-                  <EndingStoryVisual scene={previousResolvedScene} />
+                  <EndingStoryVisual
+                    scene={previousResolvedScene}
+                    selectedCharacterId={selectedCharacterId}
+                  />
                 </div>
               ) : null}
               <div key={resolvedScene.id} className="ending-story-transition-layer is-entering">
                 <EndingStoryVisual
                   scene={resolvedScene}
                   isHomeTransitioning={isEndingHomeTransitioning}
+                  selectedCharacterId={selectedCharacterId}
                   transitionEffect={transitionEffect}
                   onAdvance={advanceStoryWithClick}
                 />
@@ -445,7 +484,7 @@ export default function EndingStoryPage() {
           }
         >
           {dialoguePanel}
-          {resolvedScene.kind === 'stage' ? (
+          {resolvedScene.kind === 'stage' && resolvedScene.sourceId !== 'S260' ? (
             <button
               aria-label="다음 장면으로 진행"
               className={`story-scene-advance${

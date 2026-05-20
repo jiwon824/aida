@@ -33,6 +33,13 @@ describe('MNIST discovery handwriting story mapping', () => {
     expect(isMnistMiniChoiceScene('mnist-mini-choice')).toBe(true)
   })
 
+  it('loops wrong mini choice explanations back until the correct card is chosen', () => {
+    expect(getMnistStoryScene('mnist-wrong-visual-same').nextSceneId).toBe('mnist-s152')
+    expect(getMnistStoryScene('mnist-s154').nextSceneId).toBe('mnist-mini-choice')
+    expect(getMnistStoryScene('mnist-wrong-visual-pretty').nextSceneId).toBe('mnist-s156')
+    expect(getMnistStoryScene('mnist-s159').nextSceneId).toBe('mnist-mini-choice')
+  })
+
   it('starts the S160-S189 learning mini-game after the setup dialogue', () => {
     expect(getMnistStoryScene('mnist-s160').nextSceneId).toBe('mnist-s161')
     expect(getMnistStoryScene('mnist-s161').nextSceneId).toBe('mnist-s162')

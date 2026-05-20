@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   type StoryProfileDraft,
+  clearStoryProfileDraft,
   createMemoryStoryProfileDraftStorage,
   loadStoryProfileDraft,
   saveStoryProfileDraft,
@@ -12,7 +13,7 @@ describe('storyProfileDraft', () => {
     const storage = createMemoryStoryProfileDraftStorage()
 
     expect(loadStoryProfileDraft(storage)).toEqual({
-      nickname: '새 입주자',
+      nickname: '???',
       favoriteColor: '노란색',
       favoriteFood: '떡볶이',
     })
@@ -47,5 +48,20 @@ describe('storyProfileDraft', () => {
       favoriteColor: '노란색',
       favoriteFood: '떡볶이',
     })
+  })
+
+  it('clears the saved resident card values', () => {
+    const storage = createMemoryStoryProfileDraftStorage()
+    const defaultDraft = loadStoryProfileDraft(storage)
+
+    saveStoryProfileDraft({
+      nickname: 'tester',
+      favoriteColor: 'green',
+      favoriteFood: 'cake',
+    }, storage)
+
+    clearStoryProfileDraft(storage)
+
+    expect(loadStoryProfileDraft(storage)).toEqual(defaultDraft)
   })
 })

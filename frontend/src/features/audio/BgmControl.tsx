@@ -24,7 +24,7 @@ export default function BgmControl() {
       </button>
       <div className="bgm-control-panel">
         <label className="bgm-control-slider-label">
-          <span>소리</span>
+          <span>배경음악</span>
           <input
             aria-label="배경음악 볼륨"
             className="bgm-control-slider"

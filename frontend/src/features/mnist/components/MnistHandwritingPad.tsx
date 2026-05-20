@@ -17,6 +17,12 @@ const PAD_LABEL = '손글씨 입력 패드'
 const CANVAS_LABEL = '손글씨 숫자 쓰기'
 const DEFAULT_CLEAR_LABEL = '다시 쓰기'
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 export function prepareMnistHandwritingCanvas(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d')
   if (!context) return
@@ -37,7 +43,7 @@ export default function MnistHandwritingPad({
 }: MnistHandwritingPadProps) {
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
 
@@ -82,7 +88,7 @@ export default function MnistHandwritingPad({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -99,6 +105,7 @@ export default function MnistHandwritingPad({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = () => {
@@ -107,7 +114,7 @@ export default function MnistHandwritingPad({
     setHasDrawing(false)
   }
 
-  const submitDrawing = async () => {
+  const submitDrawing = useCallback(async () => {
     const canvas = canvasRef.current
     if (!canvas || !hasDrawing || isSubmitting) return
 
@@ -117,7 +124,21 @@ export default function MnistHandwritingPad({
     } finally {
       setIsSubmitting(false)
     }
-  }
+  }, [hasDrawing, isSubmitting, onSubmit])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void submitDrawing()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [submitDrawing])
 
   return (
     <section className="mnist-handwriting-pad" aria-label={PAD_LABEL}>

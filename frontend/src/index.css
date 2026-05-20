@@ -44,6 +44,21 @@ body {
   font-family: 'DungGeunMo', system-ui, sans-serif;
   background: #1a1a24;
   image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img,
+svg,
+a {
+  -webkit-user-drag: none;
 }
 
 #root {
@@ -114,7 +129,7 @@ body {
   position: absolute;
   left: 23px;
   top: 52px;
-  z-index: 50;
+  z-index: 120;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -125,7 +140,7 @@ body {
   position: absolute;
   left: 23px;
   top: 102px;
-  z-index: 50;
+  z-index: 120;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -285,6 +300,44 @@ body {
   justify-content: stretch;
   min-height: 100dvh;
   padding: 0;
+}
+
+.experience-home-button {
+  position: fixed;
+  top: 52px;
+  left: 88px;
+  z-index: 80;
+  min-height: 48px;
+  padding: 9px 18px 11px;
+  font-family: 'DungGeunMo', system-ui, sans-serif;
+  font-size: 14px;
+  color: #2f2924;
+  background: #ffd86b;
+  border: 3px solid #5b3b1e;
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 #8b5a24,
+    0 12px 24px rgba(64, 77, 43, 0.16),
+    inset 0 0 0 2px rgb(255 255 255 / 42%);
+  cursor: pointer;
+  image-rendering: pixelated;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.experience-home-button:hover {
+  transform: translateY(2px);
+  background: #ffe58f;
+  box-shadow:
+    0 3px 0 #8b5a24,
+    0 10px 20px rgba(64, 77, 43, 0.18),
+    inset 0 0 0 2px rgb(255 255 255 / 54%);
+}
+
+.experience-home-button:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #8b5a24,
+    inset 0 0 0 2px rgb(255 255 255 / 54%);
 }
 
 /* Landing layout */
@@ -549,18 +602,6 @@ body {
 
 .login-submit:hover {
   filter: brightness(1.04);
-}
-
-.login-dev-action {
-  justify-self: center;
-  padding: 3px 2px;
-  border: 0;
-  background: transparent;
-  color: rgb(91 59 30 / 34%);
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
 }
 
 .login-right .btn-cancel {

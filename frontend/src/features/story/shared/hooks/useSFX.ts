@@ -41,6 +41,12 @@ export const SFX_PATHS = {
   switch: "/assets/audio/sfx_switch_loud.mp3",
   hover: "/assets/audio/sfx_hover.mp3",
   keyboard_typing: "/assets/audio/sfx_keyboard_typing.mp3",
+  wonni_run: "/assets/audio/sfx_wonni_run.mp3",
+  mnist_calculating: "/assets/audio/sfx_mnist_calculating.mp3",
+  mnist_fanfare: "/assets/audio/sfx_mnist_fanfare.mp3",
+  letter_fail: "/assets/audio/sfx_letter_fail.mp3",
+  discovery_fail_trumpet: "/assets/audio/sfx_discovery_fail_trumpet.mp3",
+  robot_squeak: "/assets/audio/sfx_robot_squeak.mp3",
 } as const;
 
 export type SFXType = keyof typeof SFX_PATHS;
@@ -95,8 +101,12 @@ export function useSFX() {
           audioRefs.current[type].pause();
           audioRefs.current[type].currentTime = 0;
         }
-        audioRefs.current[type] = audio;
-      } else {
+      }
+
+      // stopSFX 등 명시적 제어를 위해 마지막 재생된 객체를 무조건 refs에 등록
+      audioRefs.current[type] = audio;
+
+      if (!loop) {
         audio.addEventListener('ended', () => {
           if (audioRefs.current[type] === audio) {
             delete audioRefs.current[type];
@@ -104,13 +114,14 @@ export function useSFX() {
         });
       }
 
-
       if (options.stopAfterMs !== undefined) {
         window.setTimeout(() => {
-          if (audioRefs.current[type] !== audio) return;
+          // 타이머를 생성한 해당 audio 객체를 멈춤 (audioRefs에 다른 오디오가 덮어씌워졌더라도 재생 중인 소리를 차단)
           audio.pause();
           audio.currentTime = 0;
-          delete audioRefs.current[type];
+          if (audioRefs.current[type] === audio) {
+            delete audioRefs.current[type];
+          }
         }, options.stopAfterMs);
       }
 

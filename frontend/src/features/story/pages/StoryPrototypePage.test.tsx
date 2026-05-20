@@ -27,15 +27,16 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(source).toContain("scenarioCode !== 'RAG'")
   })
 
-  it('renders a dedicated rag skip action that jumps directly to ending', () => {
+  it('renders a dedicated rag skip action that completes RAG before jumping to ending', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
     expect(source).toContain('{isRagScenario ? (')
     expect(source).toContain('엔딩으로 건너뛰기')
-    expect(source).toContain('navigate("/story/ending")')
+    expect(source).toContain('resolveStorySkipDestination(')
+    expect(source).toContain('"RAG"')
+    expect(source).toContain('completeLearningScenario')
     expect(source).not.toContain('setShowRagSkipConfirm')
     expect(source).not.toContain('story-skip-confirm-dialog')
-    expect(source).not.toContain('aria-modal="true"')
     expect(source).not.toContain('navigate("/rag")')
   })
 
@@ -93,6 +94,21 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(pageSource).toContain('if (entryMode === "onboarding")')
     expect(pageSource).toContain('playSFX("village_footsteps", false, 1.0, { stopAfterMs: 1400 })')
     expect(sfxSource).toContain('village_footsteps: "/assets/audio/sfx_village_footsteps.mp3"')
+  })
+
+  it('keeps the last valid player character for story visuals when auth data is invalid temporarily', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('function isPlayerCharacterId(')
+    expect(source).toContain('const [lastValidPlayerCharacterId, setLastValidPlayerCharacterId]')
+    expect(source).toContain('user?.selectedCharacter?.characterId')
+    expect(source).toContain('entryMode === "onboarding" &&')
+    expect(source).toContain('const nextValidPlayerCharacterId =')
+    expect(source).toContain('useEffect(() => {')
+    expect(source).toContain('setLastValidPlayerCharacterId(nextValidPlayerCharacterId)')
+    expect(source).toContain('}, [nextValidPlayerCharacterId])')
+    expect(source).toContain('nextValidPlayerCharacterId ?? lastValidPlayerCharacterId')
+    expect(source).not.toContain('selectedCharacterId={user?.selectedCharacter?.characterId}')
   })
 
   it('wires RAG story dialogue through the standard advance handler for click SFX', () => {

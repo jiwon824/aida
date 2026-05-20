@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
@@ -8,8 +8,15 @@ const STROKE_WIDTH = 18
 type MnistStoryTestPadProps = {
   isPredicting: boolean
   isDisabled?: boolean
+  isSubmitDisabled?: boolean
   onDrawChange: (hasDrawing: boolean) => void
   onPredict: (canvas: HTMLCanvasElement) => void
+}
+
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
 }
 
 export type MnistStoryTestPadHandle = {
@@ -19,13 +26,14 @@ export type MnistStoryTestPadHandle = {
 
 const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadProps>(function MnistStoryTestPad({
   isDisabled = false,
+  isSubmitDisabled = false,
   isPredicting,
   onDrawChange,
   onPredict,
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -66,7 +74,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
     context.lineTo(point.x, point.y)
     context.stroke()
     onDrawChange(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -83,6 +91,7 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const handleClear = () => {
@@ -96,11 +105,27 @@ const MnistStoryTestPad = forwardRef<MnistStoryTestPadHandle, MnistStoryTestPadP
     onDrawChange(false)
   }
 
-  const handlePredict = () => {
+  const handlePredict = useCallback(() => {
     if (isDisabled) return
+    if (isSubmitDisabled) return
+    if (isPredicting) return
     if (!canvasRef.current) return
     onPredict(canvasRef.current)
-  }
+  }, [isDisabled, isPredicting, isSubmitDisabled, onPredict])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      handlePredict()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePredict])
 
   useImperativeHandle(ref, () => ({
     clear: handleClear,

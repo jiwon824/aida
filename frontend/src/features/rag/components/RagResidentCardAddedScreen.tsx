@@ -104,7 +104,11 @@ export default function RagResidentCardAddedScreen({
           style={sendStyle}
           onAnimationEnd={handleCardSendEnd}
         >
-          <RagSourceCard card={sourceCard} disabled compact />
+          <RagSourceCard
+            card={sourceCard}
+            disabled
+            compact
+          />
         </div>
         {isTransitioning ? (
           <div className="rag-source-card-transition-buffer" aria-hidden="true">

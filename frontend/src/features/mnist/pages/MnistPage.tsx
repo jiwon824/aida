@@ -3,7 +3,14 @@
 import "@/features/story/mnist/story-mnist.css";
 import "./mnist.css";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import confetti from "canvas-confetti";
 
@@ -52,7 +59,6 @@ import postofficeBotSrc from "@/assets/images/story/mnist/postoffice_bot.webp";
 import mnistPostOfficeBackgroundSrc from "@/assets/images/story/mnist/story-mnist-post-office-background.webp";
 import guideChildPointLeftSrc from "@/assets/sprites/common/guide-child-point-left.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
-import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle-1.webp";
 import wonniJumpSrc from "@/assets/sprites/characters/wonni/wonni-jump-1.webp";
@@ -69,6 +75,7 @@ import postOfficeBotPixelScan1Src from "@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp";
 import postOfficeBotPixelScan3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp";
 import postOfficeBotPixelScan4Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp";
+import { getPlayerCharacterAssets } from "@/features/story/utils/playerCharacterAssets";
 import { useAuth } from "@/hooks/useAuth";
 
 const guideSteps = [
@@ -110,7 +117,8 @@ const MNIST_ZERO_COLLECTION_REACTION_MESSAGES = [
   "여러 모양을 보여주면 AI가 0의 공통점을 더 잘 배워.",
 ] as const;
 
-const MNIST_READY_CHEER_CHARACTERS = [
+function getMnistReadyCheerCharacters(playerImageSrc: string) {
+  return [
   {
     id: "child",
     imageSrc: aiIdleSrc,
@@ -123,10 +131,11 @@ const MNIST_READY_CHEER_CHARACTERS = [
   },
   {
     id: "player",
-    imageSrc: playerIdleSrc,
+    imageSrc: playerImageSrc,
     message: "이제 학습 시작!",
   },
-] as const;
+  ] as const;
+}
 
 const MIN_BASELINE_TEST_ANALYSIS_MS = 3400;
 const MIN_BASELINE_TEST_COUNT = 2;
@@ -151,6 +160,11 @@ function fireMnistReadyConfetti() {
 
   const colors = ["#f6c65b", "#f18aa7", "#7fc9ff", "#95dd7c", "#c99bff"];
   const end = Date.now() + 2000;
+
+  // 컨페티와 함께 팡파르 효과음 재생
+  const fanfareSfx = new Audio(`/assets/audio/sfx_mnist_fanfare.mp3?v=${Date.now()}`);
+  fanfareSfx.volume = 0.7;
+  fanfareSfx.play().catch(() => {});
 
   function frame() {
     confetti({
@@ -809,6 +823,7 @@ function MnistStoryPage({ onComplete }: { onComplete: () => void }) {
       <MnistStoryExperience
         collectedSamples={collectedSamples}
         displayVariant="story"
+        selectedCharacterId={user?.selectedCharacter?.characterId}
         scriptFinalTestPredictions
         onCollectSample={async (sample) => {
           const savedSample = await storage.addCumulativeSample(sample);
@@ -852,6 +867,11 @@ function MnistLearningPage() {
 
   const { user } = useAuth();
   const ownerKey = user ? `user:${user.userId}` : "dev-local";
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
+  const mnistReadyCheerCharacters = useMemo(
+    () => getMnistReadyCheerCharacters(playerAssets.idlePortrait),
+    [playerAssets.idlePortrait],
+  );
   const storage = useMemo(
     () => createLocalStorageMnistStorage(ownerKey),
     [ownerKey],
@@ -913,12 +933,35 @@ function MnistLearningPage() {
   const [isStoryTrainingPredicting, setIsStoryTrainingPredicting] =
     useState(false);
   const [baselineDiscoveryAttempt, setBaselineDiscoveryAttempt] = useState(0);
+  const experienceHomeButtonRef = useRef<HTMLButtonElement>(null);
+  const [experienceHomeButtonWidth, setExperienceHomeButtonWidth] = useState(0);
   const storyTestPadRef = useRef<MnistStoryTestPadHandle>(null);
   const pendingStoryTrainSummaryRef = useRef<MnistTrainSummary | null>(null);
   const hasFiredStoryTrainReadyConfettiRef = useRef(false);
   const shouldCelebrateStoryTrainRef = useRef(false);
 
   const tutorialCompleted = trainingState?.trained ?? false;
+
+  useLayoutEffect(() => {
+    const button = experienceHomeButtonRef.current;
+    if (!button) return;
+
+    const updateButtonWidth = () => {
+      setExperienceHomeButtonWidth(button.getBoundingClientRect().width);
+    };
+
+    updateButtonWidth();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateButtonWidth);
+      return () => window.removeEventListener("resize", updateButtonWidth);
+    }
+
+    const observer = new ResizeObserver(updateButtonWidth);
+    observer.observe(button);
+
+    return () => observer.disconnect();
+  }, [showModeSelect]);
 
   const {
     isModelReady,
@@ -1325,6 +1368,7 @@ function MnistLearningPage() {
             <MnistStoryTestPad
               ref={storyTestPadRef}
               isDisabled={isBaselineGuideActive}
+              isSubmitDisabled={hasBaselineResult || canProceed}
               isPredicting={isTestScanning}
               onDrawChange={(drawing) => {
                 setHasDrawing(drawing);
@@ -1550,6 +1594,7 @@ function MnistLearningPage() {
           <MnistStoryExperience
             collectedSamples={roundData.samples}
             displayVariant="story"
+            selectedCharacterId={user?.selectedCharacter?.characterId}
             collectionReactionSlot={
               showCollectionReaction && visibleCollectionReaction ? (
                 <div
@@ -1701,6 +1746,7 @@ function MnistLearningPage() {
             collectedSamples={trainSamples}
             displayVariant="story"
             initialState={storyTrainingInitialState}
+            selectedCharacterId={user?.selectedCharacter?.characterId}
             guideReactionSlot={renderMnistStoryTrainingGuideReaction(
               storyTrainingReaction,
               isStoryTrainingPredicting,
@@ -1733,7 +1779,7 @@ function MnistLearningPage() {
             <>
               <style>{`.mnist-character { opacity: 0 !important; }`}</style>
               <div className="story-mnist-ready-cheer" aria-hidden="true">
-                {MNIST_READY_CHEER_CHARACTERS.map((character) => (
+                {mnistReadyCheerCharacters.map((character) => (
                   <div
                     key={character.id}
                     className={`story-mnist-ready-cheer-character ${character.id}`}
@@ -1939,19 +1985,20 @@ function MnistLearningPage() {
   ]
     .filter(Boolean)
     .join(" ");
+  const layoutStyle = {
+    "--mnist-game-score-left": `${88 + experienceHomeButtonWidth + 23}px`,
+  } as CSSProperties;
 
   return (
-    <section className={layoutClassName}>
-      {showGame && (
-        <button
-          type="button"
-          className="mnist-game-back-button"
-          onClick={() => navigate(-1)}
-          aria-label="이전 화면으로 돌아가기"
-        >
-          ← 이전
-        </button>
-      )}
+    <section className={layoutClassName} style={layoutStyle}>
+      <button
+        ref={experienceHomeButtonRef}
+        type="button"
+        className="experience-home-button"
+        onClick={() => navigate(showModeSelect ? "/home" : "/mnist")}
+      >
+        {showModeSelect ? "<- 홈" : "<- 뒤로가기"}
+      </button>
       {isStoryLearningSurface && (
         <div
           className="mnist-learning-story-background"

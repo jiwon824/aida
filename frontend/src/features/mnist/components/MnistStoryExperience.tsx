@@ -13,6 +13,7 @@ import {
   getMnistStoryExperienceTotalProgress,
   hasNextMnistStoryExperienceTest,
   isMnistStoryDigitCompletionSample,
+  skipMnistStoryExperienceToFirstTest,
   type MnistStoryExperienceState,
   type MnistStoryExperienceStep,
 } from '../utils/mnistStoryExperience'
@@ -22,8 +23,8 @@ import { createAugmentPreviewSamples, createDigitFontSample } from '../utils/mni
 import { predictMnist } from '../utils/mnistModel'
 import { SampleThumbnail } from './MnistSampleGallery'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 
 import './MnistStoryExperience.css'
 
@@ -40,6 +41,7 @@ type MnistStoryExperienceProps = {
   onPredictingChange?: (isPredicting: boolean) => void
   onTrainSamples?: (samples: MnistSample[]) => Promise<void> | void
   predictDigit?: (canvas: HTMLCanvasElement) => Promise<number | null>
+  selectedCharacterId?: number | null
   scriptFinalTestPredictions?: boolean
   showFinalTestTemplateDigit?: boolean
 }
@@ -60,6 +62,7 @@ const COLLECTED_CARD_LABEL = '모은 숫자 카드'
 const MISSION_LABEL = '미션'
 const CLEAR_LABEL = '다시 쓰기'
 const EXTRA_TEST_LABEL = '테스트 더 해보기'
+const SKIP_COLLECTION_LABEL = '스킵'
 const AUGMENT_HEADLINE = '이 글씨로 새 카드를 더 만들어 볼게!'
 const AUGMENT_DETAIL_PHRASES = ['빙글~ 돌리고,', '쭉쭉 늘리고,', '휙휙 비틀고!'] as const
 const AUGMENT_VARIANT_KINDS = ['spin', 'stretch', 'twist'] as const
@@ -67,6 +70,7 @@ const DIGIT_COMPLETION_FEEDBACK_MS = 600
 const FINAL_COLLECTION_COMPLETION_PAUSE_MS = 1200
 const COLLECTION_REWARD_BURST_MS = 900
 const STAR_REWARD_BURST_MS = 1700
+const AUGMENT_INTRO_DURATION_MS = 4000
 const MIN_TRAINING_VISUAL_DURATION_MS = 5000
 const MIN_ANALYSIS_DURATION_MS = 2400
 
@@ -96,6 +100,12 @@ function getDigitCompletionFeedbackMs(state: MnistStoryExperienceState) {
   return state.currentDigitIndex === 9 && state.targetDigit === 9
     ? FINAL_COLLECTION_COMPLETION_PAUSE_MS
     : DIGIT_COMPLETION_FEEDBACK_MS
+}
+
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -135,6 +145,7 @@ export default function MnistStoryExperience({
   onPredictingChange,
   onTrainSamples,
   predictDigit = predictStoryDigit,
+  selectedCharacterId = null,
   scriptFinalTestPredictions = false,
   showFinalTestTemplateDigit = true,
 }: MnistStoryExperienceProps) {
@@ -147,7 +158,11 @@ export default function MnistStoryExperience({
   const [collectionRewardKey, setCollectionRewardKey] = useState(0)
   const [starReward, setStarReward] = useState<StarReward | null>(null)
   const [localCollectedSamples, setLocalCollectedSamples] = useState(collectedSamples)
-  const { playSFX } = useSFX()
+  const [isAugmentTraining, setIsAugmentTraining] = useState(false)
+  const [loadingDotCount, setLoadingDotCount] = useState(1)
+  const { playSFX, stopSFX } = useSFX()
+  // const { playSFX } = useSFX()
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const digitCompletionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collectionRewardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -182,6 +197,7 @@ export default function MnistStoryExperience({
   const showAugmenting = state.step === 'augmenting'
   const showFocusedTest = state.step === 'test-draw' || state.step === 'test-result'
   const showExtraTestAction = hasNextMnistStoryExperienceTest(state)
+  const showCollectionSkip = state.step === 'collect-cards' && state.targetDigit >= 2 && state.targetDigit <= 9
   const showCollectionReward = state.step === 'collect-cards' && collectionRewardKey > 0
   const showStarReward = starReward !== null
   const earnedStarCount = displayProgress ? Math.min(3, Math.floor(displayProgress.collected / 10)) : 0
@@ -261,6 +277,8 @@ export default function MnistStoryExperience({
     setSubmittedDrawingUrl(null)
      
     setStarReward(null)
+     
+    setIsAugmentTraining(false)
   }, [initialState])  
 
   useEffect(() => {
@@ -339,7 +357,7 @@ export default function MnistStoryExperience({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -356,6 +374,7 @@ export default function MnistStoryExperience({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = (withSfx = false) => {
@@ -365,6 +384,20 @@ export default function MnistStoryExperience({
     if (withSfx) {
       playSFX('click', false, 0.35)
     }
+  }
+
+  const skipToFirstTest = () => {
+    if (!showCollectionSkip || isSaving || isCompletingDigit || isPredicting) return
+
+    if (digitCompletionTimerRef.current !== null) {
+      clearTimeout(digitCompletionTimerRef.current)
+      digitCompletionTimerRef.current = null
+    }
+
+    setIsCompletingDigit(false)
+    setSubmittedDrawingUrl(null)
+    setState(skipMnistStoryExperienceToFirstTest(state))
+    clearCanvas(true)
   }
 
   const triggerCollectionReward = () => {
@@ -402,13 +435,18 @@ export default function MnistStoryExperience({
     if (state.step !== 'augmenting') return undefined
 
     let cancelled = false
+    
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsAugmentTraining(false)
 
     const trainAndAdvance = async () => {
       await waitForNextPaint()
       playSFX('augment_magic', false, 0.75)
-      // Give the browser enough idle time to composite and display
-      // the augmenting stage before heavy TF.js work begins.
-      await wait(300)
+      // Let the story augmentation cards complete their intro before TF.js starts.
+      await wait(AUGMENT_INTRO_DURATION_MS)
+      if (cancelled) return
+      setIsAugmentTraining(true)
+      await waitForNextPaint()
       if (cancelled) return
 
       const trainingTask = (async () => {
@@ -419,10 +457,11 @@ export default function MnistStoryExperience({
 
       await Promise.all([
         trainingTask,
-        wait(MIN_TRAINING_VISUAL_DURATION_MS),
+        wait(Math.max(0, MIN_TRAINING_VISUAL_DURATION_MS - AUGMENT_INTRO_DURATION_MS)),
       ])
 
       if (cancelled) return
+      setIsAugmentTraining(false)
 
       setState((currentState) =>
         currentState.step === 'augmenting'
@@ -436,8 +475,23 @@ export default function MnistStoryExperience({
 
     return () => {
       cancelled = true
+      setIsAugmentTraining(false)
     }
   }, [playSFX, state.step])
+
+  useEffect(() => {
+    if (!isAugmentTraining) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoadingDotCount(1)
+      return undefined
+    }
+
+    const intervalId = window.setInterval(() => {
+      setLoadingDotCount((prev) => (prev % 5) + 1)
+    }, 450)
+
+    return () => window.clearInterval(intervalId)
+  }, [isAugmentTraining])
 
   const advance = async () => {
     if (isPredicting || isSaving || isCompletingDigit || (requiresDrawing(state.step) && !hasDrawing)) {
@@ -528,9 +582,16 @@ export default function MnistStoryExperience({
           : predictedDigit
         setSubmittedDrawingUrl(dataUrl)
         const isCorrectPrediction = resultDigit === state.targetDigit
-        playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+        if (isCorrectPrediction) {
+          playSFX('mnist_correct', false, 0.7)
+        } else {
+          setTimeout(() => {
+            playSFX('mnist_incorrect', false, 0.42)
+          }, 500)
+        }
         nextState = advanceMnistStoryExperienceState(state, { predictedDigit: resultDigit })
       } finally {
+        stopSFX('mnist_scan')
         setIsPredicting(false)
       }
     } else {
@@ -570,6 +631,22 @@ export default function MnistStoryExperience({
     clearCanvas()
   }
 
+  useEffect(() => {
+    if (!requiresDrawing(state.step)) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void advance()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [advance, state.step])
+
   return (
     <section
       className={[
@@ -578,6 +655,7 @@ export default function MnistStoryExperience({
         reservesCollectionReactionSlot ? 'with-collection-reaction' : '',
         showFocusedTest ? 'focused-test' : '',
         showAugmenting ? 'augmenting' : '',
+        isAugmentTraining ? 'is-augment-training' : '',
         displayVariant === 'story' ? 'story-display' : '',
         showCollectionReward ? 'is-collection-reward' : '',
         showStarReward ? 'is-star-reward' : '',
@@ -656,6 +734,11 @@ export default function MnistStoryExperience({
                       {index < AUGMENT_DETAIL_PHRASES.length - 1 ? ' ' : ''}
                     </span>
                   ))}
+                  {isAugmentTraining ? (
+                    <span className="mnist-story-augment-loading-dots" aria-hidden="true">
+                      {'.'.repeat(loadingDotCount)}
+                    </span>
+                  ) : null}
                 </span>
               </div>
             </div>
@@ -702,6 +785,16 @@ export default function MnistStoryExperience({
 
       {!showAugmenting ? (
         <aside className="mnist-story-guide">
+          {showCollectionSkip ? (
+            <button
+              className="mnist-story-skip-collection"
+              type="button"
+              disabled={isSaving || isCompletingDigit || isPredicting}
+              onClick={skipToFirstTest}
+            >
+              {SKIP_COLLECTION_LABEL}
+            </button>
+          ) : null}
           {guideReactionSlot}
           {displayProgress !== null ? (
             <div className="mnist-story-total-progress" aria-label={`수집한 카드 ${displayProgress.collected}장`}>
@@ -735,7 +828,7 @@ export default function MnistStoryExperience({
                   <div key={`star-${starReward.key}`} className="mnist-story-flying-star" aria-hidden="true" />
                   <div key={`star-character-${starReward.key}`} className="mnist-story-star-reward-character" aria-hidden="true">
                     <div className="mnist-story-star-reward-bubble">별 모았다!</div>
-                    <img src={playerIdleSrc} alt="" />
+                    <img src={playerAssets.idlePortrait} alt="" />
                   </div>
                 </>
               ) : null}

@@ -50,6 +50,12 @@ const STROKE_WIDTH = 16
 const MIN_ANALYSIS_DURATION_MS = 3400
 const DEFAULT_COACHMARK_TEXT = '회색 3을 따라 써보자.'
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
   const topDigit = result.topCandidates[0]?.digit
@@ -94,11 +100,18 @@ export default function MnistDiscoveryHandwritingScene({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [predictedDigit, setPredictedDigit] = useState<number | null>(externalPredictedDigit)
-  const { playSFX } = useSFX()
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
   const hasResult = predictedDigit !== null
   const isCanvasLocked = phase !== 'write-test' || hasResult || isAnalyzing
+
+  // postOfficeAiVariant가 'fail'로 바뀌는 순간 robot_squeak 한 번 재생
+  useEffect(() => {
+    if (postOfficeAiVariant === 'fail') {
+      playSFX('robot_squeak', false, 0.50)
+    }
+  }, [postOfficeAiVariant, playSFX])
 
   const setCanvasNode = useCallback((canvas: HTMLCanvasElement | null) => {
     canvasRef.current = canvas
@@ -138,7 +151,7 @@ export default function MnistDiscoveryHandwritingScene({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
-    playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -155,6 +168,7 @@ export default function MnistDiscoveryHandwritingScene({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = () => {
@@ -227,13 +241,32 @@ export default function MnistDiscoveryHandwritingScene({
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
       const isCorrectPrediction = resultDigit === targetDigit
-      playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+      // legacy: playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
+      playSFX(isCorrectPrediction ? 'mnist_correct' : 'discovery_fail_trumpet', false, isCorrectPrediction ? 0.7 : 0.58)
     } catch {
-      setIsAnalyzing(false)
       return
+    } finally {
+      stopSFX('mnist_scan')
+      setIsAnalyzing(false)
     }
-    setIsAnalyzing(false)
   }
+
+  useEffect(() => {
+    if (phase !== 'write-test') return undefined
+    if (hasResult) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void handlePrimaryAction()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePrimaryAction, hasResult, phase])
 
   return (
     <section

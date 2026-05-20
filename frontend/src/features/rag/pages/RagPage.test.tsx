@@ -58,6 +58,16 @@ vi.mock('../hooks/useRagMission', () => ({
   useRagMission: () => mission,
 }))
 
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: {
+      selectedCharacter: {
+        characterId: 1,
+      },
+    },
+  }),
+}))
+
 describe('RagPage', () => {
   beforeEach(() => {
     mission = {

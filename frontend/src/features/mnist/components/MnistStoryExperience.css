@@ -259,6 +259,7 @@
   width: 130px;
   image-rendering: pixelated;
   animation: mnist-story-augment-pop-flipped 0.5s cubic-bezier(0.2, 1.35, 0.34, 1) both;
+  will-change: transform, opacity;
 }
 
 .mnist-story-augment-bubble {
@@ -305,6 +306,12 @@
   display: inline-block;
   opacity: 0;
   animation: mnist-story-augment-phrase-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.mnist-story-augment-loading-dots {
+  display: inline-block;
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
 }
 
 .mnist-story-augment-bubble-phrase.phrase-1 {
@@ -408,6 +415,7 @@
   animation-fill-mode: both, none;
   animation-iteration-count: 1, infinite;
   animation-direction: normal, alternate;
+  will-change: transform, opacity;
 }
 
 .mnist-story-augment-mega-card canvas {
@@ -516,15 +524,24 @@
 
 @keyframes mnist-story-augment-float-mega {
   0% {
-    margin-top: -14px;
-    filter: brightness(0.94);
-    transform: var(--target-transform);
+    transform: var(--target-transform) translateY(-14px);
   }
   100% {
-    margin-top: 14px;
-    filter: brightness(1.06);
-    transform: var(--target-transform);
+    transform: var(--target-transform) translateY(14px);
   }
+}
+
+.mnist-story-experience.is-augment-training
+  .mnist-story-augment-character,
+.mnist-story-experience.is-augment-training
+  .mnist-story-augment-bubble,
+.mnist-story-experience.is-augment-training
+  .mnist-story-augment-bubble-headline,
+.mnist-story-experience.is-augment-training
+  .mnist-story-augment-bubble-phrase,
+.mnist-story-experience.is-augment-training
+  .mnist-story-augment-mega-card {
+  animation-play-state: paused;
 }
 
 @media (max-width: 768px) {
@@ -632,6 +649,31 @@
   gap: 18px;
   min-height: 0;
   padding: 0;
+}
+
+.mnist-story-skip-collection {
+  align-self: flex-end;
+  min-width: 74px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 3px solid #6f1111;
+  border-radius: 4px;
+  background: #e02f2f;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #7d1717;
+}
+
+.mnist-story-skip-collection:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.mnist-story-skip-collection:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #7d1717;
 }
 
 .mnist-story-total-progress {

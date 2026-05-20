@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
@@ -7,8 +7,10 @@ import {
   saveRagUserCard,
   type GenerateRagAnswerResponse,
 } from '@/api/rag'
+import { completeLearningScenario } from '@/api/learningScenarios'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
+import { useAuth } from '@/hooks/useAuth'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
 import RagCardSelectScreen from '../components/RagCardSelectScreen'
@@ -371,8 +373,26 @@ export default function RagPage() {
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
   const lastSfxStateRef = useRef<string | null>(null)
+  const ragStoryCompletionInFlightRef = useRef(false)
   const { playSFX } = useSFX()
+  const { user } = useAuth()
+  const selectedCharacterId = user?.selectedCharacter?.characterId
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
+  const homeButton = searchParams.get('returnTo') === 'home' ? (
+    <button
+      type="button"
+      className="experience-home-button"
+      onClick={() => navigate('/home')}
+    >
+      &lt;- 홈
+    </button>
+  ) : null
+  const withHomeButton = (content: ReactNode) => (
+    <>
+      {homeButton}
+      {content}
+    </>
+  )
 
   const askCandidateSearch = useCallback(async () => {
     if (debugStep) {
@@ -547,7 +567,7 @@ export default function RagPage() {
     goIntroNext()
   }, [goIntroNext])
 
-  const advanceStoryOpeningForCurrentMode = useCallback((nextStepNumber?: number) => {
+  const advanceStoryOpeningForCurrentMode = useCallback(async (nextStepNumber?: number) => {
     const storyStepMatch = debugStep?.match(/^rag-story-(\d+)$/)
     const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
 
@@ -608,6 +628,17 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 11) {
+      if (searchParams.get('fromStory') === '1') {
+        if (ragStoryCompletionInFlightRef.current) return
+
+        ragStoryCompletionInFlightRef.current = true
+        try {
+          await completeLearningScenario('RAG')
+        } catch (error) {
+          console.warn('RAG story completion failed', error)
+        }
+      }
+
       navigate(getRagStoryOpeningCompleteDestination(searchParams), { replace: true })
       return
     }
@@ -908,20 +939,21 @@ export default function RagPage() {
 
   switch (effectiveState.step) {
     case 'intro':
-      return <RagIntroScreen onNext={startCardSelectIntro} />
+      return withHomeButton(<RagIntroScreen onNext={startCardSelectIntro} />)
 
     case 'story-opening':
-      return (
+      return withHomeButton(
         <RagStoryOpeningCloneScreen
           stepNumber={effectiveState.dialogIndex}
           residentProfile={residentProfile}
+          selectedCharacterId={selectedCharacterId}
           onTypingReadyChange={setStoryOpeningReadyToAdvance}
           onNext={advanceStoryOpeningForCurrentMode}
-        />
+        />,
       )
 
     case 'card-select':
-      return (
+      return withHomeButton(
         <RagCardSelectScreen
           selectedCard={effectiveState.selectedCard}
           isSelectionEnabled={effectiveCardSelectionEnabled}
@@ -931,20 +963,20 @@ export default function RagPage() {
           onSelectCard={selectSourceCardForCurrentMode}
           onConfirmInvalidCard={confirmSelectedCard}
           onSelectResidentCardAndAsk={selectResidentCardForCurrentMode}
-        />
+        />,
       )
 
     case 'source-card-added':
-      return effectiveState.selectedCard ? (
+      return effectiveState.selectedCard ? withHomeButton(
         <RagResidentCardAddedScreen
           cardType={effectiveState.selectedCard}
           onNext={continueSourceCardAdded}
-        />
+        />,
       ) : null
 
     case 'card-feedback':
       if (!effectiveState.selectedCard) {
-        return (
+        return withHomeButton(
           <RagCardSelectScreen
             selectedCard={effectiveState.selectedCard}
             isSelectionEnabled={effectiveCardSelectionEnabled}
@@ -954,11 +986,11 @@ export default function RagPage() {
             onSelectCard={selectSourceCardForCurrentMode}
             onConfirmInvalidCard={confirmSelectedCard}
             onSelectResidentCardAndAsk={selectResidentCardForCurrentMode}
-          />
+          />,
         )
       }
 
-      return (
+      return withHomeButton(
         <RagCardFeedbackScreen
           selectedCard={effectiveState.selectedCard}
           scanPhase={effectiveState.scanPhase}
@@ -969,46 +1001,48 @@ export default function RagPage() {
           answer={effectiveState.answer}
           errorMessage={effectiveState.errorMessage}
           dialogIndex={effectiveState.dialogIndex}
+          selectedCharacterId={selectedCharacterId}
           onAdvanceDialog={advanceFeedbackDialogForCurrentMode}
           onGoEvidence={goEvidenceForCurrentMode}
           onRetryAsk={retryAsk}
           onRetrySelection={resetSelection}
           onScanTypewriterComplete={completeScanTypewriterForCurrentMode}
-        />
+        />,
       )
 
     case 'evidence':
-      return (
+      return withHomeButton(
         <RagEvidenceScreen
           answer={effectiveState.answer}
           evidence={effectiveState.evidence}
           showEvidence={effectiveState.showEvidence}
+          selectedCharacterId={selectedCharacterId}
           onRevealEvidence={revealEvidence}
           onGoReward={goReward}
           onResetSelection={resetSelection}
-        />
+        />,
       )
 
     case 'reward':
-      return (
+      return withHomeButton(
         <RagRewardScreen
           profile={residentProfile}
           cardType={effectiveState.selectedCard ?? 'resident'}
           onGoQuiz={goRewardNextForCurrentMode}
-        />
+        />,
       )
 
     case 'quiz':
-      return (
+      return withHomeButton(
         <RagQuizScreen
           quizAnswered={effectiveState.quizAnswered}
           quizErrorMessage={effectiveState.quizErrorMessage}
           onChooseAnswer={chooseQuizAnswer}
           onGoDone={goDone}
-        />
+        />,
       )
 
     case 'done':
-      return <RagDoneScreen onNext={goNextAfterComplete} />
+      return withHomeButton(<RagDoneScreen onNext={goNextAfterComplete} />)
   }
 }

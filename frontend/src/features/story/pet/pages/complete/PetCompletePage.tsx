@@ -20,8 +20,6 @@ import namiSadPortraitSrc from "@/assets/sprites/characters/portraits/nami-sad.w
 import namiCatSrc from "@/assets/sprites/characters/nami/namis-cat.webp";
 import namiCat2Src from "@/assets/sprites/characters/nami/namis-cat2.webp";
 import namiDogSrc from "@/assets/sprites/characters/nami/namis-dog.webp";
-import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSmilePortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_smile_portrait.webp";
 import namiIdlePortraitSrc from "@/assets/sprites/characters/portraits/nami-idle-portrait.webp";
 import shelterBotBreakdownPortraitSrc from "@/assets/sprites/characters/portraits/animal_shelter_bot_pixel_break_down.webp";
@@ -32,6 +30,10 @@ import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStoryCompletionDestination } from "@/features/story/utils/storyCompletionDestination";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -47,8 +49,8 @@ const KINDERGARTEN_AI_SPEAKER = "유치원 AI";
 
 export const PET_COMPLETE_QUIZ_SCENE_ID: SceneId = "S123B";
 const PET_COMPLETE_QUIZ_TOP_COPY = "그럼 오늘 배운 걸 확인해볼까?";
-const PET_COMPLETE_QUIZ_QUESTION = "AI가 검은 강아지를 고양이라고 한 까닭은?";
-const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에 치우쳐 있었기 때문!";
+const PET_COMPLETE_QUIZ_QUESTION = "AI가 검은 강아지를\n고양이라고 한 까닭은?";
+const PET_COMPLETE_QUIZ_ANSWER = "학습한 사진이 색깔에\n치우쳐 있었기 때문!";
 
 export type PetCompleteQuizStep = "intro" | "question" | "answer";
 
@@ -75,8 +77,25 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   });
   const [botFrameIndex, setBotFrameIndex] = useState(0);
   const [quizStep, setQuizStep] = useState<PetCompleteQuizStep>("intro");
+  const [nextStoryReplayDestination, setNextStoryReplayDestination] =
+    useState<string | null>(null);
   const sceneId = SCENE_ORDER[index] as SceneId;
   const scene = PET_TRAIN2_COMPLETE_SCENES[sceneId];
+  const selectedCharacterId = user?.selectedCharacter?.characterId;
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
+  const playerQuizPortraitClassName = [
+    "pet-complete-quiz-portrait",
+    selectedCharacterId === 1 ? "is-player1-quiz-portrait" : null,
+    selectedCharacterId === 2 ? "is-player2-quiz-portrait" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const quizSceneClassName = [
+    "pet-complete-quiz-scene",
+    selectedCharacterId === 2 ? "is-player2-quiz-scene" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const isLastScene = index === SCENE_ORDER.length - 1;
   const isQuizScene = sceneId === PET_COMPLETE_QUIZ_SCENE_ID;
   const isBotLearningScene = sceneId === "S107";
@@ -109,18 +128,18 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       if (["S116", "S120"].includes(sceneId)) return namiIdlePortraitSrc;
       return namiSadPortraitSrc;
     }
-    if (scene.speaker === "플레이어") return playerPortraitSrc;
+    if (scene.speaker === "플레이어") return playerAssets.idlePortrait;
     if (scene.speaker === KINDERGARTEN_AI_SPEAKER) {
       if (["S107", "S109", "S111", "S113", "S115"].includes(sceneId)) return shelterBotSmilePortraitSrc;
       return shelterBotBreakdownPortraitSrc;
     }
     return undefined;
-  }, [scene.speaker, sceneId]);
+  }, [playerAssets.idlePortrait, scene.speaker, sceneId]);
   const isBotBreakdownDialogue = speakerPortrait === shelterBotBreakdownPortraitSrc;
   const isBotSmileDialogue = speakerPortrait === shelterBotSmilePortraitSrc;
   const isNamiDialogue = speakerPortrait === namiSadPortraitSrc || speakerPortrait === namiIdlePortraitSrc;
   const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
-  const isPlayerDialogue = speakerPortrait === playerPortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerAssets.idlePortrait;
   const speakerPortraitClassName = isBotBreakdownDialogue
     ? "pet-dialogue-bot-breakdown-portrait"
     : isBotSmileDialogue
@@ -128,10 +147,10 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       : isNamiDialogue
         ? "pet-intro-nami-dialogue-portrait"
         : isAiDialogue
-          ? "pet-intro-ai-dialogue-portrait"
-          : isPlayerDialogue
-            ? "pet-intro-player-dialogue-portrait"
-            : undefined;
+        ? "pet-intro-ai-dialogue-portrait"
+        : isPlayerDialogue
+          ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(selectedCharacterId)].filter(Boolean).join(" ")
+          : undefined;
   const speakerPortraitBottomOffset = isBotBreakdownDialogue || isBotSmileDialogue ? "-110px" : isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : undefined;
 
   useEffect(() => {
@@ -142,6 +161,12 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
   useEffect(() => {
     if (sceneId === "S107") {
       playSFX("robot_repair", false, 0.36);
+    }
+  }, [sceneId, playSFX]);
+
+  useEffect(() => {
+    if (sceneId === "S110" || sceneId === "S112" || sceneId === "S114") {
+      playSFX("robot", false, 1.0);
     }
   }, [sceneId, playSFX]);
 
@@ -167,6 +192,17 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
     return shelterBotObj1Src;
   }, [botFrameIndex, isBotLoopScene, isBotObj3Scene]);
 
+  const navigatePetCompletionDestination = (destination: string) => {
+    if (destination === "/mnist" || destination.startsWith("/story/mnist")) {
+      // Ensure browser-back from MNIST lands on PET intro instead of PET train2.
+      navigate("/story/pet/intro", { replace: true });
+      navigate(destination);
+      return;
+    }
+
+    navigate(destination, { replace: true });
+  };
+
   const finishPetStory = async () => {
     if (onComplete) {
       onComplete();
@@ -180,21 +216,19 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
       return;
     }
 
-    const destination = await resolveStoryCompletionDestination(
+    const { destination, nextScenarioAlreadyCompleted } = await resolveStoryCompletionDestination(
       "authenticated",
       "PET",
       completeLearningScenario,
       fetchLearningScenarioProgress,
     );
 
-    if (destination === "/mnist" || destination.startsWith("/story/mnist")) {
-      // Ensure browser-back from MNIST lands on PET intro instead of PET train2.
-      navigate("/story/pet/intro", { replace: true });
-      navigate(destination);
+    if (nextScenarioAlreadyCompleted) {
+      setNextStoryReplayDestination(destination);
       return;
     }
 
-    navigate(destination, { replace: true });
+    navigatePetCompletionDestination(destination);
   };
 
   const goNext = () => {
@@ -242,7 +276,7 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
               {isQuizScene ? null : (
                 <>
                   <div className="pet-intro-actor actor-player pet-train2-complete-player" aria-label="플레이어 위치">
-                    <img src={PlayerSrc} alt="플레이어" />
+                    <img src={playerAssets.idlePortrait} alt="플레이어" />
                   </div>
                   <div className="pet-intro-actor actor-ai pet-train2-complete-ai" aria-label="아이 위치">
                     <img src={aiIdleSrc} alt="아이" />
@@ -289,14 +323,14 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
 
           <div className="story-scene-content">
             {isQuizScene ? (
-              <div className="pet-complete-quiz-scene" onClick={handleQuizAdvance}>
+              <div className={quizSceneClassName} onClick={handleQuizAdvance}>
                 <div className="pet-complete-quiz-top-copy">
                   <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_TOP_COPY}</p>
                 </div>
 
                 {(quizStep === "question" || quizStep === "answer") ? (
                   <div className="pet-complete-quiz-bubble pet-complete-quiz-bubble-left">
-                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
+                    <div className="pet-complete-quiz-portrait pet-complete-quiz-ai-portrait" aria-hidden="true">
                       <img src={aiIdleSrc} alt="" />
                     </div>
                     <div className="pet-complete-quiz-bubble-body">
@@ -310,8 +344,8 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
                     <div className="pet-complete-quiz-bubble-body">
                       <p className="story-dialogue-text">{PET_COMPLETE_QUIZ_ANSWER}</p>
                     </div>
-                    <div className="pet-complete-quiz-portrait" aria-hidden="true">
-                      <img src={playerPortraitSrc} alt="" />
+                    <div className={playerQuizPortraitClassName} aria-hidden="true">
+                      <img src={playerAssets.idlePortrait} alt="" />
                     </div>
                   </div>
                 ) : null}
@@ -355,6 +389,45 @@ export default function PetCompletePage({ onComplete, initialSceneId }: PetCompl
           </div>
         </section>
       </StoryMiniGameShell>
+      {nextStoryReplayDestination && (
+        <div
+          className="story-replay-next-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="다음 스토리 이동 선택"
+        >
+          <div className="story-replay-next-dialog">
+            <p className="story-replay-next-message">
+              다음 스토리는 완료했던 경험이 있습니다.
+              <br />
+              어디로 이어갈까요?
+            </p>
+            <div className="story-replay-next-actions">
+              <button
+                type="button"
+                className="story-replay-next-home"
+                onClick={() => {
+                  setNextStoryReplayDestination(null);
+                  navigate("/home", { replace: true });
+                }}
+              >
+                홈으로 가기
+              </button>
+              <button
+                type="button"
+                className="story-replay-next-continue"
+                onClick={() => {
+                  const target = nextStoryReplayDestination;
+                  setNextStoryReplayDestination(null);
+                  navigatePetCompletionDestination(target);
+                }}
+              >
+                다음 스토리 진행하기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

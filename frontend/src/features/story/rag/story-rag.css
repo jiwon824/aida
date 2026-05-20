@@ -143,6 +143,10 @@
   transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y));
 }
 
+.rag-story-character-sprite--player2 .rag-story-character-sprite-frame {
+  transform: translate(var(--rag-sprite-offset-x), var(--rag-sprite-offset-y)) scaleX(-1);
+}
+
 .rag-story-cappy-transition-layer {
   position: absolute;
   inset: 0;
@@ -307,19 +311,37 @@
 }
 
 .story-character-portrait.rag-portrait-player {
-  width: 325px;
-  min-width: 325px;
-  max-width: 325px;
+  width: 255px;
+  min-width: 255px;
+  max-width: 255px;
   height: auto;
   max-height: none;
+}
+
+.story-character-portrait.rag-portrait-player.player2-dialogue-portrait {
+  width: 275px;
+  min-width: 275px;
+  max-width: 275px;
 }
 
 .story-character-dialogue.left .story-character-portrait.rag-portrait-player {
   transform: translateX(calc(-50% + 20px));
 }
 
+.story-character-dialogue.left .story-character-portrait.rag-portrait-player:not(.player2-dialogue-portrait) {
+  transform: translateX(calc(-50% + 20px)) scaleX(-1);
+}
+
 .story-character-dialogue.right .story-character-portrait.rag-portrait-player {
   transform: translateX(calc(50% + 20px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-player:not(.player2-dialogue-portrait) {
+  transform: translateX(calc(50% + 20px)) scaleX(-1);
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-portrait-player.player2-dialogue-portrait {
+  transform: translateX(calc(50% + 20px)) scaleX(-1);
 }
 
 .story-character-portrait.rag-portrait-community-bot {

@@ -11,7 +11,6 @@ import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-le
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import aiIdlePortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
 import postOfficeBotPortraitSrc from '@/assets/sprites/characters/portraits/postoffice_bot.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdlePortraitSrc from '@/assets/sprites/characters/portraits/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
@@ -30,6 +29,7 @@ import {
 } from '@/features/mnist/utils/mnistStoryExperience'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 import { useAuth } from '@/hooks/useAuth'
 
 export type MnistStoryPreviewStep = Extract<MnistStoryExperienceStep, 'ready-to-train' | 'augmenting' | 'test-draw' | 'test-result'>
@@ -69,7 +69,8 @@ function getCharacterReactionImage(
   return CHARACTER_REACTION_IMAGES[reaction.speaker]
 }
 
-const READY_CHEER_CHARACTERS = [
+function getReadyCheerCharacters(playerImageSrc: string) {
+  return [
   {
     id: 'child',
     imageSrc: aiIdleSrc,
@@ -82,16 +83,22 @@ const READY_CHEER_CHARACTERS = [
   },
   {
     id: 'player',
-    imageSrc: playerIdleSrc,
+    imageSrc: playerImageSrc,
     message: '내가 해냈어!',
   },
-] as const
+  ] as const
+}
 
 function fireMnistReadyConfetti() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   const colors = ['#f6c65b', '#f18aa7', '#7fc9ff', '#95dd7c', '#c99bff']
   const end = Date.now() + 2000
+
+  // 컨페티와 함께 팡파르 효과음 재생
+  const fanfareSfx = new Audio(`/assets/audio/sfx_mnist_fanfare.mp3?v=${Date.now()}`)
+  fanfareSfx.volume = 0.7
+  fanfareSfx.play().catch(() => {})
 
   function frame() {
     confetti({
@@ -193,6 +200,11 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
     characterReaction !== null && (experienceState.step === 'test-draw' || experienceState.step === 'test-result')
   const showCollectionReaction = characterReaction !== null && experienceState.step === 'collect-cards'
   const hasFiredReadyConfettiRef = useRef(false)
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId)
+  const readyCheerCharacters = useMemo(
+    () => getReadyCheerCharacters(playerAssets.idlePortrait),
+    [playerAssets.idlePortrait],
+  )
 
   useEffect(() => {
     if (!showReadyCheer) {
@@ -266,6 +278,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           }
           displayVariant="story"
           initialState={previewStep ? initialExperienceState : undefined}
+          selectedCharacterId={user?.selectedCharacter?.characterId}
           scriptFinalTestPredictions
           onCollectSample={async (sample) => {
             const savedSample = await storage.addCumulativeSample(sample)
@@ -309,7 +322,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           <>
             <style>{`.mnist-character { opacity: 0 !important; }`}</style>
             <div className="story-mnist-ready-cheer" aria-hidden="true">
-            {READY_CHEER_CHARACTERS.map((character) => (
+            {readyCheerCharacters.map((character) => (
               <div key={character.id} className={`story-mnist-ready-cheer-character ${character.id}`}>
                 <img src={character.imageSrc} alt="" />
                 <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">

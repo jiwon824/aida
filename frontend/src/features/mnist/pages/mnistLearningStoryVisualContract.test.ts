@@ -14,6 +14,7 @@ const storyCss = readFileSync(
   "src/features/story/mnist/story-mnist.css",
   "utf8",
 ).replace(/\r\n/g, "\n");
+const appCss = readFileSync("src/index.css", "utf8").replace(/\r\n/g, "\n");
 const modeSelectSource = readFileSync(
   "src/features/mnist/components/MnistModeSelectScreen.tsx",
   "utf8",
@@ -390,7 +391,7 @@ describe("MNIST learning story visual contract", () => {
     const layoutBlock = cssBlock(css, ".mnist-layout-story");
     const directChildBlock = cssBlock(
       css,
-      ".mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer)",
+      ".mnist-layout-story\n  > :not(.experience-home-button):not(.mnist-learning-story-background):not(\n    .story-mnist-interaction-layer\n  )",
     );
     const backgroundBlock = cssBlock(css, ".mnist-learning-story-background");
     const overlayBlock = cssBlock(css, ".mnist-layout-story::before");
@@ -400,9 +401,11 @@ describe("MNIST learning story visual contract", () => {
     expect(layoutBlock).toContain("min-height: 0");
     expect(layoutBlock).toContain("padding: clamp(24px, 4vmin, 46px)");
     expect(directChildBlock).toContain("position: relative");
+    expect(directChildBlock).not.toContain(".experience-home-button");
     expect(css).not.toContain(
       ".mnist-layout-story > :not(.mnist-learning-story-background) {",
     );
+    expect(css).toContain(":not(.experience-home-button)");
     expect(backgroundBlock).toContain("background-size: cover");
     expect(overlayBlock).toContain("background: rgb(0 0 0 / 72%)");
   });
@@ -474,13 +477,15 @@ describe("MNIST learning story visual contract", () => {
     expect(skipBlock).toContain("right: 0");
   });
 
-  it("moves the global BGM control only on the MNIST game surface", () => {
-    const gameBgmBlock = cssBlock(css, ".app-main:has(.mnist-layout-game) .bgm-control");
-    const gameBackButtonBlock = cssBlock(css, ".mnist-layout-game .mnist-game-back-button");
+  it("keeps the global audio controls in their shared position on the MNIST game surface", () => {
+    const bgmControlBlock = cssBlock(appCss, ".bgm-control");
+    const sfxControlBlock = cssBlock(appCss, ".sfx-control");
+    const homeButtonBlock = cssBlock(appCss, ".experience-home-button");
 
-    expect(gameBgmBlock).toContain("top: 112px");
-    expect(gameBgmBlock).not.toContain("left:");
-    expect(gameBackButtonBlock).toContain("top: 16px");
-    expect(gameBackButtonBlock).toContain("left: 18px");
+    expect(css).not.toContain(".app-main:has(.mnist-layout-game) .bgm-control");
+    expect(css).not.toContain(".mnist-game-back-button");
+    expect(homeButtonBlock).toContain("z-index: 80");
+    expect(bgmControlBlock).toContain("z-index: 120");
+    expect(sfxControlBlock).toContain("z-index: 120");
   });
 });

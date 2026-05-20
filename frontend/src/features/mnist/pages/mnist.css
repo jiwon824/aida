@@ -339,6 +339,8 @@
 }
 
 .mnist-layout.mnist-layout-game {
+  --mnist-game-score-left: 310px;
+
   position: relative;
   width: 100%;
   min-height: 100dvh;
@@ -361,59 +363,15 @@
   display: none;
 }
 
-.app-main:has(.mnist-layout-game) .bgm-control {
-  top: 112px;
-}
-
-.mnist-layout-game .mnist-game-back-button {
-  top: 16px;
-  left: 18px;
-  z-index: 10;
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-}
-
 .mnist-layout-game .mnist-game-score {
   top: 52px;
-  left: 188px;
+  left: var(--mnist-game-score-left);
   min-height: 42px;
   box-sizing: border-box;
 }
 
 .mnist-layout-game .mnist-game-score-value {
   font-size: 18px;
-}
-
-.mnist-game-back-button {
-  position: absolute;
-  top: 14px;
-  left: 18px;
-  z-index: 5;
-  padding: 8px 18px;
-  font-family: "DungGeunMo", system-ui, sans-serif;
-  font-size: clamp(14px, 1.2vw, 16px);
-  color: #2a2119;
-  background: #ffb84d;
-  border: 3px solid #2f2924;
-  border-radius: 8px;
-  box-shadow: 0 5px 0 #8b5a24;
-  cursor: pointer;
-  image-rendering: pixelated;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
-}
-
-.mnist-game-back-button:hover {
-  transform: translateY(1px);
-  box-shadow: 0 4px 0 #8b5a24;
-}
-
-.mnist-game-back-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #8b5a24;
 }
 
 /* ── 게임 모드 ── */
@@ -1059,7 +1017,10 @@
   box-shadow: none;
 }
 
-.mnist-layout-story > :not(.mnist-learning-story-background):not(.story-mnist-interaction-layer) {
+.mnist-layout-story
+  > :not(.experience-home-button):not(.mnist-learning-story-background):not(
+    .story-mnist-interaction-layer
+  ) {
   position: relative;
   z-index: 1;
 }
@@ -5131,6 +5092,8 @@
 }
 
 .mnist-train-challenge-back {
+  flex: none;
+  min-width: auto;
   color: #5b3b1e;
   background: #fff1c9;
   border: 3px solid #5b3b1e;
@@ -5257,6 +5220,7 @@
 
 .mnist-train-challenge-overlay-bubble {
   position: relative;
+  z-index: 2;
   max-width: 320px;
   padding: 14px 20px;
   background: #fff1c9;
@@ -5335,7 +5299,8 @@
 
 /* 진행 게이지는 학습 상태와 동시에 등장하므로, 등장 애니메이션이 paused 되어
  * 시작 프레임(opacity: 0)에 멈추면 안 보임. 즉시 가시 상태로 강제. */
-.mnist-train-challenge-overlay.is-static .mnist-train-challenge-overlay-progress {
+.mnist-train-challenge-overlay.is-static
+  .mnist-train-challenge-overlay-progress {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;

@@ -16,10 +16,15 @@ describe('resolveStoryCharacterPortrait', () => {
     expect(resolveStoryCharacterPortrait({ characterName: '카피' })).toContain('cappy-idle')
   })
 
-  it('uses the real player portrait instead of the temporary player asset', () => {
+  it('uses the selected player character portrait instead of the temporary player asset', () => {
     const portrait = resolveStoryCharacterPortrait({ characterName: '\uD50C\uB808\uC774\uC5B4' })
+    const player2Portrait = resolveStoryCharacterPortrait({
+      characterName: '\uD50C\uB808\uC774\uC5B4',
+      selectedCharacterId: 2,
+    })
 
-    expect(portrait).toContain('player_portrait')
+    expect(portrait).toContain('characters/player/player_idle_1')
+    expect(player2Portrait).toContain('characters/player2/player_idle_1')
     expect(portrait).not.toContain('temp_user')
   })
 

@@ -8,7 +8,7 @@ function readSource(relativePath: string) {
 }
 
 describe('MNIST story SFX contract', () => {
-  const pencilWriteCall = "playSFX('pencil_write', false, 0.6, { playbackRate: 0.82, stopAfterMs: 520 })"
+  const pencilWriteCall = "playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })"
 
   it('uses shared Pet SFX for the MNIST collection and training loop', () => {
     const source = readSource('../../mnist/components/MnistStoryExperience.tsx')
@@ -21,7 +21,10 @@ describe('MNIST story SFX contract', () => {
     expect(source).toContain("playSFX('mnist_star_coin', false, 0.8)")
     expect(source).toContain("playSFX('robot_repair'")
     expect(source).toContain("playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })")
-    expect(source).toContain("playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)")
+    expect(source).toContain("playSFX('mnist_correct', false, 0.7)")
+    expect(source).toContain("setTimeout(() =>")
+    expect(source).toContain("playSFX('mnist_incorrect', false, 0.42)")
+    expect(source).toContain("}, 500)")
   })
 
   it('uses shared Pet SFX for discovery handwriting and mini choices', () => {
@@ -67,7 +70,6 @@ describe('MNIST story SFX contract', () => {
       'components/MnistDiscoveryHandwritingScene.tsx',
       '../../mnist/components/MnistHandwritingPad.tsx',
       '../../mnist/components/MnistDrawPanel.tsx',
-      '../../mnist/components/MnistGameCanvas.tsx',
       '../../mnist/components/MnistStoryTestPad.tsx',
       '../../mnist/components/MnistCollectScreen.tsx',
       '../../mnist/components/MnistSampleEditor.tsx',
@@ -76,5 +78,16 @@ describe('MNIST story SFX contract', () => {
     drawingSurfacePaths.forEach((path) => {
       expect(readSource(path), path).toContain(pencilWriteCall)
     })
+  })
+
+  it('stops the MNIST game pencil write SFX without affecting other game sounds', () => {
+    const source = readSource('../../mnist/components/MnistGameCanvas.tsx')
+
+    expect(source).toContain("import { SFX_PATHS } from '@/features/story/shared/hooks/useSFX'")
+    expect(source).toContain('const audio = new Audio(SFX_PATHS.pencil_write)')
+    expect(source).toContain('audio.volume = 0.6 * sfxVolumeRef.current')
+    expect(source).toContain('audio.playbackRate = 0.82')
+    expect(source).toContain('pencilStopTimerRef.current = window.setTimeout(stopPencilWriteSfx, 1000)')
+    expect(source).toContain('stopPencilWrite: stopPencilWriteSfx')
   })
 })

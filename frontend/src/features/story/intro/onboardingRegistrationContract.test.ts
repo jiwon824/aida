@@ -25,7 +25,15 @@ describe('onboarding registration UI contract', () => {
   it('renders the nickname step as a dedicated full-scene overlay instead of the lower dialogue panel', () => {
     expect(pageSource).toContain('registrationStep === "nickname"')
     expect(pageSource).toContain('onboarding-nickname-registration-scene')
-    expect(pageSource).not.toContain('registrationStep === "character"')
+  })
+
+  it('renders the character selection step after the town color loss warning', () => {
+    expect(onboardingStorySource).toContain('"id": "onboarding-s011-character"')
+    expect(onboardingStorySource).toContain('"nextSceneId": "onboarding-s011-character"')
+    expect(onboardingStorySource).toContain("if (sceneId === 'onboarding-s011-character') return 'character'")
+    expect(pageSource).toContain('registrationStep === "character"')
+    expect(pageSource).toContain('onboarding-character-registration-scene')
+    expect(pageSource).toContain('ONBOARDING_PLAYER_CHARACTER_IDS.map')
   })
 
   it('attaches the nickname registration UI to the visible nickname scene marker', () => {
@@ -89,9 +97,9 @@ describe('onboarding registration UI contract', () => {
     expect(cssBlock('.onboarding-nickname-registration-actions .story-text-action:active')).toContain('box-shadow: 0 3px 0 #8b5a24')
   })
 
-  it('skips character selection and uses the default onboarding character for signup', () => {
-    expect(onboardingStorySource).not.toContain("if (sceneId === 'onboarding-s036') return 'character'")
-    expect(pageSource).not.toContain('onboarding-character-registration-scene')
+  it('uses the selected onboarding character for signup', () => {
+    expect(onboardingStorySource).toContain("if (sceneId === 'onboarding-s011-character') return 'character'")
+    expect(pageSource).toContain('onboarding-character-registration-scene')
     expect(pageSource).not.toContain('continueCharacterStep')
     expect(pageSource).not.toContain('fetchCharacters')
     expect(pageSource).toContain('DEFAULT_ONBOARDING_SELECTED_CHARACTER_ID = 1')

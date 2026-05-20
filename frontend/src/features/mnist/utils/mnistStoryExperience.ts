@@ -218,6 +218,21 @@ export function advanceMnistStoryExperienceState(
   };
 }
 
+export function skipMnistStoryExperienceToFirstTest(
+  state: MnistStoryExperienceState,
+): MnistStoryExperienceState {
+  const firstTestDigit = state.testDigits[0] ?? STORY_REQUIRED_TEST_DIGIT;
+
+  return {
+    ...state,
+    step: "test-draw",
+    targetDigit: firstTestDigit,
+    collectedCount: state.requiredCount,
+    predictedDigit: null,
+    testIndex: 0,
+  };
+}
+
 export function hasNextMnistStoryExperienceTest(
   state: MnistStoryExperienceState,
 ) {
@@ -302,7 +317,7 @@ export function getMnistStoryExperienceDigitFontClass(
 
   const sampleIndex =
     state.currentDigitIndex * state.requiredCount + state.collectedCount;
-  if (sampleIndex === 0) return "mnist-story-digit-font-lxgw";
+  if (sampleIndex === 0) return "mnist-story-digit-font-school-wing";
 
   return DIGIT_FONT_CLASSES[(sampleIndex - 1) % DIGIT_FONT_CLASSES.length];
 }

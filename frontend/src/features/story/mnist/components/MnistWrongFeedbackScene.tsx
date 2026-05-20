@@ -35,6 +35,7 @@ export default function MnistWrongFeedbackScene({ overlay = false, onComplete }:
     const t1 = setTimeout(() => {
       setPhase('fail')
       playSFX('pop_wrong', false, 0.8)
+      playSFX('robot_squeak', false, 0.50)
     }, 1000)
     const t2 = setTimeout(() => setPhase('done'), 2400)
     return () => { clearTimeout(t1); clearTimeout(t2) }

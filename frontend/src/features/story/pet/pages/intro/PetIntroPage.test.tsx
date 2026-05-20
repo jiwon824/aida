@@ -9,6 +9,12 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
 }))
 
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+  }),
+}))
+
 vi.mock('@/features/story/pet/state/petStorySessionStore', () => ({
   usePetStorySession: () => ({
     lastError: null,

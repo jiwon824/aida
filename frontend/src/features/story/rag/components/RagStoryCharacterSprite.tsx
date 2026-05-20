@@ -55,10 +55,12 @@ import playerIdleFrame1Src from '@/assets/sprites/characters/temp_user.webp'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import type { RagStoryCharacterPlacement, RagStoryCharacterSpriteKey } from '../../types'
+import { getPlayerCharacterAssets } from '../../utils/playerCharacterAssets'
 
 type RagStoryCharacterSpriteProps = {
   character: RagStoryCharacterPlacement
   className?: string
+  selectedCharacterId?: number | null
 }
 
 type RagSpriteConfig = {
@@ -225,6 +227,35 @@ const RAG_SPRITE_CONFIG: Record<RagStoryCharacterSpriteKey, RagSpriteConfig> = {
   },
 }
 
+function getRagSpriteConfig(
+  spriteKey: RagStoryCharacterSpriteKey,
+  selectedCharacterId?: number | null,
+) {
+  const spriteConfig = RAG_SPRITE_CONFIG[spriteKey]
+
+  if (
+    selectedCharacterId !== 2 ||
+    (spriteKey !== 'player_idle' && spriteKey !== 'player_animated_idle')
+  ) {
+    return spriteConfig
+  }
+
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+  const frames = spriteKey === 'player_animated_idle'
+    ? playerAssets.idleFrames
+    : [playerAssets.idlePortrait]
+
+  return {
+    ...spriteConfig,
+    frames,
+    frameCount: frames.length,
+  }
+}
+
+function isPlayerSpriteKey(spriteKey: RagStoryCharacterSpriteKey) {
+  return spriteKey === 'player_idle' || spriteKey === 'player_animated_idle'
+}
+
 type SpriteStyle = CSSProperties & {
   '--rag-character-left': string
   '--rag-character-bottom': string
@@ -236,8 +267,20 @@ type SpriteStyle = CSSProperties & {
   '--rag-sprite-offset-y': string
 }
 
-export default function RagStoryCharacterSprite({ character, className }: RagStoryCharacterSpriteProps) {
-  const spriteConfig = RAG_SPRITE_CONFIG[character.spriteKey]
+export default function RagStoryCharacterSprite({
+  character,
+  className,
+  selectedCharacterId = null,
+}: RagStoryCharacterSpriteProps) {
+  const spriteConfig = getRagSpriteConfig(character.spriteKey, selectedCharacterId)
+  const spriteClassName = [
+    'rag-story-character-sprite',
+    `rag-story-character-sprite--${character.animation}`,
+    selectedCharacterId === 2 && isPlayerSpriteKey(character.spriteKey)
+      ? 'rag-story-character-sprite--player2'
+      : null,
+    className,
+  ].filter(Boolean).join(' ')
   const [frameIndex, setFrameIndex] = useState(0)
 
   useEffect(() => {
@@ -267,8 +310,7 @@ export default function RagStoryCharacterSprite({ character, className }: RagSto
   return (
     <div
       aria-hidden="true"
-      className={`rag-story-character-sprite rag-story-character-sprite--${character.animation}${className ? ` ${className}` : ''
-        }`}
+      className={spriteClassName}
       data-character-id={character.id}
       data-sprite-key={character.spriteKey}
       style={style}
