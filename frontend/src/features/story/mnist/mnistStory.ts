@@ -421,7 +421,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "같은 3도 여러 모습으로 써서 알려주는 게 좋아.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s160",
+    nextSceneId: "mnist-mini-choice",
   },
   {
     id: "mnist-s156",
@@ -469,7 +469,7 @@ export const MNIST_STORY_SCENES: StoryScene[] = [
     speaker: "아이",
     body: "그래서 여러 모양의 숫자 카드를 보여주는 게 좋아.",
     characters: [CHARACTER.guide],
-    nextSceneId: "mnist-s160",
+    nextSceneId: "mnist-mini-choice",
   },
 
   // ===== 인터랙션 미니게임 (S160~S189) =====

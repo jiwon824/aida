@@ -171,6 +171,12 @@ const initialRegistrationForm: StoryRegistrationForm = {
   selectedCharacterId: DEFAULT_ONBOARDING_SELECTED_CHARACTER_ID,
 };
 
+function isPlayerCharacterId(
+  characterId: number | null | undefined,
+): characterId is PlayerCharacterId {
+  return characterId === 1 || characterId === 2;
+}
+
 const canBypassRegistration =
   import.meta.env.DEV &&
   typeof window !== "undefined" &&
@@ -298,6 +304,8 @@ export default function StoryPrototypePage({
     useState<RagCappyTransitionState>(INITIAL_RAG_CAPPY_TRANSITION);
   const [onboardingVisualBeatIndex, setOnboardingVisualBeatIndex] = useState(0);
   const [playOnboardingColorLoss, setPlayOnboardingColorLoss] = useState(false);
+  const [lastValidPlayerCharacterId, setLastValidPlayerCharacterId] =
+    useState<PlayerCharacterId>(DEFAULT_ONBOARDING_SELECTED_CHARACTER_ID);
   const { playSFX } = useSFX();
 
   const scene = getSceneForScenario(scenarioCode, sceneId);
@@ -360,10 +368,27 @@ export default function StoryPrototypePage({
     resolvedScene.placeholder ||
     resolvedScene.kind === "ui" ||
     resolvedScene.kind === "interaction";
-  const selectedPlayerCharacterId =
-    entryMode === "onboarding"
+  const validUserPlayerCharacterId = isPlayerCharacterId(
+    user?.selectedCharacter?.characterId,
+  )
+    ? user.selectedCharacter.characterId
+    : null;
+  const validOnboardingPlayerCharacterId =
+    entryMode === "onboarding" &&
+    isPlayerCharacterId(registrationForm.selectedCharacterId)
       ? registrationForm.selectedCharacterId
-      : user?.selectedCharacter?.characterId;
+      : null;
+  const nextValidPlayerCharacterId =
+    validUserPlayerCharacterId ?? validOnboardingPlayerCharacterId;
+
+  const selectedPlayerCharacterId =
+    nextValidPlayerCharacterId ?? lastValidPlayerCharacterId;
+
+  useEffect(() => {
+    if (nextValidPlayerCharacterId) {
+      setLastValidPlayerCharacterId(nextValidPlayerCharacterId);
+    }
+  }, [nextValidPlayerCharacterId]);
   const canAdvanceDialogue =
     isOnboardingVisualBeat ||
     (!isMnistDiscoveryScene &&
@@ -943,7 +968,7 @@ export default function StoryPrototypePage({
     <RagStoryVisual
       scene={resolvedScene}
       cappyTransition={ragCappyTransition}
-      selectedCharacterId={user?.selectedCharacter?.characterId}
+      selectedCharacterId={selectedPlayerCharacterId}
     />
   ) : isMnistScenario && isMnistCorrectOverlayScene(resolvedScene.id) ? (
     <>
@@ -952,7 +977,7 @@ export default function StoryPrototypePage({
         discoveryResultDigit={mnistDiscoveryResultDigit}
         discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
         discoveryShowAction={false}
-        selectedCharacterId={user?.selectedCharacter?.characterId}
+        selectedCharacterId={selectedPlayerCharacterId}
         onDiscoveryComplete={advanceStory}
       />
       <MnistCorrectFeedbackScene overlay />
@@ -964,7 +989,7 @@ export default function StoryPrototypePage({
         discoveryResultDigit={mnistDiscoveryResultDigit}
         discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
         discoveryShowAction={false}
-        selectedCharacterId={user?.selectedCharacter?.characterId}
+        selectedCharacterId={selectedPlayerCharacterId}
         onDiscoveryComplete={advanceStory}
       />
       <MnistWrongFeedbackScene overlay />
@@ -981,7 +1006,7 @@ export default function StoryPrototypePage({
       discoveryResultDigit={mnistDiscoveryResultDigit}
       discoveryDrawingDataUrl={mnistDiscoveryDrawingDataUrl}
       discoveryShowAction={resolvedScene.id !== "mnist-s137"}
-      selectedCharacterId={user?.selectedCharacter?.characterId}
+      selectedCharacterId={selectedPlayerCharacterId}
       onDiscoveryComplete={advanceStory}
     />
   ) : entryMode === "onboarding" ? (
@@ -989,7 +1014,7 @@ export default function StoryPrototypePage({
       scene={resolvedScene}
       visualSourceId={onboardingVisualBeatSourceId}
       playColorLoss={playOnboardingColorLoss}
-      selectedCharacterId={registrationForm.selectedCharacterId}
+      selectedCharacterId={selectedPlayerCharacterId}
     />
   ) : undefined;
 
