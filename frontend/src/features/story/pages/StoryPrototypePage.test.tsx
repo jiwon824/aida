@@ -96,6 +96,21 @@ describe('StoryPrototypePage MNIST preview routing', () => {
     expect(sfxSource).toContain('village_footsteps: "/assets/audio/sfx_village_footsteps.mp3"')
   })
 
+  it('keeps the last valid player character for story visuals when auth data is invalid temporarily', () => {
+    const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
+
+    expect(source).toContain('function isPlayerCharacterId(')
+    expect(source).toContain('const [lastValidPlayerCharacterId, setLastValidPlayerCharacterId]')
+    expect(source).toContain('user?.selectedCharacter?.characterId')
+    expect(source).toContain('entryMode === "onboarding" &&')
+    expect(source).toContain('const nextValidPlayerCharacterId =')
+    expect(source).toContain('useEffect(() => {')
+    expect(source).toContain('setLastValidPlayerCharacterId(nextValidPlayerCharacterId)')
+    expect(source).toContain('}, [nextValidPlayerCharacterId])')
+    expect(source).toContain('nextValidPlayerCharacterId ?? lastValidPlayerCharacterId')
+    expect(source).not.toContain('selectedCharacterId={user?.selectedCharacter?.characterId}')
+  })
+
   it('wires RAG story dialogue through the standard advance handler for click SFX', () => {
     const source = readFileSync(__dirname + '/StoryPrototypePage.tsx', 'utf8')
 
