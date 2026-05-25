@@ -148,6 +148,8 @@ function shouldIgnoreDialogueCardClick(target: EventTarget | null) {
 type EndingStoryVisualProps = {
   scene: StoryScene
   onAdvance?: () => void
+  onSkip?: () => void
+  showSkip?: boolean
   isHomeTransitioning?: boolean
   selectedCharacterId?: number | null
   transitionEffect?: EndingStoryTransitionEffect | null
@@ -156,6 +158,8 @@ type EndingStoryVisualProps = {
 export default function EndingStoryVisual({
   scene,
   onAdvance,
+  onSkip,
+  showSkip = false,
   isHomeTransitioning = false,
   selectedCharacterId = null,
   transitionEffect = null,
@@ -327,6 +331,18 @@ export default function EndingStoryVisual({
           <img className="ending-story-dialogue-name-image" src={namePanelSrc} alt="" draggable="false" />
           <div className="ending-story-dialogue-speaker">{scene.speaker}</div>
           <div className="ending-story-dialogue-text">{scene.body}</div>
+          {showSkip && onSkip ? (
+            <button
+              className="story-skip-action"
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onSkip()
+              }}
+            >
+              스킵
+            </button>
+          ) : null}
           {onAdvance ? (
             <button
               className="ending-story-dialogue-next"
@@ -340,6 +356,18 @@ export default function EndingStoryVisual({
             </button>
           ) : null}
         </div>
+      ) : null}
+      {showSkip && onSkip && !usesCustomDialogue ? (
+        <button
+          className="story-skip-action"
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation()
+            onSkip()
+          }}
+        >
+          스킵
+        </button>
       ) : null}
       {isEndingLogoScene ? (
         <div className="ending-story-ending-overlay">
