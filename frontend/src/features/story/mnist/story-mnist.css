@@ -1663,6 +1663,7 @@
 
 .mnist-story-postoffice-sprite.is-idle .mnist-story-postoffice-sprite-frame {
   opacity: 1;
+  animation: story-mnist-postoffice-idle-frame-a 2200ms steps(1) infinite;
 }
 
 .mnist-story-postoffice-sprite.is-idle .frame-2 {

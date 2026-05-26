@@ -67,6 +67,9 @@ import postOfficeBotPixelFail2Src from "@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelFail3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp";
 import postOfficeBotPixelFail4Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp";
 import postOfficeBotPixelIdle1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp";
+import postOfficeBotPixelIdle2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_2.webp";
+import postOfficeBotPixelIdle3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_3.webp";
+import postOfficeBotPixelIdle4Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_4.webp";
 import postOfficeBotPixelSuccess1Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_1.webp";
 import postOfficeBotPixelSuccess2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_2.webp";
 import postOfficeBotPixelSuccess3Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_success_3.webp";
@@ -96,6 +99,13 @@ const postOfficeBotFailFrames = [
   postOfficeBotPixelFail2Src,
   postOfficeBotPixelFail3Src,
   postOfficeBotPixelFail4Src,
+];
+
+const postOfficeBotIdleFrames = [
+  postOfficeBotPixelIdle1Src,
+  postOfficeBotPixelIdle2Src,
+  postOfficeBotPixelIdle3Src,
+  postOfficeBotPixelIdle4Src,
 ];
 
 const postOfficeBotSuccessFrames = [
@@ -262,7 +272,7 @@ function renderMnistStoryTrainingGuideReaction(
         : "is-idle";
     const spriteFrames = isPredicting
       ? postOfficeBotScanFrames
-      : [postOfficeBotPixelIdle1Src];
+      : postOfficeBotIdleFrames;
 
     return (
       <div className="mnist-story-guide-reaction" aria-hidden="true">
@@ -1330,7 +1340,7 @@ function MnistLearningPage() {
             phase="write-test"
             className="mnist-learning-discovery-test"
             targetDigit={3}
-            coachmarkText="자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자."
+            coachmarkText="회색 3을 따라 써보자."
             actionLabels={{
               predict: "AI에게 보여주기",
               next:
@@ -1340,7 +1350,6 @@ function MnistLearningPage() {
               clear: "다시 쓰기",
               retry: "한 번 더 써보기",
             }}
-            showPadExample={false}
             alwaysShowActions
             forceTargetMisread={false}
             predictDigit={handleBaselineDiscoveryPredict}
@@ -1420,7 +1429,7 @@ function MnistLearningPage() {
               >
                 {(isTestScanning
                   ? postOfficeBotScanFrames
-                  : [postOfficeBotPixelIdle1Src]
+                  : postOfficeBotIdleFrames
                 ).map((source, index) => (
                   <img
                     key={source}
