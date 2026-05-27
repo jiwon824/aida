@@ -41,6 +41,12 @@ docker run --rm -v "${PWD}/perf/k6:/scripts" grafana/k6 run /scripts/smoke-test.
 docker run --rm -e BASE_URL=http://host.docker.internal -v "${PWD}/perf/k6:/scripts" grafana/k6 run /scripts/smoke-test.js
 ```
 
+Light Load Test는 같은 방식으로 별도 스크립트를 실행합니다.
+
+```powershell
+docker run --rm -v "${PWD}/perf/k6:/scripts" grafana/k6 run /scripts/light-load-test.js
+```
+
 ## 통과 기준
 
 - 총 5회 요청

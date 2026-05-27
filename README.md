@@ -67,6 +67,7 @@ docker compose -f deploy/docker-compose.local.yml up --build -d
 - `nginx`: `http://localhost`
 - `postgres`: `localhost:5433`
 - `redis`: `localhost:6379`
+- k6 Smoke Test 실행 방법은 [perf/k6/README.md](perf/k6/README.md)를 참고합니다.
 - backend는 `local` 프로필로 실행됩니다.
 - 로컬에서도 S3 테스트가 필요하므로 루트 `.env`의 AWS 값이 사용됩니다.
 
