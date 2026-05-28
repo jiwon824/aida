@@ -20,6 +20,7 @@ export const SFX_PATHS = {
   mnist_scan: "/assets/audio/sfx_mnist_scan.mp3",
   mnist_choice_cards: "/assets/audio/sfx_mnist_choice_cards.mp3",
   mnist_star_coin: "/assets/audio/sfx_mnist_star_coin.mp3",
+  mnist_read_result: "/assets/audio/sfx_mnist_read_result.mp3",
   mnist_game_recognition_success: "/assets/audio/sfx_mnist_game_recognition_success.mp3",
   mnist_game_recognition_failure: "/assets/audio/sfx_mnist_game_recognition_failure.mp3",
   swoosh: "/assets/audio/sfx_swoosh.mp3",
