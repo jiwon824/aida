@@ -246,9 +246,7 @@ export default function MnistDiscoveryHandwritingScene({
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
-      const isCorrectPrediction = resultDigit === targetDigit
-      // legacy: playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
-      playSFX(isCorrectPrediction ? 'mnist_correct' : 'discovery_fail_trumpet', false, isCorrectPrediction ? 0.7 : 0.58)
+      playSFX('mnist_read_result', false, 0.55)
     } catch {
       return
     } finally {

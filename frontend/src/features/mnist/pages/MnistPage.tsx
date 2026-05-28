@@ -272,7 +272,9 @@ function renderMnistStoryTrainingGuideReaction(
         : "is-idle";
     const spriteFrames = isPredicting
       ? postOfficeBotScanFrames
-      : postOfficeBotIdleFrames;
+      : showFail
+        ? postOfficeBotFailFrames
+        : postOfficeBotIdleFrames;
 
     return (
       <div className="mnist-story-guide-reaction" aria-hidden="true">
@@ -313,7 +315,7 @@ function renderMnistStoryTrainingGuideReaction(
     <div className="mnist-story-guide-reaction" aria-hidden="true">
       <img src={guideChildPointLeftSrc} alt="" />
       <div className="mnist-speech-bubble mnist-speech-bubble-left mnist-story-guide-reaction-bubble">
-        아무 숫자나 자유롭게 써봐!
+        {reaction.message}
       </div>
     </div>
   );
@@ -1761,7 +1763,6 @@ function MnistLearningPage() {
               isStoryTrainingPredicting,
               storyTrainingState,
             )}
-            showFinalTestTemplateDigit={false}
             onStateChange={(nextState) => {
               setStoryTrainingState(nextState);
               if (nextState.step === "test-draw") {
