@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_RAG_MISSION_RESPONSE } from '../data/mockRagMissionResponse'
 import type { UseRagMissionResult } from '../hooks/useRagMission'
 import RagPage, {
+  getRagDoneDestination,
+  getRagStoryOpeningCompleteDestination,
   isInvalidCardRewardReturnState,
   isInvalidCardResultRewardBridgeState,
   isResidentAnswerDebugBridgeState,
@@ -54,6 +56,16 @@ let mission: UseRagMissionResult = defaultMission
 
 vi.mock('../hooks/useRagMission', () => ({
   useRagMission: () => mission,
+}))
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: {
+      selectedCharacter: {
+        characterId: 1,
+      },
+    },
+  }),
 }))
 
 describe('RagPage', () => {
@@ -177,5 +189,15 @@ describe('RagPage', () => {
       scanPhase: 'done',
       answerStatus: 'success',
     })).toBe(false)
+  })
+
+  it('returns home after completing /rag when the user entered from home', () => {
+    expect(getRagDoneDestination(new URLSearchParams('returnTo=home'))).toBe('/home')
+    expect(getRagStoryOpeningCompleteDestination(new URLSearchParams('returnTo=home'))).toBe('/home')
+  })
+
+  it('keeps the story completion destinations when the user entered from story', () => {
+    expect(getRagDoneDestination(new URLSearchParams('fromStory=1'))).toBe('/story/rag/complete')
+    expect(getRagStoryOpeningCompleteDestination(new URLSearchParams('fromStory=1'))).toBe('/story/ending')
   })
 })

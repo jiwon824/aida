@@ -9,6 +9,8 @@ type PetDiscoverySceneRendererProps = {
   scene: PetDiscoveryScene;
   characterName: string;
   characterImageSrc?: string;
+  portraitClassName?: string;
+  portraitBottomOffset?: string;
   canAdvance: boolean;
   onAdvance: () => void;
   advanceDisabled?: boolean;
@@ -19,6 +21,8 @@ export default function PetDiscoverySceneRenderer({
   scene,
   characterName,
   characterImageSrc,
+  portraitClassName,
+  portraitBottomOffset,
   canAdvance,
   onAdvance,
   advanceDisabled = false,
@@ -42,6 +46,8 @@ export default function PetDiscoverySceneRenderer({
       <StoryCharacterDialogueRight
         characterName={characterName}
         characterImageSrc={characterImageSrc}
+        portraitClassName={portraitClassName}
+        portraitBottomOffset={portraitBottomOffset}
         canAdvance={canAdvance}
         onAdvance={onAdvance}
         advanceDisabled={advanceDisabled}
@@ -56,6 +62,8 @@ export default function PetDiscoverySceneRenderer({
     <StoryCharacterDialogueLeft
       characterName={characterName}
       characterImageSrc={characterImageSrc}
+      portraitClassName={portraitClassName}
+      portraitBottomOffset={portraitBottomOffset}
       canAdvance={canAdvance}
       onAdvance={onAdvance}
       advanceDisabled={advanceDisabled}

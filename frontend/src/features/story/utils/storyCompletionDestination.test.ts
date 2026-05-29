@@ -9,7 +9,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('onboarding', 'PET', completeScenario, fetchProgress),
-    ).resolves.toBe('/story')
+    ).resolves.toEqual({ destination: '/story', nextScenarioAlreadyCompleted: false })
     expect(completeScenario).not.toHaveBeenCalled()
     expect(fetchProgress).not.toHaveBeenCalled()
   })
@@ -25,8 +25,44 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'PET', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/mnist')
+    ).resolves.toEqual({ destination: '/story/mnist', nextScenarioAlreadyCompleted: false })
     expect(completeScenario).toHaveBeenCalledWith('PET')
+  })
+
+  it('flags the next scenario as already completed when revisiting an earlier replay path', async () => {
+    const completeScenario = vi.fn().mockResolvedValue(undefined)
+    const fetchProgress = vi.fn().mockResolvedValue({
+      totalCount: 3,
+      completedCount: 3,
+      nextScenarioCode: null,
+      scenarios: [
+        { scenarioCode: 'PET', completed: true, completedAt: '2025-01-01' },
+        { scenarioCode: 'MNIST', completed: true, completedAt: '2025-01-02' },
+        { scenarioCode: 'RAG', completed: true, completedAt: '2025-01-03' },
+      ],
+    })
+
+    await expect(
+      resolveStoryCompletionDestination('authenticated', 'PET', completeScenario, fetchProgress),
+    ).resolves.toEqual({ destination: '/story/mnist', nextScenarioAlreadyCompleted: true })
+  })
+
+  it('flags RAG as already completed when replaying MNIST after all stories are done', async () => {
+    const completeScenario = vi.fn().mockResolvedValue(undefined)
+    const fetchProgress = vi.fn().mockResolvedValue({
+      totalCount: 3,
+      completedCount: 3,
+      nextScenarioCode: null,
+      scenarios: [
+        { scenarioCode: 'PET', completed: true, completedAt: '2025-01-01' },
+        { scenarioCode: 'MNIST', completed: true, completedAt: '2025-01-02' },
+        { scenarioCode: 'RAG', completed: true, completedAt: '2025-01-03' },
+      ],
+    })
+
+    await expect(
+      resolveStoryCompletionDestination('authenticated', 'MNIST', completeScenario, fetchProgress),
+    ).resolves.toEqual({ destination: '/story/rag', nextScenarioAlreadyCompleted: true })
   })
 
   it('opens the RAG story route after completing MNIST when RAG is next', async () => {
@@ -40,7 +76,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'MNIST', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/rag')
+    ).resolves.toEqual({ destination: '/story/rag', nextScenarioAlreadyCompleted: false })
     expect(completeScenario).toHaveBeenCalledWith('MNIST')
   })
 
@@ -55,7 +91,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'MNIST', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/rag')
+    ).resolves.toEqual({ destination: '/story/rag', nextScenarioAlreadyCompleted: false })
   })
 
   it('opens the deterministic next story route when completion save fails before the final story', async () => {
@@ -64,7 +100,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'MNIST', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/rag')
+    ).resolves.toEqual({ destination: '/story/rag', nextScenarioAlreadyCompleted: false })
   })
 
   it('opens the ending story after completing RAG even when every scenario is complete', async () => {
@@ -78,7 +114,7 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'RAG', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/ending')
+    ).resolves.toEqual({ destination: '/story/ending', nextScenarioAlreadyCompleted: false })
   })
 
   it('falls back to the ending story when final story completion save fails', async () => {
@@ -87,6 +123,6 @@ describe('resolveStoryCompletionDestination', () => {
 
     await expect(
       resolveStoryCompletionDestination('authenticated', 'RAG', completeScenario, fetchProgress),
-    ).resolves.toBe('/story/ending')
+    ).resolves.toEqual({ destination: '/story/ending', nextScenarioAlreadyCompleted: false })
   })
 })

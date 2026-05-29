@@ -1512,20 +1512,25 @@
   margin-top: -8px;
 }
 
-.rag-card-preview-hoho-think {
-  position: absolute;
-  left: 35px;
-  top: -58px;
+.story-character-portrait.rag-card-preview-hoho-think,
+.story-character-portrait.rag-card-select-hoho-think {
   width: 171px;
-  height: 225px;
-}
-
-.rag-card-preview-hoho-think img {
-  width: 171px;
+  min-width: 171px;
+  max-width: 171px;
   height: 225px;
   max-width: none;
   max-height: none;
   object-fit: contain;
+}
+
+.story-character-dialogue.left .story-character-portrait.rag-card-preview-hoho-think,
+.story-character-dialogue.left .story-character-portrait.rag-card-select-hoho-think {
+  transform: translateX(calc(-50% - 15px));
+}
+
+.story-character-dialogue.right .story-character-portrait.rag-card-preview-hoho-think,
+.story-character-dialogue.right .story-character-portrait.rag-card-select-hoho-think {
+  transform: translateX(calc(50% - 15px));
 }
 
 .rag-character-dialogue-panel {
@@ -1535,8 +1540,6 @@
   bottom: auto;
   box-sizing: border-box;
   width: 1280px;
-  height: 198px;
-  padding: 0;
 }
 
 .rag-character-dialogue-panel .story-character-dialogue.left,
@@ -1544,13 +1547,6 @@
   position: relative;
   width: 100%;
   height: 100%;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.rag-character-dialogue-panel .story-character-dialogue-body {
-  display: block;
-  padding-right: 0;
 }
 
 .rag-character-dialogue-panel .story-character-portrait {
@@ -1570,64 +1566,20 @@
   object-fit: contain;
 }
 
-.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai {
-  left: -59px;
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai,
+.rag-character-dialogue-panel .story-character-portrait.rag-source-card-added-ai {
+  left: -19px;
   top: auto;
-  bottom: 30px;
+  bottom: -70px;
   width: 456px;
   height: 456px;
+  transform: none;
 }
 
-.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai img {
+.rag-character-dialogue-panel .story-character-portrait.rag-a3-dialogue-ai img,
+.rag-character-dialogue-panel .story-character-portrait.rag-source-card-added-ai img {
   width: 456px;
   height: 456px;
-}
-
-.rag-character-dialogue-panel .story-dialogue-speaker {
-  position: absolute;
-  left: 249px;
-  top: 36px;
-  width: 112px;
-  height: 46px;
-  padding: 0;
-  font-size: 32px;
-  line-height: 46px;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.rag-character-dialogue-panel .story-dialogue-text {
-  position: absolute;
-  left: 248px;
-  top: 100px;
-  width: 760px;
-  min-height: 32px;
-  font-size: 32px;
-  line-height: 32px;
-  text-align: left;
-}
-
-.rag-character-dialogue-panel.speaker-ai .story-dialogue-speaker,
-.rag-character-dialogue-panel.speaker-office-ai .story-dialogue-speaker {
-  left: 289px;
-  top: 16px;
-}
-
-.rag-character-dialogue-panel.speaker-ai .story-dialogue-text,
-.rag-character-dialogue-panel.speaker-office-ai .story-dialogue-text {
-  left: 300px;
-  top: 80px;
-}
-
-.rag-character-dialogue-panel .story-actions {
-  right: 44px;
-  bottom: 28px;
-  width: 180px;
-}
-
-.rag-character-dialogue-panel .story-text-action {
-  font-size: 32px;
-  line-height: 32px;
 }
 
 .rag-dialogue-layer .rag-character-dialogue-panel {
@@ -2142,11 +2094,12 @@
 .rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
 .rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait,
 .rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait {
-  left: -74px;
+  left: -19px;
   top: auto;
-  bottom: 30px;
-  width: 450px;
-  height: 450px;
+  bottom: -70px;
+  width: 456px;
+  height: 456px;
+  transform: none;
 }
 
 .rag-mission-frame:has(.rag-source-card-added.type-resident) .rag-character-dialogue-panel .story-character-portrait img,
@@ -2155,8 +2108,8 @@
 .rag-stage-viewport:has(.rag-source-card-added.type-resident) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
 .rag-stage-viewport:has(.rag-source-card-added.type-rumor) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img,
 .rag-stage-viewport:has(.rag-source-card-added.type-empty) .rag-dialogue-layer .rag-character-dialogue-panel .story-character-portrait img {
-  width: 450px;
-  height: 450px;
+  width: 456px;
+  height: 456px;
 }
 
 .rag-mission-main:has(.rag-card-select-grid.is-selectable) {
@@ -3938,6 +3891,15 @@
   image-rendering: pixelated;
 }
 
+.rag-a3-profile-frame img.rag-player2-card-image {
+  left: 0;
+  top: 0;
+  width: 198px;
+  height: 198px;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
 .rag-a3-scan-panel.type-rumor .rag-a3-profile-frame img {
   left: 0;
   top: 0;
@@ -4578,6 +4540,14 @@
   image-rendering: pixelated;
 }
 
+.rag-b5-card-profile img.rag-player2-card-image {
+  left: 0;
+  top: 0;
+  width: 110px;
+  height: 110px;
+  transform: scaleX(-1);
+}
+
 .rag-b5-card h2 {
   position: absolute;
   left: 247px;
@@ -4664,13 +4634,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-.rag-c5-empty-panel::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: rgba(0, 0, 0, 0.5);
 }
 
 .rag-c5-bot {
@@ -4978,6 +4941,10 @@
   object-fit: contain;
   background: #fff;
   image-rendering: pixelated;
+}
+
+.rag-book-profile.rag-player2-card-image {
+  transform: scaleX(-1);
 }
 
 .rag-book-copy {
@@ -5875,6 +5842,22 @@
   word-break: keep-all;
 }
 
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-portrait.rag-story-opening-ai-portrait {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  height: auto;
+  max-height: none;
+}
+
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.left .story-character-portrait.rag-story-opening-ai-portrait {
+  transform: translateX(calc(-50% - 20px));
+}
+
+.rag-dialogue-layer .rag-story-opening-dialogue .story-character-dialogue.right .story-character-portrait.rag-story-opening-ai-portrait {
+  transform: translateX(calc(50% - 20px));
+}
+
 .rag-story-keyword-red {
   color: #d62b20;
 }
@@ -6328,6 +6311,14 @@
   height: 216px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.rag-story-resident-book .rag-a3-profile-frame img.rag-player2-card-image {
+  left: 0;
+  top: 0;
+  width: 198px;
+  height: 198px;
+  transform: scaleX(-1);
 }
 
 .rag-story-resident-book h2 {

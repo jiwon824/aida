@@ -1,7 +1,7 @@
 import type { StoryScene } from '../types'
 import { shouldSkipOnboardingVisualBeatInPlayback } from '../intro/onboardingVisualLayout'
 
-export type OnboardingRegistrationStep = 'nickname' | 'password' | 'preference'
+export type OnboardingRegistrationStep = 'character' | 'nickname' | 'password' | 'preference'
 
 export const ONBOARDING_STORY_SCENES: StoryScene[] = [
     {
@@ -189,7 +189,7 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
       "title": "내레이션_이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
       "speaker": "내레이션",
       "body": "이대로 가면, 마을은 곧 모든 색을 잃을지도 몰라.",
-      "backgroundKey": "townOpening",
+      "backgroundKey": "townColorLoss",
       "characters": [
         {
           "id": "내레이션",
@@ -198,6 +198,19 @@ export const ONBOARDING_STORY_SCENES: StoryScene[] = [
           "speaking": true
         }
       ],
+      "nextSceneId": "onboarding-s011-character"
+    },
+    {
+      "id": "onboarding-s011-character",
+      "sourceId": "S011",
+      "chapter": "?ëª…ë“ƒæ¿¡? ï§ë‰ì“£ ?ë‚†ï¼œ ?ì¢Žê»Œ",
+      "section": "0:00 ~ 0:40 | ?ã…½ë´½???ì’•ê½•ï§ëŠë–›",
+      "kind": "ui",
+      "title": "플레이어 캐릭터 선택",
+      "speaker": "",
+      "body": "마을에 들어갈 캐릭터를 선택한다.",
+      "backgroundKey": "townColorLoss",
+      "characters": [],
       "nextSceneId": "onboarding-s012"
     },
     {
@@ -1156,6 +1169,7 @@ export function getPreviousOnboardingStorySceneId(sceneId: string) {
 }
 
 export function getOnboardingRegistrationStep(sceneId: string): OnboardingRegistrationStep | null {
+  if (sceneId === 'onboarding-s011-character') return 'character'
   if (sceneId === 'onboarding-s029') return 'nickname'
   if (sceneId === 'onboarding-s035') return 'password'
   if (sceneId === 'onboarding-s038') return 'preference'

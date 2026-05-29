@@ -3,6 +3,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import PetDiscoveryPage from './PetDiscoveryPage'
 
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+  }),
+}))
+
 vi.mock('@/features/story/pet/state/petStorySessionStore', () => ({
   usePetStorySession: () => ({
     isInitializing: false,

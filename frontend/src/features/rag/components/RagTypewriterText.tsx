@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+
 type RagTypewriterTextProps = {
   text: string
   className?: string
@@ -23,16 +25,23 @@ export default function RagTypewriterText({
     typeof window === 'undefined' ? text : ''
   ))
   const onCompleteRef = useRef(onComplete)
+  const { playSFX, stopSFX } = useSFX()
+  const playSFXRef = useRef(playSFX)
+  const stopSFXRef = useRef(stopSFX)
+
+  useEffect(() => { onCompleteRef.current = onComplete }, [onComplete])
+  useEffect(() => { playSFXRef.current = playSFX }, [playSFX])
+  useEffect(() => { stopSFXRef.current = stopSFX }, [stopSFX])
 
   useEffect(() => {
-    onCompleteRef.current = onComplete
-  }, [onComplete])
-
-  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDisplayedText('')
 
     let index = 0
     let completeTimer: ReturnType<typeof setTimeout> | undefined
+
+    // 타이핑 시작 시 키보드 소리 루프 재생
+    playSFXRef.current('keyboard_typing', true, 0.35)
 
     const timer = setInterval(() => {
       index += 1
@@ -40,6 +49,7 @@ export default function RagTypewriterText({
 
       if (index >= text.length) {
         clearInterval(timer)
+        stopSFXRef.current('keyboard_typing')
         completeTimer = setTimeout(() => onCompleteRef.current?.(), completeDelay)
       }
     }, speed)
@@ -47,6 +57,7 @@ export default function RagTypewriterText({
     return () => {
       clearInterval(timer)
       if (completeTimer) clearTimeout(completeTimer)
+      stopSFXRef.current('keyboard_typing')
     }
   }, [completeDelay, speed, text])
 

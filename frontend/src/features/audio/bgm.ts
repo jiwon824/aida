@@ -1,4 +1,4 @@
-export type BgmKey = 'pet' | 'mnist' | 'rag'
+export type BgmKey = 'pet' | 'mnist' | 'rag' | 'intro1' | 'intro2'
 
 export type BgmTrack = {
   key: BgmKey
@@ -17,6 +17,14 @@ const BGM_TRACKS: Record<BgmKey, BgmTrack> = {
   rag: {
     key: 'rag',
     src: '/assets/audio/rag_bgm.mp3',
+  },
+  intro1: {
+    key: 'intro1',
+    src: '/assets/audio/intro_1_bgm.mp3',
+  },
+  intro2: {
+    key: 'intro2',
+    src: '/assets/audio/intro_2_bgm.mp3',
   },
 }
 

@@ -7,15 +7,10 @@ import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
 import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
-import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
-import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
-import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
-import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import aiIdleSrc from '@/assets/sprites/characters/ai/ai-idle-1.webp'
 import aiIdlePortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
 import postOfficeBotPortraitSrc from '@/assets/sprites/characters/portraits/postoffice_bot.webp'
-import playerIdleSrc from '@/assets/sprites/characters/player/player_idle_1.webp'
 import wonniIdlePortraitSrc from '@/assets/sprites/characters/portraits/wonni-idle-1.webp'
 import wonniJumpSrc from '@/assets/sprites/characters/wonni/wonni-jump-1.webp'
 import MnistStoryExperience from '@/features/mnist/components/MnistStoryExperience'
@@ -33,6 +28,8 @@ import {
   type MnistStoryExperienceStep,
 } from '@/features/mnist/utils/mnistStoryExperience'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 import { useAuth } from '@/hooks/useAuth'
 
 export type MnistStoryPreviewStep = Extract<MnistStoryExperienceStep, 'ready-to-train' | 'augmenting' | 'test-draw' | 'test-result'>
@@ -54,6 +51,16 @@ const CHARACTER_REACTION_IMAGES: Record<MnistStoryExperienceCharacterReaction['s
   '우체국 AI': postofficeBotSrc,
 }
 
+function getCoachingSpeakerPortraitClassName(imageSrc: string) {
+  if (imageSrc === aiIdlePortraitSrc) return 'mnist-dialogue-ai-portrait'
+  return undefined
+}
+
+function getCoachingSpeakerPortraitBottomOffset(imageSrc: string) {
+  if (imageSrc === aiIdlePortraitSrc) return '-80px'
+  return undefined
+}
+
 function getCharacterReactionImage(
   reaction: MnistStoryExperienceCharacterReaction,
   isFocusedTestReaction: boolean,
@@ -62,7 +69,8 @@ function getCharacterReactionImage(
   return CHARACTER_REACTION_IMAGES[reaction.speaker]
 }
 
-const READY_CHEER_CHARACTERS = [
+function getReadyCheerCharacters(playerImageSrc: string) {
+  return [
   {
     id: 'child',
     imageSrc: aiIdleSrc,
@@ -75,16 +83,22 @@ const READY_CHEER_CHARACTERS = [
   },
   {
     id: 'player',
-    imageSrc: playerIdleSrc,
+    imageSrc: playerImageSrc,
     message: '내가 해냈어!',
   },
-] as const
+  ] as const
+}
 
 function fireMnistReadyConfetti() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   const colors = ['#f6c65b', '#f18aa7', '#7fc9ff', '#95dd7c', '#c99bff']
   const end = Date.now() + 2000
+
+  // 컨페티와 함께 팡파르 효과음 재생
+  const fanfareSfx = new Audio(`/assets/audio/sfx_mnist_fanfare.mp3?v=${Date.now()}`)
+  fanfareSfx.volume = 0.7
+  fanfareSfx.play().catch(() => {})
 
   function frame() {
     confetti({
@@ -175,6 +189,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
   const [characterReaction, setCharacterReaction] = useState(
     () => getMnistStoryExperienceCharacterReaction(initialExperienceState, nickname),
   )
+  const { playSFX } = useSFX()
+  const visibleCoachingPortrait = visibleCoachingDialogue
+    ? COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]
+    : undefined
   const previewSamples = useMemo(() => (previewStep ? createPreviewSamples() : []), [previewStep])
   const visibleSamples = previewStep ? previewSamples : collectedSamples
   const showReadyCheer = experienceState.step === 'ready-to-train'
@@ -182,6 +200,11 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
     characterReaction !== null && (experienceState.step === 'test-draw' || experienceState.step === 'test-result')
   const showCollectionReaction = characterReaction !== null && experienceState.step === 'collect-cards'
   const hasFiredReadyConfettiRef = useRef(false)
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId)
+  const readyCheerCharacters = useMemo(
+    () => getReadyCheerCharacters(playerAssets.idlePortrait),
+    [playerAssets.idlePortrait],
+  )
 
   useEffect(() => {
     if (!showReadyCheer) {
@@ -192,33 +215,12 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
 
     hasFiredReadyConfettiRef.current = true
     fireMnistReadyConfetti()
-  }, [showReadyCheer])
+    playSFX('cartoon_jump', false, 0.8)
+  }, [showReadyCheer, playSFX])
 
   return (
     <>
       <div className="story-mnist-interaction-layer" data-story-learning-connected="true">
-        {/* TODO[dev]: 학습 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-        <button
-          type="button"
-          onClick={onComplete}
-          style={{
-            position: 'absolute',
-            top: 12,
-            right: 12,
-            zIndex: 10,
-            padding: '6px 12px',
-            background: '#ff6b6b',
-            color: '#ffffff',
-            border: '2px solid #2f2924',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          학습 건너뛰기 (임시)
-        </button>
-        {/* /TODO[dev] */}
         <MnistStoryExperience
           collectedSamples={visibleSamples}
           collectionReactionSlot={
@@ -237,17 +239,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
             characterReaction !== null && isFocusedTestReaction ? (
               isPredicting || characterReaction.speaker === '우체국 AI' ? (
                 (() => {
-                  const showFail =
-                    !isPredicting &&
-                    experienceState.step === 'test-result' &&
-                    experienceState.predictedDigit !== null &&
-                    experienceState.predictedDigit !== experienceState.targetDigit
-                  const spriteState = isPredicting ? 'is-scanning' : showFail ? 'is-fail' : 'is-idle'
+                  const spriteState = isPredicting ? 'is-scanning' : 'is-idle'
                   const spriteFrames = isPredicting
                     ? [postOfficeBotPixelScan1Src, postOfficeBotPixelScan2Src, postOfficeBotPixelScan3Src, postOfficeBotPixelScan4Src]
-                    : showFail
-                      ? [postOfficeBotPixelFail1Src, postOfficeBotPixelFail2Src, postOfficeBotPixelFail3Src, postOfficeBotPixelFail4Src]
-                      : [postOfficeBotPixelIdle1Src]
+                    : [postOfficeBotPixelIdle1Src]
                   return (
                 <div className="mnist-story-guide-reaction" aria-hidden="true">
                   <div className="mnist-story-postoffice-ai">
@@ -281,7 +276,10 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
               )
             ) : null
           }
+          displayVariant="story"
           initialState={previewStep ? initialExperienceState : undefined}
+          selectedCharacterId={user?.selectedCharacter?.characterId}
+          scriptFinalTestPredictions
           onCollectSample={async (sample) => {
             const savedSample = await storage.addCumulativeSample(sample)
             storage.addSample(1, savedSample)
@@ -324,7 +322,7 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
           <>
             <style>{`.mnist-character { opacity: 0 !important; }`}</style>
             <div className="story-mnist-ready-cheer" aria-hidden="true">
-            {READY_CHEER_CHARACTERS.map((character) => (
+            {readyCheerCharacters.map((character) => (
               <div key={character.id} className={`story-mnist-ready-cheer-character ${character.id}`}>
                 <img src={character.imageSrc} alt="" />
                 <div className="mnist-speech-bubble story-mnist-ready-cheer-bubble">
@@ -339,7 +337,13 @@ export default function MnistStoryScenePanel({ onComplete, previewStep }: MnistS
       {visibleCoachingDialogue !== null ? (
         <StoryCharacterDialogueLeft
           characterName={visibleCoachingDialogue.speaker}
-          characterImageSrc={COACHING_SPEAKER_PORTRAITS[visibleCoachingDialogue.speaker]}
+          characterImageSrc={visibleCoachingPortrait}
+          portraitClassName={
+            visibleCoachingPortrait ? getCoachingSpeakerPortraitClassName(visibleCoachingPortrait) : undefined
+          }
+          portraitBottomOffset={
+            visibleCoachingPortrait ? getCoachingSpeakerPortraitBottomOffset(visibleCoachingPortrait) : undefined
+          }
         >
           <p className="story-dialogue-text">{visibleCoachingDialogue.message}</p>
         </StoryCharacterDialogueLeft>

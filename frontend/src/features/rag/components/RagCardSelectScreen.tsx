@@ -12,6 +12,7 @@ import rumorButtonSrc from '@/assets/images/story/rag/rag-5/b-button.webp'
 import emptyButtonSrc from '@/assets/images/story/rag/rag-5/c-button.webp'
 import leftButtonSrc from '@/assets/images/story/rag/rag-5/left-button.webp'
 import rightButtonSrc from '@/assets/images/story/rag/rag-5/right-button.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 import { RAG_MISSION_CARDS, getRagMissionCard } from '../data/ragMissionCards'
 import type { RagResidentProfile, RagSourceCardType } from '../types'
@@ -48,6 +49,7 @@ export default function RagCardSelectScreen({
   const [focusedCard, setFocusedCard] = useState<RagSourceCardType | null>(selectedCard)
   const [viewState, setViewState] = useState<CardViewState>(selectedCard ? 'detail' : 'select')
   const [isDetailEntering, setIsDetailEntering] = useState(false)
+  const { playSFX } = useSFX()
   const activeCard = focusedCard ? getRagMissionCard(focusedCard) : null
   const showDetail = isSelectionEnabled && activeCard && viewState === 'detail'
   const detailSelectButtonImage = activeCard?.id === 'resident'
@@ -60,6 +62,7 @@ export default function RagCardSelectScreen({
 
   useEffect(() => {
     if (!isSelectionEnabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFocusedCard(null)
       setViewState('select')
       setIsDetailEntering(false)
@@ -74,9 +77,15 @@ export default function RagCardSelectScreen({
   }, [isSelectionEnabled, selectedCard])
 
   useEffect(() => {
+    if (!isSelectionEnabled || selectedCard) return
+    playSFX('card_slide', false, 0.55)
+  }, [isSelectionEnabled, playSFX, selectedCard])
+
+  useEffect(() => {
     if (viewState !== 'moving') return undefined
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setViewState('detail')
       setIsDetailEntering(false)
       return undefined
@@ -108,6 +117,7 @@ export default function RagCardSelectScreen({
     const current = focusedCard ?? 'resident'
     const currentIndex = CARD_ORDER.indexOf(current)
     const nextIndex = (currentIndex + direction + CARD_ORDER.length) % CARD_ORDER.length
+    playSFX('click', false, 0.45)
     setFocusedCard(CARD_ORDER[nextIndex] ?? 'resident')
   }
 
@@ -116,11 +126,13 @@ export default function RagCardSelectScreen({
 
     setFocusedCard(cardType)
     setViewState('moving')
+    playSFX('card_slide', false, 0.65)
   }
 
   const handleConfirm = () => {
     if (!focusedCard || isSubmitting) return
 
+    playSFX('card_attach', false, 0.7)
     if (focusedCard === 'resident') {
       void onSelectResidentCardAndAsk()
       return
@@ -138,6 +150,7 @@ export default function RagCardSelectScreen({
           speaker="hoho"
           characterImageSrc={!isSelectionEnabled ? hohoThink1Src : hohoThink2Src}
           portraitClassName={!isSelectionEnabled ? 'rag-card-preview-hoho-think' : 'rag-card-select-hoho-think'}
+          portraitBottomOffset="-10px"
           typewriterText={dialogueText}
           typewriterSpeed={60}
           typewriterCompleteDelay={isSelectionEnabled ? undefined : 1000}
@@ -164,7 +177,11 @@ export default function RagCardSelectScreen({
           >
             <img src={leftButtonSrc} alt="" aria-hidden="true" />
           </button>
-          <RagSourceCard card={activeCard} selected compact />
+          <RagSourceCard
+            card={activeCard}
+            selected
+            compact
+          />
           <article className="rag-card-detail-info">
             {renderCardDetail(activeCard.id, residentProfile)}
           </article>

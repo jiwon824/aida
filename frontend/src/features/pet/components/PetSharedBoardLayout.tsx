@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const BOARD_W = 1280
 const BOARD_H = 800
@@ -32,16 +32,19 @@ export default function PetSharedBoardLayout({ children, showHeader = true }: Pe
     return () => ro.disconnect()
   }, [])
 
+  const boardStyle: CSSProperties = {
+    width: BOARD_W,
+    height: BOARD_H,
+    transform: `scale(${scale})`,
+    transformOrigin: 'center center',
+    ['--pet-board-scale' as string]: scale,
+  }
+
   return (
     <div className="pet-intro-scaler-root" ref={containerRef}>
       <div
         className="pet-intro-board"
-        style={{
-          width: BOARD_W,
-          height: BOARD_H,
-          transform: `scale(${scale})`,
-          transformOrigin: 'center center',
-        }}
+        style={boardStyle}
       >
         {/* ── 타이틀 간판 ── */}
         {showHeader && <div className="pet-intro-title-sign">동물유치원</div>}

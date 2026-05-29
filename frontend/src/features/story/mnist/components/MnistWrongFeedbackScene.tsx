@@ -5,6 +5,7 @@ import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
 import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
 import postOfficeBotPixelFail4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_4.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 type Props = {
   overlay?: boolean
@@ -27,13 +28,18 @@ const UNUSUAL_THREE = { font: 'Ownglyph wiseelist', rotate: 14 }
 
 export default function MnistWrongFeedbackScene({ overlay = false, onComplete }: Props) {
   const [phase, setPhase] = useState<'showing' | 'fail' | 'done'>(overlay ? 'fail' : 'showing')
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     if (overlay) return
-    const t1 = setTimeout(() => setPhase('fail'), 1000)
+    const t1 = setTimeout(() => {
+      setPhase('fail')
+      playSFX('pop_wrong', false, 0.8)
+      playSFX('robot_squeak', false, 0.50)
+    }, 1000)
     const t2 = setTimeout(() => setPhase('done'), 2400)
     return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [overlay])
+  }, [overlay, playSFX])
 
   return (
     <section className={`story-mnist-wrong-feedback-scene${overlay ? ' is-overlay' : ''}`} aria-label="오답 피드백">
@@ -99,7 +105,10 @@ export default function MnistWrongFeedbackScene({ overlay = false, onComplete }:
         <button
           className="story-mnist-wrong-advance story-text-action"
           type="button"
-          onClick={onComplete}
+          onClick={() => {
+            playSFX('click', false, 0.5)
+            onComplete?.()
+          }}
         >
           다음
         </button>

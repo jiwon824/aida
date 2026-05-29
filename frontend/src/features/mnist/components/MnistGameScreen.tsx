@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { predictMnist } from '@/features/mnist/utils/mnistModel'
+import {
+  predictMnist,
+  reloadPersonalWeightsFromServer,
+} from '@/features/mnist/utils/mnistModel'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { useAuth } from '@/hooks/useAuth'
 
 import MnistGameCanvas, { type MnistGameCanvasHandle } from './MnistGameCanvas'
@@ -78,13 +82,35 @@ type MnistGameScreenProps = {
   onExit: () => void
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
   const { user } = useAuth()
+  const { playSFX } = useSFX()
   const tutorialKey = useMemo(
     () => `${TUTORIAL_SEEN_KEY_PREFIX}:${user ? `user:${user.userId}` : 'dev-local'}`,
     [user],
   )
   const [tutorialStep, setTutorialStep] = useState<MnistGameTutorialStep | null>(null)
+  const [isModelLoading, setIsModelLoading] = useState(true)
+
+  // 게임은 "AI 학습시키기(챌린지)"에서 저장한 서버 가중치로만 진행한다.
+  // 스토리에서 학습이 일어났다면 cachedModel 이 스토리 가중치로 덮여있을 수 있으니
+  // 마운트 시 서버 가중치를 강제로 다시 적용한다.
+  useEffect(() => {
+    let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsModelLoading(true)
+    reloadPersonalWeightsFromServer()
+      .catch(() => {
+        /* 실패 시에도 게임 자체는 가능하도록 진행 (cachedModel 유지) */
+      })
+      .finally(() => {
+        if (!cancelled) setIsModelLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
   const skyRef = useRef<HTMLDivElement>(null)
   const canvasSlotRef = useRef<HTMLDivElement>(null)
   const predictionSlotRef = useRef<HTMLDivElement>(null)
@@ -94,6 +120,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   useEffect(() => {
     try {
       if (typeof window !== 'undefined' && localStorage.getItem(tutorialKey) !== 'true') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setTutorialStep('intro-1')
       }
     } catch {
@@ -157,6 +184,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   useEffect(() => {
     if (gameState !== 'countdown') return
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCountdownIndex(0)
     const timers: ReturnType<typeof setTimeout>[] = []
     for (let i = 1; i < COUNTDOWN_SEQUENCE.length; i += 1) {
@@ -187,7 +215,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   // 목숨 소진 시 게임 오버
   useEffect(() => {
     if (gameState === 'playing' && lives <= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setGameState('gameover')
+      canvasRef.current?.stopPencilWrite()
       setEnvelopes([])
     }
   }, [gameState, lives])
@@ -195,6 +225,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
   // 레벨 토스트: playing 진입 또는 레벨 변경 시 1.5초 표시
   useEffect(() => {
     if (gameState !== 'playing') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLevelToast(null)
       return
     }
@@ -228,7 +259,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
     setPrediction(null)
   }
 
-  const handleSubmitCanvas = async () => {
+  const handleSubmitCanvas = useCallback(async () => {
     const handle = canvasRef.current
     const canvas = handle?.getCanvas()
     if (!handle || !canvas || handle.isEmpty()) return
@@ -261,6 +292,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
             prev.map((env) => (env.id === target.id ? { ...env, phase: 'opening' } : env)),
           )
           setScore((prev) => prev + 1)
+          playSFX('mnist_game_recognition_success', false, 0.65)
+        } else {
+          playSFX('mnist_game_recognition_failure', false, 0.55, { stopAfterMs: 900 })
         }
       }
     } catch {
@@ -269,7 +303,30 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
       setIsPredicting(false)
       canvasRef.current?.clear()
     }
-  }
+  }, [envelopes, gameState, playSFX])
+
+  useEffect(() => {
+    if (tutorialStep !== null) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null
+      const tagName = target?.tagName
+      const isEditableTarget =
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        target?.isContentEditable === true
+
+      if (isEditableTarget) return
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+
+      event.preventDefault()
+      void handleSubmitCanvas()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleSubmitCanvas, tutorialStep])
 
   return (
     <div className="mnist-game-screen">
@@ -331,8 +388,9 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
                 type="button"
                 className="btn-confirm mnist-game-start-button"
                 onClick={handleStart}
+                disabled={isModelLoading}
               >
-                게임 시작
+                {isModelLoading ? '학습된 AI 불러오는 중…' : '게임 시작'}
               </button>
               <button
                 type="button"

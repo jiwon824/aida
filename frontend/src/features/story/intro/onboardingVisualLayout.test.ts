@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { ONBOARDING_STORY_SCENES } from '../data/onboardingStory'
 import {
   ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS,
+  ONBOARDING_RESIDENTS_TRUSTED_AI_NARRATION,
   getOnboardingVisualBeatSourceIds,
   getOnboardingVisualBeatNarration,
+  getOnboardingVisualBeatStepCount,
   getOnboardingVisualLayout,
   shouldRenderOnboardingSceneAsVisualBeat,
 } from './onboardingVisualLayout'
@@ -58,12 +60,16 @@ describe('onboardingVisualLayout', () => {
     expect(getOnboardingVisualBeatNarration(scene('S006'))).toBe(narration)
     expect(getOnboardingVisualBeatNarration(scene('S007'))).toBe(narration)
     expect(getOnboardingVisualBeatNarration(scene('S008'))).toBe(narration)
+    expect(getOnboardingVisualBeatNarration(scene('S006'), 3)).toBe(
+      ONBOARDING_RESIDENTS_TRUSTED_AI_NARRATION,
+    )
     expect(getOnboardingVisualBeatNarration(scene('S012'))).toBeNull()
   })
 
-  it('groups the three strange AI examples under the first narration beat', () => {
+  it('groups the three strange AI examples and the resident consequence under the first narration beat', () => {
     expect(getOnboardingVisualBeatSourceIds(scene('S006'))).toEqual(['S006', 'S007', 'S008'])
     expect(getOnboardingVisualBeatSourceIds(scene('S007'))).toEqual([])
+    expect(getOnboardingVisualBeatStepCount(scene('S006'))).toBe(4)
     expect(ONBOARDING_VISUAL_BEAT_AUTO_ADVANCE_MS).toBe(1400)
   })
 

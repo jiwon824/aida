@@ -18,11 +18,13 @@ describe('story visual contract', () => {
 
     expect(frameBlock).not.toContain('border-image')
     expect(frameBlock).toContain('padding: 0')
+    expect(frameBlock).toContain('--story-frame-border-width: clamp(30px, 4.2vmin, 46px)')
     expect(frameOverlayBlock).toContain(
       "border-image: url('@/assets/images/common/story-scene-frame-overlay.webp') 90 round",
     )
     expect(frameOverlayBlock).toContain('position: absolute')
     expect(frameOverlayBlock).toContain('inset: -8px')
+    expect(frameOverlayBlock).toContain('border: var(--story-frame-border-width) solid transparent')
   })
 
   it('lets onboarding story use the full app viewport like pet mode', () => {
@@ -34,24 +36,24 @@ describe('story visual contract', () => {
     const dialoguePanelBlock = cssBlock('.story-scene-dialogue-panel')
     const characterDialogueBlock = cssBlock('.story-character-dialogue')
     const portraitBlock = cssBlock('.story-character-portrait')
-    const portraitImageBlock = cssBlock('.story-character-portrait img')
     const dialogueBodyBlock = cssBlock('.story-character-dialogue-body')
 
     expect(dialoguePanelBlock).toContain('overflow: visible')
     expect(characterDialogueBlock).toContain('height: 100%')
     expect(characterDialogueBlock).toContain('display: grid')
     expect(characterDialogueBlock).toContain('align-items: center')
-    expect(characterDialogueBlock).not.toContain('position: relative')
+    expect(characterDialogueBlock).toContain('position: relative')
     expect(characterDialogueBlock).not.toContain('grid-template-columns')
     expect(characterDialogueBlock).not.toContain('min-height')
     expect(portraitBlock).toContain('position: absolute')
     expect(portraitBlock).toContain('top: auto')
-    expect(portraitBlock).toContain('bottom: 30px')
-    expect(portraitBlock).toContain('width: clamp(132px, 18vw, 230px)')
-    expect(portraitBlock).toContain('height: clamp(180px, 34dvh, 320px)')
-    expect(portraitBlock).toContain('place-items: end center')
-    expect(portraitImageBlock).toContain('max-height: 100%')
-    expect(portraitImageBlock).toContain('object-position: center bottom')
+    expect(portraitBlock).toContain('--story-character-portrait-bottom: calc(var(--story-frame-border-width) + clamp(34px, 4dvh, 52px))')
+    expect(portraitBlock).toContain('bottom: var(--story-character-portrait-bottom)')
+    expect(portraitBlock).toContain('width: auto')
+    expect(portraitBlock).toContain('height: clamp(180px, 30dvh, 292px)')
+    expect(portraitBlock).toContain('display: block')
+    expect(portraitBlock).toContain('max-width: clamp(132px, 18vw, 230px)')
+    expect(portraitBlock).toContain('object-position: center bottom')
     expect(dialogueBodyBlock).toContain('gap: 12px')
     expect(dialogueBodyBlock).not.toContain('padding-top')
     expect(dialogueBodyBlock).not.toContain('max-height')
@@ -68,7 +70,7 @@ describe('story visual contract', () => {
     expect(actionsBlock).toContain('right: clamp(20px, 4vw, 52px)')
     expect(actionsBlock).toContain('bottom: clamp(12px, 1.5vw, 18px)')
     expect(actionsBlock).toContain('width: clamp(92px, 11vw, 148px)')
-    expect(rightDialogueActionsBlock).toContain('right: calc(clamp(20px, 4vw, 52px) + 160px)')
+    expect(rightDialogueActionsBlock).toContain('right: calc(clamp(20px, 4vw, 52px) + 200px)')
     expect(textActionBlock).toContain('white-space: nowrap')
     expect(textActionBlock).not.toContain('width: 100%')
     expect(textActionBlock).not.toContain('text-align: right')
@@ -138,7 +140,7 @@ describe('story visual contract', () => {
   })
 
   it('does not mirror right-side character portraits', () => {
-    const rightPortraitImageBlock = cssBlock('.story-character-dialogue.right .story-character-portrait img')
+    const rightPortraitImageBlock = cssBlock('.story-character-dialogue.right .story-character-portrait')
 
     expect(rightPortraitImageBlock).not.toContain('scaleX(-1)')
   })
@@ -146,6 +148,7 @@ describe('story visual contract', () => {
   it('offsets the right-side portrait slightly outward', () => {
     const rightPortraitBlock = cssBlock('.story-character-dialogue.right .story-character-portrait')
 
-    expect(rightPortraitBlock).toContain('right: calc(clamp(-8px, 2vw, 24px) - 5px)')
+    expect(rightPortraitBlock).toContain('right: calc(var(--story-character-dialogue-content-start) / 2)')
+    expect(rightPortraitBlock).toContain('transform: translateX(50%)')
   })
 })

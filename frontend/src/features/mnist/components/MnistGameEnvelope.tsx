@@ -42,6 +42,7 @@ export default function MnistGameEnvelope({
     if (phase !== 'opening' && phase !== 'torn') return
 
     const frames = phase === 'opening' ? OPEN_FRAMES : TORN_FRAMES
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFrameIndex(0)
     const timers: ReturnType<typeof setTimeout>[] = []
     for (let i = 1; i < frames.length; i += 1) {

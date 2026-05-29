@@ -5,7 +5,6 @@ import postOfficeBotObj1Src from "@/assets/sprites/characters/bot/mnist/postoffi
 import postOfficeBotObj2Src from "@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_obj2.webp";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.padded.webp";
 import aiIdle7Src from "@/assets/sprites/characters/ai/ai-idle-7.webp";
-import playerIdleSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import wonniIdleSrc from "@/assets/sprites/characters/wonni/wonni-idle.webp";
 import wonniLetterPileSrc from "@/assets/sprites/characters/wonni/wonni-letter-pile.webp";
 import wonniConfusedStopSrc from "@/assets/sprites/characters/wonni/wonni-confused-stop.webp";
@@ -16,7 +15,9 @@ import wonniConfusedWalk1Src from "@/assets/sprites/characters/wonni/wonni-confu
 import wonniConfusedWalk2Src from "@/assets/sprites/characters/wonni/wonni-confused-walk-2.webp";
 
 import type { StoryScene } from "../../types";
+import { getPlayerCharacterAssets } from "../../utils/playerCharacterAssets";
 import MnistSceneBackground from "./MnistSceneBackground";
+import { useSFX } from "../../shared/hooks/useSFX";
 import type {
   MnistDiscoveryHandwritingPhase,
   MnistDiscoveryPostOfficeAiVariant,
@@ -29,6 +30,7 @@ type MnistStoryVisualProps = {
   discoveryResultDigit?: number | null;
   discoveryDrawingDataUrl?: string | null;
   discoveryShowAction?: boolean;
+  selectedCharacterId?: number | null;
   onDiscoveryComplete?: (
     predictedDigit?: number,
     drawingDataUrl?: string,
@@ -61,6 +63,7 @@ export default function MnistStoryVisual({
   discoveryResultDigit = null,
   discoveryDrawingDataUrl = null,
   discoveryShowAction = true,
+  selectedCharacterId = null,
   onDiscoveryComplete,
 }: MnistStoryVisualProps) {
   const sceneSourceId = scene?.sourceId;
@@ -111,6 +114,8 @@ export default function MnistStoryVisual({
   const showWonniCircleBubble = sceneNumber === 183 || sceneNumber === 188;
   // S184 — 워니 "아직 헷갈리나 봐" 오답 (빨간 X)
   const showWonniXBubble = sceneNumber === 184;
+  const isMnistIntroOpeningScene = scene?.id === "mnist-s127";
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId);
 
   // 화자 기반 talking 제스처: 본인이 대사 중일 때만 양팔 번갈아 모션
   const currentSpeaker = scene?.speaker;
@@ -118,16 +123,50 @@ export default function MnistStoryVisual({
   const isAiSpeaking = currentSpeaker === "우체국 AI";
   const isGuideSpeaking = currentSpeaker === "아이";
 
-  const [wonniPhase, setWonniPhase] = useState<WonniPhase>("walking");
+  // wonniPhase: 씬이 바뀔 때마다 동기적으로 "walking"으로 초기화
+  // useEffect 비동기 리셋 대신 [phase, sceneId] 튜플로 관리하여 Race Condition 방지
+  const [wonniPhaseState, setWonniPhaseState] = useState<{ phase: WonniPhase; sceneId: string | undefined }>({
+    phase: "walking",
+    sceneId: scene?.id,
+  });
+  const { playSFX, stopSFX } = useSFX();
 
-  useEffect(() => {
-    if (isWonniConfused || isWonniWalkingToGuide) {
-      setWonniPhase("walking");
-    }
-  }, [isWonniConfused, isWonniWalkingToGuide, scene?.id]);
+  // 씬이 걷기 씬으로 바뀐 경우 → 이번 렌더에서 즉시 "walking"으로 파생
+  const isWalkingScene = isWonniConfused || isWonniWalkingToGuide;
+  const wonniPhase: WonniPhase =
+    wonniPhaseState.sceneId !== scene?.id && isWalkingScene
+      ? "walking"
+      : wonniPhaseState.phase;
+
+  // 상태가 stale한 경우 동기 업데이트 예약 (무한 루프 방지: 조건 변경 시만)
+  if (wonniPhaseState.sceneId !== scene?.id) {
+    setWonniPhaseState({ phase: wonniPhase, sceneId: scene?.id });
+  }
 
   const showConfusedWalk = isWonniConfused && wonniPhase === "walking";
   const showWalkToGuide = isWonniWalkingToGuide && wonniPhase === "walking";
+
+  // 워니 이동 구간에만 발소리 SFX 재생
+  const isWonniWalking = showConfusedWalk || showWalkToGuide;
+  useEffect(() => {
+    if (isWonniWalking) {
+      playSFX("wonni_run", true, 0.75);
+    } else {
+      stopSFX("wonni_run");
+    }
+    return () => {
+      stopSFX("wonni_run");
+    };
+  }, [isWonniWalking, playSFX, stopSFX]);
+
+  // S131 — 편지 X 마킹 등장 시 실패음 재생 (0.5초 지연)
+  useEffect(() => {
+    if (!showWonniWrongLetterBubble) return;
+    const timer = setTimeout(() => {
+      playSFX("letter_fail", false, 1.0);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [showWonniWrongLetterBubble, playSFX]);
 
   // Discovery handwriting scene 관련 상태 (dev 머지로 들어온 기능)
   const shouldShowDiscoveryResult = discoveryPhase === "result";
@@ -394,7 +433,10 @@ export default function MnistStoryVisual({
   ) : null;
 
   return (
-    <div className="mnist-stage-wrapper" aria-hidden="true">
+    <div
+      className={`mnist-stage-wrapper${isMnistIntroOpeningScene ? " mnist-stage-wrapper-intro-opening" : ""}`}
+      aria-hidden="true"
+    >
       <div className="mnist-stage">
         <MnistSceneBackground
           previewDiscovery={discoveryPhase ?? undefined}
@@ -441,7 +483,7 @@ export default function MnistStoryVisual({
                 className="mnist-character mnist-character-wonni mnist-character-wonni-confused"
                 onAnimationEnd={(event) => {
                   if (event.animationName === WONNI_CONFUSED_PACE_ANIMATION) {
-                    setWonniPhase("idle");
+                    setWonniPhaseState({ phase: "idle", sceneId: scene?.id });
                   }
                 }}
               >
@@ -464,7 +506,7 @@ export default function MnistStoryVisual({
                 className="mnist-character mnist-character-wonni mnist-character-wonni-walk-to-guide"
                 onAnimationEnd={(event) => {
                   if (event.animationName === WONNI_WALK_TO_GUIDE_ANIMATION) {
-                    setWonniPhase("idle");
+                    setWonniPhaseState({ phase: "idle", sceneId: scene?.id });
                   }
                 }}
               >
@@ -562,7 +604,7 @@ export default function MnistStoryVisual({
             <div className="mnist-character mnist-character-player">
               <img
                 className="mnist-character-image"
-                src={playerIdleSrc}
+                src={playerAssets.idlePortrait}
                 alt=""
               />
             </div>

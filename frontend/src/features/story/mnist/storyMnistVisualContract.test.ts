@@ -75,6 +75,7 @@ describe('story MNIST visual contract', () => {
     const rowBlock = cssBlock('.story-mnist-choice-card-row')
     const cardBlock = cssBlock('.story-mnist-choice-card')
     const cardFrameBlock = cssBlock('.story-mnist-choice-card-front,\n.story-mnist-choice-card-back')
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const cardFrontBlock = cssBlock('.story-mnist-choice-card-front')
     const sampleRowBlock = cssBlock('.story-mnist-choice-card-samples')
     const titleBlock = cssBlock('.story-mnist-choice-card-title')
@@ -302,16 +303,19 @@ describe('story MNIST visual contract', () => {
 
   it('places the ready completion cheer in the former card area without static confetti nodes', () => {
     const cheerBlock = cssBlock('.story-mnist-ready-cheer')
-    const cheerBubbleBlock = cssBlock('.story-mnist-ready-cheer-bubble')
+    const cheerBubbleBlock = cssBlock('.story-mnist-ready-cheer .story-mnist-ready-cheer-bubble')
 
-    expect(cheerBlock).toContain('top: 54%')
-    expect(cheerBlock).toContain('left: 32%')
+    expect(cheerBlock).toContain('top: 53%')
+    expect(cheerBlock).toContain('left: 31%')
     expect(cheerBlock).toContain('z-index: 3')
-    expect(cheerBlock).toContain('gap: clamp(42px, 6vw, 92px)')
-    expect(cheerBlock).toContain('width: min(720px, 58vw)')
-    expect(cheerBubbleBlock).toContain('width: min(190px, 18vw)')
+    expect(cheerBlock).toContain('gap: clamp(54px, 6.2vw, 104px)')
+    expect(cheerBlock).toContain('width: min(760px, 54vw)')
+    expect(cheerBubbleBlock).toContain('width: min(176px, 14vw)')
     expect(cheerBubbleBlock).toContain('bottom: calc(100% + clamp(8px, 1.4vmin, 16px))')
     expect(cheerBubbleBlock).toContain('text-align: center')
+    expect(cheerBubbleBlock).toContain('white-space: normal')
+    expect(cssBlock('.story-mnist-ready-cheer-character.child .story-mnist-ready-cheer-bubble')).toContain('translateX(-58%)')
+    expect(cssBlock('.story-mnist-ready-cheer-character.player .story-mnist-ready-cheer-bubble')).toContain('translateX(-42%)')
     expect(cssBlock('.story-mnist-ready-cheer-character')).toContain('story-mnist-ready-cheer-jump 840ms 420ms')
     expect(cssBlock('.story-mnist-ready-cheer-character')).toContain('3 both')
     expect(cssBlock('.story-mnist-ready-cheer-character.player img')).toContain('transform: scaleX(-1)')

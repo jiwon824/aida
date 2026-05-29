@@ -8,7 +8,7 @@ describe('homeModes', () => {
   })
 
   it('routes each learning place to its page', () => {
-    expect(HOME_MODE_OPTIONS.map((option) => option.to)).toEqual(['/pet', '/mnist', '/rag'])
+    expect(HOME_MODE_OPTIONS.map((option) => option.to)).toEqual(['/pet', '/mnist', '/rag?returnTo=home'])
   })
 
   it('uses place names for learning card titles', () => {

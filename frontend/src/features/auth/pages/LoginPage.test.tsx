@@ -32,7 +32,6 @@ vi.mock('@/hooks/useAuth', () => ({
 }))
 
 const loginMock = vi.fn()
-const loginAsDevUserMock = vi.fn()
 const useStateMock = vi.mocked((await import('react')).useState)
 
 function findElementByType(element: ReactElement, type: string): ReactElement {
@@ -84,7 +83,7 @@ describe('LoginPage', () => {
       user: null,
       loading: false,
       login: loginMock,
-      loginAsDevUser: loginAsDevUserMock,
+      loginAsDevUser: vi.fn(),
       logout: vi.fn(),
       refreshSession: vi.fn(),
     })
@@ -105,12 +104,11 @@ describe('LoginPage', () => {
     expect(loginMock).toHaveBeenCalledWith('tester', '1234')
   })
 
-  it('does not compute a separate destination for dev login', async () => {
+  it('does not render the temporary developer login action', () => {
     const page = LoginPage() as ReactElement
-    const devLoginButton = findElementByText(page, '개발용 임시 로그인')
 
-    await devLoginButton.props.onClick()
-
-    expect(loginAsDevUserMock).toHaveBeenCalledTimes(1)
+    expect(() => findElementByText(page, '개발용 임시 로그인')).toThrow(
+      'Could not find element with text: 개발용 임시 로그인',
+    )
   })
 })

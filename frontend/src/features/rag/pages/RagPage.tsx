@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
@@ -7,7 +7,10 @@ import {
   saveRagUserCard,
   type GenerateRagAnswerResponse,
 } from '@/api/rag'
+import { completeLearningScenario } from '@/api/learningScenarios'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import { loadStoryProfileDraft } from '@/features/story/utils/storyProfileDraft'
+import { useAuth } from '@/hooks/useAuth'
 
 import RagCardFeedbackScreen from '../components/RagCardFeedbackScreen'
 import RagCardSelectScreen from '../components/RagCardSelectScreen'
@@ -32,12 +35,19 @@ function getInitialResidentProfile(): RagResidentProfile {
   return loadStoryProfileDraft()
 }
 
-const DEBUG_CANDIDATE_CARDS = [
-  createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
-  createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
-  createDebugInputCard('debug-resident-player', 'yeaji', '파란색', '샌드위치'),
-  createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
-]
+function createDebugCandidateCards(profile: RagResidentProfile) {
+  return [
+    createDebugInputCard('debug-resident-1', '주민 1', '초록색', '비빔밥'),
+    createDebugInputCard('debug-resident-2', '주민 2', '노란색', '떡볶이'),
+    createDebugInputCard(
+      'debug-resident-player',
+      profile.nickname,
+      profile.favoriteColor,
+      profile.favoriteFood,
+    ),
+    createDebugInputCard('debug-resident-3', '주민 3', '보라색', '김밥'),
+  ]
+}
 
 function createDebugInputCard(
   cardId: string,
@@ -76,12 +86,13 @@ function createDebugRagAnswerResponse(
   answerMode: GenerateRagAnswerResponse['answerMode'],
   profile: RagResidentProfile,
 ): GenerateRagAnswerResponse {
-  const selectedCard = DEBUG_CANDIDATE_CARDS[2]
+  const candidateCards = createDebugCandidateCards(profile)
+  const selectedCard = candidateCards[2]
 
   return {
     answerMode,
     answer: `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`,
-    candidateCards: DEBUG_CANDIDATE_CARDS,
+    candidateCards,
     selectedCard,
     retrievedSources: selectedCard.items.map((item) => ({
       cardId: selectedCard.cardId,
@@ -116,6 +127,7 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
   }
   const answer = `주민등록 책에서 찾았어요. 당신은 ${profile.nickname}님이고, 좋아하는 색은 ${profile.favoriteColor}, 좋아하는 음식은 ${profile.favoriteFood}이에요.`
   const evidence = createDebugEvidence(profile)
+  const candidateCards = createDebugCandidateCards(profile)
   const normalizedDebugStep = debugStep.toLowerCase()
 
   switch (normalizedDebugStep) {
@@ -165,8 +177,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'searching-db',
         candidateStatus: 'loading',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-3':
@@ -179,8 +191,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         selectedCard: 'resident',
         scanPhase: 'scanning-card',
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'loading',
       }
     case 'rag-a-4':
@@ -191,8 +203,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 0,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -207,8 +219,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 1,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -221,8 +233,8 @@ function createDebugState(debugStep: string | null, profile: RagResidentProfile)
         scanPhase: 'done',
         dialogIndex: 2,
         candidateStatus: 'success',
-        candidateCards: DEBUG_CANDIDATE_CARDS,
-        candidateSelectedCard: DEBUG_CANDIDATE_CARDS[2],
+        candidateCards,
+        candidateSelectedCard: candidateCards[2],
         answerStatus: 'success',
         answer,
         evidence,
@@ -299,6 +311,7 @@ function getNextDebugStepAfterCardAdded(cardType: RagSourceCardType): string {
   return 'rag-c-2'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentAnswerDebugBridgeState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && state.selectedCard === 'resident'
@@ -307,6 +320,7 @@ export function isResidentAnswerDebugBridgeState(state: RagMissionState): boolea
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentEvidenceExplainState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && state.selectedCard === 'resident'
@@ -315,6 +329,7 @@ export function isResidentEvidenceExplainState(state: RagMissionState): boolean 
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isResidentRewardStoryBridgeState(state: RagMissionState): boolean {
   return state.step === 'reward'
     && state.selectedCard === 'resident'
@@ -322,6 +337,7 @@ export function isResidentRewardStoryBridgeState(state: RagMissionState): boolea
     && state.answerStatus === 'success'
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isInvalidCardResultRewardBridgeState(state: RagMissionState): boolean {
   return state.step === 'card-feedback'
     && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
@@ -329,10 +345,24 @@ export function isInvalidCardResultRewardBridgeState(state: RagMissionState): bo
     && state.dialogIndex === 1
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function isInvalidCardRewardReturnState(state: RagMissionState): boolean {
   return state.step === 'reward'
     && (state.selectedCard === 'rumor' || state.selectedCard === 'empty')
     && state.scanPhase === 'done'
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function getRagDoneDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  if (params.get('fromStory') === '1') return '/story/rag/complete'
+  return '/story'
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function getRagStoryOpeningCompleteDestination(params: URLSearchParams): string {
+  if (params.get('returnTo') === 'home') return '/home'
+  return '/story/ending'
 }
 
 export default function RagPage() {
@@ -342,8 +372,27 @@ export default function RagPage() {
   const [residentProfile, setResidentProfile] = useState<RagResidentProfile>(getInitialResidentProfile)
   const [storyOpeningReadyToAdvance, setStoryOpeningReadyToAdvance] = useState(true)
   const scanTypewriterTimerRef = useRef<number | undefined>(undefined)
-  const fromStory = searchParams.get('fromStory') === '1'
+  const lastSfxStateRef = useRef<string | null>(null)
+  const ragStoryCompletionInFlightRef = useRef(false)
+  const { playSFX } = useSFX()
+  const { user } = useAuth()
+  const selectedCharacterId = user?.selectedCharacter?.characterId
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
+  const homeButton = searchParams.get('returnTo') === 'home' ? (
+    <button
+      type="button"
+      className="experience-home-button"
+      onClick={() => navigate('/home')}
+    >
+      &lt;- 홈
+    </button>
+  ) : null
+  const withHomeButton = (content: ReactNode) => (
+    <>
+      {homeButton}
+      {content}
+    </>
+  )
 
   const askCandidateSearch = useCallback(async () => {
     if (debugStep) {
@@ -510,7 +559,7 @@ export default function RagPage() {
   }, [debugState])
 
   const goNextAfterComplete = () => {
-    navigate(fromStory ? '/story/rag/complete' : '/story', { replace: true })
+    navigate(getRagDoneDestination(searchParams), { replace: true })
   }
 
   const startCardSelectIntro = useCallback(() => {
@@ -518,7 +567,7 @@ export default function RagPage() {
     goIntroNext()
   }, [goIntroNext])
 
-  const advanceStoryOpeningForCurrentMode = useCallback((nextStepNumber?: number) => {
+  const advanceStoryOpeningForCurrentMode = useCallback(async (nextStepNumber?: number) => {
     const storyStepMatch = debugStep?.match(/^rag-story-(\d+)$/)
     const storyStepNumber = storyStepMatch ? Number(storyStepMatch[1]) : effectiveState.dialogIndex
 
@@ -579,7 +628,18 @@ export default function RagPage() {
     }
 
     if (storyStepNumber >= 11) {
-      navigate('/story/ending', { replace: true })
+      if (searchParams.get('fromStory') === '1') {
+        if (ragStoryCompletionInFlightRef.current) return
+
+        ragStoryCompletionInFlightRef.current = true
+        try {
+          await completeLearningScenario('RAG')
+        } catch (error) {
+          console.warn('RAG story completion failed', error)
+        }
+      }
+
+      navigate(getRagStoryOpeningCompleteDestination(searchParams), { replace: true })
       return
     }
 
@@ -799,6 +859,45 @@ export default function RagPage() {
   }, [advanceStoryOpeningForCurrentMode, effectiveState.step])
 
   useEffect(() => {
+    if (effectiveState.step !== 'card-feedback') return
+
+    const sfxStateKey = [
+      effectiveState.step,
+      effectiveState.selectedCard,
+      effectiveState.scanPhase,
+      effectiveState.answerStatus,
+    ].join(':')
+
+    if (lastSfxStateRef.current === sfxStateKey) return
+    lastSfxStateRef.current = sfxStateKey
+
+    if (effectiveState.scanPhase === 'searching-db') {
+      playSFX('robot', false, 0.45)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'scanning-card') {
+      playSFX('robot_blink', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'success') {
+      playSFX('success', false, 0.55)
+      return
+    }
+
+    if (effectiveState.scanPhase === 'done' && effectiveState.answerStatus === 'error') {
+      playSFX('pop_wrong', false, 0.45)
+    }
+  }, [
+    effectiveState.answerStatus,
+    effectiveState.scanPhase,
+    effectiveState.selectedCard,
+    effectiveState.step,
+    playSFX,
+  ])
+
+  useEffect(() => {
     if (
       effectiveState.step !== 'card-feedback'
       || effectiveState.scanPhase !== 'done'
@@ -840,20 +939,21 @@ export default function RagPage() {
 
   switch (effectiveState.step) {
     case 'intro':
-      return <RagIntroScreen onNext={startCardSelectIntro} />
+      return withHomeButton(<RagIntroScreen onNext={startCardSelectIntro} />)
 
     case 'story-opening':
-      return (
+      return withHomeButton(
         <RagStoryOpeningCloneScreen
           stepNumber={effectiveState.dialogIndex}
           residentProfile={residentProfile}
+          selectedCharacterId={selectedCharacterId}
           onTypingReadyChange={setStoryOpeningReadyToAdvance}
           onNext={advanceStoryOpeningForCurrentMode}
-        />
+        />,
       )
 
     case 'card-select':
-      return (
+      return withHomeButton(
         <RagCardSelectScreen
           selectedCard={effectiveState.selectedCard}
           isSelectionEnabled={effectiveCardSelectionEnabled}
@@ -863,20 +963,20 @@ export default function RagPage() {
           onSelectCard={selectSourceCardForCurrentMode}
           onConfirmInvalidCard={confirmSelectedCard}
           onSelectResidentCardAndAsk={selectResidentCardForCurrentMode}
-        />
+        />,
       )
 
     case 'source-card-added':
-      return effectiveState.selectedCard ? (
+      return effectiveState.selectedCard ? withHomeButton(
         <RagResidentCardAddedScreen
           cardType={effectiveState.selectedCard}
           onNext={continueSourceCardAdded}
-        />
+        />,
       ) : null
 
     case 'card-feedback':
       if (!effectiveState.selectedCard) {
-        return (
+        return withHomeButton(
           <RagCardSelectScreen
             selectedCard={effectiveState.selectedCard}
             isSelectionEnabled={effectiveCardSelectionEnabled}
@@ -886,11 +986,11 @@ export default function RagPage() {
             onSelectCard={selectSourceCardForCurrentMode}
             onConfirmInvalidCard={confirmSelectedCard}
             onSelectResidentCardAndAsk={selectResidentCardForCurrentMode}
-          />
+          />,
         )
       }
 
-      return (
+      return withHomeButton(
         <RagCardFeedbackScreen
           selectedCard={effectiveState.selectedCard}
           scanPhase={effectiveState.scanPhase}
@@ -901,46 +1001,48 @@ export default function RagPage() {
           answer={effectiveState.answer}
           errorMessage={effectiveState.errorMessage}
           dialogIndex={effectiveState.dialogIndex}
+          selectedCharacterId={selectedCharacterId}
           onAdvanceDialog={advanceFeedbackDialogForCurrentMode}
           onGoEvidence={goEvidenceForCurrentMode}
           onRetryAsk={retryAsk}
           onRetrySelection={resetSelection}
           onScanTypewriterComplete={completeScanTypewriterForCurrentMode}
-        />
+        />,
       )
 
     case 'evidence':
-      return (
+      return withHomeButton(
         <RagEvidenceScreen
           answer={effectiveState.answer}
           evidence={effectiveState.evidence}
           showEvidence={effectiveState.showEvidence}
+          selectedCharacterId={selectedCharacterId}
           onRevealEvidence={revealEvidence}
           onGoReward={goReward}
           onResetSelection={resetSelection}
-        />
+        />,
       )
 
     case 'reward':
-      return (
+      return withHomeButton(
         <RagRewardScreen
           profile={residentProfile}
           cardType={effectiveState.selectedCard ?? 'resident'}
           onGoQuiz={goRewardNextForCurrentMode}
-        />
+        />,
       )
 
     case 'quiz':
-      return (
+      return withHomeButton(
         <RagQuizScreen
           quizAnswered={effectiveState.quizAnswered}
           quizErrorMessage={effectiveState.quizErrorMessage}
           onChooseAnswer={chooseQuizAnswer}
           onGoDone={goDone}
-        />
+        />,
       )
 
     case 'done':
-      return <RagDoneScreen onNext={goNextAfterComplete} />
+      return withHomeButton(<RagDoneScreen onNext={goNextAfterComplete} />)
   }
 }

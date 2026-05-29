@@ -55,7 +55,6 @@ describe('MnistDiscoveryHandwritingScene', () => {
           next: 'next step',
           clear: 'clear it',
         }}
-        showDevSkip={false}
         forceTargetMisread={false}
         onComplete={() => {}}
       />,
@@ -84,18 +83,6 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('disabled=""')
   })
 
-  it('shows a temporary development skip button only for the early handwriting test', () => {
-    const writeTestHtml = renderToStaticMarkup(
-      <MnistDiscoveryHandwritingScene phase="write-test" onComplete={() => {}} />,
-    )
-    const padIntroHtml = renderToStaticMarkup(
-      <MnistDiscoveryHandwritingScene phase="pad-intro" onComplete={() => {}} />,
-    )
-
-    expect(writeTestHtml).toContain('story-mnist-discovery-dev-skip')
-    expect(padIntroHtml).not.toContain('story-mnist-discovery-dev-skip')
-  })
-
   it('shows the post office AI result overlay with the predicted digit', () => {
     const html = renderToStaticMarkup(
       <MnistDiscoveryHandwritingScene
@@ -110,9 +97,9 @@ describe('MnistDiscoveryHandwritingScene', () => {
     expect(html).toContain('mnist-story-postoffice-ai')
     expect(html).toContain('mnist-story-postoffice-sprite is-idle')
     expect(html).toContain('postoffice_bot_pixel_idle_1.webp')
-    expect(html).not.toContain('postoffice_bot_pixel_idle_2.webp')
-    expect(html).not.toContain('postoffice_bot_pixel_idle_3.webp')
-    expect(html).not.toContain('postoffice_bot_pixel_idle_4.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_2.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_3.webp')
+    expect(html).toContain('postoffice_bot_pixel_idle_4.webp')
     expect(html).not.toContain('story-mnist-discovery-guide')
     expect(html).not.toContain('mnist-story-ai-result')
     expect(html).toContain('이건 5입니다')

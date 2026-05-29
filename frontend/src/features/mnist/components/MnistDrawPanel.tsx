@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -12,6 +13,12 @@ type MnistDrawPanelProps = {
   onPredict: (canvas: HTMLCanvasElement) => void
 }
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 export default function MnistDrawPanel({
   guideSteps,
   isModelReady,
@@ -22,6 +29,7 @@ export default function MnistDrawPanel({
 }: MnistDrawPanelProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -71,6 +79,7 @@ export default function MnistDrawPanel({
     context.lineTo(point.x, point.y)
     context.stroke()
     onDrawChange(true)
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -106,13 +115,31 @@ export default function MnistDrawPanel({
     onClear()
   }
 
-  const handlePredict = () => {
+  const handlePredict = useCallback(() => {
+    if (!isModelReady || isPredicting) {
+      return
+    }
+
     if (!canvasRef.current) {
       return
     }
 
     onPredict(canvasRef.current)
-  }
+  }, [isModelReady, isPredicting, onPredict])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      handlePredict()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePredict])
 
   return (
     <section className="mnist-panel mnist-draw-panel">

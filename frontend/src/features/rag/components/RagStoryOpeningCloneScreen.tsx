@@ -6,14 +6,15 @@ import playerImageSrc from '@/assets/images/story/rag/player_img.webp'
 import selectOption1Src from '@/assets/images/story/rag/rag-2/select_1.webp'
 import selectOption2Src from '@/assets/images/story/rag/rag-2/select_2.webp'
 import selectOption3Src from '@/assets/images/story/rag/rag-2/select_3.webp'
-import aiPortraitSrc from '@/assets/sprites/characters/portraits/ai-idle-1.webp'
 import hohoIdlePortraitSrc from '@/assets/sprites/characters/portraits/hoho-idle-1.webp'
-import cappyPortraitSrc from '@/assets/sprites/characters/portraits/cappy_delivery_portrait.webp'
 import hohoPortraitSrc from '@/assets/sprites/characters/portraits/hoho_holding_book_portrait.webp'
 import RagStoryVisual from '@/features/story/rag/components/RagStoryVisual'
 import '@/features/story/rag/story-rag.css'
 import { StoryCharacterDialogueLeft } from '@/features/story/shared/components/StoryCharacterDialogue'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import type { StoryScene } from '@/features/story/types'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
+import { getRagSpeakerDialogueConfig } from '@/features/story/utils/ragSpeakerDialogue'
 
 import type { RagResidentProfile } from '../types'
 import RagMissionFrame from './RagMissionFrame'
@@ -24,6 +25,7 @@ type RagStoryOpeningCloneScreenProps = {
   residentProfile: RagResidentProfile
   initialTypingComplete?: boolean
   initialStampImpactComplete?: boolean
+  selectedCharacterId?: number | null
   onTypingReadyChange?: (isReady: boolean) => void
   onNext: (nextStepNumber?: number) => void
 }
@@ -95,10 +97,12 @@ const VISUAL_SCENE: StoryScene = {
   nextSceneId: 'rag-story-opening-next',
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function shouldShowStampForStoryOpening(stepNumber: number, isTypingComplete: boolean): boolean {
   return stepNumber === 11 && isTypingComplete
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function shouldShowAdvanceForStoryOpening(
   stepNumber: number,
   isTypingComplete: boolean,
@@ -187,6 +191,7 @@ function StoryCloneQuestion({
   const nextTimerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedChoiceId(null)
   }, [attemptKey])
 
@@ -260,15 +265,24 @@ function StoryCloneQuestion({
 function StoryCloneResidentCard({
   profile,
   showStamp,
+  selectedCharacterId,
 }: {
   profile: RagResidentProfile
   showStamp: boolean
+  selectedCharacterId?: number | null
 }) {
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+
   return (
     <section className={`rag-story-resident-book${showStamp ? ' stamp-impact' : ''}`} aria-label="등록된 주민 카드">
       <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
       <div className="rag-a3-profile-frame" aria-hidden="true">
-        <img src={playerImageSrc} alt="" draggable="false" />
+        <img
+          className={selectedCharacterId === 2 ? 'rag-player2-card-image' : undefined}
+          src={selectedCharacterId === 2 ? playerAssets.idlePortrait : playerImageSrc}
+          alt=""
+          draggable="false"
+        />
       </div>
       <h2 className="book-line name">{profile.nickname || '플레이어'}</h2>
       <p>
@@ -284,16 +298,26 @@ function StoryCloneDialogue({
   scene,
   isTypingComplete,
   disableTypewriter,
+  selectedCharacterId,
   onTypingComplete,
   onNext,
 }: {
   scene: StoryCloneScene
   isTypingComplete: boolean
   disableTypewriter: boolean
+  selectedCharacterId?: number | null
   onTypingComplete: () => void
   onNext: () => void
 }) {
+  const { playSFX } = useSFX()
   if (!scene.speaker || !scene.text) return null
+  const speakerDialogue = getRagSpeakerDialogueConfig('RAG', scene.speaker, selectedCharacterId)
+  if (!speakerDialogue) return null
+  const advanceDialogue = () => {
+    playSFX('click', false, 0.5)
+    onNext()
+  }
+
   const isHohoRegistrationIntro = scene.speaker === '호호'
     && (
       scene.text === '이제 진짜 주민으로 등록할 수 있어요!'
@@ -303,25 +327,24 @@ function StoryCloneDialogue({
     ? isHohoRegistrationIntro
       ? hohoIdlePortraitSrc
       : hohoPortraitSrc
-    : scene.speaker === '아이'
-      ? aiPortraitSrc
-      : cappyPortraitSrc
-  const portraitClassName = scene.speaker === '호호'
-    ? isHohoRegistrationIntro
-      ? 'rag-portrait rag-portrait-hoho rag-portrait-hoho-registration'
-      : 'rag-portrait rag-portrait-hoho'
-    : scene.speaker === '아이'
-      ? 'rag-portrait rag-portrait-ai'
-      : 'rag-portrait rag-portrait-cappy'
+    : speakerDialogue.characterImageSrc
+  const portraitClassName = [
+    scene.speaker === '호호' && isHohoRegistrationIntro
+      ? `${speakerDialogue.portraitClassName} rag-portrait-hoho-registration`
+      : speakerDialogue.portraitClassName,
+    scene.speaker === '아이' ? 'rag-story-opening-ai-portrait' : null,
+  ].filter(Boolean).join(' ')
 
   return (
     <StoryCharacterDialogueLeft
-      characterName={scene.speaker}
+      characterName={speakerDialogue.characterName}
       characterImageSrc={portraitSrc}
       portraitClassName={portraitClassName}
+      portraitBottomOffset={speakerDialogue.portraitBottomOffset}
       advanceLabel={scene.canAdvance && isTypingComplete ? '다음' : undefined}
       canAdvance={Boolean(scene.canAdvance && isTypingComplete)}
-      onAdvance={onNext}
+      panelClassName="rag-story-opening-dialogue"
+      onAdvance={advanceDialogue}
     >
       {disableTypewriter ? (
         <p className="story-dialogue-text">
@@ -353,6 +376,7 @@ export default function RagStoryOpeningCloneScreen({
   residentProfile,
   initialTypingComplete = false,
   initialStampImpactComplete = false,
+  selectedCharacterId = null,
   onTypingReadyChange,
   onNext,
 }: RagStoryOpeningCloneScreenProps) {
@@ -379,6 +403,7 @@ export default function RagStoryOpeningCloneScreen({
       window.clearTimeout(wrongFeedbackResetTimerRef.current)
       wrongFeedbackResetTimerRef.current = undefined
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShowWrongFeedback(false)
     setIsStampImpactComplete(initialStampImpactComplete)
   }, [initialStampImpactComplete, stepNumber])
@@ -391,6 +416,7 @@ export default function RagStoryOpeningCloneScreen({
 
   useEffect(() => {
     const isReady = initialTypingComplete || !hasTypewriterDialogue || isRetryQuestion
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsTypingComplete(isReady)
     onTypingReadyChange?.(stepNumber === 11 ? false : isReady)
   }, [hasTypewriterDialogue, initialTypingComplete, isRetryQuestion, onTypingReadyChange, scene.text, stepNumber, wrongAttemptKey])
@@ -398,6 +424,7 @@ export default function RagStoryOpeningCloneScreen({
   useEffect(() => {
     if (!showResidentStamp) return undefined
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsStampImpactComplete(initialStampImpactComplete)
     if (initialStampImpactComplete) {
       onTypingReadyChange?.(true)
@@ -440,12 +467,13 @@ export default function RagStoryOpeningCloneScreen({
   return (
     <RagMissionFrame
       title="RAG 스토리"
-      world={<RagStoryVisual scene={VISUAL_SCENE} />}
+      world={<RagStoryVisual scene={VISUAL_SCENE} selectedCharacterId={selectedCharacterId} />}
       dialogue={(
         <StoryCloneDialogue
           scene={scene}
           isTypingComplete={canAdvanceDialogue}
           disableTypewriter={isRetryQuestion || initialTypingComplete}
+          selectedCharacterId={selectedCharacterId}
           onTypingComplete={completeTyping}
           onNext={() => onNext()}
         />
@@ -468,7 +496,11 @@ export default function RagStoryOpeningCloneScreen({
           />
         ) : null}
         {scene.showResidentCard ? (
-          <StoryCloneResidentCard profile={residentProfile} showStamp={showResidentStamp} />
+          <StoryCloneResidentCard
+            profile={residentProfile}
+            showStamp={showResidentStamp}
+            selectedCharacterId={selectedCharacterId}
+          />
         ) : null}
       </div>
     </RagMissionFrame>

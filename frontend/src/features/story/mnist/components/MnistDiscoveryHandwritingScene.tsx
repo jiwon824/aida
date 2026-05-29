@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotPixelIdle2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_2.webp'
+import postOfficeBotPixelIdle3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_3.webp'
+import postOfficeBotPixelIdle4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_4.webp'
 import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
 import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
 import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
@@ -12,6 +15,7 @@ import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
 import guideChildPointLeftSrc from '@/assets/sprites/common/guide-child-point-left.webp'
 import { predictMnist } from '@/features/mnist/utils/mnistModel'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 import './../../../mnist/components/MnistStoryExperience.css'
 
 export type MnistDiscoveryHandwritingPhase = 'pad-intro' | 'write-test' | 'result'
@@ -31,7 +35,6 @@ type MnistDiscoveryHandwritingSceneProps = {
   predictedDigit?: number | null
   drawingDataUrl?: string | null
   showAction?: boolean
-  showDevSkip?: boolean
   className?: string
   showPadExample?: boolean
   alwaysShowActions?: boolean
@@ -49,6 +52,12 @@ const CANVAS_SIZE = 320
 const STROKE_WIDTH = 16
 const MIN_ANALYSIS_DURATION_MS = 3400
 const DEFAULT_COACHMARK_TEXT = '회색 3을 따라 써보자.'
+
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
 
 async function predictDiscoveryDigit(canvas: HTMLCanvasElement) {
   const result = await predictMnist(canvas)
@@ -80,7 +89,6 @@ export default function MnistDiscoveryHandwritingScene({
   predictedDigit: externalPredictedDigit = null,
   drawingDataUrl = null,
   showAction = true,
-  showDevSkip = true,
   className = '',
   showPadExample = true,
   alwaysShowActions = false,
@@ -95,10 +103,18 @@ export default function MnistDiscoveryHandwritingScene({
   const [hasDrawing, setHasDrawing] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [predictedDigit, setPredictedDigit] = useState<number | null>(externalPredictedDigit)
+  const { playSFX, stopSFX } = useSFX()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
   const hasResult = predictedDigit !== null
   const isCanvasLocked = phase !== 'write-test' || hasResult || isAnalyzing
+
+  // postOfficeAiVariant가 'fail'로 바뀌는 순간 robot_squeak 한 번 재생
+  useEffect(() => {
+    if (postOfficeAiVariant === 'fail') {
+      playSFX('robot_squeak', false, 0.50)
+    }
+  }, [postOfficeAiVariant, playSFX])
 
   const setCanvasNode = useCallback((canvas: HTMLCanvasElement | null) => {
     canvasRef.current = canvas
@@ -138,6 +154,7 @@ export default function MnistDiscoveryHandwritingScene({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -154,6 +171,7 @@ export default function MnistDiscoveryHandwritingScene({
 
   const endStroke = () => {
     isDrawingRef.current = false
+    stopSFX('pencil_write')
   }
 
   const clearCanvas = () => {
@@ -162,6 +180,7 @@ export default function MnistDiscoveryHandwritingScene({
     setHasDrawing(false)
     setIsAnalyzing(false)
     setPredictedDigit(null)
+    playSFX('click', false, 0.35)
   }
 
   const canUseActions = !isAnalyzing && (phase === 'pad-intro' || hasDrawing || phase === 'result' || hasResult)
@@ -184,6 +203,9 @@ export default function MnistDiscoveryHandwritingScene({
         ]
       : [
           postOfficeBotPixelIdle1Src,
+          postOfficeBotPixelIdle2Src,
+          postOfficeBotPixelIdle3Src,
+          postOfficeBotPixelIdle4Src,
         ]
   const postOfficeAiClassName = isAnalyzing ? 'is-scanning' : `is-${postOfficeAiVariant}`
   const actionLabel =
@@ -195,11 +217,13 @@ export default function MnistDiscoveryHandwritingScene({
 
   const handlePrimaryAction = async () => {
     if (phase === 'pad-intro') {
+      playSFX('click', false, 0.5)
       onComplete()
       return
     }
 
     if (hasResult || phase === 'result') {
+      playSFX('click', false, 0.5)
       onComplete(predictedDigit ?? undefined, canvasRef.current?.toDataURL() ?? undefined)
       return
     }
@@ -208,6 +232,7 @@ export default function MnistDiscoveryHandwritingScene({
     if (!canvas || !hasDrawing || isAnalyzing) return
 
     setIsAnalyzing(true)
+    playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })
     try {
       const [nextPredictedDigit] = await Promise.all([
         predictDigit(canvas),
@@ -219,47 +244,38 @@ export default function MnistDiscoveryHandwritingScene({
       }
       // baseline 단계에서 미학습 모델이 우연히 3을 맞히면 "AI가 멍청하다" 내러티브가
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
-      setPredictedDigit(forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit)
+      const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
+      setPredictedDigit(resultDigit)
+      playSFX('mnist_read_result', false, 0.55)
     } catch {
-      setIsAnalyzing(false)
       return
+    } finally {
+      stopSFX('mnist_scan')
+      setIsAnalyzing(false)
     }
-    setIsAnalyzing(false)
   }
 
-  const handleDevSkip = () => {
-    onComplete(targetDigit, canvasRef.current?.toDataURL() ?? undefined)
-  }
+  useEffect(() => {
+    if (phase !== 'write-test') return undefined
+    if (hasResult) return undefined
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+
+      event.preventDefault()
+      void handlePrimaryAction()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePrimaryAction, hasResult, phase])
 
   return (
     <section
       className={`story-mnist-discovery-scene story-mnist-discovery-story-ui ${phase} ${className}`.trim()}
     >
-      {/* TODO[dev]: 초반 손글씨 테스트 스킵 임시 버튼 — 배포 전 이 블록 통째로 삭제 */}
-      {showDevSkip && phase === 'write-test' ? (
-        <button
-          type="button"
-          className="story-mnist-discovery-dev-skip"
-          onClick={handleDevSkip}
-          style={{
-            position: 'absolute',
-            top: 12,
-            right: 12,
-            zIndex: 10,
-            padding: '6px 12px',
-            background: '#ff6b6b',
-            color: '#ffffff',
-            border: '2px solid #2f2924',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          테스트 건너뛰기 (임시)
-        </button>
-      ) : null}
-      {/* /TODO[dev] */}
       <div className="mnist-story-experience">
         <div className="mnist-story-workspace">
           <div

@@ -9,6 +9,7 @@ export type StorySceneKind =
 
 export type StoryBackgroundKey =
   | 'townOpening'
+  | 'townColorLoss'
   | 'townEntry'
   | 'townRegistration'
   | 'townMissionMap'

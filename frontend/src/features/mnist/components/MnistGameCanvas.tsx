@@ -1,4 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
+
+import { useSfxControls } from '@/features/audio/SfxProvider'
+import { SFX_PATHS } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -25,12 +28,51 @@ export type MnistGameCanvasHandle = {
   clear: () => void
   getCanvas: () => HTMLCanvasElement | null
   isEmpty: () => boolean
+  stopPencilWrite: () => void
 }
 
 const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanvas(_props, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const isDrawingRef = useRef(false)
   const hasDrawnRef = useRef(false)
+  const pencilAudioRef = useRef<HTMLAudioElement | null>(null)
+  const pencilStopTimerRef = useRef<number | null>(null)
+  const { sfxMuted, sfxVolume } = useSfxControls()
+  const sfxMutedRef = useRef(sfxMuted)
+  const sfxVolumeRef = useRef(sfxVolume)
+
+  useEffect(() => {
+    sfxMutedRef.current = sfxMuted
+  }, [sfxMuted])
+
+  useEffect(() => {
+    sfxVolumeRef.current = sfxVolume
+  }, [sfxVolume])
+
+  const stopPencilWriteSfx = useCallback(() => {
+    if (pencilStopTimerRef.current !== null) {
+      window.clearTimeout(pencilStopTimerRef.current)
+      pencilStopTimerRef.current = null
+    }
+
+    if (!pencilAudioRef.current) return
+    pencilAudioRef.current.pause()
+    pencilAudioRef.current.currentTime = 0
+    pencilAudioRef.current = null
+  }, [])
+
+  const playPencilWriteSfx = useCallback(() => {
+    stopPencilWriteSfx()
+    if (sfxMutedRef.current) return
+
+    const audio = new Audio(SFX_PATHS.pencil_write)
+    audio.volume = 0.6 * sfxVolumeRef.current
+    audio.playbackRate = 0.82
+    pencilAudioRef.current = audio
+    audio.play().catch(() => {})
+
+    pencilStopTimerRef.current = window.setTimeout(stopPencilWriteSfx, 1000)
+  }, [stopPencilWriteSfx])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -43,6 +85,8 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.lineJoin = 'round'
     context.strokeStyle = '#111111'
   }, [])
+
+  useEffect(() => stopPencilWriteSfx, [stopPencilWriteSfx])
 
   useImperativeHandle(
     ref,
@@ -59,11 +103,12 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       },
       getCanvas: () => canvasRef.current,
       isEmpty: () => !hasDrawnRef.current,
+      stopPencilWrite: stopPencilWriteSfx,
     }),
-    [],
+    [stopPencilWriteSfx],
   )
 
-  const getPoint = (clientX: number, clientY: number) => {
+  const getPoint = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current
     if (!canvas) return null
     const rect = canvas.getBoundingClientRect()
@@ -71,14 +116,13 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       x: ((clientX - rect.left) / rect.width) * CANVAS_SIZE,
       y: ((clientY - rect.top) / rect.height) * CANVAS_SIZE,
     }
-  }
+  }, [])
 
-  const startStroke = (clientX: number, clientY: number) => {
+  const startStroke = useCallback((clientX: number, clientY: number) => {
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
 
-    // 첫 획에서 placeholder 텍스트 지우기
     if (!hasDrawnRef.current) {
       context.save()
       context.fillStyle = '#ffffff'
@@ -92,9 +136,10 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
     context.moveTo(point.x, point.y)
     context.lineTo(point.x, point.y)
     context.stroke()
-  }
+    playPencilWriteSfx()
+  }, [getPoint, playPencilWriteSfx])
 
-  const continueStroke = (clientX: number, clientY: number) => {
+  const continueStroke = useCallback((clientX: number, clientY: number) => {
     if (!isDrawingRef.current) return
     const context = canvasRef.current?.getContext('2d')
     const point = getPoint(clientX, clientY)
@@ -102,11 +147,41 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
 
     context.lineTo(point.x, point.y)
     context.stroke()
-  }
+  }, [getPoint])
 
-  const endStroke = () => {
+  const endStroke = useCallback(() => {
     isDrawingRef.current = false
-  }
+  }, [])
+
+  // touchstart/touchmove는 preventDefault가 필요해서 passive: false로 직접 등록
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const handleTouchStart = (event: TouchEvent) => {
+      event.preventDefault()
+      const touch = event.touches[0]
+      if (touch) startStroke(touch.clientX, touch.clientY)
+    }
+
+    const handleTouchMove = (event: TouchEvent) => {
+      event.preventDefault()
+      const touch = event.touches[0]
+      if (touch) continueStroke(touch.clientX, touch.clientY)
+    }
+
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false })
+    canvas.addEventListener('touchmove', handleTouchMove, { passive: false })
+    canvas.addEventListener('touchend', endStroke)
+    canvas.addEventListener('touchcancel', endStroke)
+
+    return () => {
+      canvas.removeEventListener('touchstart', handleTouchStart)
+      canvas.removeEventListener('touchmove', handleTouchMove)
+      canvas.removeEventListener('touchend', endStroke)
+      canvas.removeEventListener('touchcancel', endStroke)
+    }
+  }, [startStroke, continueStroke, endStroke])
 
   return (
     <canvas
@@ -118,17 +193,6 @@ const MnistGameCanvas = forwardRef<MnistGameCanvasHandle>(function MnistGameCanv
       onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
       onMouseUp={endStroke}
       onMouseLeave={endStroke}
-      onTouchStart={(event) => {
-        event.preventDefault()
-        const touch = event.touches[0]
-        if (touch) startStroke(touch.clientX, touch.clientY)
-      }}
-      onTouchMove={(event) => {
-        event.preventDefault()
-        const touch = event.touches[0]
-        if (touch) continueStroke(touch.clientX, touch.clientY)
-      }}
-      onTouchEnd={endStroke}
     />
   )
 })

@@ -54,6 +54,10 @@ const TEST_DATA_WAIT_MS = 50
 const DEV_LOG = import.meta.env.DEV
 const SKEW_WARNING_RATIO = 0.9
 const WARNING_TOAST_MS = 3000
+const TRAINING_READY_HOLD_MS = {
+  'training-1': 4000,
+  'training-2': 2000,
+} as const
 
 interface LabelSkewInfo {
   total: number
@@ -119,13 +123,13 @@ export default function PetPage() {
   const [busy, setBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
   const [trainingWarning, setTrainingWarning] = useState<string | null>(null)
-  const [pendingReflectStep, setPendingReflectStep] = useState<'reflect-1' | 'reflect-2' | null>(null)
+  const [pendingTrainingReadyStep, setPendingTrainingReadyStep] = useState<'training-1' | 'training-2' | null>(null)
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [fixedTestSetId, setFixedTestSetId] = useState<string | undefined>(undefined)
   const precomputeRequestedRef = useRef<Set<string>>(new Set())
   const warningTimerRef = useRef<number | null>(null)
-  const reflectReadyTimerRef = useRef<number | null>(null)
-  const reflectReadyShownRef = useRef<{ reflect1: boolean; reflect2: boolean }>({ reflect1: false, reflect2: false })
+  const trainingReadyTimerRef = useRef<number | null>(null)
+  const trainingReadyShownRef = useRef<{ training1: boolean; training2: boolean }>({ training1: false, training2: false })
 
   const showSkewWarning = useCallback((skew: LabelSkewInfo | null) => {
     if (!skew) return
@@ -157,9 +161,21 @@ export default function PetPage() {
     setFirstAcc(0)
     resetSecondRound()
     resetClassifier()
-    setPendingReflectStep(null)
-    reflectReadyShownRef.current = { reflect1: false, reflect2: false }
+    setPendingTrainingReadyStep(null)
+    trainingReadyShownRef.current = { training1: false, training2: false }
   }, [biasedData.length, resetClassifier, resetSecondRound])
+
+  const waitForMinimumTrainingReadyDisplay = useCallback(async (
+    trainingStep: 'training-1' | 'training-2',
+    startedAt: number,
+  ) => {
+    const elapsed = Date.now() - startedAt
+    const remaining = TRAINING_READY_HOLD_MS[trainingStep] - elapsed
+    if (remaining <= 0) return
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, remaining)
+    })
+  }, [])
 
   const loadModelImage = useCallback(async (url: string): Promise<HTMLImageElement> => {
     const response = await fetch(url, {
@@ -405,6 +421,7 @@ export default function PetPage() {
     showSkewWarning(analyzeLabelSkew(trainingItems))
     setBusy(true)
     setStep('training-1')
+    const trainingStartedAt = Date.now()
 
     try {
       if (sessionId) {
@@ -429,6 +446,7 @@ export default function PetPage() {
       const { results, acc } = await evaluateModel('round1')
       setFirstResults(results)
       setFirstAcc(acc)
+      await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
       setStep('reflect-1')
     } catch (error) {
       if (DEV_LOG) {
@@ -437,16 +455,18 @@ export default function PetPage() {
       const { results, acc } = buildDemoReflection(testData, 'round1')
       setFirstResults(results)
       setFirstAcc(acc)
+      await waitForMinimumTrainingReadyDisplay('training-1', trainingStartedAt)
       setStep('reflect-1')
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
+  }, [evaluateModel, testData, trainModel, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning, waitForMinimumTrainingReadyDisplay])
 
   const handleTrainRoundTwo = useCallback(async (firstRoundItems: DatasetItem[], secondRoundItems: DatasetItem[]) => {
     showSkewWarning(analyzeLabelSkew([...firstRoundItems, ...secondRoundItems]))
     setBusy(true)
     setStep('training-2')
+    const trainingStartedAt = Date.now()
     resetClassifier()
 
     try {
@@ -481,6 +501,7 @@ export default function PetPage() {
       const { results, acc } = await evaluateModel('round2')
       setSecondResults(results)
       setSecondAcc(acc)
+      await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
       setStep('reflect-2')
     } catch (error) {
       if (DEV_LOG) {
@@ -489,11 +510,12 @@ export default function PetPage() {
       const { results, acc } = buildDemoReflection(testData, 'round2')
       setSecondResults(results)
       setSecondAcc(acc)
+      await waitForMinimumTrainingReadyDisplay('training-2', trainingStartedAt)
       setStep('reflect-2')
     } finally {
       setBusy(false)
     }
-  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning])
+  }, [evaluateModel, testData, trainModel, resetClassifier, sessionId, buildLabeledItems, trainFromEmbeddings, loadImgs, showSkewWarning, waitForMinimumTrainingReadyDisplay])
 
   const handleBiasedPick = useCallback((label: number) => {
     if (busy || !biasedData.length) return
@@ -561,23 +583,24 @@ export default function PetPage() {
   }, [step, busy, handleBiasedPick, handleDiversePick])
 
   useEffect(() => {
-    if (step !== 'reflect-1' && step !== 'reflect-2') {
-      setPendingReflectStep(null)
+    if (step !== 'training-1' && step !== 'training-2') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPendingTrainingReadyStep(null)
       return
     }
 
-    const shownKey = step === 'reflect-1' ? 'reflect1' : 'reflect2'
-    if (reflectReadyShownRef.current[shownKey]) return
+    const shownKey = step === 'training-1' ? 'training1' : 'training2'
+    if (trainingReadyShownRef.current[shownKey]) return
 
-    reflectReadyShownRef.current[shownKey] = true
-    setPendingReflectStep(step)
-    if (reflectReadyTimerRef.current) {
-      window.clearTimeout(reflectReadyTimerRef.current)
+    trainingReadyShownRef.current[shownKey] = true
+    setPendingTrainingReadyStep(step)
+    if (trainingReadyTimerRef.current) {
+      window.clearTimeout(trainingReadyTimerRef.current)
     }
-    const holdMs = step === 'reflect-1' ? 4000 : 2000
-    reflectReadyTimerRef.current = window.setTimeout(() => {
-      setPendingReflectStep((prev) => (prev === step ? null : prev))
-      reflectReadyTimerRef.current = null
+    const holdMs = TRAINING_READY_HOLD_MS[step]
+    trainingReadyTimerRef.current = window.setTimeout(() => {
+      setPendingTrainingReadyStep((prev) => (prev === step ? null : prev))
+      trainingReadyTimerRef.current = null
     }, holdMs)
   }, [step])
 
@@ -586,8 +609,8 @@ export default function PetPage() {
       if (warningTimerRef.current) {
         window.clearTimeout(warningTimerRef.current)
       }
-      if (reflectReadyTimerRef.current) {
-        window.clearTimeout(reflectReadyTimerRef.current)
+      if (trainingReadyTimerRef.current) {
+        window.clearTimeout(trainingReadyTimerRef.current)
       }
     }
   }, [])
@@ -597,7 +620,6 @@ export default function PetPage() {
   const displayError = datasetError
 
   const currentStageIndex = getStageIndex(step)
-  const isRound2Step = getStageIndex(step) >= getStageIndex('labeling-2')
   const currentPanelIndex = getStagePanelIndex(step)
   const canGoBack = !busy && canGoBackFromStage(step)
   const currentStageChipLabel = step === 'intro'
@@ -634,29 +656,23 @@ export default function PetPage() {
     setStep('labeling-2')
   }, [resetSecondRound])
 
-  const handleDevScreenJump = useCallback((screenNo: 1 | 2 | 3) => {
-    if (busy) return
-
-    const targetStep: PetFlowStage = (() => {
-      if (screenNo === 1) return isRound2Step ? 'labeling-2' : 'labeling-1'
-      if (screenNo === 2) return isRound2Step ? 'training-2' : 'training-1'
-      return isRound2Step ? 'reflect-2' : 'reflect-1'
-    })()
-
-    setStep(targetStep)
-  }, [busy, isRound2Step])
+  const handleReflectTwoCompletion = useCallback(() => {
+    navigate('/home')
+  }, [navigate])
 
   const showBusyOverlay = busy && step !== 'training-1' && step !== 'training-2'
   const introNotes = getPetIntroNotesCopy()
 
   return (
     <section className="pet-main">
+      <button
+        type="button"
+        className="experience-home-button"
+        onClick={() => navigate('/home')}
+      >
+        &lt;- 홈
+      </button>
       <PetSharedBoardLayout showHeader={false}>
-        <div className="pet-dev-screen-jump" aria-label="개발용 화면 이동">
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(1)} disabled={busy}>1</button>
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(2)} disabled={busy}>2</button>
-          <button type="button" className="pet-dev-screen-jump-btn" onClick={() => handleDevScreenJump(3)} disabled={busy}>3</button>
-        </div>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}
         <div className="pet-intro-stage-area">
           <PetStageBar
@@ -697,23 +713,31 @@ export default function PetPage() {
 
             <div className="pet-body">
               {step === 'training-1' && (
-                <PetTrainingScreen
-                  round="round1"
-                  title={flowCopy.training1.title}
-                  description={flowCopy.training1.description}
-                  imageCount={biasedData.length}
-                  progress={progress}
-                />
+                pendingTrainingReadyStep === 'training-1'
+                  ? <PetReflectReadyScreen />
+                  : (
+                    <PetTrainingScreen
+                      round="round1"
+                      title={flowCopy.training1.title}
+                      description={flowCopy.training1.description}
+                      imageCount={biasedData.length}
+                      progress={progress}
+                    />
+                  )
               )}
 
               {step === 'training-2' && (
-                <PetTrainingScreen
-                  round="round2"
-                  title={flowCopy.training2.title}
-                  description={flowCopy.training2.description}
-                  imageCount={biasedData.length + diverseData.length}
-                  progress={progress}
-                />
+                pendingTrainingReadyStep === 'training-2'
+                  ? <PetReflectReadyScreen />
+                  : (
+                    <PetTrainingScreen
+                      round="round2"
+                      title={flowCopy.training2.title}
+                      description={flowCopy.training2.description}
+                      imageCount={biasedData.length + diverseData.length}
+                      progress={progress}
+                    />
+                  )
               )}
 
               {step === 'labeling-1' && (
@@ -729,11 +753,7 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-1' && pendingReflectStep === 'reflect-1' && (
-                <PetReflectReadyScreen />
-              )}
-
-              {step === 'reflect-1' && pendingReflectStep !== 'reflect-1' && (
+              {step === 'reflect-1' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect1.stageLabel}
                   title={flowCopy.reflect1.title}
@@ -765,11 +785,7 @@ export default function PetPage() {
                 />
               )}
 
-              {step === 'reflect-2' && pendingReflectStep === 'reflect-2' && (
-                <PetReflectReadyScreen />
-              )}
-
-              {step === 'reflect-2' && pendingReflectStep !== 'reflect-2' && (
+              {step === 'reflect-2' && (
                 <PetReflectionScreen
                   stageLabel={flowCopy.reflect2.stageLabel}
                   title={flowCopy.reflect2.title}
@@ -793,6 +809,12 @@ export default function PetPage() {
                     results: firstResults,
                   }}
                   fallbackItems={testData}
+                  enableCompletionState
+                  completionCtaLabel="돌아가기"
+                  completionCtaPositionMode="wrap"
+                  completionCtaWrapRightGap={140}
+                  completionCtaWrapBottomGap={33}
+                  onCompletionCta={handleReflectTwoCompletion}
                 />
               )}
             </div>

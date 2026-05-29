@@ -13,6 +13,7 @@ import {
   getMnistCollectionSamplesForGallery,
   getMnistCollectionSamplesForProgress,
 } from '@/features/mnist/utils/mnistCollection'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 const CANVAS_SIZE = 280
 const STROKE_WIDTH = 18
@@ -21,6 +22,8 @@ const IS_DEV = import.meta.env.DEV
 const IMBALANCE_MIN_TOTAL = 10
 const IMBALANCE_MIN_DIGIT_COUNT = 5
 const IMBALANCE_RATIO = 0.4
+const COLLECTION_PROGRESS_MILESTONES = [30, 50, 100, 200, 500, 1000]
+const KIOSK_COLLECTION_MILESTONES = [30, 50, 80, 200, 500, 1000]
 const BOT_SUCCESS_DURATION_MS = 1400
 const BOT_BUBBLE_VISIBLE_MS = 4500
 const BOT_BUBBLE_CYCLE_MS = 5000
@@ -41,6 +44,12 @@ const BOT_BUBBLE_MESSAGES = [
   '친구 글씨도 가르쳐줘요!',
 ]
 
+function isKeyboardSubmitTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return true
+
+  return !target.closest('input, textarea, select, button, [contenteditable="true"]')
+}
+
 type MnistCollectScreenProps = {
   className?: string
   collected: MnistSample[]
@@ -49,6 +58,7 @@ type MnistCollectScreenProps = {
   mode: MnistMode
   useRound2Design?: boolean
   kioskLayout?: boolean
+  isLoadingSamples?: boolean
   trainRuns?: MnistTrainRun[]
   bestAccuracy?: number | null
   onCollect: (sample: MnistSample) => Promise<void> | void
@@ -75,6 +85,20 @@ function readCanvasAsSample(canvas: HTMLCanvasElement) {
   return grayscale
 }
 
+function getNextCollectionGoal(collectedCount: number) {
+  return (
+    COLLECTION_PROGRESS_MILESTONES.find((milestone) => collectedCount < milestone)
+    ?? Math.ceil((collectedCount + 1) / 100) * 100
+  )
+}
+
+function getKioskCollectionGoal(collectedCount: number) {
+  return (
+    KIOSK_COLLECTION_MILESTONES.find((milestone) => collectedCount < milestone)
+    ?? Math.ceil((collectedCount + 1) / 100) * 100
+  )
+}
+
 export default function MnistCollectScreen({
   className = '',
   collected,
@@ -83,6 +107,7 @@ export default function MnistCollectScreen({
   mode,
   useRound2Design = false,
   kioskLayout = false,
+  isLoadingSamples = false,
   trainRuns = [],
   bestAccuracy,
   onCollect,
@@ -97,6 +122,7 @@ export default function MnistCollectScreen({
   const [isRunning, setIsRunning] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [editingSample, setEditingSample] = useState<MnistSample | null>(null)
+  const { playSFX } = useSFX()
 
   const isChallenge = mode === 'challenge'
   const showsChallengeChrome = isChallenge && !useRound2Design && !kioskLayout
@@ -143,6 +169,19 @@ export default function MnistCollectScreen({
   }, [])
 
   const [botBubbleMessage, setBotBubbleMessage] = useState<string | null>(null)
+  const [loadingDotCount, setLoadingDotCount] = useState(1)
+
+  useEffect(() => {
+    if (!isLoadingSamples) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoadingDotCount(1)
+      return
+    }
+    const intervalId = window.setInterval(() => {
+      setLoadingDotCount((prev) => (prev % 3) + 1)
+    }, 400)
+    return () => window.clearInterval(intervalId)
+  }, [isLoadingSamples])
 
   useEffect(() => {
     if (!kioskLayout) return
@@ -203,6 +242,17 @@ export default function MnistCollectScreen({
       ? bestTrainRun?.accuracy
       : Math.max(bestAccuracy, bestTrainRun?.accuracy ?? bestAccuracy)
   const totalTarget = MNIST_DIGIT_COUNT * MNIST_SAMPLES_PER_DIGIT
+  const nextCollectionGoal = getNextCollectionGoal(totalCollected)
+  const collectionProgressGoal = useFixedTarget ? totalTarget : nextCollectionGoal
+  const collectionProgressPct =
+    collectionProgressGoal > 0
+      ? Math.min(100, (totalCollected / collectionProgressGoal) * 100)
+      : 0
+  const kioskCollectionGoal = getKioskCollectionGoal(totalCollected)
+  const kioskProgressPct =
+    kioskCollectionGoal > 0
+      ? Math.min(100, (totalCollected / kioskCollectionGoal) * 100)
+      : 0
   const allComplete = useFixedTarget
     ? digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
     : totalCollected > 0
@@ -234,6 +284,8 @@ export default function MnistCollectScreen({
   }
 
   const startStroke = (clientX: number, clientY: number) => {
+    canvasRef.current?.focus({ preventScroll: true })
+
     const context = getContext()
     const point = getPoint(clientX, clientY)
     if (!context || !point) return
@@ -244,6 +296,7 @@ export default function MnistCollectScreen({
     context.lineTo(point.x, point.y)
     context.stroke()
     setHasDrawing(true)
+    playSFX('pencil_write', true, 0.6, { playbackRate: 0.82 })
   }
 
   const continueStroke = (clientX: number, clientY: number) => {
@@ -302,6 +355,21 @@ export default function MnistCollectScreen({
     handleClear()
   }
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return
+      if (event.code !== 'Enter' && event.code !== 'Space') return
+      if (!isKeyboardSubmitTarget(event.target)) return
+      if (isGalleryOpen || editingSample) return
+
+      event.preventDefault()
+      void handleSave()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [editingSample, handleSave, isGalleryOpen])
+
   const updateEditingSample = async (patch: Pick<MnistSample, 'imageData' | 'label'>) => {
     if (!editingSample?.id) return
     await onUpdateSample(editingSample.id, { ...patch, updatedAt: Date.now() })
@@ -350,15 +418,20 @@ export default function MnistCollectScreen({
   )
 
   if (kioskLayout) {
-    const progressPct = totalTarget > 0 ? Math.min(100, (totalCollected / totalTarget) * 100) : 0
-
     return (
       <>
         <div className={['mnist-collect-kiosk', className].filter(Boolean).join(' ')}>
+          {isLoadingSamples && (
+            <div className="mnist-collect-kiosk-loading" role="status" aria-live="polite">
+              <span className="mnist-collect-kiosk-loading-text">
+                저장된 숫자 불러오는 중{'.'.repeat(loadingDotCount)}
+              </span>
+            </div>
+          )}
           <div className="mnist-collect-kiosk-left">
             <div className="mnist-collect-kiosk-left-top">
               <header className="mnist-collect-kiosk-header" aria-live="polite">
-                <span className="mnist-collect-kiosk-tag-label">현재 수집할 숫자</span>
+                <span className="mnist-collect-kiosk-tag-label">숫자 이름표</span>
                 <strong className="mnist-collect-kiosk-tag-digit">{selectedDigit}</strong>
               </header>
 
@@ -372,6 +445,7 @@ export default function MnistCollectScreen({
                 className="mnist-collect-kiosk-canvas"
                 width={CANVAS_SIZE}
                 height={CANVAS_SIZE}
+                tabIndex={-1}
                 onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
                 onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
                 onMouseUp={endStroke}
@@ -464,7 +538,7 @@ export default function MnistCollectScreen({
                   >
                     <span className="mnist-collect-kiosk-numpad-digit">{digit}</span>
                     <span className="mnist-collect-kiosk-numpad-count">
-                      {count}/{MNIST_SAMPLES_PER_DIGIT}
+                      {count}장
                     </span>
                   </button>
                 )
@@ -474,13 +548,11 @@ export default function MnistCollectScreen({
             <div className="mnist-collect-kiosk-footer">
               <div className="mnist-collect-kiosk-progress">
                 <div className="mnist-collect-kiosk-progress-head">
-                  <span>수집 현황 {totalCollected}/{totalTarget}</span>
+                  <span>수집한 카드 {totalCollected}장</span>
+                  <span>목표 {kioskCollectionGoal}장</span>
                 </div>
                 <div className="mnist-collect-kiosk-progress-bar">
-                  <div
-                    className="mnist-collect-kiosk-progress-fill"
-                    style={{ width: `${progressPct}%` }}
-                  />
+                  <div className="mnist-collect-kiosk-progress-fill" style={{ width: `${kioskProgressPct}%` }} />
                 </div>
               </div>
               <button
@@ -492,24 +564,14 @@ export default function MnistCollectScreen({
               </button>
             </div>
 
-            {allComplete && (
-              <button
-                type="button"
-                className="mnist-collect-kiosk-finish"
-                onClick={onComplete}
-              >
-                학습하러 가기
-              </button>
-            )}
-            {IS_DEV && !allComplete && (
-              <button
-                type="button"
-                className="mnist-collect-kiosk-finish mnist-collect-kiosk-finish-dev"
-                onClick={onComplete}
-              >
-                개발용 건너뛰기
-              </button>
-            )}
+            <button
+              type="button"
+              className="mnist-collect-kiosk-finish"
+              onClick={onComplete}
+              disabled={!allComplete}
+            >
+              학습하러 가기
+            </button>
             </div>
           </div>
         </div>
@@ -534,6 +596,7 @@ export default function MnistCollectScreen({
             className="mnist-draw-canvas"
             width={CANVAS_SIZE}
             height={CANVAS_SIZE}
+            tabIndex={-1}
             onMouseDown={(event) => startStroke(event.clientX, event.clientY)}
             onMouseMove={(event) => continueStroke(event.clientX, event.clientY)}
             onMouseUp={endStroke}
@@ -582,7 +645,7 @@ export default function MnistCollectScreen({
         <div className="mnist-collect-progress-bar">
           <div
             className="mnist-collect-progress-fill"
-            style={{ width: `${showsChallengeChrome ? Math.min(100, totalCollected * 10) : (totalCollected / totalTarget) * 100}%` }}
+            style={{ width: `${collectionProgressPct}%` }}
           />
         </div>
 

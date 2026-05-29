@@ -6,6 +6,7 @@ import postOfficeBotPixelScan1Src from '@/assets/sprites/characters/bot/mnist/po
 import postOfficeBotPixelScan2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_2.webp'
 import postOfficeBotPixelScan3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_3.webp'
 import postOfficeBotPixelScan4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_scan_4.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
 
 type Props = {
   overlay?: boolean
@@ -34,12 +35,18 @@ const ORBIT_ITEMS = [
 
 export default function MnistCorrectFeedbackScene({ overlay = false, onComplete }: Props) {
   const [phase, setPhase] = useState<'scanning' | 'done'>(overlay ? 'done' : 'scanning')
+  const { playSFX } = useSFX()
 
   useEffect(() => {
     if (overlay) return
-    const timer = setTimeout(() => setPhase('done'), 2600)
+    playSFX('robot_blink', false, 0.7)
+    const timer = setTimeout(() => {
+      setPhase('done')
+      playSFX('robot_squeak', false, 0.50)
+      playSFX('twinkle', false, 0.8)
+    }, 2600)
     return () => clearTimeout(timer)
-  }, [overlay])
+  }, [overlay, playSFX])
 
   return (
     <section className={`story-mnist-correct-feedback-scene${overlay ? ' is-overlay' : ''}`} aria-label="정답 피드백" style={overlay ? { pointerEvents: 'none' } : undefined}>
@@ -93,7 +100,10 @@ export default function MnistCorrectFeedbackScene({ overlay = false, onComplete 
         <button
           className="story-mnist-correct-advance story-text-action"
           type="button"
-          onClick={onComplete}
+          onClick={() => {
+            playSFX('click', false, 0.5)
+            onComplete?.()
+          }}
         >
           다음
         </button>

@@ -23,6 +23,8 @@ import ragC5BotEmptySrc from '@/assets/sprites/characters/bot/rag/bot_empty.webp
 import ragA3AiSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj1.webp'
 import ragA4AiPortraitSrc from '@/assets/sprites/characters/portraits/community_center_bot_pixel_obj3.webp'
 import ragA4AiSrc from '@/assets/sprites/characters/bot/rag/community_center_bot_pixel_obj3.webp'
+import { useSFX } from '@/features/story/shared/hooks/useSFX'
+import { getPlayerCharacterAssets } from '@/features/story/utils/playerCharacterAssets'
 
 import { getRagCharacterImage } from '../data/ragCharacterImages'
 import { getRagMissionCard } from '../data/ragMissionCards'
@@ -42,6 +44,7 @@ type RagCardFeedbackScreenProps = {
   answer: string
   errorMessage: string
   dialogIndex: number
+  selectedCharacterId?: number | null
   onAdvanceDialog: () => void
   onGoEvidence: () => void
   onRetryAsk: () => Promise<void>
@@ -66,12 +69,17 @@ export default function RagCardFeedbackScreen({
   answer,
   errorMessage,
   dialogIndex,
+  selectedCharacterId = null,
   onAdvanceDialog,
   onGoEvidence,
   onRetryAsk,
   onRetrySelection,
   onScanTypewriterComplete,
 }: RagCardFeedbackScreenProps) {
+  const { playSFX } = useSFX()
+  const playerAssets = getPlayerCharacterAssets(selectedCharacterId)
+  const residentPlayerImageSrc = selectedCharacterId === 2 ? playerAssets.idlePortrait : ragPlayerImageSrc
+  const residentPlayerImageClassName = selectedCharacterId === 2 ? 'rag-player2-card-image' : undefined
   const dialogueSequence = getDialogueSequence({
     selectedCard,
     scanPhase,
@@ -95,6 +103,25 @@ export default function RagCardFeedbackScreen({
     && dialogIndex === 1
   const shouldShowAdvanceButton = scanPhase !== 'scanning-card'
     && (!isLastDialog || (isResidentCardScanPanel && dialogIndex === 2))
+  const advanceDialog = () => {
+    onAdvanceDialog()
+  }
+  const advanceDialogWithClick = () => {
+    playSFX('click', false, 0.5)
+    onAdvanceDialog()
+  }
+  const goEvidence = () => {
+    playSFX('paper_attach', false, 0.65)
+    onGoEvidence()
+  }
+  const retryAsk = () => {
+    playSFX('click', false, 0.5)
+    void onRetryAsk()
+  }
+  const retrySelection = () => {
+    playSFX('click', false, 0.5)
+    onRetrySelection()
+  }
 
   return (
     <RagMissionFrame
@@ -127,7 +154,7 @@ export default function RagCardFeedbackScreen({
           advanceDisabled={scanPhase === 'scanning-card' ? true : !shouldShowAdvanceButton}
           advanceLabel={shouldShowAdvanceButton ? '다음' : undefined}
           canAdvance={shouldShowAdvanceButton}
-          onAdvance={shouldShowAdvanceButton ? onAdvanceDialog : undefined}
+          onAdvance={shouldShowAdvanceButton ? advanceDialog : undefined}
         >
           <p>{scanPhase === 'scanning-card' ? '카드에서 질문에 대한 답을 찾고 있어요' : currentDialog.text}</p>
         </RagCharacterDialoguePanel>
@@ -216,7 +243,7 @@ export default function RagCardFeedbackScreen({
         {candidateStatus === 'error' && (
           <div className="rag5-search-error">
             <p>자료를 찾지 못했어요. 다시 찾아볼까요?</p>
-            <button type="button" onClick={() => void onRetryAsk()}>
+            <button type="button" onClick={retryAsk}>
               다시 찾아보기
             </button>
           </div>
@@ -235,7 +262,7 @@ export default function RagCardFeedbackScreen({
           <img className="rag-a3-book" src={rag5Book3WideSrc} alt="" aria-hidden="true" />
           {!found && <span className="rag-a3-scan-line" aria-hidden="true" />}
           <div className="rag-a3-profile-frame" aria-hidden="true">
-            <img src={ragPlayerImageSrc} alt="" />
+            <img className={residentPlayerImageClassName} src={residentPlayerImageSrc} alt="" />
           </div>
           <h2>{residentProfile.nickname}</h2>
           {isEmpty ? null : isRumor ? (
@@ -314,7 +341,7 @@ export default function RagCardFeedbackScreen({
             type="button"
             className="rag-a5-evidence-button rag-action-button evidence-button"
             aria-label="근거 보기"
-            onClick={onGoEvidence}
+            onClick={goEvidence}
           >
             <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
             <span>근거 확인하기</span>
@@ -332,7 +359,7 @@ export default function RagCardFeedbackScreen({
             type="button"
             className="rag-action-button evidence-button"
             aria-label="근거 보기"
-            onClick={onGoEvidence}
+            onClick={goEvidence}
           >
             근거 확인하기
           </button>
@@ -358,7 +385,7 @@ export default function RagCardFeedbackScreen({
             <br />
             적혀있어요
           </p>
-          <button type="button" className="rag-b5-why-button" onClick={onAdvanceDialog}>
+          <button type="button" className="rag-b5-why-button" onClick={advanceDialogWithClick}>
             <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
             <span>왜 달라졌을까?</span>
           </button>
@@ -367,7 +394,7 @@ export default function RagCardFeedbackScreen({
         <article className="rag-b5-card" aria-label="확인한 주민 카드">
           <img className="rag-b5-card-book" src={ragB5BookEmptySrc} alt="" aria-hidden="true" />
           <div className="rag-b5-card-profile">
-            <img src={ragPlayerImageSrc} alt="" aria-hidden="true" />
+            <img className={residentPlayerImageClassName} src={residentPlayerImageSrc} alt="" aria-hidden="true" />
           </div>
           <h2>{residentProfile.nickname}</h2>
           <div className="rag-b5-card-field color">
@@ -411,7 +438,7 @@ export default function RagCardFeedbackScreen({
             <br />
             모르겠어요<span className="rag-c5-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
           </p>
-          <button type="button" className="rag-c5-next-button" onClick={onAdvanceDialog}>
+          <button type="button" className="rag-c5-next-button" onClick={advanceDialogWithClick}>
             <img src={ragA5EvidenceButtonSrc} alt="" aria-hidden="true" />
             <span>왜 그럴까요?</span>
           </button>
@@ -426,10 +453,10 @@ export default function RagCardFeedbackScreen({
     if (answerStatus === 'error') {
       return (
         <div className="rag-action-row">
-          <button type="button" className="rag-action-button secondary" onClick={onRetrySelection}>
+          <button type="button" className="rag-action-button secondary" onClick={retrySelection}>
             자료 다시 선택하기
           </button>
-          <button type="button" className="rag-action-button" onClick={() => void onRetryAsk()}>
+          <button type="button" className="rag-action-button" onClick={retryAsk}>
             다시 시도하기
           </button>
         </div>
@@ -441,7 +468,7 @@ export default function RagCardFeedbackScreen({
     }
 
     return (
-      <button type="button" className="rag-action-button" onClick={onRetrySelection}>
+      <button type="button" className="rag-action-button" onClick={retrySelection}>
         다시 고르기
       </button>
     )

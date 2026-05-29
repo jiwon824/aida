@@ -37,11 +37,13 @@ const modeGuideTabs: Array<{ id: Exclude<MnistModeIntroCardId, "intro">; label: 
 ];
 
 export default function MnistModeSelectScreen({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   tutorialCompleted: _tutorialCompleted,
   mnistStoryCompleted,
   trainingState,
   isTrainingStateLoading,
   onStartTutorial,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onRestartTutorial: _onRestartTutorial,
   onStartChallenge,
   onLockedChallenge,
@@ -84,7 +86,7 @@ export default function MnistModeSelectScreen({
 
       <div
         className="mnist-mode-panel"
-        aria-label="MNIST 숫자 학습소 시작 선택"
+        aria-label="숫자 우체국 시작 선택"
       >
         <img
           className="mnist-mode-title-frame"

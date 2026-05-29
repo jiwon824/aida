@@ -30,7 +30,7 @@ export const HOME_MODE_OPTIONS: HomeModeOption[] = [
   },
   {
     id: "rag",
-    to: "/rag",
+    to: "/rag?returnTo=home",
     title: "마을 사무소",
     description: "문서를 살펴보고 근거를 찾아 답하는 AI를 배워요.",
     iconSrc: townOfficeIcon,

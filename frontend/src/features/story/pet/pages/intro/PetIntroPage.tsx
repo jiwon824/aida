@@ -13,9 +13,7 @@ import namiDifficultySrc from "@/assets/sprites/characters/nami/nami-difficulty-
 import namiDifficultyWorriedSrc from "@/assets/sprites/characters/nami/nami-difficulty.webp";
 import namiWalk1Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-1.webp";
 import namiWalk2Src from "@/assets/sprites/characters/nami/difficulty-walk/difficulty-walk-2.webp";
-import PlayerSrc from "@/assets/sprites/characters/player/player_idle_1.webp";
 import namiDifficultyPortraitSrc from "@/assets/sprites/characters/portraits/nami-difficulty-portrait.webp";
-import playerPortraitSrc from "@/assets/sprites/characters/portraits/player_portrait.webp";
 import shelterBotSrc from "@/assets/sprites/characters/bot/pet/animal_shelter_bot_pixel_break_down.webp";
 import {
   ensureStoryPetSession,
@@ -28,7 +26,12 @@ import {
 import PetFixedStage from "@/features/story/pet/components/PetFixedStage";
 import useAdvanceOnSpace from "@/features/story/shared/hooks/useAdvanceOnSpace";
 import { resolveStorySkipDestination } from "@/features/story/utils/storySkipNavigation";
+import {
+  getPlayerCharacterAssets,
+  getPlayerCharacterPortraitClassName,
+} from "@/features/story/utils/playerCharacterAssets";
 import { useSFX } from "@/features/story/shared/hooks/useSFX";
+import { useAuth } from "@/hooks/useAuth";
 
 import "@/features/story/shared/story.css";
 import "@/features/story/pet/story-pet.css";
@@ -38,9 +41,19 @@ import PetTrainReadyPage from "./PetTrainReadyPage";
 
 const S066_WALK_STEP_PX = 18;
 const S066_WALK_TICK_MS = 150;
+const PET_INTRO_STAGE_WIDTH = 1280;
+const S066_NAMI_START_OFFSET_X = 150;
+const S066_NAMI_EXTRA_OFFSET_X = 10;
+
+function resolveStageXCoordinate(rawValue: string, stageWidth: number) {
+  const value = Number.parseFloat(rawValue);
+  if (!Number.isFinite(value)) return null;
+  return rawValue.endsWith("%") ? (stageWidth * value) / 100 : value;
+}
 
 export default function PetIntroPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const storySession = usePetStorySession();
   const dispatch = usePetStorySessionDispatch();
   const [index, setIndex] = useState(0);
@@ -55,6 +68,7 @@ export default function PetIntroPage() {
   const [isTrainReadyPhase, setIsTrainReadyPhase] = useState(false);
   const s066WalkTriggered = useRef(false);
   const scene = INTRO_SCENES[index];
+  const playerAssets = getPlayerCharacterAssets(user?.selectedCharacter?.characterId);
   const isLast = index === INTRO_SCENES.length - 1;
   const isS066 = scene.id === "S066";
   const sceneBackgroundRef = useRef<HTMLDivElement | null>(null);
@@ -69,9 +83,20 @@ export default function PetIntroPage() {
   const speakerPortrait = useMemo(() => {
     if (scene.speaker === "아이") return aiIdlePortraitSrc;
     if (scene.speaker === "나미" || scene.speaker === null) return namiDifficultyPortraitSrc;
-    if (scene.speaker === "플레이어") return playerPortraitSrc;
+    if (scene.speaker === "플레이어") return playerAssets.idlePortrait;
     return undefined;
-  }, [scene.speaker]);
+  }, [playerAssets.idlePortrait, scene.speaker]);
+  const isNamiDialogue = speakerPortrait === namiDifficultyPortraitSrc;
+  const isAiDialogue = speakerPortrait === aiIdlePortraitSrc;
+  const isPlayerDialogue = speakerPortrait === playerAssets.idlePortrait;
+  const speakerPortraitClassName = isNamiDialogue
+    ? "pet-intro-nami-dialogue-portrait"
+    : isAiDialogue
+      ? "pet-intro-ai-dialogue-portrait"
+      : isPlayerDialogue
+        ? ["pet-intro-player-dialogue-portrait", getPlayerCharacterPortraitClassName(user?.selectedCharacter?.characterId)].filter(Boolean).join(" ")
+        : undefined;
+  const speakerPortraitBottomOffset = isNamiDialogue ? "-105px" : isAiDialogue ? "-80px" : isPlayerDialogue ? "-150px" : "24px";
 
   useEffect(() => {
     if (isTrainReadyPhase) return;
@@ -189,29 +214,21 @@ export default function PetIntroPage() {
     setIsNamiFlipped(false);
     setIsNamiFrameAlt(false);
 
-    const sceneBackgroundEl = sceneBackgroundRef.current;
-    const namiRect = namiActorRef.current?.getBoundingClientRect();
-    if (!sceneBackgroundEl || !namiRect) {
+    if (!sceneBackgroundRef.current || !namiActorRef.current) {
       setIsTrainReadyPhase(true);
       return;
     }
 
     const rootStyle = window.getComputedStyle(document.documentElement);
     const namiHelpPosXRaw = rootStyle.getPropertyValue("--nami-help-pos-x").trim();
-    const namiHelpPosX = Number.parseFloat(namiHelpPosXRaw);
-    if (!Number.isFinite(namiHelpPosX)) {
+    const targetLeft = resolveStageXCoordinate(namiHelpPosXRaw, PET_INTRO_STAGE_WIDTH);
+    if (targetLeft === null) {
       setIsTrainReadyPhase(true);
       return;
     }
 
-    const sceneRect = sceneBackgroundEl.getBoundingClientRect();
-    const targetLeftBase = namiHelpPosXRaw.endsWith("%")
-      ? sceneRect.left + (sceneRect.width * namiHelpPosX) / 100
-      : sceneRect.left + namiHelpPosX;
-    const targetLeft = targetLeftBase;
-    const stopEarlySteps = 5;
-    const deltaXRaw = Math.max(0, targetLeft - namiRect.left);
-    const deltaX = Math.max(0, deltaXRaw - S066_WALK_STEP_PX * stopEarlySteps + 100);
+    const startLeft = Math.max(0, targetLeft - S066_NAMI_START_OFFSET_X);
+    const deltaX = Math.max(0, targetLeft - startLeft + S066_NAMI_EXTRA_OFFSET_X);
     const totalSteps = Math.max(4, Math.ceil(deltaX / S066_WALK_STEP_PX));
     let step = 0;
 
@@ -287,7 +304,7 @@ export default function PetIntroPage() {
                 alt=""
               />
               <div className="pet-intro-actor actor-player" aria-label="플레이어 위치">
-                <img src={PlayerSrc} alt="플레이어" />
+                <img src={playerAssets.idlePortrait} alt="플레이어" />
               </div>
               <div className="pet-intro-actor actor-ai" aria-label="아이 위치">
                 <img src={aiIdleSrc} alt="아이" />
@@ -335,6 +352,8 @@ export default function PetIntroPage() {
               <StoryCharacterDialogueRight
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}
@@ -346,6 +365,8 @@ export default function PetIntroPage() {
               <StoryCharacterDialogueLeft
                 characterName={narrator}
                 characterImageSrc={speakerPortrait}
+                portraitClassName={speakerPortraitClassName}
+                portraitBottomOffset={speakerPortraitBottomOffset}
                 canAdvance
                 onAdvance={goNext}
                 advanceDisabled={false}

@@ -1,6 +1,7 @@
 package com.ssafy.aida.domain.auth;
 
 import static com.ssafy.aida.support.CsrfTestHelper.getCsrfToken;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,6 +50,36 @@ class AuthSignupIntegrationTest {
                 .andExpect(jsonPath("$.data.selectedCharacter.characterId").value(character.getId()))
                 .andExpect(jsonPath("$.data.selectedCharacter.name").value(character.getName()))
                 .andExpect(jsonPath("$.data.selectedCharacter.imageUrl").value(character.getImageUrl()));
+    }
+
+    @Test
+    void nicknameAvailabilityIsAccessibleBeforeSignupWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/api/auth/nickname/available")
+                        .param("nickname", "newuser"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.nickname").value("newuser"))
+                .andExpect(jsonPath("$.data.available").value(true));
+    }
+
+    @Test
+    void nicknameAvailabilityReturnsUnavailableForExistingNickname() throws Exception {
+        SignupRequest request = new SignupRequest(
+                "dupcheck",
+                "1234",
+                "1234",
+                activeCharacter().getId()
+        );
+
+        performSignup(request)
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/auth/nickname/available")
+                        .param("nickname", "dupcheck"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data.nickname").value("dupcheck"))
+                .andExpect(jsonPath("$.data.available").value(false));
     }
 
     @Test
