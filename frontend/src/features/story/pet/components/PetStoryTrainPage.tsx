@@ -9,6 +9,7 @@ import PetSharedBoardLayout from '@/features/pet/components/PetSharedBoardLayout
 import PetStageBar from '@/features/pet/components/PetStageBar'
 import PetTrainingScreen from '@/features/pet/components/PetTrainingScreen'
 import StorySkipButton from '@/features/story/shared/components/StorySkipButton'
+import StoryHomeButton from '@/features/story/shared/components/StoryHomeButton'
 import useModel from '@/features/pet/hooks/useModel'
 import {
   buildRound2Corpus,
@@ -568,6 +569,7 @@ export default function PetStoryTrainPage({ phase }: PetStoryTrainPageProps) {
 
   return (
     <section className="pet-main">
+      <StoryHomeButton />
       <StorySkipButton
         getDestination={() =>
           resolveStorySkipDestination('PET', completeLearningScenario)
