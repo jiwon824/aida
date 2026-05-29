@@ -670,7 +670,7 @@ export default function PetPage() {
         className="experience-home-button"
         onClick={() => navigate('/home')}
       >
-        &lt;- 홈
+        홈으로
       </button>
       <PetSharedBoardLayout showHeader={false}>
         {/* ── 공통 스테이지 바 (타이틀 바로 아래) ── */}

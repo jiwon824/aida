@@ -105,6 +105,11 @@ export async function reloadPersonalWeightsFromServer() {
   await restorePersonalWeights(model)
 }
 
+export async function reloadBaseMnistWeights() {
+  const model = await loadMnistModel()
+  resetMnistDenseWeights(model)
+}
+
 export type MnistDenseWeights = Record<string, number[]>
 
 export function resetMnistDenseWeights(model: tf.LayersModel) {
