@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import postOfficeBotPixelIdle1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_1.webp'
+import postOfficeBotPixelIdle2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_2.webp'
+import postOfficeBotPixelIdle3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_3.webp'
+import postOfficeBotPixelIdle4Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_idle_4.webp'
 import postOfficeBotPixelFail1Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_1.webp'
 import postOfficeBotPixelFail2Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_2.webp'
 import postOfficeBotPixelFail3Src from '@/assets/sprites/characters/bot/mnist/postoffice_bot_pixel_fail_3.webp'
@@ -200,6 +203,9 @@ export default function MnistDiscoveryHandwritingScene({
         ]
       : [
           postOfficeBotPixelIdle1Src,
+          postOfficeBotPixelIdle2Src,
+          postOfficeBotPixelIdle3Src,
+          postOfficeBotPixelIdle4Src,
         ]
   const postOfficeAiClassName = isAnalyzing ? 'is-scanning' : `is-${postOfficeAiVariant}`
   const actionLabel =
@@ -240,9 +246,7 @@ export default function MnistDiscoveryHandwritingScene({
       // 깨진다. 정답 적중일 때만 5로 바꿔 일관된 헷갈림 인상을 유지.
       const resultDigit = forceTargetMisread && nextPredictedDigit === targetDigit ? 5 : nextPredictedDigit
       setPredictedDigit(resultDigit)
-      const isCorrectPrediction = resultDigit === targetDigit
-      // legacy: playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)
-      playSFX(isCorrectPrediction ? 'mnist_correct' : 'discovery_fail_trumpet', false, isCorrectPrediction ? 0.7 : 0.58)
+      playSFX('mnist_read_result', false, 0.55)
     } catch {
       return
     } finally {

@@ -196,8 +196,8 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain("mnist-story-postoffice-bubble");
     expect(pageSource).toContain("const spriteState = isPredicting");
     expect(pageSource).toContain('"is-scanning"');
-    expect(pageSource).toContain("[postOfficeBotPixelIdle1Src]");
-    expect(pageSource).toContain("아무 숫자나 자유롭게 써봐!");
+    expect(pageSource).toContain("postOfficeBotIdleFrames");
+    expect(pageSource).not.toContain(": [postOfficeBotPixelIdle1Src]");
     expect(pageSource).toContain(
       "AI는 ${state.predictedDigit ?? state.targetDigit}로 읽었어.",
     );
@@ -345,11 +345,9 @@ describe("MNIST learning story visual contract", () => {
     expect(pageSource).toContain('from "@/features/mnist/utils/mnistModel"');
     expect(pageSource).toContain('phase="write-test"');
     expect(pageSource).toContain('className="mnist-learning-discovery-test"');
-    expect(pageSource).toContain(
-      "자유롭게 숫자를 써보고 AI가 어떻게 읽는지 확인해보자.",
-    );
+    expect(pageSource).toContain("회색 3을 따라 써보자.");
     expect(pageSource).toContain("forceTargetMisread={false}");
-    expect(pageSource).toContain("showPadExample={false}");
+    expect(pageSource).not.toContain("showPadExample={false}");
     expect(pageSource).toContain("alwaysShowActions");
     expect(pageSource).toContain("targetDigit={3}");
     expect(pageSource).not.toContain('phase="pad-intro"');
