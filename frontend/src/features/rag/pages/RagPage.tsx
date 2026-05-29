@@ -378,15 +378,15 @@ export default function RagPage() {
   const { user } = useAuth()
   const selectedCharacterId = user?.selectedCharacter?.characterId
   const debugStep = import.meta.env.DEV ? searchParams.get('debugStep') : null
-  const homeButton = searchParams.get('returnTo') === 'home' ? (
+  const homeButton = (
     <button
       type="button"
       className="experience-home-button"
       onClick={() => navigate('/home')}
     >
-      &lt;- 홈
+      홈으로
     </button>
-  ) : null
+  )
   const withHomeButton = (content: ReactNode) => (
     <>
       {homeButton}

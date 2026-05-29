@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   predictMnist,
+  reloadBaseMnistWeights,
   reloadPersonalWeightsFromServer,
 } from '@/features/mnist/utils/mnistModel'
 import { useSFX } from '@/features/story/shared/hooks/useSFX'
@@ -80,10 +81,14 @@ function createEnvelope(fallDurationMs: number): FallingEnvelope {
 
 type MnistGameScreenProps = {
   onExit: () => void
+  useDefaultModel?: boolean
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProps) {
+export default function MnistGameScreen({
+  onExit: _onExit,
+  useDefaultModel = false,
+}: MnistGameScreenProps) {
   const { user } = useAuth()
   const { playSFX } = useSFX()
   const tutorialKey = useMemo(
@@ -100,7 +105,10 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
     let cancelled = false
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsModelLoading(true)
-    reloadPersonalWeightsFromServer()
+    const reloadModel = useDefaultModel
+      ? reloadBaseMnistWeights
+      : reloadPersonalWeightsFromServer
+    reloadModel()
       .catch(() => {
         /* 실패 시에도 게임 자체는 가능하도록 진행 (cachedModel 유지) */
       })
@@ -110,7 +118,7 @@ export default function MnistGameScreen({ onExit: _onExit }: MnistGameScreenProp
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [useDefaultModel])
   const skyRef = useRef<HTMLDivElement>(null)
   const canvasSlotRef = useRef<HTMLDivElement>(null)
   const predictionSlotRef = useRef<HTMLDivElement>(null)

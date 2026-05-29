@@ -163,6 +163,26 @@ describe("MNIST learning story visual contract", () => {
     expect(augmentFullscreenBlock).not.toContain("transform: translateY(");
   });
 
+  it("reserves the challenge training progress slot before the bar appears", () => {
+    const trainSource = readFileSync(
+      "src/features/mnist/components/MnistTrainScreen.tsx",
+      "utf8",
+    );
+    const overlaySource = trainSource.slice(
+      trainSource.indexOf('className={`mnist-train-challenge-overlay'),
+      trainSource.indexOf("{trainState === 'done' && summary && ("),
+    );
+    const reservedProgressBlock = cssBlock(
+      css,
+      ".mnist-train-challenge-overlay-progress.is-reserved",
+    );
+
+    expect(trainSource).toContain("' is-reserved'");
+    expect(overlaySource).not.toContain("{trainState === 'training' && (");
+    expect(reservedProgressBlock).toContain("visibility: hidden");
+    expect(reservedProgressBlock).toContain("animation: none");
+  });
+
   it("brings the story final-test character bubble into the first tutorial training test", () => {
     const focusedGuideReactionBlock = cssBlock(
       storyCss,

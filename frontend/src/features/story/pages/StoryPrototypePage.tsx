@@ -84,6 +84,7 @@ import StoryDialoguePanel from "../shared/components/StoryDialoguePanel";
 import StoryMiniGameShell from "../shared/components/StoryMiniGameShell";
 import StorySceneFrame from "../shared/components/StorySceneFrame";
 import StorySkipButton from "../shared/components/StorySkipButton";
+import StoryHomeButton from "../shared/components/StoryHomeButton";
 import { getOnboardingRegistrationStep } from "../data/onboardingStory";
 import { type StoryEntryMode } from "../utils/storyCompletionAction";
 import { resolveStoryCompletionDestination } from "../utils/storyCompletionDestination";
@@ -1463,6 +1464,7 @@ export default function StoryPrototypePage({
         <StoryScenarioBgm scenarioCode={scenarioCode} />
       )}
       <StoryMiniGameShell>
+        <StoryHomeButton />
         {skipSource && skipTargetLabel ? (
           <StorySkipButton
             getDestination={() =>
