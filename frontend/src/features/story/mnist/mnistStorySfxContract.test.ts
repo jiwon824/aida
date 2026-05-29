@@ -33,7 +33,7 @@ describe('MNIST story SFX contract', () => {
 
     expect(discoverySource).toContain("playSFX('mnist_scan', false, 0.65, { stopAfterMs: MIN_ANALYSIS_DURATION_MS })")
     expect(discoverySource).toContain(pencilWriteCall)
-    expect(discoverySource).toContain("playSFX(isCorrectPrediction ? 'mnist_correct' : 'mnist_incorrect', false, isCorrectPrediction ? 0.7 : 0.42)")
+    expect(discoverySource).toContain("playSFX('mnist_read_result', false, 0.55)")
     expect(discoverySource).toContain("playSFX('click', false, 0.5")
     expect(choiceSource).toContain("playSFX('mnist_choice_cards', false, 0.75, { stopAfterMs: 900 })")
     expect(choiceSource).toContain("playSFX(id === 'diverse' ? 'success' : 'pop_wrong'")
@@ -58,6 +58,7 @@ describe('MNIST story SFX contract', () => {
     expect(sfxHookSource).toContain('augment_magic: "/assets/audio/sfx_magic_augment.mp3"')
     expect(sfxHookSource).toContain('mnist_correct: "/assets/audio/sfx_mnist_correct.mp3"')
     expect(sfxHookSource).toContain('mnist_incorrect: "/assets/audio/sfx_mnist_incorrect.mp3"')
+    expect(sfxHookSource).toContain('mnist_read_result: "/assets/audio/sfx_mnist_read_result.mp3"')
     expect(sfxHookSource).toContain('mnist_scan: "/assets/audio/sfx_mnist_scan.mp3"')
     expect(sfxHookSource).toContain('mnist_choice_cards: "/assets/audio/sfx_mnist_choice_cards.mp3"')
     expect(sfxHookSource).toContain('mnist_star_coin: "/assets/audio/sfx_mnist_star_coin.mp3"')

@@ -32,6 +32,21 @@ import '../../shared/story.css'
 import '../story-ending.css'
 
 const ENDING_OVERVIEW_AUTO_ADVANCE_MS = 2000
+const ENDING_SKIP_TARGET_SCENE_ID = 'ending-s272'
+const ENDING_STORY_SKIP_SOURCE_IDS = new Set([
+  'S260',
+  'S261',
+  'S262',
+  'S263',
+  'S264',
+  'S265',
+  'S266',
+  'S267',
+  'S268',
+  'S269',
+  'S270',
+  'S271',
+])
 
 function replaceEndingTokens(value: string, profile: StoryProfileDraft) {
   return value.replaceAll('[닉네임]', profile.nickname)
@@ -278,6 +293,9 @@ export default function EndingStoryPage() {
   const speakerDialogue = getStorySpeakerDialogueConfig(resolvedScene, selectedCharacterId)
   const canAdvance = resolvedScene.kind !== 'stage'
   const nextSceneId = getNextEndingStorySceneId(resolvedScene.id)
+  const shouldShowEndingSkip =
+    typeof resolvedScene.sourceId === 'string' &&
+    ENDING_STORY_SKIP_SOURCE_IDS.has(resolvedScene.sourceId)
   const advanceLabel = nextSceneId ? '다음' : '마을로 돌아가기'
 
   const transitionEffect = previousSceneId
@@ -353,6 +371,28 @@ export default function EndingStoryPage() {
     playSFX('click', false, 0.5)
     advanceStory()
   }, [advanceStory, playSFX])
+  const skipEndingStoryWithClick = useCallback(() => {
+    playSFX('click', false, 0.5)
+    playEndingTtsForScene(ENDING_SKIP_TARGET_SCENE_ID)
+
+    if (debugStep) {
+      const nextDebugStep = getEndingDebugStepFromSceneId(ENDING_SKIP_TARGET_SCENE_ID)
+      if (nextDebugStep) {
+        const nextParams = new URLSearchParams(searchParams)
+        nextParams.set('debugStep', nextDebugStep)
+        setSearchParams(nextParams)
+      }
+    }
+
+    moveToEndingScene(ENDING_SKIP_TARGET_SCENE_ID)
+  }, [
+    debugStep,
+    moveToEndingScene,
+    playEndingTtsForScene,
+    playSFX,
+    searchParams,
+    setSearchParams,
+  ])
 
   useEffect(() => {
     return () => {
@@ -478,6 +518,8 @@ export default function EndingStoryPage() {
                   selectedCharacterId={selectedCharacterId}
                   transitionEffect={transitionEffect}
                   onAdvance={advanceStoryWithClick}
+                  onSkip={skipEndingStoryWithClick}
+                  showSkip={shouldShowEndingSkip}
                 />
               </div>
             </div>
