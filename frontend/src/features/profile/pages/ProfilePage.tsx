@@ -147,7 +147,7 @@ export default function ProfilePage() {
       setProfile(nextProfile)
       setSelectedCharacterId(nextProfile.selectedCharacter?.characterId ?? null)
       setSuccessMessage('프로필 캐릭터를 변경했습니다.')
-      void refreshSession()
+      void refreshSession({ force: true })
     } catch (error) {
       setFormError(getErrorMessage(error, '프로필을 저장하지 못했습니다.'))
     } finally {
