@@ -898,9 +898,15 @@ function MnistLearningPage() {
   const [hasDrawing, setHasDrawing] = useState(false);
   const [testCount, setTestCount] = useState(0);
   const [dialog, setDialog] = useState<
-    "locked-challenge" | "locked-game" | "restart-tutorial" | null
+    | "locked-challenge"
+    | "locked-game"
+    | "restart-tutorial"
+    | "training-entry-choice"
+    | null
   >(null);
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([]);
+  const [experienceSamples, setExperienceSamples] = useState<MnistSample[]>([]);
+  const [isExperienceChallenge, setIsExperienceChallenge] = useState(false);
   const [isCumulativeLoading, setIsCumulativeLoading] = useState(false);
   const [hasLoadedCumulativeSamples, setHasLoadedCumulativeSamples] =
     useState(false);
@@ -953,6 +959,8 @@ function MnistLearningPage() {
   const shouldCelebrateStoryTrainRef = useRef(false);
 
   const tutorialCompleted = trainingState?.trained ?? false;
+  const canStartChallenge =
+    mnistStoryCompleted && (trainingState?.imageCount ?? 0) >= 30;
 
   useLayoutEffect(() => {
     const button = experienceHomeButtonRef.current;
@@ -1043,6 +1051,8 @@ function MnistLearningPage() {
       setHasDrawing(false);
       setTestCount(0);
       setCumulativeSamples([]);
+      setExperienceSamples([]);
+      setIsExperienceChallenge(false);
       setHasLoadedCumulativeSamples(false);
       resetPrediction();
       return;
@@ -1123,6 +1133,8 @@ function MnistLearningPage() {
     setHasDrawing(false);
     setTestCount(0);
     setCumulativeSamples([]);
+    setExperienceSamples([]);
+    setIsExperienceChallenge(false);
     setHasLoadedCumulativeSamples(false);
     resetPrediction();
   };
@@ -1165,6 +1177,8 @@ function MnistLearningPage() {
   };
 
   const startChallenge = () => {
+    setIsExperienceChallenge(false);
+    setExperienceSamples([]);
     setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null);
     setCurrentMode("challenge");
     enterPhase("challenge");
@@ -1186,6 +1200,38 @@ function MnistLearningPage() {
     } catch {
       // localStorage 접근 실패 시 무시
     }
+  };
+
+  const openTrainingEntryChoice = () => {
+    setDialog("training-entry-choice");
+  };
+
+  const startTrainingEntry = () => {
+    setDialog(null);
+    if (!canStartChallenge) {
+      setDialog("locked-challenge");
+      return;
+    }
+    startChallenge();
+  };
+
+  const startExperienceChallenge = () => {
+    setDialog(null);
+    setIsExperienceChallenge(true);
+    setExperienceSamples([]);
+    setChallengeBaselineBestAccuracy(trainingState?.bestAccuracy ?? null);
+    setCurrentMode("challenge");
+    enterPhase("challenge");
+    setShowStoryPrelude(false);
+    setShowStoryUpgradePrelude(false);
+    setShowBaselineExplanation(false);
+    setShowBaselineGuide(false);
+    setShowChallengePrelude(false);
+    setCurrentStage("collect-round2");
+    setCompletedStages(new Set());
+    setHasDrawing(false);
+    setTestCount(0);
+    resetPrediction();
   };
 
   const completeChallengePrelude = () => {
@@ -1647,6 +1693,18 @@ function MnistLearningPage() {
     }
 
     const handleCollect = async (sample: MnistSample) => {
+      if (isExperienceChallenge) {
+        setExperienceSamples((prev) => [
+          ...prev,
+          {
+            ...sample,
+            id: `experience-${Date.now()}-${prev.length}`,
+          },
+        ]);
+        setTestCount((prev) => prev + 1);
+        return;
+      }
+
       const savedSample = await storage.addCumulativeSample(sample);
       storage.addSample(round, savedSample);
       await refreshCumulativeSamples();
@@ -1657,11 +1715,25 @@ function MnistLearningPage() {
       id: string,
       patch: Partial<MnistSample>,
     ) => {
+      if (isExperienceChallenge) {
+        setExperienceSamples((prev) =>
+          prev.map((sample) =>
+            sample.id === id ? { ...sample, ...patch, updatedAt: Date.now() } : sample,
+          ),
+        );
+        return;
+      }
+
       await storage.updateSample(id, patch);
       await refreshCumulativeSamples();
     };
 
     const handleDeleteSample = async (id: string) => {
+      if (isExperienceChallenge) {
+        setExperienceSamples((prev) => prev.filter((sample) => sample.id !== id));
+        return;
+      }
+
       await storage.deleteSample(id);
       await refreshCumulativeSamples();
     };
@@ -1669,20 +1741,22 @@ function MnistLearningPage() {
     return (
       <MnistCollectScreen
         className="mnist-story-collect-board"
-        collected={roundData.samples}
-        gallerySamples={cumulativeSamples}
+        collected={isExperienceChallenge ? experienceSamples : roundData.samples}
+        gallerySamples={isExperienceChallenge ? experienceSamples : cumulativeSamples}
         isRound2={round === 2}
         mode={currentMode}
         useRound2Design={currentMode === "challenge"}
         kioskLayout={currentMode === "challenge"}
+        allowCompleteAnytime={isExperienceChallenge}
         isLoadingSamples={
           currentMode === "challenge" &&
+          !isExperienceChallenge &&
           isCumulativeLoading &&
           !hasLoadedCumulativeSamples
         }
-        trainRuns={currentMode === "challenge" ? storage.getTrainRuns() : []}
+        trainRuns={currentMode === "challenge" && !isExperienceChallenge ? storage.getTrainRuns() : []}
         bestAccuracy={
-          currentMode === "challenge"
+          currentMode === "challenge" && !isExperienceChallenge
             ? getHigherAccuracy(
                 trainingState?.bestAccuracy,
                 challengeBaselineBestAccuracy,
@@ -1707,14 +1781,21 @@ function MnistLearningPage() {
   function renderTrainScreen() {
     const round: 1 | 2 = currentStage === "train-round2" ? 2 : 1;
     const roundData = storage.getRoundData(round);
-    const trainSamples =
-      round === 2
+    const trainSamples = isExperienceChallenge
+      ? experienceSamples
+      : round === 2
         ? cumulativeSamples
         : cumulativeSamples.length > 0
           ? cumulativeSamples
           : roundData.samples;
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
+      if (isExperienceChallenge) {
+        setExperienceSamples([]);
+        startGame();
+        return;
+      }
+
       storage.setTrainSummary(round, summary);
       if (currentMode === "challenge") {
         const run: MnistTrainRun = {
@@ -1814,6 +1895,7 @@ function MnistLearningPage() {
         isRound2={round === 2}
         mode={currentMode}
         useRound2Design={currentMode === "challenge"}
+        simulateTraining={isExperienceChallenge}
         onComplete={handleTrainComplete}
         onBack={
           currentMode === "challenge"
@@ -1831,7 +1913,12 @@ function MnistLearningPage() {
 
   function renderCurrentStage() {
     if (showGame) {
-      return <MnistGameScreen onExit={exitGame} />;
+      return (
+        <MnistGameScreen
+          onExit={exitGame}
+          useDefaultModel={isExperienceChallenge}
+        />
+      );
     }
 
     if (showModeSelect) {
@@ -1843,8 +1930,8 @@ function MnistLearningPage() {
           isTrainingStateLoading={isTrainingStateLoading}
           onStartTutorial={startTutorial}
           onRestartTutorial={restartTutorial}
-          onStartChallenge={startChallenge}
-          onLockedChallenge={() => setDialog("locked-challenge")}
+          onStartChallenge={openTrainingEntryChoice}
+          onLockedChallenge={openTrainingEntryChoice}
           onStartGame={startGame}
           onLockedGame={() => setDialog("locked-game")}
         />
@@ -2005,9 +2092,9 @@ function MnistLearningPage() {
         ref={experienceHomeButtonRef}
         type="button"
         className="experience-home-button"
-        onClick={() => navigate(showModeSelect ? "/home" : "/mnist")}
+        onClick={() => navigate("/home")}
       >
-        {showModeSelect ? "<- 홈" : "<- 뒤로가기"}
+        홈으로
       </button>
       {isStoryLearningSurface && (
         <div
@@ -2110,6 +2197,45 @@ function MnistLearningPage() {
               onClick={() => setDialog(null)}
             >
               확인
+            </button>
+          </div>
+        </div>
+      )}
+
+      {dialog === "training-entry-choice" && (
+        <div className="mnist-dialog-backdrop" role="presentation">
+          <div
+            className="mnist-dialog mnist-status-dialog mnist-training-choice-dialog"
+            role="dialog"
+            aria-modal="true"
+          >
+            <h2>우체국 AI 학습시키기</h2>
+            <p>
+              실제 카드와 학습 기록을 사용하는 시작하기와, 기록 없이 흐름만
+              확인하는 체험하기 중 하나를 골라주세요.
+            </p>
+            <div className="mnist-training-choice-grid">
+              <button
+                type="button"
+                className="btn-confirm blue mnist-next-button"
+                onClick={startExperienceChallenge}
+              >
+                체험하기
+              </button>
+              <button
+                type="button"
+                className="btn-confirm mnist-next-button"
+                onClick={startTrainingEntry}
+              >
+                시작하기
+              </button>
+            </div>
+            <button
+              type="button"
+              className="mnist-dialog-cancel"
+              onClick={() => setDialog(null)}
+            >
+              닫기
             </button>
           </div>
         </div>

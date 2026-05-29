@@ -59,6 +59,7 @@ type MnistCollectScreenProps = {
   useRound2Design?: boolean
   kioskLayout?: boolean
   isLoadingSamples?: boolean
+  allowCompleteAnytime?: boolean
   trainRuns?: MnistTrainRun[]
   bestAccuracy?: number | null
   onCollect: (sample: MnistSample) => Promise<void> | void
@@ -108,6 +109,7 @@ export default function MnistCollectScreen({
   useRound2Design = false,
   kioskLayout = false,
   isLoadingSamples = false,
+  allowCompleteAnytime = false,
   trainRuns = [],
   bestAccuracy,
   onCollect,
@@ -253,9 +255,10 @@ export default function MnistCollectScreen({
     kioskCollectionGoal > 0
       ? Math.min(100, (totalCollected / kioskCollectionGoal) * 100)
       : 0
-  const allComplete = useFixedTarget
-    ? digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
-    : totalCollected > 0
+  const allComplete = allowCompleteAnytime
+    || (useFixedTarget
+      ? digitCounts.every((count) => count >= MNIST_SAMPLES_PER_DIGIT)
+      : totalCollected > 0)
 
   useEffect(() => {
     const canvas = canvasRef.current
