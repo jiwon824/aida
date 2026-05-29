@@ -31,6 +31,8 @@ type MnistTrainScreenProps = {
   isRound2: boolean
   mode: MnistMode
   useRound2Design?: boolean
+  simulateTraining?: boolean
+  simulatedDurationMs?: number
   onComplete: (summary: MnistTrainSummary) => void
   onBack?: () => void
 }
@@ -59,6 +61,8 @@ export default function MnistTrainScreen({
   isRound2,
   mode,
   useRound2Design = false,
+  simulateTraining = false,
+  simulatedDurationMs = 3000,
   onComplete,
   onBack,
 }: MnistTrainScreenProps) {
@@ -87,7 +91,9 @@ export default function MnistTrainScreen({
   const epochProgressPercent =
     TRAIN_PREP_PROGRESS_MAX + (currentEpoch / MNIST_TRAIN_EPOCHS) * (100 - TRAIN_PREP_PROGRESS_MAX)
   const progressPercent =
-    trainState === 'training'
+    trainState === 'training' && simulateTraining
+      ? trainPrepProgress
+      : trainState === 'training'
       ? Math.min(100, currentEpoch === 0 ? trainPrepProgress : Math.max(trainPrepProgress, epochProgressPercent))
       : 0
   const title = mode === 'challenge' && !useRound2Design
@@ -113,6 +119,38 @@ export default function MnistTrainScreen({
     setEpochLogs([])
     setErrorMessage('')
     setTrainPrepProgress(0)
+
+    if (simulateTraining) {
+      setTrainState('training')
+      await waitForNextPaint()
+      await new Promise<void>((resolve) => {
+        const startedAt = performance.now()
+        const tick = () => {
+          const elapsed = performance.now() - startedAt
+          const progress = Math.min(100, (elapsed / simulatedDurationMs) * 100)
+          setTrainPrepProgress(progress)
+          if (progress >= 100) {
+            resolve()
+            return
+          }
+          window.requestAnimationFrame(tick)
+        }
+        tick()
+      })
+      const result: MnistTrainSummary = {
+        sampleCount: samples.length,
+        epochs: 0,
+        finalLoss: 0.08,
+        finalAccuracy: 0.96,
+        valAccuracy: 0.96,
+        testAccuracy: 0.96,
+        accuracy: 0.96,
+        trainedAt: Date.now(),
+      }
+      setSummary(result)
+      setTrainState('done')
+      return
+    }
 
     const runTraining = () =>
       trainDenseHead(samples, {
@@ -262,8 +300,11 @@ export default function MnistTrainScreen({
                 </div>
               </div>
 
-              {trainState === 'training' && (
-                <div className="mnist-train-challenge-overlay-progress" aria-live="polite">
+              <div
+                className={`mnist-train-challenge-overlay-progress${trainState === 'training' ? '' : ' is-reserved'}`}
+                aria-hidden={trainState === 'training' ? undefined : true}
+                aria-live={trainState === 'training' ? 'polite' : undefined}
+              >
                   <div className="mnist-train-challenge-overlay-progress-bar">
                     <div
                       className="mnist-train-challenge-overlay-progress-fill"
@@ -273,8 +314,7 @@ export default function MnistTrainScreen({
                   <p className="mnist-train-challenge-overlay-progress-status">
                     AI가 데이터를 반복해서 보고 있어요. ({progressPercent.toFixed(0)}%)
                   </p>
-                </div>
-              )}
+              </div>
             </>
           )}
 

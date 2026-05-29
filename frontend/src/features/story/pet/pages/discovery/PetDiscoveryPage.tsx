@@ -4,6 +4,7 @@ import { completeLearningScenario } from "@/api/learningScenarios";
 import shelterBackground from "@/assets/images/story/pet/animal_shelter_background.webp";
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
+import StoryHomeButton from "@/features/story/shared/components/StoryHomeButton";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
 import namiSadSrc from "@/assets/sprites/characters/nami/nami-sad.webp";
@@ -223,8 +224,9 @@ export default function PetDiscoveryPage({ onComplete, initialSceneId = "S079" }
   return (
     <PetStoryRouteGuard requireDatasets requireRoundOneOutcome>
       <main className="story-page">
-        <StoryMiniGameShell>
-          <StorySkipButton
+      <StoryMiniGameShell>
+        <StoryHomeButton />
+        <StorySkipButton
             getDestination={() =>
               resolveStorySkipDestination('PET', completeLearningScenario)
             }
