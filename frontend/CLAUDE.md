@@ -33,7 +33,7 @@ src/
 │   ├── home/               # 모듈 선택 화면 (/home)
 │   ├── mnist/              # MNIST 손글씨 학습
 │   ├── pet/                # 이미지 분류 (고양이/강아지)
-│   ├── rag/                # RAG 도서관 사서 체험
+│   ├── rag/                # RAG 마을 사무소 개인정보 카드 체험
 │   └── story/              # intro/pet/mnist/rag/ending 스토리 UI
 │       ├── shared/         # 공통 프레임, 대화창, 공통 CSS
 │       ├── intro/          # intro 전용 UI/CSS
