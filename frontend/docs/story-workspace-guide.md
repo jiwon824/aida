@@ -11,7 +11,7 @@ src/features/story/shared             모든 스토리가 같이 쓰는 공통 U
 src/features/story/intro              입주, 등록, 미션 안내
 src/features/story/pet                나미, 동물보호소, 사진 분류 체험
 src/features/story/mnist              워니, 우체국, 숫자 카드 체험
-src/features/story/rag                호호, 마을사무소, 자료 카드 체험
+src/features/story/rag                호호, 마을사무소, 개인정보 카드 체험
 src/features/story/ending             마무리
 ```
 
