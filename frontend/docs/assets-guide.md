@@ -28,7 +28,7 @@ public/models                     런타임 URL로 불러오는 모델 파일
 story/intro   마을 입주, 등록, 미션 안내
 story/pet     동물보호소, 나미, 사진 분류
 story/mnist   우체국, 워니, 숫자 카드
-story/rag     마을사무소, 호호, 자료 카드
+story/rag     마을사무소, 호호, 개인정보 카드
 story/ending  마을 광장, 마무리
 ```
 
