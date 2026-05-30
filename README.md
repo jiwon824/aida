@@ -9,7 +9,7 @@
 - **주요 대상**: 초등학교 고학년
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/AIDA_Village.png" width="600" alt="AIDA 마을 화면">
+  <img src="exec/images/AIDA_Village.png" width="600" alt="AIDA 마을 화면">
 </div>
 
 <br>
@@ -86,8 +86,8 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 1. 스토리 인트로
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/intro_00.png" width="300" alt="AIDA 인트로 화면">
-  <img src="../../exec/images/intro_01.png" width="300" alt="AIDA 스토리 화면">
+  <img src="exec/images/intro_00.png" width="300" alt="AIDA 인트로 화면">
+  <img src="exec/images/intro_01.png" width="300" alt="AIDA 스토리 화면">
 </div>
 
 - 사용자는 AIDA 마을에 입장해 AI와 관련된 문제 상황을 마주합니다.
@@ -96,8 +96,8 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 2. Pet 이미지 분류
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/PET_01.gif" width="300" alt="Pet 라벨링 화면">
-  <img src="../../exec/images/PET_02.gif" width="300" alt="Pet 결과 화면">
+  <img src="exec/images/PET_01.gif" width="300" alt="Pet 라벨링 화면">
+  <img src="exec/images/PET_02.gif" width="300" alt="Pet 결과 화면">
 </div>
 
 - 사용자는 고양이와 강아지 이미지를 직접 라벨링합니다.
@@ -107,8 +107,8 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 3. MNIST 손글씨 학습
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/MNIST_01.gif" width="300" alt="MNIST 학습 화면">
-  <img src="../../exec/images/MNIST_02.gif" width="300" alt="MNIST 손글씨 입력 화면">
+  <img src="exec/images/MNIST_01.gif" width="300" alt="MNIST 학습 화면">
+  <img src="exec/images/MNIST_02.gif" width="300" alt="MNIST 손글씨 입력 화면">
 </div>
 
 - 사용자가 숫자별 손글씨 데이터를 직접 입력합니다.
@@ -118,7 +118,7 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 4. MNIST 산성비 게임
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/GAME_01.gif" width="300" alt="산성비 게임">
+  <img src="exec/images/GAME_01.gif" width="300" alt="산성비 게임">
 </div>
 
 - 학습 완료 후 산성비 게임이 열립니다.
@@ -128,8 +128,8 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 5. RAG 마을 사무소
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/RAG_01.gif" width="300" alt="RAG 카드 선택 화면">
-  <img src="../../exec/images/RAG_02.gif" width="300" alt="RAG 답변 화면">
+  <img src="exec/images/RAG_01.gif" width="300" alt="RAG 카드 선택 화면">
+  <img src="exec/images/RAG_02.gif" width="300" alt="RAG 답변 화면">
 </div>
 
 - 사용자는 AI가 참고할 개인정보 카드를 선택합니다.
@@ -139,7 +139,7 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 6. 엔딩
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/Ending_01.gif" width="300" alt="AIDA 엔딩 화면">
+  <img src="exec/images/Ending_01.gif" width="300" alt="AIDA 엔딩 화면">
 </div>
 
 - 모든 챕터에서 배운 내용을 하나의 메시지로 정리합니다.
@@ -187,7 +187,7 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 # 시스템 아키텍처
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="../../exec/images/System_Architecture.png" width="600" alt="시스템 아키텍쳐">
+  <img src="exec/images/System_Architecture.png" width="600" alt="시스템 아키텍쳐">
 </div>
 
 <br>
