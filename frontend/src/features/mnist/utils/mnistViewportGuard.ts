@@ -1,5 +1,5 @@
-export const MNIST_MIN_VIEWPORT_WIDTH = 1200
-export const MNIST_MIN_VIEWPORT_HEIGHT = 700
+export const MNIST_MIN_VIEWPORT_WIDTH = 1000
+export const MNIST_MIN_VIEWPORT_HEIGHT = 600
 
 type MnistViewportSize = {
   width: number
