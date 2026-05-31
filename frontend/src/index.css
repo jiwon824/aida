@@ -347,34 +347,33 @@ a {
   display: grid;
   place-items: center;
   padding: 40px;
-  background:
-    linear-gradient(rgba(20, 30, 39, 0.78), rgba(20, 30, 39, 0.78)),
-    #2b6d8f;
+  background: #ffffff;
   pointer-events: auto;
 }
 
 .viewport-aspect-gate-panel {
-  width: min(700px, calc(100vw - 48px));
-  padding: 32px 38px;
-  border: 4px solid #5b3b1e;
-  border-radius: 8px;
-  background: #fff8e8;
-  color: #3a2618;
-  box-shadow: 0 8px 0 rgba(80, 49, 20, 0.28);
+  width: min(460px, calc(100vw - 32px));
+  padding: 28px 30px;
+  border: 4px solid #a67c52;
+  border-radius: 18px;
+  background: #fdfaf2;
+  color: #4a2a0a;
+  box-shadow: 0 12px 0 rgba(74, 42, 10, 0.2);
   text-align: center;
 }
 
 .viewport-aspect-gate-panel h2 {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: 28px;
   line-height: 1.35;
   word-break: keep-all;
 }
 
 .viewport-aspect-gate-panel p {
-  margin: 10px 0 0;
+  margin: 0;
   font-size: 18px;
-  line-height: 1.65;
+  line-height: 1.55;
+  color: #6b3e15;
   word-break: keep-all;
   overflow-wrap: normal;
 }
@@ -387,10 +386,6 @@ a {
 
 .viewport-aspect-gate-message span {
   display: block;
-}
-
-.viewport-aspect-gate-subcopy {
-  text-wrap: balance;
 }
 
 /* Landing layout */
