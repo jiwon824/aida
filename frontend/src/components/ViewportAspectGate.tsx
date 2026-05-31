@@ -1,18 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
 
 import { isMnistViewportBlocked } from '@/features/mnist/utils/mnistViewportGuard'
 
-const GUARDED_PATH_PREFIXES = ['/story', '/mnist', '/pet', '/rag']
-
-function shouldGuardPath(pathname: string) {
-  return GUARDED_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  )
-}
-
 export default function ViewportAspectGate() {
-  const location = useLocation()
   const [isBlocked, setIsBlocked] = useState(false)
 
   useEffect(() => {
@@ -30,20 +20,17 @@ export default function ViewportAspectGate() {
     return () => window.removeEventListener('resize', updateViewportBlock)
   }, [])
 
-  if (!isBlocked || !shouldGuardPath(location.pathname)) {
+  if (!isBlocked) {
     return null
   }
 
   return (
     <div className="viewport-aspect-gate" role="alert" aria-live="assertive">
       <div className="viewport-aspect-gate-panel">
-        <h2>이 화면에서는 진행할 수 없어요</h2>
+        <h2>화면 크기를 확인해 주세요</h2>
         <p className="viewport-aspect-gate-message">
-          <span>스토리와 학습 화면은 1280 x 800 비율 이상의</span>
-          <span>넓은 화면에서 안정적으로 이용할 수 있어요.</span>
-        </p>
-        <p className="viewport-aspect-gate-subcopy">
-          브라우저 창을 더 넓게 만들거나 전체 화면으로 전환해주세요.
+          <span>AIDA는 1280 x 800 px 이상의 화면에서 이용할 수 있어요.</span>
+          <span>브라우저를 확대/축소하거나 창 크기를 조정한 뒤 새로고침해 주세요.</span>
         </p>
       </div>
     </div>
