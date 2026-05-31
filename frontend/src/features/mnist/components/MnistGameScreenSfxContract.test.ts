@@ -4,6 +4,25 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 describe('MnistGameScreen SFX contract', () => {
+  it('uses the requested falling mail level sequence', () => {
+    const gameSource = readFileSync(resolve(__dirname, 'MnistGameScreen.tsx'), 'utf8')
+    const expectedLevelSequence = [
+      '{ fallMs: 5100, spawnMs: 2100, maxConcurrent: 3 }',
+      '{ fallMs: 4100, spawnMs: 1500, maxConcurrent: 3 }',
+      '{ fallMs: 3300, spawnMs: 1100, maxConcurrent: 4 }',
+      '{ fallMs: 3000, spawnMs: 780, maxConcurrent: 5 }',
+      '{ fallMs: 3000, spawnMs: 780, maxConcurrent: 6 }',
+      '{ fallMs: 3000, spawnMs: 780, maxConcurrent: 7 }',
+      '{ fallMs: 3000, spawnMs: 780, maxConcurrent: 7 }',
+      '{ fallMs: 3000, spawnMs: 780, maxConcurrent: 7 }',
+    ]
+
+    expect(gameSource).toContain(`const LEVEL_CONFIGS = [
+  ${expectedLevelSequence.join(',\n  ')},
+]`)
+    expect(gameSource).toContain('const MAX_CONCURRENT_CAP = 7')
+  })
+
   it('plays recognition result SFX in the falling mail game', () => {
     const gameSource = readFileSync(resolve(__dirname, 'MnistGameScreen.tsx'), 'utf8')
     const sfxSource = readFileSync(
