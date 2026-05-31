@@ -71,14 +71,15 @@ describe('MnistPage', () => {
     expect(nonStoryCollectRoute).not.toContain('displayVariant="story"')
   })
 
-  it('keeps the independent AI training choice split between real start and simulated experience', () => {
+  it('starts independent AI training without the simulated experience choice', () => {
     const source = readFileSync(resolve(__dirname, './MnistPage.tsx'), 'utf8')
 
-    expect(source).toContain('"training-entry-choice"')
-    expect(source).toContain('startExperienceChallenge')
-    expect(source).toContain('simulateTraining={isExperienceChallenge}')
-    expect(source).toContain('allowCompleteAnytime={isExperienceChallenge}')
-    expect(source).toContain('useDefaultModel={isExperienceChallenge}')
+    expect(source).toContain('onStartChallenge={startTrainingEntry}')
+    expect(source).not.toContain('"training-entry-choice"')
+    expect(source).not.toContain('startExperienceChallenge')
+    expect(source).not.toContain('simulateTraining={isExperienceChallenge}')
+    expect(source).not.toContain('allowCompleteAnytime={isExperienceChallenge}')
+    expect(source).not.toContain('useDefaultModel={isExperienceChallenge}')
   })
 
   it('delegates narrow viewport blocking to the app-level gate so MNIST state stays mounted', () => {
