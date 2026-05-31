@@ -340,6 +340,54 @@ a {
     inset 0 0 0 2px rgb(255 255 255 / 54%);
 }
 
+.viewport-aspect-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: #ffffff;
+  pointer-events: auto;
+}
+
+.viewport-aspect-gate-panel {
+  width: min(460px, calc(100vw - 32px));
+  padding: 28px 30px;
+  border: 4px solid #a67c52;
+  border-radius: 18px;
+  background: #fdfaf2;
+  color: #4a2a0a;
+  box-shadow: 0 12px 0 rgba(74, 42, 10, 0.2);
+  text-align: center;
+}
+
+.viewport-aspect-gate-panel h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.viewport-aspect-gate-panel p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #6b3e15;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.viewport-aspect-gate-message {
+  display: grid;
+  gap: 2px;
+  text-wrap: balance;
+}
+
+.viewport-aspect-gate-message span {
+  display: block;
+}
+
 /* Landing layout */
 .landing-layout {
   width: min(900px, 95%);

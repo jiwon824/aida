@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PublicOnlyRoute from "@/components/PublicOnlyRoute";
+import ViewportAspectGate from "@/components/ViewportAspectGate";
 import LoginPage from "@/features/auth/pages/LoginPage";
 import SignupPage from "@/features/auth/pages/SignupPage";
 import LandingPage from "@/features/landing/pages/LandingPage";
@@ -125,6 +126,7 @@ function App() {
             </Route>
             </Route>
           </Routes>
+          <ViewportAspectGate />
           </SfxProvider>
         </BgmProvider>
       </AuthProvider>
