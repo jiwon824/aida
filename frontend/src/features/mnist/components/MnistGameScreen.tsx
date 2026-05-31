@@ -23,12 +23,14 @@ type Prediction = {
 }
 
 const LEVEL_CONFIGS = [
-  { fallMs: 8000, spawnMs: 4000, maxConcurrent: 2 },
-  { fallMs: 6400, spawnMs: 2900, maxConcurrent: 2 },
   { fallMs: 5100, spawnMs: 2100, maxConcurrent: 3 },
   { fallMs: 4100, spawnMs: 1500, maxConcurrent: 3 },
   { fallMs: 3300, spawnMs: 1100, maxConcurrent: 4 },
   { fallMs: 3000, spawnMs: 780, maxConcurrent: 5 },
+  { fallMs: 3000, spawnMs: 780, maxConcurrent: 6 },
+  { fallMs: 3000, spawnMs: 780, maxConcurrent: 7 },
+  { fallMs: 3000, spawnMs: 780, maxConcurrent: 7 },
+  { fallMs: 3000, spawnMs: 780, maxConcurrent: 7 },
 ]
 
 const MAX_CONCURRENT_CAP = 7
@@ -39,7 +41,7 @@ function getLevelConfig(level: number) {
   if (level <= LEVEL_CONFIGS.length) {
     return LEVEL_CONFIGS[level - 1]
   }
-  // 레벨 7 이후: 낙하/스폰은 최저값 유지, maxConcurrent만 점진 증가 (상한 7)
+  // 레벨 9 이후: 낙하/스폰과 동시 개수는 마지막 레벨 값을 유지한다.
   const base = LEVEL_CONFIGS[LEVEL_CONFIGS.length - 1]
   const extra = level - LEVEL_CONFIGS.length
   return {
