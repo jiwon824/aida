@@ -898,7 +898,10 @@ function MnistLearningPage() {
   const [hasDrawing, setHasDrawing] = useState(false);
   const [testCount, setTestCount] = useState(0);
   const [dialog, setDialog] = useState<
-    "locked-challenge" | "locked-game" | "restart-tutorial" | null
+    | "locked-challenge"
+    | "locked-game"
+    | "restart-tutorial"
+    | null
   >(null);
   const [cumulativeSamples, setCumulativeSamples] = useState<MnistSample[]>([]);
   const [isCumulativeLoading, setIsCumulativeLoading] = useState(false);
@@ -953,6 +956,8 @@ function MnistLearningPage() {
   const shouldCelebrateStoryTrainRef = useRef(false);
 
   const tutorialCompleted = trainingState?.trained ?? false;
+  const canStartChallenge =
+    mnistStoryCompleted && (trainingState?.imageCount ?? 0) >= 30;
 
   useLayoutEffect(() => {
     const button = experienceHomeButtonRef.current;
@@ -1186,6 +1191,15 @@ function MnistLearningPage() {
     } catch {
       // localStorage 접근 실패 시 무시
     }
+  };
+
+  const startTrainingEntry = () => {
+    setDialog(null);
+    if (!canStartChallenge) {
+      setDialog("locked-challenge");
+      return;
+    }
+    startChallenge();
   };
 
   const completeChallengePrelude = () => {
@@ -1707,12 +1721,11 @@ function MnistLearningPage() {
   function renderTrainScreen() {
     const round: 1 | 2 = currentStage === "train-round2" ? 2 : 1;
     const roundData = storage.getRoundData(round);
-    const trainSamples =
-      round === 2
+    const trainSamples = round === 2
+      ? cumulativeSamples
+      : cumulativeSamples.length > 0
         ? cumulativeSamples
-        : cumulativeSamples.length > 0
-          ? cumulativeSamples
-          : roundData.samples;
+        : roundData.samples;
 
     const handleTrainComplete = (summary: MnistTrainSummary) => {
       storage.setTrainSummary(round, summary);
@@ -1831,7 +1844,11 @@ function MnistLearningPage() {
 
   function renderCurrentStage() {
     if (showGame) {
-      return <MnistGameScreen onExit={exitGame} />;
+      return (
+        <MnistGameScreen
+          onExit={exitGame}
+        />
+      );
     }
 
     if (showModeSelect) {
@@ -1843,7 +1860,7 @@ function MnistLearningPage() {
           isTrainingStateLoading={isTrainingStateLoading}
           onStartTutorial={startTutorial}
           onRestartTutorial={restartTutorial}
-          onStartChallenge={startChallenge}
+          onStartChallenge={startTrainingEntry}
           onLockedChallenge={() => setDialog("locked-challenge")}
           onStartGame={startGame}
           onLockedGame={() => setDialog("locked-game")}
@@ -2005,9 +2022,9 @@ function MnistLearningPage() {
         ref={experienceHomeButtonRef}
         type="button"
         className="experience-home-button"
-        onClick={() => navigate(showModeSelect ? "/home" : "/mnist")}
+        onClick={() => navigate("/home")}
       >
-        {showModeSelect ? "<- 홈" : "<- 뒤로가기"}
+        홈으로
       </button>
       {isStoryLearningSurface && (
         <div

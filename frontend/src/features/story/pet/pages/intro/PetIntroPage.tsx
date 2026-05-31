@@ -6,6 +6,7 @@ import shelterBackground from "@/assets/images/story/pet/animal_shelter_backgrou
 import StoryMiniGameShell from "@/features/story/shared/components/StoryMiniGameShell";
 import StoryDialoguePanel from "@/features/story/shared/components/StoryDialoguePanel";
 import StorySkipButton from "@/features/story/shared/components/StorySkipButton";
+import StoryHomeButton from "@/features/story/shared/components/StoryHomeButton";
 import { StoryCharacterDialogueLeft, StoryCharacterDialogueRight } from "@/features/story/shared/components/StoryCharacterDialogue";
 import aiIdleSrc from "@/assets/sprites/characters/ai/ai-idle-1.webp";
 import aiIdlePortraitSrc from "@/assets/sprites/characters/portraits/ai-idle-1.webp";
@@ -285,6 +286,7 @@ export default function PetIntroPage() {
   return (
     <main className="story-page">
       <StoryMiniGameShell>
+        <StoryHomeButton />
         <StorySkipButton
           getDestination={() =>
             resolveStorySkipDestination('PET', completeLearningScenario)

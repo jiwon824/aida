@@ -70,4 +70,31 @@ describe('MnistPage', () => {
     expect(nonStoryCollectRoute).not.toContain('scriptFinalTestPredictions')
     expect(nonStoryCollectRoute).not.toContain('displayVariant="story"')
   })
+
+  it('starts independent AI training without the simulated experience choice', () => {
+    const source = readFileSync(resolve(__dirname, './MnistPage.tsx'), 'utf8')
+
+    expect(source).toContain('onStartChallenge={startTrainingEntry}')
+    expect(source).not.toContain('"training-entry-choice"')
+    expect(source).not.toContain('startExperienceChallenge')
+    expect(source).not.toContain('simulateTraining={isExperienceChallenge}')
+    expect(source).not.toContain('allowCompleteAnytime={isExperienceChallenge}')
+    expect(source).not.toContain('useDefaultModel={isExperienceChallenge}')
+  })
+
+  it('delegates narrow viewport blocking to the app-level gate so MNIST state stays mounted', () => {
+    const source = readFileSync(resolve(__dirname, './MnistPage.tsx'), 'utf8')
+
+    expect(source).not.toContain('useMnistViewportBlocker')
+    expect(source).not.toContain('mnist-viewport-blocker')
+  })
+
+  it('keeps the MNIST page home button as a direct HOME navigation action', () => {
+    const source = readFileSync(resolve(__dirname, './MnistPage.tsx'), 'utf8')
+
+    expect(source).toContain('className="experience-home-button"')
+    expect(source).toContain('onClick={() => navigate("/home")}')
+    expect(source).toContain('홈으로')
+    expect(source).not.toContain('navigate(showModeSelect ? "/home" : "/mnist")')
+  })
 })

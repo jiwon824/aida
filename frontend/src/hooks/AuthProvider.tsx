@@ -56,10 +56,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate])
 
-  const refreshSession = async () => {
+  const refreshSession = async (options?: { force?: boolean }) => {
     if (isDevAuthEnabled()) {
       setUser(createDevAuthUser())
       return true
+    }
+
+    if (options?.force) {
+      refreshSessionGenerationRef.current += 1
+      refreshSessionRequestRef.current = null
     }
 
     if (refreshSessionRequestRef.current) {
