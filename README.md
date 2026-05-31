@@ -86,8 +86,8 @@ AIDA는 다음과 같은 질문에서 출발했습니다.
 ### 1. 스토리 인트로
 
 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="exec/images/intro_00.png" width="300" alt="AIDA 인트로 화면">
-  <img src="exec/images/intro_01.png" width="300" alt="AIDA 스토리 화면">
+  <img src="exec/images/Intro_00.png" width="300" alt="AIDA 인트로 화면">
+  <img src="exec/images/Intro_01.png" width="300" alt="AIDA 스토리 화면">
 </div>
 
 - 사용자는 AIDA 마을에 입장해 AI와 관련된 문제 상황을 마주합니다.
