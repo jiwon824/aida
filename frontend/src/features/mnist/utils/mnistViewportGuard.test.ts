@@ -3,19 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { isMnistViewportBlocked } from './mnistViewportGuard'
 
 describe('mnistViewportGuard', () => {
-  it('blocks the 1280 by 800 baseline viewport', () => {
-    expect(isMnistViewportBlocked({ width: 1280, height: 800 })).toBe(true)
+  it('allows the 1200 by 700 baseline viewport', () => {
+    expect(isMnistViewportBlocked({ width: 1200, height: 700 })).toBe(false)
   })
 
-  it('blocks screens at or smaller than the 1280 by 800 minimum size', () => {
-    expect(isMnistViewportBlocked({ width: 1200, height: 800 })).toBe(true)
-    expect(isMnistViewportBlocked({ width: 1280, height: 799 })).toBe(true)
-    expect(isMnistViewportBlocked({ width: 1280, height: 900 })).toBe(true)
-    expect(isMnistViewportBlocked({ width: 1440, height: 800 })).toBe(true)
+  it('blocks screens smaller than the 1200 by 700 minimum size', () => {
+    expect(isMnistViewportBlocked({ width: 1199, height: 700 })).toBe(true)
+    expect(isMnistViewportBlocked({ width: 1200, height: 699 })).toBe(true)
   })
 
-  it('allows screens larger than 1280 by 800', () => {
-    expect(isMnistViewportBlocked({ width: 1281, height: 801 })).toBe(false)
+  it('allows screens at or larger than 1200 by 700', () => {
+    expect(isMnistViewportBlocked({ width: 1200, height: 720 })).toBe(false)
     expect(isMnistViewportBlocked({ width: 1440, height: 900 })).toBe(false)
   })
 })
