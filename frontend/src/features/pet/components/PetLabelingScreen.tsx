@@ -43,7 +43,7 @@ export default function PetLabelingScreen({
 
   return (
     <div className="pet-labeling-shell pet-labeling-scene-shell">
-      <div key={item?.path ?? 'empty'} className="pet-labeling-card pet-labeling-scene-card">
+      <div className="pet-labeling-card pet-labeling-scene-card">
         <div className="pet-labeling-scene-main">
           <button
             type="button"
