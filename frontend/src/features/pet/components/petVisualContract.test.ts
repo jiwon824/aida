@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('../../../index.css', import.meta.url), 'utf-8')
+const labelingSource = readFileSync(new URL('./PetLabelingScreen.tsx', import.meta.url), 'utf-8')
 
 function cssBlock(selector: string) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -16,6 +17,11 @@ function cssAfter(marker: string) {
 }
 
 describe('pet visual contract', () => {
+  it('keeps the labeling card mounted when only the photo changes', () => {
+    expect(labelingSource).not.toContain('key={item?.path ??')
+    expect(labelingSource).not.toContain('key={item.path')
+  })
+
   it('removes the farm background around the pet experience', () => {
     const petNavbarBlock = cssBlock('#root:has(.pet-main) .app-navbar')
     const appMainBlock = cssBlock('.app-main:has(.pet-main)')
